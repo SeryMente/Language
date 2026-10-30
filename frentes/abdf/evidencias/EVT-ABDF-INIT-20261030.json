@@ -1,0 +1,56 @@
+{
+  "schema": "abdf-evidence/1",
+  "event_id": "EVT-ABDF-INIT-20261030",
+  "local_uuidv7": "01a18eea-6cc1-7712-8c3f-b888f6b498f2",
+  "observed_at_utc": "2026-10-30T22:25:49Z",
+  "source": {
+    "filename": "informe-walter-sesion-1-movil.html",
+    "local_path": "C:\\Users\\PC 13\\Downloads\\informe-walter-sesion-1-movil.html",
+    "sha256": "16E8603230CF8AED23194B38976B3081460CBFD32A8059BACDEF1464E879378D",
+    "size_bytes": 46602,
+    "read_via": "RDC / PC-14",
+    "copied_to_repository": false,
+    "report_says_recording_duration_minutes": 39,
+    "audio_embedded": false,
+    "manual_audio_load_control_present": true
+  },
+  "report_computed_metrics": {
+    "marked_spanish_word_count": 153,
+    "annotation_calls_total": 31,
+    "annotation_calls_by_category": {
+      "transfer_english": 6,
+      "ser_estar_construction": 2,
+      "verb_tense": 3,
+      "narrative_subject": 1,
+      "superlative": 1,
+      "language_switch_opportunity": 2,
+      "connectors": 6,
+      "orthography_context": 5,
+      "useful_phrases": 5
+    },
+    "weighted_error_count": 11,
+    "weighted_errors_per_100_marked_words": 7.189542483660131,
+    "weighted_error_annotations": {
+      "transfer_english": 6,
+      "ser_estar_construction": 2,
+      "verb_tense": 1,
+      "narrative_subject": 1,
+      "superlative": 1
+    },
+    "verb_items_reported_correct": 5,
+    "verb_items_reported_total": 8,
+    "connector_y_count_reported": 4,
+    "connector_total_reported": 6,
+    "narrative_rate_words_per_minute_reported": 49
+  },
+  "analysis_method": "The annotation counts were independently extracted from the M(...) annotation calls in the HTML. The report assigns weight zero to two of the three verb-tense practice marks, resulting in eleven weighted error annotations.",
+  "limitations": [
+    "The transcript is automatic; the report states that fillers and repetitions were removed and that background voices and unintelligible fragments may occur.",
+    "The 153-word denominator is the report-defined Spanish sample, not the learner's complete oral production.",
+    "The HTML does not embed the source audio; the audio control requires a separate manual upload.",
+    "The reported 49 words per minute was not recalculated from audio and is not treated as independently verified.",
+    "The comparison range of 120–150 words per minute displayed by the report has no supporting source in the artifact and is not adopted as an ABDF standard.",
+    "No longitudinal pattern or stable learner profile can be inferred from this single short sample."
+  ],
+  "interpretation_status": "Preliminary case observation; not a validated ABDF measurement standard or a final proficiency assessment."
+}
