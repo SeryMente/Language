@@ -3,10 +3,47 @@
   "front": "abdf",
   "repository": "SeryMente/Language",
   "state_object": "frentes/abdf/OBJETO-CANONICO.md",
-  "status": "unassigned",
+  "status": "assigned",
   "owner_thread": null,
-  "owner_alias": null,
-  "session_folio": null,
-  "generation": 0,
-  "reason": "FOL1 sigue PREPARADO_PENDIENTE_ACTIVACION_IPZ; no se adjudica titular ni folio provisional."
+  "owner_alias": "chatgpt-abdf-SES-20261030-661D4807",
+  "owner_alias_type": "operational_alias_not_native_thread_id",
+  "instance": "chatgpt-abdf-SES-20261030-661D4807",
+  "session_folio": "SES-20261030-661D4807",
+  "generation": 1,
+  "expiry": null,
+  "authorization_ref": "Respuesta afirmativa explícita del operador en esta conversación: «Sì, autorizzo.», en respuesta a «¿Autorizas expresamente a este hilo a asumir la responsabilidad exclusiva de ABDF y sustituir el control actual `unassigned`?». Autorización limitada a asumir la responsabilidad exclusiva del frente ABDF y sustituir este control. El identificador nativo de esta conversación no fue expuesto por las herramientas.",
+  "authorization_event": "EVT-ABDF-RESPONSIBILITY-TRANSFER-20261030-01",
+  "authorization_event_uuidv7_local": "01a18f22-cdd3-717d-985a-619f07702859",
+  "previous_owner": {
+    "status": "unassigned",
+    "owner_thread": null,
+    "owner_alias": null,
+    "instance": null,
+    "session_folio": null,
+    "generation": 0,
+    "record_kind": "owner_previous_to_generation_1"
+  },
+  "prior_generation": 0,
+  "previous_blob": "c4dc5073e4884a3bec29d8ae1890f2c2e4c7350d",
+  "base_blob_sha": "c4dc5073e4884a3bec29d8ae1890f2c2e4c7350d",
+  "acquired_at": "2026-10-30T23:27:26.449Z",
+  "transfer_generation": 1,
+  "transfer_authority": "Samantha v369 · NX-369m; Metacanon §42 y §47.2; DUG blob ea1eefd62a092079fa2cfdfa546cb739b63450eb.",
+  "transfer_method": "Preflight: lectura del control autoritativo inmediatamente antes de escribir; comparación del SHA observado y generation=0; sustitución mediante GitHub Contents API update_file condicionada al SHA; lectura de vuelta inmediata y cotejo literal. Registro cooperativo: no bloquea escrituras de herramientas no cooperantes.",
+  "folio_collision_check": {
+    "searched_scope": "GitHub code search org:SeryMente para el folio exacto y revisión de controles que exponen session_folio. La búsqueda exacta SES-20261030-661D4807 devolvió cero coincidencias; el índice de búsqueda no certifica exhaustividad de todos los contenidos ni unicidad absoluta.",
+    "repositories_searched": [
+      "SeryMente (alcance org del índice de búsqueda; resultados observados en SeryMente/khora y SeryMente/metodologia)"
+    ],
+    "controls_inspected": [
+      "SeryMente/Language/frentes/abdf/CONTROL-RESPONSABILIDAD.json (unassigned, generación 0)"
+    ],
+    "folio": "SES-20261030-661D4807",
+    "exact_query_matches": 0,
+    "global_uniqueness": "not_verified"
+  },
+  "bootstrap_scope": "Responsabilidad exclusiva de este hilo sobre el OCP ABDF: conservar y actualizar su estado, desarrollar el método, analizar evidencias disponibles y preparar los entregables del frente dentro de las autorizaciones expresas. No transfiere otros frentes, no autoriza gasto, publicación externa ni transferencia de audios/transcripciones identificables a terceros o repositorios sin autorización y controles específicos.",
+  "enforcement": "cooperative registry; no server fencing of arbitrary writes",
+  "readback_required": true,
+  "foliation_note": "SES-20261030-661D4807 es el identificador operativo de sesión previsto por Metacanon §47.2; no es un folio FOL1. FOL1 sigue PREPARADO_PENDIENTE_ACTIVACION_IPZ; no se asignan CV/CY/A/B."
 }
