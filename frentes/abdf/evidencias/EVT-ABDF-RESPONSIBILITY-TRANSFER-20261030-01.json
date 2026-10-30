@@ -1,0 +1,65 @@
+{
+  "schema": "abdf-responsibility-transfer/1",
+  "event_id": "EVT-ABDF-RESPONSIBILITY-TRANSFER-20261030-01",
+  "local_uuidv7": "01a18f22-cdd3-717d-985a-619f07702859",
+  "observed_at_utc": "2026-10-30T23:31:21.747Z",
+  "front": "ABDF",
+  "repository": "SeryMente/Language",
+  "canonical_path": "frentes/abdf/",
+  "authorization": {
+    "source": "mensaje visible del operador en esta conversación",
+    "question_literal": "¿Autorizas expresamente a este hilo a asumir la responsabilidad exclusiva de ABDF y sustituir el control actual `unassigned`?",
+    "response_literal": "Sì, autorizo.",
+    "scope": "Asumir la responsabilidad exclusiva de ABDF y sustituir el control único de responsabilidad actual."
+  },
+  "previous_control": {
+    "status": "unassigned",
+    "owner_thread": null,
+    "owner_alias": null,
+    "session_folio": null,
+    "generation": 0,
+    "blob_sha": "c4dc5073e4884a3bec29d8ae1890f2c2e4c7350d"
+  },
+  "resulting_control": {
+    "status": "assigned",
+    "owner_thread_native_id": null,
+    "owner_alias": "chatgpt-abdf-SES-20261030-661D4807",
+    "owner_alias_type": "operational_alias_not_native_thread_id",
+    "instance": "chatgpt-abdf-SES-20261030-661D4807",
+    "session_folio": "SES-20261030-661D4807",
+    "generation": 1,
+    "blob_sha": "593ebd5e5c24d91fbb054f5419c2121b77725fe9",
+    "commit_sha": "313f45c544cb97fd6e7ebb51a6b4ed4ad2c75ff4"
+  },
+  "transfer": {
+    "method": "GitHub Contents API update_file conditioned on previously read blob SHA; generation 0 verified before mutation and generation 1 written; immediate read-back performed.",
+    "readback_verified": true,
+    "readback_comparison": "status, generation, alias, SES and previous generation match exactly.",
+    "previous_owner_preserved": true,
+    "server_fencing": "not provided; registry is cooperative."
+  },
+  "folio_collision_check": {
+    "candidate": "SES-20261030-661D4807",
+    "exact_org_code_search_matches": 0,
+    "repositories_search_scope": "GitHub code search org:SeryMente",
+    "global_uniqueness": "NOT VERIFIED; search index and repository coverage do not certify every content or every organization resource."
+  },
+  "governance": {
+    "samantha_version": "v369",
+    "signature": "NX-369m",
+    "dug_blob_sha": "ea1eefd62a092079fa2cfdfa546cb739b63450eb",
+    "metacanon_version": "1.26",
+    "relevant_sections": [
+      "Sam P037",
+      "Metacanon §42",
+      "Metacanon §47.2"
+    ]
+  },
+  "limits": [
+    "No native conversation ID was exposed; owner_thread remains null.",
+    "The SES identifier is an operational session identity, not a native platform ID and not a FOL1 CV/CY/A/B folio.",
+    "FOL1 remains PREPARADO_PENDIENTE_ACTIVACION_IPZ; no CV/CY/A/B folios were allocated.",
+    "Authorization applies only to the ABDF front and its responsibility control; it does not authorize transfer of identifiable learner recordings to external services or repositories.",
+    "Global uniqueness of the SES identifier is not certified beyond the exact search performed."
+  ]
+}
