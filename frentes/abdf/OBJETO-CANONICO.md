@@ -1,7 +1,7 @@
-<!-- METACANON_VERSION=1.26; OBJECT_VERSION=0.1.0; OBJECT_SEAL=ABDF-v0.1.0; SINGLE_LIVE_OBJECT=true -->
+<!-- METACANON_VERSION=1.26; OBJECT_VERSION=0.1.1; OBJECT_SEAL=ABDF-v0.1.1; SINGLE_LIVE_OBJECT=true -->
 # ABDF · Objeto Canónico de Persistencia
 
-> **ESTADO · OCP INICIAL PERSISTIDO · CONTROL SIN TITULAR · FOLIACIÓN FOL1 PENDIENTE DE ACTIVACIÓN.** El repositorio es privado. La finalidad fue aceptada por el operador. No se adjudica una sesión responsable ni se emiten folios.
+> **ESTADO · RESPONSABILIDAD EXCLUSIVA ASIGNADA Y VERIFICADA · SESIÓN OPERATIVA ACTIVA · FOL1 PREPARADO, NO ACTIVO.** El operador autorizó expresamente que este hilo asuma ABDF. El control autoritativo registra generación 1 y la sesión operativa `SES-20261030-661D4807`; el alias de instancia no es un ID nativo de plataforma. No se emiten folios FOL1 CV/CY/A/B.
 
 ## 1. Control e identidad
 
@@ -11,9 +11,11 @@
 - **ID nativo del repositorio:** `1440283677`.
 - **OCP:** `frentes/abdf/`.
 - **Núcleo único:** este archivo, `OBJETO-CANONICO.md`.
-- **Control único:** [CONTROL-RESPONSABILIDAD.json](CONTROL-RESPONSABILIDAD.json), estado `unassigned`, generación 0.
+- **Control único:** [CONTROL-RESPONSABILIDAD.json](CONTROL-RESPONSABILIDAD.json), estado `assigned`, generación 1; lectura de vuelta verificada.
+- **Titularidad/sesión:** `chatgpt-abdf-SES-20261030-661D4807`; `SES-20261030-661D4807` es identificador operativo de sesión conforme a Metacanon §47.2, no ID nativo ni folio FOL1. `owner_thread=null` porque la plataforma no expuso el ID nativo.
 - **Evento de inicialización:** `EVT-ABDF-INIT-20261030` (identificador de evento local, no folio).
-- **UUIDv7 local:** `01a18eea-6cc1-7712-8c3f-b888f6b498f2` (identificador local, no ID nativo de plataforma).
+- **UUIDv7 local de inicialización:** `01a18eea-6cc1-7712-8c3f-b888f6b498f2` (no ID nativo).
+- **Evento de adjudicación:** `EVT-ABDF-RESPONSIBILITY-TRANSFER-20261030-01`; UUIDv7 local `01a18f22-cdd3-717d-985a-619f07702859` (no ID nativo).
 - **CV / CY / A / B:** PENDIENTES / NO ASIGNADOS mientras FOL1 no esté activo.
 - **Índice del OCP:** [README.md](README.md). No mantiene un segundo estado vivo.
 
@@ -22,7 +24,7 @@
 1. Adquirir `INICIO.md` y el DUG único desde `SeryMente/metodologia/main`; comprobar versión, firma, SHA y frescura en cada ciclo.
 2. Aplicar la cascada de gobernanza vigente. Metacanon rige la forma del OCP; sus anexos son subordinados. `MCP-NORMATIVO: DESACTIVADO`.
 3. Leer este núcleo y [CONTROL-RESPONSABILIDAD.json](CONTROL-RESPONSABILIDAD.json) antes de cualquier mutación.
-4. Mientras el control siga `unassigned` o FOL1 permanezca preparado, no asumir titularidad ni emitir folios provisionales.
+4. No asumir titularidad si el control permanece `unassigned` ni sustituir a un titular sin la autorización y comparación condicionada previstas por P037/§42. La adjudicación actual está autorizada y verificada en generación 1. Mientras FOL1 permanezca preparado no emitir folios FOL1 CV/CY/A/B; el identificador `SES` registrado es la identidad operativa de esta sesión y no sustituye FOL1.
 5. Diferenciar siempre medición, inferencia, propuesta, interpretación didáctica y dato no verificado. Conservar procedencia, contexto, denominador y unidad de cada indicador.
 6. No convertir una anotación aislada en patrón estable. La frecuencia debe calcularse sobre oportunidades comparables y muestras suficientes; el método estadístico sigue pendiente de especificación.
 7. No inferir nivel MCER, competencia general ni déficit estable a partir de un fragmento reducido o de transcripción automática.
@@ -31,10 +33,11 @@
 ## 3. Referencia metodológica
 
 - **Fuente normativa única:** [DUG Samantha](https://github.com/SeryMente/metodologia/blob/main/gobernanza/METAPROMPT-CANONICO-SAMANTHA.html), rama `main`.
-- **Gobierno leído:** Samantha **v368 · NX-368m**.
-- **DUG blob SHA:** `2ba096f565807d7c19df0a9a8cab9e8410110a15`.
-- **Último commit del DUG:** `1412057878829b71b5c262879d6341cbceac1fb4`, 2026-10-30 21:45:30 UTC.
-- **Metacanon:** **1.26**. **GOW:** **2.14**, 127 términos definidos e indexados.
+- **Gobierno leído:** Samantha **v369 · NX-369m**.
+- **DUG blob SHA:** `ea1eefd62a092079fa2cfdfa546cb739b63450eb`.
+- **Último commit del DUG:** `be621a72f653f5b908c500fd5ec3aedfae3effd4`, 2026-10-30 22:36:34 UTC.
+- **Metacanon:** **1.26**. **GOW:** **2.14**. El número de términos del GOW no se vuelve a certificar en esta actualización.
+- **INICIO.md:** todavía declara Samantha v368; la reconciliación de la entrada central permanece pendiente.
 - **INICIO.md blob SHA:** `1b33a52ef269d32c0bb341a5b21deb05bf3bf18e`; último commit leído `c90a9f84143089c3c02208fd27b3625f3e9f1e08`, 2026-10-30 21:47:15 UTC.
 - **Inventario multi-repositorio leído:** blob SHA `ed9991b599aaceac27ff096896e70c866583a2e8`. El inventario declara cobertura conocida, no exhaustividad; este nuevo repositorio aún no se ha incorporado a dicho inventario.
 - **IPZ en las instrucciones de esta conversación:** v0.7. El archivo candidato v0.7 tiene último commit `3b3f272e8c10691527b5d0cc081faee78d07e018`, 2026-10-30 17:42:39 UTC. Su instalación en el campo nativo no está verificada. `INICIO.md` señala que existe una candidata v0.8 posterior, pero advierte que no debe instalarse como sustitución íntegra; no se presume su adopción.
@@ -82,7 +85,7 @@ El informe local de la sesión 1 de Walter se utiliza como primer material de ex
 - **Aprendiz:** participante del proceso; revisa el diagnóstico, aporta contexto y elige las prioridades que desea trabajar.
 - **Asistente:** apoya investigación, análisis de evidencia, diseño de criterios, síntesis, propuestas didácticas y verificación documental.
 - **Constructor o agente separado:** no asignado ni instanciado. No se presume un segundo agente.
-- **Sesión responsable del OCP:** no adjudicada mientras FOL1 no esté activo y el control permanezca `unassigned`.
+- **Sesión responsable del OCP:** asignada a este hilo por autorización explícita del operador; control `assigned`, generación 1, sesión `SES-20261030-661D4807`; ID nativo no expuesto. FOL1 permanece pendiente y CV/CY/A/B no están asignados.
 
 ## 6. Autoridad
 
@@ -103,7 +106,7 @@ La instrucción del operador habilita la creación del repositorio privado y la 
 
 ## 8. Estado vivo
 
-**Estado:** repositorio privado creado y verificado; OCP inicial en materialización; control sin titular; FOL1 pendiente.
+**Estado:** repositorio privado creado y verificado; OCP inicial persistido; responsabilidad exclusiva asignada y verificada en generación 1; sesión `SES-20261030-661D4807`; FOL1 pendiente de activación.
 
 ### Línea base reportada para la sesión 1
 
@@ -143,7 +146,7 @@ El objetivo didáctico de narrar historias y las preferencias de vocabulario y t
 | Repositorio privado y propiedad SeryMente | VERIFICADO |
 | Propósito literal aprobado y conservado | VERIFICADO |
 | Núcleo OCP con trece bloques | MATERIALIZADO; sujeto a lectura de vuelta |
-| Control único sin titular ficticio | INICIALIZADO: `unassigned`, generación 0 |
+| Control único de responsabilidad | VERIFICADO: `assigned`, generación 1; alias operativo y SES registrados; read-back coincidente |
 | Registro de fuente local y SHA-256 | VERIFICADO |
 | Transferencia del HTML/audio al repositorio | NO REALIZADA |
 | Audio fuente y transcripción cotejados | PENDIENTE |
@@ -163,6 +166,7 @@ Cada ciclo conservará, como mínimo: identidad y gobierno; estado; delta metodo
 ## 11. Crónica y fuentes
 
 - Inicialización: [EVT-ABDF-INIT-20261030](cronica/EVT-ABDF-INIT-20261030.md).
+- Adjudicación de responsabilidad: [EVT-ABDF-RESPONSIBILITY-TRANSFER-20261030-01](cronica/EVT-ABDF-RESPONSIBILITY-TRANSFER-20261030-01.md); evidencia en [EVT-ABDF-RESPONSIBILITY-TRANSFER-20261030-01.json](evidencias/EVT-ABDF-RESPONSIBILITY-TRANSFER-20261030-01.json).
 - Registro conversacional mínimo: [conversaciones/INICIO-20261030.jsonl](conversaciones/INICIO-20261030.jsonl). Es un extracto de procedencia, no una exportación nativa íntegra.
 - Evidencia del informe de sesión 1: [evidencias/EVT-ABDF-INIT-20261030.json](evidencias/EVT-ABDF-INIT-20261030.json).
 - Informe original local: `C:\Users\PC 13\Downloads\informe-walter-sesion-1-movil.html`; no transferido.
@@ -170,14 +174,14 @@ Cada ciclo conservará, como mínimo: identidad y gobierno; estado; delta metodo
 
 ## 12. Reinstanciación
 
-Antes de operar, adquirir `INICIO.md` y el DUG vigente desde `SeryMente/metodologia/main`; comprobar versión, firma, SHA y frescura. Después leer este núcleo y `CONTROL-RESPONSABILIDAD.json`. Si el control sigue `unassigned` o FOL1 no está activo, permanecer en lectura, análisis y propuestas no aplicadas; no asumir titularidad ni emitir folios. Tras la activación formal, registrar los OCP y folios correspondientes con control de generación y lectura de vuelta.
+Antes de operar, adquirir `INICIO.md` y el DUG vigente desde `SeryMente/metodologia/main`; comprobar versión, firma, SHA y frescura. Después leer este núcleo y `CONTROL-RESPONSABILIDAD.json`. La adjudicación actual está registrada para el alias `chatgpt-abdf-SES-20261030-661D4807`, generación 1, con lectura de vuelta. Cualquier futura transferencia exige nueva autorización P037/§42. FOL1 permanece preparado, no activo: no asignar CV/CY/A/B hasta completar el corte formal y su verificación.
 
 **Instrucción de retoma:**
 
 1. Retoma ABDF en `SeryMente/Language/frentes/abdf/`.
 2. Lee `INICIO.md` y el DUG vigente desde `SeryMente/metodologia/main`; valida Samantha, Metacanon, GOW, versión, firma, SHA y frescura.
 3. Lee `OBJETO-CANONICO.md` y `CONTROL-RESPONSABILIDAD.json`.
-4. No asumas titularidad ni modifiques el control mientras figure `unassigned` o FOL1 permanezca preparado y pendiente.
+4. Comprueba que el control sigue en generación 1 y pertenece al alias `chatgpt-abdf-SES-20261030-661D4807`; si cambió la generación/huella o aparece otro titular, detener mutaciones dependientes y reconciliar conforme a P037/§42. No emitir CV/CY/A/B mientras FOL1 siga pendiente.
 5. Mantén el informe HTML en su ubicación local y solicita el audio original cuando se requiera verificación independiente.
 6. El siguiente trabajo metodológico es convertir las observaciones iniciales en criterios de medición reproducibles y preparar un diagnóstico que el aprendiz pueda revisar y priorizar.
 
@@ -185,7 +189,7 @@ Antes de operar, adquirir `INICIO.md` y el DUG vigente desde `SeryMente/metodolo
 
 - **Núcleo único:** este `OBJETO-CANONICO.md`.
 - **Índice del OCP:** `README.md`.
-- **Control autoritativo único:** `CONTROL-RESPONSABILIDAD.json`, `unassigned`, generación 0.
+- **Control autoritativo único:** `CONTROL-RESPONSABILIDAD.json`, `assigned`, generación 1, SHA blob `593ebd5e5c24d91fbb054f5419c2121b77725fe9`; lectura de vuelta verificada.
 - **Crónica, conversación y evidencia:** enlazadas en la sección 11.
 - No se duplica el estado vivo en el README ni en un tablero externo.
 - El informe HTML y cualquier audio permanecen fuera de GitHub hasta contar con autorización expresa para su transferencia.
