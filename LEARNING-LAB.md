@@ -235,3 +235,24 @@ El piloto no se declara listo hasta comprobar en entorno desplegado:
 - La clave todavía no está configurada en Vercel. No se intentó volver a ingresarla ni se creó otro deployment. La futura transferencia desde el almacén local solo se realizará mediante un canal autorizado y sin revelar el valor.
 - La autenticación de Groq no sustituye la prueba de transcripción con un audio real. Sesión 1 y Sesión 2 siguen pendientes.
 - Para iniciar el entorno local con la credencial persistida: & "$env:LOCALAPPDATA\SeryMente\LearningLab\Start-Learning-Lab.ps1".
+
+## 14. Punto de reanudación para trabajo desde otra ubicación
+
+**Sincronización comprobada el 01-12-2026:**
+- Rama: feat/learning-lab-pilot.
+- Commit de partida: 434fa783819d0b45cf9fe81d67fc5645930e1201.
+- git fetch origin confirmó que HEAD local y origin/feat/learning-lab-pilot eran idénticos; working tree limpio, sin archivos sin seguimiento ni cambios staged.
+- .env.local y apps/learning-lab/.vercel/project.json existen localmente y están ignorados por Git. No se subirán.
+- El almacén DPAPI y Start-Learning-Lab.ps1 viven fuera del repositorio y no se subirán.
+
+**Reanudar en otra ubicación:**
+- Si se traslada físicamente esta misma PC y se usa el mismo perfil Windows MantenimientoRCI, la clave Groq local DPAPI y el lanzador permanecen disponibles.
+- Para otra computadora, clonar la rama privada con acceso GitHub autorizado e instalar Node.js 24:
+
+    git clone --branch feat/learning-lab-pilot --single-branch https://github.com/SeryMente/Language.git
+    Set-Location .\Language\apps\learning-lab
+    npm ci
+    npm run dev
+
+- En otra computadora no se puede descifrar la clave DPAPI de este perfil. No copiar el archivo cifrado a Git ni asumir que es portable. La integración Groq requiere que la clave se configure en un almacén seguro autorizado de ese entorno o en Vercel; esto sigue pendiente.
+- Este punto de reanudación no representa que Google Drive, Vercel, el usuario walter ni el piloto de audios estén ya habilitados.
