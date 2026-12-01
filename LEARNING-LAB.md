@@ -1,0 +1,192 @@
+# LEARNING LAB · Documento central de proyecto
+
+> Este es el único documento de contexto y continuidad del proyecto. Actualizarlo al cierre de cada ciclo. El código, las pruebas y los archivos de configuración viven en la aplicación; no crear manuales, roadmaps, bitácoras o documentos paralelos. Este proyecto mantiene su propio ciclo de desarrollo y no adopta el esquema OCP/IPZ.
+
+## 1. Objetivo
+
+Construir una aplicación web progresiva (PWA), mobile-first y responsive para operar un servicio de enseñanza individual de inglés basado en evidencia. Debe funcionar en iPhone, Android y Windows desde navegador; la instalación como PWA es complementaria.
+
+El flujo operativo es: alta/onboarding del estudiante → definición de objetivos y criterios personalizados → carga de audios originales de sesiones → transcripción → revisión de hablantes y texto → análisis basado en criterios → métricas reproducibles → comparación longitudinal → reporte individual y planificación de la siguiente lección.
+
+El producto debe diferenciar siempre:
+- dato observado y su procedencia;
+- cálculo determinista a partir de datos verificados;
+- interpretación o hipótesis del modelo;
+- juicio/revisión del docente;
+- información ausente o no verificable.
+
+No hay datos, resultados, transcripciones, gráficos ni despliegues simulados. Una interfaz debe mostrar claramente los estados pendientes y los fallos reales.
+
+## 2. Caso piloto y cuenta inicial
+
+- Estudiante piloto / perfil inicial: **Walter**.
+- Nombre de usuario inicial previsto: **walter** (normalizado a minúsculas).
+- Rol previsto de esa cuenta: propietario/operador inicial para administrar el expediente piloto; separar el rol del perfil de estudiante en el modelo de datos.
+- Credencial inicial dictada por el operador: contraseña temporal de baja entropía ya expuesta en el chat. No reutilizarla como contraseña permanente. Solo admitirla como bootstrap temporal con hash seguro y cambio obligatorio antes de acceder a expedientes. No incluirla en Git, logs, historial de comandos, respuestas ni archivos .env versionados. Si no puede forzarse cambio antes del uso, bloquear el acceso público.
+- No crear otra contraseña ni inventar correo. La cuenta se habilitará solo cuando el secreto de servidor exista y la ruta de cambio obligatorio esté probada.
+- Se prevé incorporar **Sesión 1** y **Sesión 2** como registros separados, conservando sus originales sin alteración. Los audios no están aún adjuntos ni inspeccionados en este ciclo.
+- Idioma objetivo del servicio: inglés. Idioma nativo, nivel, objetivos y preferencias se preguntan durante el onboarding; no se infieren del nombre del estudiante ni de otro proyecto.
+
+## 3. Onboarding y criterios individualizados
+
+La ficha debe permitir recoger:
+- nombre visible, idioma nativo, idioma objetivo, nivel autoestimado (claramente etiquetado como autoestimación);
+- propósito de las conversaciones: trabajo, viajes, vida diaria, fluidez social, estudio, narración u objetivo libre;
+- situaciones reales en las que desea desenvolverse y temas de conversación de interés;
+- objetivos observables, horizonte temporal y prioridad elegida por el estudiante;
+- competencias que quiere trabajar y criterios personalizados con pesos editables;
+- preferencia de retroalimentación y consentimiento explícito para grabación, transcripción y envío de audio a Groq.
+
+Cada criterio guarda: identificador, definición operacional, ejemplos, peso/prioridad, unidad de análisis, numerador, denominador y condiciones de comparabilidad. El peso sirve para priorizar el reporte y el plan; no altera los conteos ni convierte indicadores heterogéneos en una verdad matemática única.
+
+Taxonomía inicial propuesta (editable, no definitiva): fluidez, vocabulario y precisión léxica, control gramatical, comprensión/adecuación de respuesta, cohesión y organización del discurso, interacción y cumplimiento del objetivo comunicativo. Pronunciación/inteligibilidad requiere evaluación de audio y validación humana; no se inferirá desde el texto de Whisper.
+
+## 4. Medición y política de evidencia
+
+- Whisper transcribe; no realiza por sí solo diarización fiable. La transcripción no asigna automáticamente cada intervención al estudiante. Antes de calcular métricas individuales, las intervenciones deben estar atribuidas a hablante y revisadas por el docente. Lo no atribuido permanece como unknown y se excluye de métricas del estudiante.
+- Conteos brutos no son comparables entre audios de distinta duración, tarea o número de oportunidades.
+- Para cada categoría, el sistema conserva numerador, denominador y unidad (p. ej. errores / oportunidades observadas; palabras / minutos efectivos del estudiante; formas correctas / oportunidades verbales). No usar “errores por 100 palabras” como sustituto de oportunidades gramaticales.
+- Una tasa solo se muestra cuando numerador, denominador y procedencia existen. Denominador cero → N/A, nunca 0%.
+- La evolución se compara entre tareas y condiciones razonablemente equivalentes. La curva no interpolará, no completará sesiones ausentes y no declarará progreso con muestras no comparables.
+- El LLM propone anotaciones y explicaciones con evidencia textual/temporal; la lógica de servidor calcula los indicadores a partir de anotaciones revisadas. Las puntuaciones subjetivas deben tener rúbrica, descriptor y revisor.
+- Cada hallazgo debe apuntar a fragmentos/segmentos y conservar la versión del criterio, el modelo y la transcripción que lo originaron.
+- Mostrar intervalos/limitaciones y nivel de cobertura. No inferir MCER, competencia general o déficits permanentes desde una conversación breve.
+
+## 5. Arquitectura elegida
+
+- Aplicación: Next.js App Router + TypeScript + Tailwind, PWA.
+- Ejecución: Vercel, proyecto independiente dentro del equipo del operador; no modificar KHORA ni otros proyectos.
+- Repositorio: SeryMente/Language, directorio apps/learning-lab/; desarrollo en rama feat/learning-lab-pilot.
+- Documento único: LEARNING-LAB.md en la raíz.
+- Transcripción: Groq Speech-to-Text, modelo preferido whisper-large-v3, respuesta verbose_json con segmentos/tiempos. El límite de carga se comprobará contra la cuenta real; hasta verificar tier, usar límite conservador de 25 MB y error explícito. No fingir chunking.
+- Análisis: Groq Chat Completions con openai/gpt-oss-120b y response_format=json_schema estricto cuando esté disponible. Validar de nuevo la salida en servidor y conservar fallos.
+- Persistencia primaria solicitada: carpeta privada del Google Drive del operador, mediante OAuth; audios originales, transcripciones, metadatos, criterios, análisis y reportes. Nunca permisos anyone/públicos.
+- Secretos: solo variables sensibles del entorno de servidor/deployment; nunca NEXT_PUBLIC_*, Git, logs o documento central.
+- La integración Google Drive de ChatGPT está deshabilitada por administración en el entorno actual. En el equipo RDC no se encontró Google Drive para escritorio ni rclone; se requiere autorización OAuth de Drive por una vía CLI. Hasta obtener token/cuenta/carpeta y probar escritura + lectura, Drive queda NO CONECTADO y no se declara persistencia operativa.
+- No hay todavía base de datos remota ni almacenamiento Blob provisionados. No crear recursos de pago sin que el precio y la autorización estén claros.
+
+## 6. Seguridad, privacidad y custodia
+
+- Cuenta/contraseñas: hash con scrypt o algoritmo equivalente; comparación resistente a timing; cookie HttpOnly, Secure en producción, SameSite; caducidad y cierre de sesión. Cambio obligatorio de la contraseña temporal antes de acceder al expediente.
+- No guardar credenciales de estudiantes ni la llave Groq en documentos, commits, .env.example con valores reales, consola o historial.
+- Consentimiento obligatorio previo a grabación, almacenamiento y análisis externo. Registrar fecha, versión del aviso, propósito y aceptación; no subir/analizar si falta.
+- Los audios originales se conservan sin modificación y con SHA-256, tamaño, MIME, duración, fecha, sesión y fuente. Las derivaciones se guardan separadas y vinculadas al original.
+- El envío a Groq es una transferencia a un tercero: mostrar aviso y requerir acción explícita. Verificar además retención/configuración disponible de Groq antes de procesar audios identificables.
+- Acceso mínimo. El estudiante ve su perfil e informes; el operador administra sesiones, criterios y revisión.
+- Borrado y revocación deben ser explícitos; no crear enlaces públicos para transferir audio.
+
+## 7. Criterio de aceptación del piloto
+
+El piloto no se declara listo hasta comprobar en entorno desplegado:
+1. Login real de walter, cambio obligatorio de credencial y sesión persistente segura.
+2. Onboarding que guarde y recupere objetivos/criterios desde Google Drive.
+3. Registro separado de Sesión 1 y Sesión 2.
+4. Carga real de audio a Drive privado, descarga de vuelta y cotejo SHA-256.
+5. Transcripción real por Groq para un audio autorizado; respuesta y tiempos conservados.
+6. Revisión de hablantes antes de calcular indicadores individuales.
+7. Análisis basado en criterios seleccionados, con evidencia verificable y JSON validado.
+8. Métricas deterministas con denominadores/unidades y curva que no inventa valores.
+9. Reporte que distingue dato, cálculo, interpretación del modelo y revisión humana.
+10. Prueba responsive real en iPhone, Android y Windows, más prueba de errores y estados vacíos.
+
+## 8. Estado del ciclo
+
+### Ciclo 0 · Descubrimiento y scaffolding inicial
+
+**Acordado**
+- Nombre de trabajo: Learning Lab (provisional).
+- Repositorio privado: SeryMente/Language.
+- Rama de desarrollo: feat/learning-lab-pilot.
+- Cuenta inicial prevista: walter; credencial temporal solo con rotación obligatoria.
+- Persistencia deseada: Google Drive privado.
+- Proveedor AI: Groq; Whisper para transcripción y modelo de lenguaje para análisis estructurado.
+
+**Verificado**
+- Se inspeccionaron los repositorios de la organización y se localizó SeryMente/Language.
+- Se verificó acceso GitHub CLI como 1interprete1 en el perfil Windows MantenimientoRCI.
+- Checkout clonado en C:\Users\MantenimientoRCI\source\repos\Language.
+- HEAD de main al clonar: 5ba0272b125f4f583a8a294065bb7304d0b675db.
+- Rama local creada: feat/learning-lab-pilot.
+- Máquina RDC: PC10RCIF4EI4, Windows x64, Node 24.0.0, npm disponible.
+- Vercel CLI 62.0.0 autenticado como victorhugotorresmendez-8991.
+- Vercel reporta equipo Hobby con proyecto Git enlazado existente khora-web → SeryMente/khora; no modificarlo.
+- No se encontró proyecto Vercel enlazado a SeryMente/Language.
+- Google Drive para escritorio, carpeta sincronizada y rclone no encontrados en el perfil examinado. Integración de ChatGPT Google Drive deshabilitada por administración.
+
+**Pendiente / NO VERIFICADO**
+- Finalización del scaffolding Next.js y compilación inicial.
+- OAuth/Drive API, carpeta privada, prueba de upload/download + SHA.
+- Proyecto Vercel independiente y deployment accesible.
+- Configuración de Groq API key; aún no solicitada ni leída del portapapeles.
+- Cuenta walter y política de rotación; no creada.
+- Audios de Sesión 1 y Sesión 2; todavía no cargados ni inspeccionados.
+- Prueba funcional de transcripción/análisis con audio real.
+- Consentimiento del estudiante y reglas de tratamiento de datos identificables.
+
+**Incidentes/límites**
+- Hay dos conexiones RDC al mismo equipo físico con perfiles distintos (fila4 y MantenimientoRCI). Se usa MantenimientoRCI porque tiene GitHub CLI y Vercel CLI autenticados.
+- La conexión RDC Primary muestra uso mensual al 82%; mantener las operaciones agrupadas y de bajo volumen.
+- No usar OneDrive como sustituto silencioso de Google Drive.
+- No publicar en producción ni afirmar disponibilidad hasta verificar build, variables, persistencia y prueba end-to-end.
+
+## 9. Registro de ciclos
+
+- Ciclo 0: documento creado; clonado y rama verificados; scaffold iniciado. Continuar actualizando esta sección y las secciones afectadas en este mismo archivo, sin crear bitácoras paralelas.
+
+## 10. Próxima secuencia
+
+1. Terminar scaffold de Next.js y fijar versiones/lockfile.
+2. Implementar auth segura, onboarding, perfil Walter, objetivos y criterios editables.
+3. Implementar adaptador real Google Drive OAuth privado y prueba de ida/vuelta.
+4. Implementar carga de audio, SHA-256, transcripción Whisper y validación de hablantes.
+5. Implementar análisis con JSON Schema estricto y motor determinista de métricas/curva.
+6. Implementar reporte y exportación PDF desde evidencia persistida.
+7. Configurar secretos, enlazar Vercel a proyecto nuevo y desplegar preview; después probar desde dispositivos.
+8. Solo entonces pedir la API key Groq en el portapapeles y consumirla una sola vez para cargarla al secreto de servidor.
+
+## 11. Ciclo 1 · Primera versión funcional del producto
+
+**Materializado en apps/learning-lab/:**
+- Next.js App Router 16.4.6, React 19, TypeScript, Tailwind 4, Zod y Lucide.
+- PWA responsive: navegación móvil, tableta y escritorio; manifiesto, icono y service worker. El service worker excluye /api/ y nunca cachea respuestas de expedientes.
+- Login de operador walter, hashing scrypt, cookie HttpOnly, firma HMAC y pantalla de cambio obligatorio de contraseña. La cuenta no se considera creada hasta configurar los secretos de servidor y verificarla.
+- Onboarding para idioma, nivel autoestimado, propósito, objetivos, intereses, criterios personalizados, prioridad y consentimiento.
+- Carga separada de Sesión 1 y Sesión 2 mediante bloques de 4 MiB. El navegador no recibe la URL sensible de la sesión reanudable de Drive: utiliza un token firmado por el servidor.
+- Persistencia diseñada sobre Google Drive privado: carpeta Learning Lab con subcarpetas data, audio y reports; registro central JSON, archivos de audio originales separados y SHA-256 calculado tras descargar de vuelta el original.
+- Groq Whisper whisper-large-v3 con salida verbose JSON y segmentos; análisis openai/gpt-oss-120b con JSON Schema estricto; validación del texto/segmento citado en servidor.
+- Revisión manual de hablantes (estudiante/docente/desconocido), revisión humana de hallazgos y curva que solo usa análisis aprobados. El denominador de oportunidades proviene de anotaciones verificables y requiere revisión; no se presenta como verdad exhaustiva de todos los fenómenos del audio.
+- Reporte imprimible mediante el diálogo de impresión del navegador.
+
+**Verificado en el equipo RDC PC10RCIF4EI4, perfil MantenimientoRCI:**
+- npm run build: salida de producción completada; código de salida 0. 16 rutas de aplicación/API se generaron o compilaron correctamente; /api/setup/status es dinámica.
+- npm run lint: código de salida 0.
+- Smoke test del servidor de producción local, mediante curl.exe --noproxy "*":
+  - GET / → HTTP 200.
+  - GET /api/setup/status → HTTP 200 con authConfigured=false, driveConfigured=false, groqConfigured=false, maxAudioBytes=26214400.
+  - GET /api/auth/me sin sesión → HTTP 401.
+- git diff --check: sin errores de whitespace antes del staging.
+- apps/learning-lab/README.md generado por create-next-app eliminado; no se creó documentación paralela.
+- .env.local queda ignorado por Git. .env.example contiene solo nombres de variables sin valores reales y se incluirá explícitamente pese a la regla global de ignore.
+
+**Pendiente / NO VERIFICADO:**
+- OAuth real de Google Drive, carpeta privada, prueba upload/download/read-back y permisos. La integración Google Drive de ChatGPT sigue deshabilitada por administración; tampoco hay Drive para escritorio ni rclone instalados.
+- Proyecto Vercel independiente, variables de entorno, build remoto y deployment público o protegido.
+- Hash scrypt inicial de walter, APP_SESSION_SECRET y política de rotación cargados como secretos de servidor.
+- GROQ_API_KEY no leída del portapapeles ni configurada.
+- Ningún audio real ha sido recibido, cargado o enviado a Groq. No existe transcripción ni métrica real del piloto todavía.
+- Consentimiento del estudiante, alcance de uso de audio, ubicación, conservación y tratamiento por Groq deben quedar aceptados antes del procesamiento.
+- Pruebas reales en Safari/iPhone, Chrome/Android y Windows; el build responsive no equivale a pruebas físicas de esos dispositivos.
+
+**Decisiones y límites del diseño actual:**
+- El almacenamiento JSON único de Drive es adecuado para un piloto de un operador; no es una base de datos multiusuario/concurrencia ni tiene control transaccional de escrituras simultáneas.
+- MAX_AUDIO_UPLOAD_BYTES y GROQ_MAX_AUDIO_BYTES parten de 25 MiB hasta que la cuenta Groq real permita verificar otro límite. El servidor rechaza archivos mayores; no simula chunking de Whisper.
+- Pronunciación, acento e inteligibilidad no se puntúan a partir del texto de Whisper.
+- El modelo propone hallazgos; el motor valida la cita; el docente revisa y aprueba. La curva solo recoge análisis aprobados y dos puntos del mismo grupo de comparabilidad.
+- Ningún original, transcripción, perfil o secreto se añadirá a Git.
+
+**Siguiente secuencia:**
+1. Publicar esta rama de desarrollo y crear un proyecto Vercel independiente con rootDirectory=apps/learning-lab, sin tocar khora-web.
+2. Configurar APP_SESSION_SECRET, AUTH_USERNAME=walter, el hash scrypt derivado de la contraseña temporal y AUTH_FORCE_PASSWORD_CHANGE=1 como variables sensibles; nunca guardar la contraseña en Git.
+3. Resolver la autorización OAuth de Google Drive por CLI, cargar los secretos de refresh token y ejecutar el test de escritura/lectura/borrado.
+4. Solicitar una sola lectura de la API key Groq desde el portapapeles cuando el deployment esté listo para recibirla; añadirla directamente como secreto, sin imprimirla.
+5. Desplegar preview, verificar login/Drive/Groq y probar con los dos audios autorizados. No declarar piloto listo antes de esa prueba end-to-end.
