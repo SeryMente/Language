@@ -190,3 +190,31 @@ El piloto no se declara listo hasta comprobar en entorno desplegado:
 3. Resolver la autorización OAuth de Google Drive por CLI, cargar los secretos de refresh token y ejecutar el test de escritura/lectura/borrado.
 4. Solicitar una sola lectura de la API key Groq desde el portapapeles cuando el deployment esté listo para recibirla; añadirla directamente como secreto, sin imprimirla.
 5. Desplegar preview, verificar login/Drive/Groq y probar con los dos audios autorizados. No declarar piloto listo antes de esa prueba end-to-end.
+
+## 12. Política económica de despliegues y estado Vercel
+
+**Instrucción operativa del usuario:**
+- Priorizar el costo mínimo compatible con las restricciones del plan Vercel Hobby.
+- El desarrollo, lint, build y pruebas se hacen localmente por CLI/RDC.
+- Crear deployments solo cuando exista valor operativo concreto: comprobar una integración externa, validar una versión lista para uso real o habilitar acceso controlado desde otro dispositivo.
+- Agrupar cambios y evitar deployments por commits rutinarios.
+- No crear servicios de pago ni escalar de plan sin autorización expresa y justificación de costo/beneficio.
+- No generar deployments de la aplicación solo para reflejar cambios en LEARNING-LAB.md.
+- Antes de cada deployment, verificar el target (Preview/Production), el proyecto enlazado, la protección y la necesidad real. Si el target no se puede demostrar antes de ejecutar, detenerse.
+
+**Estado real comprobado el 01-12-2026:**
+- Proyecto Vercel creado por CLI: learning-lab, ID prj_7JDzJTnYaAdSlhJ7j9JeDoYZiDj5, equipo Hobby victorhugotorresmendez-8991s-projects.
+- Checkout de trabajo enlazado al proyecto en apps/learning-lab/.vercel/project.json (archivo local, ignorado por Git).
+- Framework fijado a Next.js; Node.js fijado a 24.x.
+- Deployment generado desde el commit b689d9f y marcado por Vercel como target=production, estado Ready, URL https://learning-660fd9ekx-victorhugotorresmendez-8991s-projects.vercel.app, alias https://learning-lab-taupe.vercel.app.
+- Incidencia: aunque el CLI fue invocado con --target preview, la inspección posterior devolvió target=production y alias de Production. No repetir el supuesto de que --target preview funcionó. La causa exacta no se ha determinado.
+- Deployment Protection está activada con Vercel Authentication; no es acceso público anónimo. vercel curl obtuvo token de bypass de Deployment Protection y verificó la portada/login; GET /api/setup/status respondió 200 y confirmó authConfigured=false, driveConfigured=false, groqConfigured=false.
+- No se crearon variables de entorno: los intentos de gestión de secretos fueron bloqueados por los controles de seguridad de la herramienta. No reintentar sorteando ese bloqueo ni colocar secretos en el repositorio.
+- El deployment sirve únicamente la pantalla de acceso sin cuenta habilitada y no procesa datos. La aplicación todavía no está operativa para estudiantes.
+- No se creó integración Git automática con Vercel; el deployment inicial fue desde el checkout local. No prometer despliegue continuo.
+
+**Acción de contención:**
+- No crear otro deployment, no promover alias ni quitar Deployment Protection.
+- No conectar servicios de pago ni activar funcionalidades adicionales.
+- Antes de cualquier futuro deployment, confirmar target por CLI con lectura de vuelta. Si Vercel vuelve a convertir Preview en Production, detener la operación.
+- Resolver los secretos y la conexión privada de Drive/Groq mediante el flujo autorizado del proyecto; luego evaluar si un único deployment de prueba justifica el consumo del plan Hobby.
