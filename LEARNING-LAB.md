@@ -142,7 +142,7 @@ El piloto no se declara listo hasta comprobar en entorno desplegado:
 5. Implementar análisis con JSON Schema estricto y motor determinista de métricas/curva.
 6. Implementar reporte y exportación PDF desde evidencia persistida.
 7. Configurar secretos, enlazar Vercel a proyecto nuevo y desplegar preview; después probar desde dispositivos.
-8. Solo entonces pedir la API key Groq en el portapapeles y consumirla una sola vez para cargarla al secreto de servidor.
+8. La API key Groq se consume una sola vez desde el portapapeles y se conserva cifrada localmente con DPAPI; el secreto Vercel permanece pendiente hasta disponer de un canal autorizado.
 
 ## 11. Ciclo 1 · Primera versión funcional del producto
 
@@ -172,7 +172,7 @@ El piloto no se declara listo hasta comprobar en entorno desplegado:
 - OAuth real de Google Drive, carpeta privada, prueba upload/download/read-back y permisos. La integración Google Drive de ChatGPT sigue deshabilitada por administración; tampoco hay Drive para escritorio ni rclone instalados.
 - Proyecto Vercel independiente, variables de entorno, build remoto y deployment público o protegido.
 - Hash scrypt inicial de walter, APP_SESSION_SECRET y política de rotación cargados como secretos de servidor.
-- GROQ_API_KEY no leída del portapapeles ni configurada.
+- GROQ_API_KEY leída una sola vez del portapapeles, cifrada localmente con DPAPI y autenticada correctamente contra Groq; todavía no se ha configurado en Vercel.
 - Ningún audio real ha sido recibido, cargado o enviado a Groq. No existe transcripción ni métrica real del piloto todavía.
 - Consentimiento del estudiante, alcance de uso de audio, ubicación, conservación y tratamiento por Groq deben quedar aceptados antes del procesamiento.
 - Pruebas reales en Safari/iPhone, Chrome/Android y Windows; el build responsive no equivale a pruebas físicas de esos dispositivos.
@@ -188,7 +188,7 @@ El piloto no se declara listo hasta comprobar en entorno desplegado:
 1. Publicar esta rama de desarrollo y crear un proyecto Vercel independiente con rootDirectory=apps/learning-lab, sin tocar khora-web.
 2. Configurar APP_SESSION_SECRET, AUTH_USERNAME=walter, el hash scrypt derivado de la contraseña temporal y AUTH_FORCE_PASSWORD_CHANGE=1 como variables sensibles; nunca guardar la contraseña en Git.
 3. Resolver la autorización OAuth de Google Drive por CLI, cargar los secretos de refresh token y ejecutar el test de escritura/lectura/borrado.
-4. Solicitar una sola lectura de la API key Groq desde el portapapeles cuando el deployment esté listo para recibirla; añadirla directamente como secreto, sin imprimirla.
+4. La API key Groq ya quedó guardada en el almacén local DPAPI; no volver a pedirla. Antes de un deployment, evaluar su transferencia al secreto Vercel mediante un canal autorizado, sin imprimirla ni versionarla.
 5. Desplegar preview, verificar login/Drive/Groq y probar con los dos audios autorizados. No declarar piloto listo antes de esa prueba end-to-end.
 
 ## 12. Política económica de despliegues y estado Vercel
@@ -218,3 +218,20 @@ El piloto no se declara listo hasta comprobar en entorno desplegado:
 - No conectar servicios de pago ni activar funcionalidades adicionales.
 - Antes de cualquier futuro deployment, confirmar target por CLI con lectura de vuelta. Si Vercel vuelve a convertir Preview en Production, detener la operación.
 - Resolver los secretos y la conexión privada de Drive/Groq mediante el flujo autorizado del proyecto; luego evaluar si un único deployment de prueba justifica el consumo del plan Hobby.
+
+## 13. Credencial Groq persistida localmente
+
+**Operación realizada y verificada el 01-12-2026 en PC10RCIF4EI4, perfil Windows MantenimientoRCI:**
+- La API key se leyó una sola vez del portapapeles; nunca se mostró en la salida, en archivos del repositorio ni en el historial de la documentación.
+- Se almacenó cifrada mediante DPAPI, vinculada al perfil Windows actual, en %LOCALAPPDATA%\SeryMente\LearningLab\groq-api-key.dpapi.
+- Se verificó el read-back: descifrado local y comparación exacta con el valor leído originalmente.
+- Se creó %LOCALAPPDATA%\SeryMente\LearningLab\Start-Learning-Lab.ps1. El lanzador descifra la clave en memoria, la expone al proceso como GROQ_API_KEY durante el comando solicitado (dev, start o build) y la retira del entorno al terminar.
+- El portapapeles se vació después de guardar y verificar la credencial.
+- Prueba de autenticación real: GET https://api.groq.com/openai/v1/models devolvió catálogo autenticado y confirmó whisper-large-v3 disponible. La clave no se imprimió.
+- La credencial cifrada y el lanzador están fuera del repositorio. No se incorporó .env.local, texto plano, clave, hash ni secreto a Git.
+
+**Alcance y límites:**
+- La persistencia DPAPI funciona bajo el mismo perfil Windows de esta PC; no equivale a una copia portable ni sobrevive a la pérdida/reinstalación del perfil o del equipo.
+- La clave todavía no está configurada en Vercel. No se intentó volver a ingresarla ni se creó otro deployment. La futura transferencia desde el almacén local solo se realizará mediante un canal autorizado y sin revelar el valor.
+- La autenticación de Groq no sustituye la prueba de transcripción con un audio real. Sesión 1 y Sesión 2 siguen pendientes.
+- Para iniciar el entorno local con la credencial persistida: & "$env:LOCALAPPDATA\SeryMente\LearningLab\Start-Learning-Lab.ps1".
