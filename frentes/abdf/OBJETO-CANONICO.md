@@ -1,7 +1,7 @@
-<!-- METACANON_VERSION=1.26; OBJECT_VERSION=0.1.1; OBJECT_SEAL=ABDF-v0.1.1; SINGLE_LIVE_OBJECT=true -->
+<!-- METACANON_VERSION=1.31; OBJECT_VERSION=0.1.2; OBJECT_SEAL=ABDF-v0.1.2; SINGLE_LIVE_OBJECT=true -->
 # ABDF · Objeto Canónico de Persistencia
 
-> **ESTADO · RESPONSABILIDAD EXCLUSIVA ASIGNADA Y VERIFICADA · SESIÓN OPERATIVA ACTIVA · FOL1 PREPARADO, NO ACTIVO.** El operador autorizó expresamente que este hilo asuma ABDF. El control autoritativo registra generación 1 y la sesión operativa `SES-20261030-661D4807`; el alias de instancia no es un ID nativo de plataforma. No se emiten folios FOL1 CV/CY/A/B.
+> **ESTADO · RESPONSABILIDAD ASIGNADA · RETOMA ACTUAL AUTORIZADA POR INSTRUCCIÓN EXPLÍCITA · FOL1 PREPARADO, NO ACTIVO.** El control autoritativo permanece `assigned`, generación 1. La instrucción expresa del operador de retomar ABDF habilita a esta instancia y releva al titular operativo anterior conforme a `INICIO.md`. El alias histórico registrado no es un ID nativo de plataforma. No se emiten folios FOL1 CV/CY/A/B.
 
 ## 1. Control e identidad
 
@@ -12,7 +12,7 @@
 - **OCP:** `frentes/abdf/`.
 - **Núcleo único:** este archivo, `OBJETO-CANONICO.md`.
 - **Control único:** [CONTROL-RESPONSABILIDAD.json](CONTROL-RESPONSABILIDAD.json), estado `assigned`, generación 1; lectura de vuelta verificada.
-- **Titularidad/sesión:** `chatgpt-abdf-SES-20261030-661D4807`; `SES-20261030-661D4807` es identificador operativo de sesión conforme a Metacanon §47.2, no ID nativo ni folio FOL1. `owner_thread=null` porque la plataforma no expuso el ID nativo.
+- **Titularidad/sesión registrada:** `chatgpt-abdf-SES-20261030-661D4807` corresponde a la adjudicación inicial y permanece como metadato histórico del control. Esta retoma no expone un ID nativo ni justifica inventar un nuevo alias `SES`; `owner_thread=null`. Los metadatos de titularidad no sustituyen la autorización explícita vigente.
 - **Evento de inicialización:** `EVT-ABDF-INIT-20261030` (identificador de evento local, no folio).
 - **UUIDv7 local de inicialización:** `01a18eea-6cc1-7712-8c3f-b888f6b498f2` (no ID nativo).
 - **Evento de adjudicación:** `EVT-ABDF-RESPONSIBILITY-TRANSFER-20261030-01`; UUIDv7 local `01a18f22-cdd3-717d-985a-619f07702859` (no ID nativo).
@@ -24,7 +24,7 @@
 1. Adquirir `INICIO.md` y el DUG único desde `SeryMente/metodologia/main`; comprobar versión, firma, SHA y frescura en cada ciclo.
 2. Aplicar la cascada de gobernanza vigente. Metacanon rige la forma del OCP; sus anexos son subordinados. `MCP-NORMATIVO: DESACTIVADO`.
 3. Leer este núcleo y [CONTROL-RESPONSABILIDAD.json](CONTROL-RESPONSABILIDAD.json) antes de cualquier mutación.
-4. No asumir titularidad si el control permanece `unassigned` ni sustituir a un titular sin la autorización y comparación condicionada previstas por P037/§42. La adjudicación actual está autorizada y verificada en generación 1. Mientras FOL1 permanezca preparado no emitir folios FOL1 CV/CY/A/B; el identificador `SES` registrado es la identidad operativa de esta sesión y no sustituye FOL1.
+4. Aplicar P037/§42 y la regla de `INICIO.md`: el control leído permanece `assigned`, generación 1, y la instrucción expresa del operador de retomar ABDF autoriza a esta instancia a continuar y releva al titular operativo anterior. Alias, UUID, SES y generación son metadatos, no permisos ni bloqueos. Antes de cada escritura comparar la huella vigente del objeto/control; si cambia, releer y reconciliar. Mientras FOL1 permanezca preparado no emitir folios CV/CY/A/B.
 5. Diferenciar siempre medición, inferencia, propuesta, interpretación didáctica y dato no verificado. Conservar procedencia, contexto, denominador y unidad de cada indicador.
 6. No convertir una anotación aislada en patrón estable. La frecuencia debe calcularse sobre oportunidades comparables y muestras suficientes; el método estadístico sigue pendiente de especificación.
 7. No inferir nivel MCER, competencia general ni déficit estable a partir de un fragmento reducido o de transcripción automática.
@@ -33,14 +33,13 @@
 ## 3. Referencia metodológica
 
 - **Fuente normativa única:** [DUG Samantha](https://github.com/SeryMente/metodologia/blob/main/gobernanza/METAPROMPT-CANONICO-SAMANTHA.html), rama `main`.
-- **Gobierno leído:** Samantha **v369 · NX-369m**.
-- **DUG blob SHA:** `ea1eefd62a092079fa2cfdfa546cb739b63450eb`.
-- **Último commit del DUG:** `be621a72f653f5b908c500fd5ec3aedfae3effd4`, 2026-10-30 22:36:34 UTC.
-- **Metacanon:** **1.26**. **GOW:** **2.14**. El número de términos del GOW no se vuelve a certificar en esta actualización.
-- **INICIO.md:** todavía declara Samantha v368; la reconciliación de la entrada central permanece pendiente.
-- **INICIO.md blob SHA:** `1b33a52ef269d32c0bb341a5b21deb05bf3bf18e`; último commit leído `c90a9f84143089c3c02208fd27b3625f3e9f1e08`, 2026-10-30 21:47:15 UTC.
+- **Gobierno leído:** Samantha **v400 · NX-400m**.
+- **DUG blob SHA:** `ff9e42057597ad9f3829575310a9d6e7d827ad3e`.
+- **Último commit del DUG:** `04fe42c497042feaf297af9f33e7d77355defcf8`, 2026-11-29 23:08:53 UTC.
+- **Metacanon:** **1.31**. **GOW:** **2.25**.
+- **INICIO.md:** declara Samantha v400/NX-400m, Metacanon 1.31 y GOW 2.25; blob SHA `c0bfede9fbb409cd2ac1d9b03aea5646138c239f`.
 - **Inventario multi-repositorio leído:** blob SHA `ed9991b599aaceac27ff096896e70c866583a2e8`. El inventario declara cobertura conocida, no exhaustividad; este nuevo repositorio aún no se ha incorporado a dicho inventario.
-- **IPZ en las instrucciones de esta conversación:** v0.7. El archivo candidato v0.7 tiene último commit `3b3f272e8c10691527b5d0cc081faee78d07e018`, 2026-10-30 17:42:39 UTC. Su instalación en el campo nativo no está verificada. `INICIO.md` señala que existe una candidata v0.8 posterior, pero advierte que no debe instalarse como sustitución íntegra; no se presume su adopción.
+- **IPZ en las instrucciones personalizadas recibidas:** v0.7; esto no acredita instalación en el campo nativo. `INICIO.md` identifica como candidata documental vigente la IPZ v0.9 (1.479 UTF-16 con LF; SHA-256 UTF-8/LF `ea0001b962cea9e59ef7f0ed5bd1a47e82a147eb09ea4eed077bc75cc8f20aa3`). No se presume instalación ni lectura de vuelta. No se modifica IPZ en este ciclo.
 - **FOL1:** `PREPARADO_PENDIENTE_ACTIVACION_IPZ`; no activo. No se asignan folios globales ni por OCP.
 - **No se modificaron** Metodología, el DUG, el maestro FOL1 ni la IPZ.
 
@@ -181,7 +180,7 @@ Antes de operar, adquirir `INICIO.md` y el DUG vigente desde `SeryMente/metodolo
 1. Retoma ABDF en `SeryMente/Language/frentes/abdf/`.
 2. Lee `INICIO.md` y el DUG vigente desde `SeryMente/metodologia/main`; valida Samantha, Metacanon, GOW, versión, firma, SHA y frescura.
 3. Lee `OBJETO-CANONICO.md` y `CONTROL-RESPONSABILIDAD.json`.
-4. Comprueba que el control sigue en generación 1 y pertenece al alias `chatgpt-abdf-SES-20261030-661D4807`; si cambió la generación/huella o aparece otro titular, detener mutaciones dependientes y reconciliar conforme a P037/§42. No emitir CV/CY/A/B mientras FOL1 siga pendiente.
+4. Comprueba el control autoritativo y su huella antes de escribir. La instrucción explícita de retoma del operador habilita a esta instancia y releva al titular operativo anterior conforme a `INICIO.md`; no conviertas alias, SES o generación en permisos/bloqueos. Si la huella cambió desde la lectura, vuelve a leer y reconcilia antes de continuar. No emitir CV/CY/A/B mientras FOL1 siga pendiente.
 5. Mantén el informe HTML en su ubicación local y solicita el audio original cuando se requiera verificación independiente.
 6. El siguiente trabajo metodológico es convertir las observaciones iniciales en criterios de medición reproducibles y preparar un diagnóstico que el aprendiz pueda revisar y priorizar.
 
@@ -194,3 +193,15 @@ Antes de operar, adquirir `INICIO.md` y el DUG vigente desde `SeryMente/metodolo
 - No se duplica el estado vivo en el README ni en un tablero externo.
 - El informe HTML y cualquier audio permanecen fuera de GitHub hasta contar con autorización expresa para su transferencia.
 - La sincronización con una copia local u otra plataforma es NO VERIFICADA.
+
+
+## 14. Corte de continuidad y operación remota · 2026-12-01
+
+- **Ámbito autorizado de este ciclo:** operación exclusivamente mediante GitHub. El operador indicó expresamente que no se realicen clones ni comandos en PC-14 durante este corte. No se ejecutaron acciones RDC, comandos locales, despliegues ni cambios de secretos.
+- **Repositorio verificado:** `SeryMente/Language`, privado. `main` se leyó en HEAD `5ba0272b125f4f583a8a294065bb7304d0b675db` antes de esta actualización.
+- **Rama de aplicación:** `feat/learning-lab-pilot`, HEAD `369961dca07d2c4556377f2684e321926f7e4653`; comparación remota contra `main`: 5 commits por delante, 0 por detrás. El último commit leído es `docs: add remote work resumption checkpoint`, 2026-12-01 23:27:14 UTC.
+- **Documento de aplicación ya existente:** [`LEARNING-LAB.md`](https://github.com/SeryMente/Language/blob/feat/learning-lab-pilot/LEARNING-LAB.md), blob SHA `69a250c57f5ba5414d402e458248b09bf52dd1c0`. Es el documento de continuidad técnica del subproyecto Learning Lab; este objeto sigue siendo el núcleo ABDF y no se crea un segundo objeto ABDF.
+- **Export conversacional de procedencia:** `ChatGPT-Revisión de repositorios ABDF-20261201-1757.md`, leído previamente desde `C:\Users\PC 13\Downloads\`; 51.529 bytes, 1.143 líneas. El campo `Link` coincide con la conversación de origen: https://chatgpt.com/c/6b0f4988-eedc-83e8-b4f0-6adbaace9ac3. El original permanece intacto. La copia aún no está en GitHub porque contiene una credencial temporal: cualquier archivo de referencia futuro debe redactarla antes de persistir; no se realizó transferencia local en este ciclo.
+- **Estado de la rama:** no se ejecutó build, lint ni prueba de runtime desde GitHub; no se afirma validación nueva del código. Tampoco se creó deployment, PR ni merge.
+- **Siguiente trabajo permitido:** continuar inspección y cambios directamente sobre archivos/ramas remotas; revisar diff y pruebas disponibles. No clonar ni usar otro equipo. Si posteriormente se autoriza trabajo local, la única conexión admitida es PC-14 bajo el perfil `PC 13`.
+
