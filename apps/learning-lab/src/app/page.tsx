@@ -14,11 +14,17 @@ async function post(path:string,body:unknown){const r=await fetch(path,{method:"
 export default function HomePage(){
  const [authenticated,setAuthenticated]=useState(false),[forceChange,setForceChange]=useState(false),[checking,setChecking]=useState(true);
  const [username,setUsername]=useState("walter"),[password,setPassword]=useState(""),[newPassword,setNewPassword]=useState(""),[confirmPassword,setConfirmPassword]=useState("");
- const [tab,setTab]=useState<Tab>("overview"),[busy,setBusy]=useState(false),[error,setError]=useState(""),[message,setMessage]=useState("");
+ const [tab,setTab]=useState<Tab>("student"),[busy,setBusy]=useState(false),[error,setError]=useState(""),[message,setMessage]=useState("");
  const [studentName,setStudentName]=useState("Walter"),[targetLanguage,setTargetLanguage]=useState("Español");
  const [purpose,setPurpose]=useState("Mejorar la fluidez al hablar español (objetivo general expresado; pendiente de operacionalizar).");
  const [objectives,setObjectives]=useState(""),[interests,setInterests]=useState("Biblia, cocinar, deportes");
- const [criteria,setCriteria]=useState<Criterion[]>([]);
+ const [criteria,setCriteria]=useState<Criterion[]>([
+  {id:"walter-fluency",title:"Fluidez oral en español",definition:"Procedencia: objetivo expresado directamente por Walter. Formulación original: “Y si tengo mucho ganas para hablar más fluidamente en español.” Definición operacional e indicadores: pendientes de acordar con el estudiante.",priority:"Objetivo general",unit:"Por acordar"},
+  {id:"walter-narration",title:"Capacidad para contar historias",definition:"Procedencia: acuerdo documentado posteriormente por Victor; no es una cita directa de Walter. Propuesta: narrar acontecimientos con secuencia y claridad. Confirmación del estudiante pendiente.",priority:"Principal · por confirmar",unit:"Episodio narrativo / tarea acordada"},
+  {id:"walter-vocabulary",title:"Ampliación de vocabulario",definition:"Procedencia: interés atribuido a Walter en la documentación del docente. Precisar contextos, repertorio y evidencias junto con el estudiante.",priority:"Apoyo · por confirmar",unit:"Oportunidades léxicas por definir"},
+  {id:"walter-past-tense",title:"Conjugación verbal, especialmente tiempos pasados",definition:"Procedencia: interés documentado por Victor, no cita textual directa de Walter. Definir contextos y oportunidades elegibles antes de medir.",priority:"Apoyo · por confirmar",unit:"Oportunidades verbales por definir"},
+  {id:"walter-future",title:"Tiempos futuros",definition:"Procedencia: interés de prioridad secundaria reportado por el docente. Mantener como prioridad secundaria salvo nueva decisión compartida.",priority:"Secundaria",unit:"Por acordar"},
+ ]);
  const [sessions,setSessions]=useState<BrowserSession[]>([
   {sequence:1,file:null,task:"",date:"",teacherNotes:"",reviewed:false},
   {sequence:2,file:null,task:"",date:"",teacherNotes:"",reviewed:false},
@@ -54,7 +60,7 @@ export default function HomePage(){
    </>:null}
    {tab==="student"?<>
     <div className="card"><div className="card-title"><UserRound size={17}/>Expediente de Walter</div><div className="form-grid" style={{marginTop:16}}><div className="field"><label>Nombre</label><input value={studentName} onChange={e=>setStudentName(e.target.value)}/></div><div className="field"><label>Idioma objetivo</label><input value={targetLanguage} onChange={e=>setTargetLanguage(e.target.value)}/></div><div className="field full"><label>Objetivo general expresado</label><textarea value={purpose} onChange={e=>setPurpose(e.target.value)}/></div><div className="field full"><label>Objetivos concretos (uno por línea)</label><textarea value={objectives} onChange={e=>setObjectives(e.target.value)} placeholder="Pendientes de definir con el estudiante."/></div><div className="field full"><label>Intereses conversacionales</label><input value={interests} onChange={e=>setInterests(e.target.value)}/></div></div></div>
-    <div className="section-heading"><div><h2>Criterios acordados</h2><p>No se precargan criterios ni se inventan categorías.</p></div><button className="button-secondary" onClick={addCriterion}><Plus size={14}/>Añadir</button></div>
+    <div className="section-heading"><div><h2>Mis objetivos y criterios de aprendizaje</h2><p>Procedencia visible y confirmación compartida pendiente. Puedes proponer ajustes; las formulaciones originales se conservan.</p></div><button className="button-secondary" onClick={addCriterion}><Plus size={14}/>Añadir</button></div>
     {criteria.map(c=><div className="card" key={c.id} style={{marginBottom:10}}><div className="form-grid"><div className="field"><label>Nombre original / normalizado</label><input value={c.title} onChange={e=>editCriterion(c.id,{title:e.target.value})}/></div><div className="field"><label>Prioridad (si fue acordada)</label><input value={c.priority} onChange={e=>editCriterion(c.id,{priority:e.target.value})}/></div><div className="field full"><label>Definición y evidencia observable</label><textarea value={c.definition} onChange={e=>editCriterion(c.id,{definition:e.target.value})}/></div><div className="field"><label>Unidad (si fue acordada)</label><input value={c.unit} onChange={e=>editCriterion(c.id,{unit:e.target.value})}/></div></div></div>)}
     <div className="notice">Los criterios originales y los refinamientos propuestos deben permanecer diferenciados. No hay fórmula de frecuencia aprobada en esta vista.</div>
    </>:null}
