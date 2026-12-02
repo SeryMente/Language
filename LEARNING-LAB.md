@@ -317,10 +317,35 @@ La reunión sirve primero para validar el problema y los objetivos; no es una ce
 - No mostrar porcentajes ni curvas. No usar grabaciones de Walter u otros participantes sin consentimiento válido para esta finalidad.
 - La promesa de producto es concreta: **convertir una conversación real en evidencia revisada y esa evidencia en la siguiente lección**. Todo lo demás es posterior.
 
-## 18. Sesión efímera de construcción · PC-14 / perfil PC 13
 
-La sesión de hasta 50 minutos está autorizada solo en PC-14 bajo el perfil Windows `PC 13`. GitHub es la persistencia; un clon local es efímero y admisible si es necesario para pruebas. No usar PC10, fila4 ni otros equipos.
+## 18. Sesión de construcción · PC-14 / perfil PC 13 · 2026-12-01
 
-**Estado de preparación observado:** se confirmó el perfil `PC-14\PC 13`; se instalaron Git 2.56.1 y GitHub CLI 2.106.0. Esta sesión efímera no conservaba una autorización GitHub. Se inició un nuevo `gh auth login --web`; el CLI informó que copió un código temporal al portapapeles de PC-14. No se considera autorizado hasta que `gh auth status` lo confirme. No se ha clonado ni ejecutado build.
+**Entorno autorizado y autenticación**
+- Equipo: PC-14; perfil Windows verificado: `PC-14\\PC 13`. No se utilizó PC10, fila4 ni otra conexión.
+- Git 2.56.1 y GitHub CLI 2.106.0 instalados en la sesión efímera.
+- `gh auth status` confirmó la cuenta `1interprete1`; Git remoto leyó las ramas y el clon utilizó `gh auth git-credential` como helper de una sola orden.
+- Clon efímero de `feat/learning-lab-pilot` en `C:\\Users\\PC 13\\source\\repos\\Language`. No se considera persistencia: GitHub es la fuente.
 
-**Uso del tiempo:** primero terminar el login y clonar/fetch; luego lint/build; después corregir tasas inválidas y consentimiento/SHA; si queda margen, cerrar una prueba vertical del expediente. No iniciar una integración nueva si no puede probarse y respaldarse. Cada cambio se commitea y se lee de vuelta en GitHub antes de darlo por persistido.
+**Baseline y corrección aplicada**
+- HEAD de partida: `b58a4407ce92b1dde1f269c331d002b71cd75461`; working tree limpio al inicio.
+- `npm ci`: completado; 359 paquetes instalados, auditoría reportó cero vulnerabilidades. Se observó aviso de versión deprecated para ESLint 9.39.5; no bloqueó el build.
+- Se verificó `npm run lint`, `npm run build` y `git diff --check` después de los cambios; los tres terminaron con código 0.
+- Se corrigió el guardado del expediente: ahora exige consentimiento de almacenamiento, no anticipa consentimiento de grabación ni de procesamiento externo.
+- La carga de audio exige consentimiento de grabación y almacenamiento. El envío a Whisper vuelve a comprobar consentimiento externo, descarga el original y coteja SHA-256 antes de enviarlo.
+- El endpoint de análisis vuelve a comprobar el consentimiento externo antes de enviar la transcripción a Groq.
+- Se eliminó el cálculo de tasas cuyo denominador se derivaba de los hallazgos seleccionados por el LLM. La interfaz muestra conteos de hallazgos propuestos por categoría en la muestra, con fragmentos fuente; no presenta porcentajes ni curva.
+- Se retiró el valor inicial precargado `Walter/English`; el docente debe recoger el nombre e idioma objetivo del cliente en el onboarding.
+- Las propuestas de próxima lección se muestran en análisis e informe. La aprobación actual es del análisis completo; la edición individual del plan aún no está implementada.
+
+**Persistencia y límites**
+- Commit creado y push realizado: `27789e877dc929932dba642dc6dd548f08b09eab`, mensaje `fix(learning-lab): enforce consent and evidence-safe session analysis`.
+- El checkout reportó working tree limpio después del push. La rama remota debe mantener este mismo HEAD; comprobar lectura de vuelta en GitHub.
+- No se configuraron secretos de autenticación, Google Drive ni Groq. No se ejecutó prueba real de Drive, transcripción, análisis con audio ni flujo end-to-end.
+- No se creó deployment, PR ni merge. No declarar el MVP operativo ni disponible para el cliente.
+- Google Drive, Groq y el consentimiento del participante siguen siendo dependencias reales. La clave Groq citada en el registro histórico pertenece a otro perfil y no es portable.
+
+**Siguiente acción mínima**
+1. Resolver acceso a secretos y OAuth de Drive sin copiarlos a Git ni reutilizar almacenes de otro perfil.
+2. Ejecutar una prueba real de guardar/recuperar expediente en Drive.
+3. Con consentimiento válido, probar una única sesión: carga → SHA → Whisper → revisión de hablantes → hallazgos → próxima lección.
+4. Corregir únicamente los fallos que impidan ese recorrido; luego decidir si hace falta un deployment protegido para el cliente.
