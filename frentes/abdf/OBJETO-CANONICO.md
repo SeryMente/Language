@@ -344,3 +344,46 @@ El código contempla expediente del estudiante, dos sesiones de audio por expedi
 5. Preparar una explicación breve al cliente que separe funciones disponibles, funciones en código aún no conectadas y definiciones metodológicas reservadas al operador.
 
 Este límite de tiempo no autoriza decisiones pedagógicas nuevas, publicación abierta ni exposición de datos personales.
+
+
+## 21. Prototipo de análisis ABDF y cinco ciclos de refinamiento · 2026-12-02
+
+### Alcance del piloto solicitado
+
+Se elaboró una primera especificación de análisis para cuatro dimensiones de prueba: fluidez oral, construcción narrativa, recursos léxicos y conjugación verbal en pasado. Este conjunto sirve exclusivamente al piloto instruido para el caso de prueba; no constituye una taxonomía universal ni una regla metodológica ratificada. La intención original del aprendiz y las formulaciones de origen deben permanecer preservadas en el expediente individual; este documento central no incorpora transcripciones ni extractos identificables.
+
+### Algoritmo propuesto
+
+1. Validar formato, integridad estructural, orden temporal, duración y procedencia de cada transcripción; preservar intacto el original y producir una vista normalizada derivada.
+2. Mantener separadas las hipótesis alternativas de ASR. No concatenarlas ni elegir una como definitiva sin cotejo con audio.
+3. Resolver la atribución de hablante por diarización validada o revisión humana. Etiquetar cada observación como hablante confirmado, atribución contextual provisional o hablante desconocido.
+4. Conservar, por segmento, texto fuente, tiempos, hablante/certeza, métricas originales del reconocedor y estado de revisión. Las métricas de ASR no equivalen a porcentaje de exactitud.
+5. Recuperar evidencia por criterio y clasificarla como autoinforme, producción observada, intervención del interlocutor o evidencia insuficiente. Distinguir fortalezas, posibles dificultades y datos no concluyentes.
+6. Para fluidez, separar indicadores acústicos —requieren audio y hablante verificado— de señales transcriptas cualitativas. No estimar velocidad ni pausas a partir de segmentos de transcripción sin validación.
+7. Para narración, observar contexto, participantes, secuencia de eventos, relaciones temporales/causales, cohesión y cierre.
+8. Para vocabulario, observar precisión, variedad contextual, colocaciones, paráfrasis, circunloquios y cambios de idioma; no clasificar automáticamente tecnicismos o code-switching como errores.
+9. Para tiempos pasados, identificar contextos donde el pasado sea pertinente, oportunidades elegibles, formas producidas y función discursiva (antecedente/descripción frente a evento); conservar tanto realizaciones adecuadas como posibles dificultades.
+10. Registrar por separado ocurrencias, oportunidades elegibles, turnos, sesiones y condiciones de tarea. No calcular tasas, ponderaciones, umbrales ni puntuaciones hasta que el operador apruebe su definición.
+11. Derivar una estrategia solo si existe vínculo trazable entre objetivo, criterio, evidencia y actividad. Toda propuesta queda editable y sujeta a revisión docente.
+12. Generar un único borrador de informe compartido para docente y aprendiz, con resumen comprensible, evidencia situada, límites, estrategias prácticas, elección de prioridad del aprendiz y campo de anotaciones/sello de revisión docente. El informe permanece pendiente hasta revisión humana.
+
+### Cinco ciclos de autocrítica y refinamiento
+
+- **Ciclo 1 — detección inicial:** el barrido por palabras clave confundía cualquier segmento con producción del aprendiz. **Corrección:** incorporar atribución de hablante y excluir segmentos inciertos de las métricas individuales.
+- **Ciclo 2 — fluidez:** la velocidad calculada desde la transcripción parecía una medida sencilla, pero podía mezclar hablantes y pausas de segmentación del reconocedor. **Corrección:** reservar medidas cuantitativas de fluidez al audio validado; usar el texto solo como evidencia cualitativa.
+- **Ciclo 3 — frecuencia:** los conteos simples no representan frecuencia comparable y pueden premiar muestras más largas. **Corrección:** registrar ocurrencias y oportunidades por separado; no aplicar una fórmula hasta aprobación metodológica.
+- **Ciclo 4 — estrategias:** las recomendaciones genéricas no permitían saber qué practicar ni por qué. **Corrección:** exigir trazabilidad objetivo → criterio → evidencia → actividad → observación posterior, con tareas de narración y uso contextual de tiempos pasados.
+- **Ciclo 5 — informe compartido:** un informe técnico aislado no sería suficientemente útil para el aprendiz y uno simplificado podía ocultar incertidumbres al docente. **Corrección:** entregar un solo informe en lenguaje claro, con evidencia, niveles de certeza, límites de datos, estrategias concretas y revisión/anotaciones docentes.
+
+### Estado de la prueba local
+
+Se verificó estructuralmente una transcripción JSON de 607 segmentos y una segunda fuente que contiene dos arreglos alternativos concatenados (207 y 254 segmentos). No hay diarización fiable incorporada. Las dos variantes de la segunda fuente no se consolidaron ni se trataron como mitades sucesivas. Las métricas del reconocedor se conservaron solo como señales de control de calidad, no como exactitud lingüística.
+
+La prueba piloto permitió identificar evidencia preliminar de un objetivo narrativo y un ejemplo de relato en pasado; no permite establecer todavía tasas de frecuencia, persistencia entre sesiones ni deficiencias estables en vocabulario o conjugación. El audio y la atribución de hablantes deben cotejarse antes de publicar hallazgos individuales. Los archivos originales y su contenido identificable permanecen locales; no se transfirieron al repositorio.
+
+### Decisiones y pendientes
+
+- **PROPUESTO:** especificación algorítmica y estructura del informe descritas en esta sección.
+- **PENDIENTE DE APROBACIÓN DEL OPERADOR:** definición de unidades, oportunidades, denominadores, fórmulas, umbrales, prioridades didácticas y reglas universales del método.
+- **PENDIENTE DE REVISIÓN DOCENTE:** validar hablantes, citas y hallazgos del informe individual; anotar, corregir o descartar cada observación.
+- **NO IMPLEMENTADO:** código integrado en Learning Lab, transcripción nueva mediante Groq, diarización automática o publicación externa.
