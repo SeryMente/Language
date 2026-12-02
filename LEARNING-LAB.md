@@ -250,21 +250,18 @@ La secuencia inicial de scaffolding y despliegue quedó supersedida por el plan 
 
 ### Recorrido que debe funcionar de principio a fin
 
-1. **Alumno:** el docente crea un expediente con nombre, idioma objetivo, propósito, objetivos e intereses. Los criterios iniciales son pocos y editables; no se construye todavía un catálogo universal.
+1. **Alumno:** el docente crea un expediente con nombre, idioma objetivo, propósito, objetivos e intereses. El formulario no precarga criterios ni fija cuántos deben existir. Se registran únicamente los criterios que el alumno y el operador acuerden.
 2. **Sesión:** el docente registra una actividad y carga un audio original autorizado. Se guarda en Drive privado y se comprueba integridad mediante SHA-256.
 3. **Transcripción:** Whisper genera texto y segmentos con tiempo. El docente atribuye cada segmento a alumno, docente o desconocido.
-4. **Diagnóstico:** la IA propone observaciones concretas vinculadas a citas literales y segmentos. El docente revisa, corrige, descarta o acepta cada hallazgo.
-5. **Lección siguiente:** el sistema convierte solo los hallazgos aceptados y los objetivos del alumno en una propuesta de lección editable: objetivo, práctica/actividad y criterio observable de éxito. El docente aprueba.
-6. **Entrega:** informe breve imprimible con objetivos, evidencia, fortalezas, áreas observadas y próxima lección.
+4. **Observaciones:** la IA propone descripciones vinculadas a citas literales y segmentos, sin etiquetas diagnósticas. El docente revisa y edita la observación para este caso.
+5. **Lección siguiente:** el sistema prepara un borrador editable usando el esquema técnico existente. Su estructura no es una plantilla didáctica ratificada; el docente/operador ajusta el contenido y confirma únicamente el caso.
+6. **Entrega:** informe imprimible con objetivos, evidencia, observaciones citadas y borrador revisado de la próxima lección.
 
 **Resultado mínimo demostrable:** un solo expediente, una sesión real, transcripción revisada, hallazgos con evidencia y una lección siguiente aprobada. Una segunda sesión sirve después para comprobar recurrencia; no bloquea la primera entrega.
 
 ### Qué significa “frecuencia” en el MVP
 
-- La unidad inicial que puede mostrarse es el **conteo de hallazgos aceptados por categoría dentro de la muestra revisada**, acompañado por los fragmentos que lo sustentan.
-- Ese conteo describe la muestra; no es una tasa general de dominio, no demuestra recurrencia estable y no permite comparar alumnos.
-- No mostrar porcentajes, tasas de error, puntuaciones globales ni curva longitudinal hasta definir y validar el denominador específico de cada criterio. El denominador no se puede derivar de la lista selectiva de hallazgos que propuso el modelo.
-- La segunda sesión comparable permite explorar recurrencia, pero no se declara progreso automáticamente.
+**No se calcula frecuencia ni se agrupan observaciones en categorías en esta versión.** El sistema muestra únicamente observaciones descriptivas con segmentos fuente. La definición de qué cuenta como evento, unidad, frecuencia, denominador, recurrencia y comparación queda pendiente de instrucción/aprobación expresa del operador. No mostrar porcentajes, tasas, puntuaciones ni curvas.
 
 ### Fuera del MVP
 
