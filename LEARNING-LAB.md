@@ -147,7 +147,7 @@ La secuencia inicial de scaffolding y despliegue quedó supersedida por el plan 
 - Carga separada de Sesión 1 y Sesión 2 mediante bloques de 4 MiB. El navegador no recibe la URL sensible de la sesión reanudable de Drive: utiliza un token firmado por el servidor.
 - Persistencia diseñada sobre Google Drive privado: carpeta Learning Lab con subcarpetas data, audio y reports; registro central JSON, archivos de audio originales separados y SHA-256 calculado tras descargar de vuelta el original.
 - Groq Whisper whisper-large-v3 con salida verbose JSON y segmentos; análisis openai/gpt-oss-120b con JSON Schema estricto; validación del texto/segmento citado en servidor.
-- Revisión manual de hablantes (estudiante/docente/desconocido), revisión humana de hallazgos y curva que solo usa análisis aprobados. El denominador de oportunidades proviene de anotaciones verificables y requiere revisión; no se presenta como verdad exhaustiva de todos los fenómenos del audio.
+- Revisión manual de hablantes (estudiante/docente/desconocido) y revisión humana de hallazgos. **Corrección tras inspección de código:** el cálculo actual cuenta como «oportunidades» los hallazgos del LLM con estado `correct` o `error`; no cuenta todas las oportunidades lingüísticas presentes en el audio. Por tanto, la tasa resultante no es una frecuencia válida ni debe mostrarse como métrica de desempeño hasta rediseñar y validar el denominador. La curva queda condicionada a ese rediseño.
 - Reporte imprimible mediante el diálogo de impresión del navegador.
 
 **Verificado en el equipo RDC PC10RCIF4EI4, perfil MantenimientoRCI:**
@@ -283,3 +283,49 @@ La secuencia inicial de scaffolding y despliegue quedó supersedida por el plan 
 - No usar datos de Walter ni grabaciones previas en la reunión sin confirmar identidad, finalidad y consentimiento correspondientes. El objetivo lingüístico español descrito en ABDF no se debe mezclar automáticamente con el producto Learning Lab orientado al inglés.
 
 **Salida de este ciclo:** el orden de construcción queda decidido por valor visible y dependencias reales; E1 es el primer objetivo funcional, E2 el siguiente y no se invierte esfuerzo prematuro en gráficas.
+
+## 16. Gates de calidad, privacidad y aceptación · Ciclo documental 2
+
+Esta sección convierte las reglas anteriores en condiciones de paso. El cumplimiento se acredita con pruebas reales y lectura de vuelta; tener código, variables configuradas o una respuesta HTTP 200 no basta por sí solo.
+
+### Gates por entrega
+
+| Gate | Antes de... | Comprobación exigida | Bloqueo actual |
+|---|---|---|---|
+| G0 · Integridad del build | Mostrar E0 como versión ejecutable | `npm ci`, lint, build, arranque de producción y smoke test; registrar commit exacto y entorno | Build/lint previos fueron ejecutados en otro perfil y equipo. No equivalen a validación actual en PC-14 |
+| G1 · Acceso | Crear o abrir expedientes | Secretos de servidor presentes; login real; cookie segura; cambio obligatorio de contraseña temporal probado; logout y expiración | Secretos de autenticación no configurados en el entorno de despliegue; la cuenta `walter` no se declara creada |
+| G2 · Consentimiento y custodia | Guardar perfil o tratar datos personales | Finalidad/aviso informado; consentimientos separados y explícitos; revocación efectiva; carpeta Drive privada comprobada; prueba real de escritura, lectura y borrado | OAuth y carpeta de Drive no verificados; consentimiento del participante no acreditado |
+| G3 · Originales | Subir audios | MIME/tamaño permitidos; metadatos de sesión; original sin mutación; SHA-256 calculado tras lectura de vuelta y cotejado; acceso no público | No hay audios autorizados cargados |
+| G4 · Transcripción | Enviar audio a Whisper | Comprobar consentimiento vigente inmediatamente antes de cada envío; recalcular SHA-256 y compararlo con el original registrado; conservar modelo, idioma, segmentos y marcas de tiempo; manejar fallo sin sobrescribir original | El endpoint actual de transcripción no revalida por sí mismo el consentimiento y no coteja de nuevo el SHA antes de enviar |
+| G5 · Diagnóstico | Mostrar hallazgos o métricas | Cada hallazgo cita segmento y texto literal; criterio versionado; docente revisa; denominador explícito y verificable independiente de la selección de hallazgos del LLM | **Bloqueado:** el código deriva `opportunities` de hallazgos `correct/error`; no equivale a todas las oportunidades lingüísticas. Además, hoy todas las categorías reciben una tasa genérica, aunque sus unidades declaradas difieren |
+| G6 · Lección | Recomendar trabajo didáctico | Docente puede editar/aceptar; cada actividad se vincula a una prioridad elegida, objetivo observable y medida de éxito; conservar quién aprobó y cuándo | El modelo devuelve recomendaciones, pero no existe aún una entidad/flujo completo de plan de lección editable y aprobado |
+| G7 · Evolución | Presentar progreso | Dos o más análisis aprobados; mismas definiciones/versiones de criterios, unidad, denominador y grupo comparable; condiciones descritas; no interpolar | Bloqueado hasta resolver G5 y registrar criterios/versiones comparables |
+| G8 · Acceso cliente / release | Compartir una URL o habilitar uso externo | Target Preview/Production, protección, dominio, variables y commit comprobados; prueba end-to-end con datos autorizados; reversión posible | El deployment registrado está protegido y sin secretos funcionales; no se declara producto disponible |
+
+### Hallazgos de revisión del código que condicionan el backlog
+
+**P0 — Corregir antes de mostrar tasas:**
+- En `src/lib/groq.ts`, `buildAnalysis()` calcula oportunidades a partir de los hallazgos devueltos por el modelo con estado `correct` o `error`. El modelo puede seleccionar ejemplos, pero su lista no es un inventario exhaustivo de oportunidades. Mostrar `errors / opportunities` como porcentaje de desempeño produciría una precisión no respaldada.
+- Las unidades específicas guardadas en cada criterio no gobiernan el cálculo actual: se aplica la misma fórmula genérica a fluidez, vocabulario, gramática y cohesión. Diseñar un catálogo explícito de métricas compatibles con cada criterio, con reglas de inclusión/exclusión, numerador, denominador y método. Mientras no exista, presentar hallazgos cualitativos auditables y etiquetar las tasas como no disponibles.
+- Antes de cada llamada a Groq, revalidar en servidor que el consentimiento de procesamiento externo sigue vigente. La verificación en el momento de la carga no sustituye la comprobación al momento del envío.
+- Antes de cada transcripción, recalcular el SHA-256 del archivo descargado desde Drive y cotejarlo con el valor registrado en la sesión. Un mismatch detiene el envío.
+
+**P1 — Resolver antes de longitudinalidad o ampliar el piloto:**
+- Versionar o congelar el snapshot de criterios por sesión/análisis. Un cambio posterior del criterio no debe reescribir retrospectivamente el significado de resultados anteriores.
+- Mantener el almacén JSON de Drive solo bajo uso secuencial de un operador. No ejecutar escrituras concurrentes ni presentar soporte multiusuario/transaccional. Antes de concurrencia, migrar a almacenamiento con control de transacciones/condición de escritura y recuperación.
+- Verificar permisos efectivos de la carpeta Drive y que no existan enlaces públicos; la presencia de credenciales OAuth solo acredita configuración, no privacidad.
+- Definir qué ocurre ante revocación de consentimiento, borrado del original, fallo parcial, repetición de cargas y retención. El original no se sobrescribe.
+- Las métricas de palabras/minuto deben distinguir tiempo de habla del estudiante, solapamientos, pausas y turnos excluidos; no asumir que sumar duraciones de segmentos equivale siempre a tiempo activo.
+
+### Ambigüedades que no se deben resolver por inferencia
+
+- **Idioma/caso:** el OCP ABDF conserva el caso exploratorio de narración en español; Learning Lab está especificado como servicio individual de inglés. No se presume que ese caso histórico sea el mismo uso ni que sus grabaciones sean apropiadas para demostrar la aplicación. Confirmar idioma objetivo y tarea con el cliente en su onboarding.
+- **Cuenta vs. aprendiz:** `walter` es la cuenta prevista de operador/propietario; el perfil de estudiante es un registro separado. No asumir que el titular de la cuenta sea el aprendiz ni crear su perfil con datos precargados sin confirmación.
+- **Datos de demostración:** no se habilita un modo que invente expedientes o análisis. Para enseñar el flujo sin consentimiento, usar estados vacíos y explicar los pasos; no simular un expediente persistido.
+- **Alcance piloto:** el JSON de Drive es provisional para un operador. No venderlo como arquitectura multiusuario, escalable o resistente a escrituras simultáneas.
+
+### Regla de decisión
+
+Un gate fallido no detiene el desarrollo de cortes anteriores que no dependan de él. Sí impide declarar terminado el corte dependiente, procesar datos reales o enseñar resultados no sustentados. Cada fallo se comunica como bloqueo específico, no se oculta tras una pantalla verde o un indicador genérico.
+
+**Salida de este ciclo:** la demostración prioriza el flujo y los hallazgos auditables; las tasas, la curva y cualquier afirmación de progreso permanecen fuera hasta cerrar G5/G7.
