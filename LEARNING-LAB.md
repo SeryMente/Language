@@ -399,3 +399,10 @@ No etiquetar una propuesta como aprobada porque el operador haya delegado la eje
 
 La interfaz de revisión tiene como finalidad entregar control al docente: inspeccionar la cita y el segmento, modificar o descartar una propuesta solo conforme a categorías autorizadas, editar la siguiente lección y aceptar/rechazar el resultado. No se integra una nueva categoría, plantilla didáctica o criterio universal por iniciativa del asistente. La ampliación local en curso no se considerará integrada ni persistida hasta completar verificación y registrar los elementos metodológicos pendientes como no ratificados.
 
+
+
+### Instrucción de trazabilidad · literal
+
+> todo debe ser trazable a mis instrucciones verbatim.
+
+Se aplica a toda decisión y función con impacto en el método: conservar la instrucción fuente literal, no atribuir al operador inferencias del asistente, y separar propuesta de aprobación. La trazabilidad documental no sustituye la autorización de contenido.
