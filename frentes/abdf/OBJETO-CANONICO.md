@@ -215,14 +215,14 @@ Antes de operar, adquirir `INICIO.md` y el DUG vigente desde `SeryMente/metodolo
 
 **Resultado buscado:** herramienta privada que permita al docente convertir una conversación real del alumno en evidencia lingüística revisada y esa evidencia en la siguiente lección. El MVP se define por este recorrido completo, no por la cantidad de módulos de la plataforma.
 
-1. Crear un expediente: idioma objetivo, propósito, objetivos, intereses y pocos criterios editables.
+1. Crear un expediente: idioma objetivo, propósito, objetivos, intereses y los criterios que el alumno/operador acuerden; no se precarga una taxonomía ni una cantidad fija.
 2. Registrar una actividad y cargar un audio original autorizado en almacenamiento privado; cotejar SHA-256 tras lectura de vuelta.
 3. Transcribir con Whisper y revisar manualmente la atribución de hablantes.
-4. Obtener propuestas de hallazgos de IA con citas literales/segmentos; el docente corrige, descarta o acepta.
-5. Generar una próxima lección editable vinculada a objetivos y hallazgos aceptados; el docente la aprueba.
-6. Entregar un informe imprimible con objetivos, evidencia, fortalezas, áreas observadas y próxima lección.
+4. Obtener observaciones descriptivas de IA con citas literales/segmentos, sin etiquetas diagnósticas; el docente revisa y edita el contenido del caso.
+5. Preparar un borrador editable de próxima lección relacionado con los objetivos y las observaciones revisadas; su estructura técnica no constituye una plantilla didáctica aprobada.
+6. Entregar un informe imprimible con objetivos, evidencia, observaciones citadas y borrador revisado de próxima lección.
 
-**Frecuencia inicial:** mostrar conteos de hallazgos aceptados por categoría en la muestra revisada, siempre con citas. No mostrar porcentajes de dominio, tasas generales o curva longitudinal hasta definir denominadores válidos. Una segunda sesión ayuda a estudiar recurrencia, pero no bloquea el primer MVP.
+**Frecuencia y medición:** no se calcula frecuencia ni se agrupan observaciones en categorías en esta versión. El sistema muestra observaciones descriptivas con sus segmentos fuente. La definición de evento, unidad, frecuencia, denominador, recurrencia y comparación requiere instrucción/aprobación expresa del operador.
 
 **Fuera de alcance por ahora:** multiusuario, portal de alumno, cursos/grupos, roles complejos, catálogo universal de criterios, motor genérico de métricas, MCER, diarización automática, puntuación de pronunciación desde texto, gráficas, analítica administrativa, notificaciones, calendario, pagos e infraestructura adicional.
 
