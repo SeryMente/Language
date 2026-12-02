@@ -493,3 +493,134 @@ Resultado actualizado: Groq autenticado y servidor local activo; build/lint apro
 
 - Registro literal y matriz inicial: commit 8e259e6543cda9b3f0d1a6e9b847c7815aa28c75.
 - Esta corrección agrega el estado real descubierto después de aquella lectura de vuelta.
+
+
+## 21. Plan de implementación Learning Lab + ABDF V1 — instrucción maestra del operador · 2026-12-02
+
+### 21.1 Fuente, alcance y regla de ejecución
+
+La instrucción maestra de Learning Lab + ABDF V1, recibida el 2026-12-02, establece el alcance funcional que rige este ciclo y las siguientes iteraciones. Este plan convierte sus 18 apartados en requisitos verificables y en una secuencia de implementación sobre el producto existente. No autoriza reconstruir el proyecto desde cero, eliminar capacidades existentes, inventar datos, introducir proveedores innecesarios ni publicar en producción sin autorización específica.
+
+**Decisiones de ciclo confirmadas por el operador:**
+- Trabajar sobre el repositorio existente `SeryMente/Language`, rama `feat/learning-lab-pilot`, aplicación `apps/learning-lab/`.
+- Actualizar este documento central; no crear un roadmap ni una bitácora paralelos.
+- Trabajar directamente sobre GitHub y mantener los cambios trazables mediante commits.
+- Preparar y publicar una versión preliminar en Vercel Preview. No desplegar a Production. La instrucción posterior «No subas a Vercel aún» fue sustituida por la instrucción posterior y explícita «Trabaja ya directamente en GitHub y súbelo a Vercel; dame el enlace a la versión preliminar».
+- La cuenta de acceso docente corresponde al operador, correo confirmado `the.willfreeman@gmail.com`, con la misma credencial temporal que ya fue configurada para el login del operador y cambio forzoso al primer ingreso. No guardar ni repetir la contraseña en este documento ni en Git.
+- Estudiante piloto: Walter. El operador es el docente. Una cuenta compartida de propietario no equivale todavía a dos identidades/perfiles independientes ni a un sistema multiusuario.
+- No subir audios, transcripciones, credenciales ni datos privados del estudiante al repositorio.
+
+### 21.2 Requisitos trazables de producto
+
+| ID | Requisito de la instrucción maestra | Resultado funcional exigido | Criterio de aceptación |
+|---|---|---|---|
+| M-01 | Reconocer arquitectura antes de modificar | Mantener Next.js App Router, TypeScript, Tailwind, servicios de Groq, seguridad y almacenamiento existentes. | Inventario real de rutas, modelos, secretos, Git y Vercel registrado; los cambios conservan funcionalidades previas. |
+| M-02 | Criterios prominentes de Walter | Cuatro dimensiones visibles en el inicio del expediente: fluidez oral en español; narración; vocabulario; conjugación, especialmente pasado. Futuro como prioridad secundaria. | Cada criterio muestra formulación, fuente/fecha, estado de confirmación, prioridad, definición operacional editable, indicadores, hallazgos y objetivos asociados. |
+| M-03 | Procedencia y confirmación | Distinguir el deseo de fluidez expresado directamente por Walter de los acuerdos documentados por Victor para narración, vocabulario y conjugación. | La UI no atribuye al estudiante citas del docente; el estudiante puede confirmar, corregir o solicitar cambios. |
+| M-04 | Historial de criterios | Propuestas y versiones con estados Borrador, Propuesto, En revisión docente, En deliberación, Acordado, Rechazado y Sustituido. | Aceptar/rechazar una propuesta crea una nueva versión y no sobrescribe el origen ni criterios usados en reportes anteriores. |
+| M-05 | Objetivos medibles | Separar objetivo general de objetivos de desempeño con tarea, conducta, contexto, evidencia, comparabilidad y condición de logro acordada. | Ningún umbral se inventa; objetivos con campos incompletos aparecen como borrador, no como acuerdo. |
+| M-06 | Motor ABDF V1 | Flujo reutilizable configurable por criterios: validar fuentes, atribuir hablantes, extraer evidencia, identificar oportunidades, priorizar, proponer estrategias y generar un reporte. | Toda observación conserva sesión, segmento, tiempo, hablante y versión de criterio; desconocido no cuenta como producción del estudiante. |
+| M-07 | Relación entre criterios | Tratar narración como capacidad central; fluidez, vocabulario y tiempos pasados como dimensiones que contribuyen al desempeño narrativo. | El reporte explica relaciones entre dimensiones y no fabrica cuatro asignaturas inconexas. |
+| M-08 | Medición válida | Diferenciar ocurrencias, oportunidades elegibles, recurrencia y persistencia. | No calcular tasas sin denominador; N/A para denominador cero. Pausas acústicas y velocidad requieren audio y hablante fiable; no se derivan solo del texto. |
+| M-09 | Groq y regeneración | Reutilizar la llave existente, solo en servidor; permitir nuevos análisis cuando cambie audio, transcripción, criterios o versión del algoritmo. | Cada intento guarda modelo, versión del algoritmo, criterios y transcripciones de entrada, resultado/error y estado de revisión; el fallo no se presenta como éxito. Sin cuotas internas artificiales. |
+| M-10 | Procesamiento de transcripciones extensas | Procesamiento por bloques con offsets y contexto preservados. | Todos los bloques quedan cubiertos y asociados a rangos temporales; no se descarta texto en silencio. |
+| M-11 | Estrategias y práctica | Estrategias con hallazgo, objetivo, ejercicio, pasos, materiales, evidencia y método de comparación. | La IA propone; docente y estudiante deliberan. Estados Propuesta → Revisión docente → Deliberación → Acordada → En práctica → Evaluada. |
+| M-12 | Ciclo de progreso | Hallazgo → estrategia → ejercicio → nueva grabación/producción → análisis → comprobación. | El progreso se establece por evidencia comparable revisada, no por número de ejercicios realizados. |
+| M-13 | Expediente y sesiones | Perfil, criterios, objetivos, audios, transcripciones originales/corregidas, reportes, hallazgos, estrategias, prácticas, anotaciones e historial. | Admite Sesión 1, Sesión 2 y futuras sesiones sin cambiar el esquema; conserva originales y SHA-256. |
+| M-14 | Audio y lector de transcripción | Reproductor con play/pause, duración y seek; segmentos temporizados, hablante y salto al tiempo correspondiente. | Original de Whisper, corrección validada e interpretación IA permanecen separadas. Sincronización visual se implementa cuando los timestamps lo permitan. |
+| M-15 | Docente y estudiante | Perfiles y experiencias diferenciadas, control de acceso por relación docente-estudiante y datos personales mínimos. | Docente solo accede a asignados; un estudiante nunca puede leer recursos de otro. Email se cambia mediante verificación/autenticación existente. |
+| M-16 | Inbox/chat | Conversaciones privadas entre participantes, mensajes, tiempo, no leídos e historial. | Tiempo real si el stack ya lo ofrece; de lo contrario, alternativa mínima documentada, sin proveedor de pago innecesario. |
+| M-17 | Experiencia | Diseño sobrio, neutral, minimalista, responsive; criterios y objetivos visibles primero. | Inicio docente y estudiante priorizan tareas pendientes y el ciclo de aprendizaje, no tarjetas estadísticas decorativas. |
+| M-18 | Seguridad, despliegue y pruebas | Validación de archivo/MIME/tamaño, autorización por rol, secreto Groq seguro, storage privado, build y aceptación E2E. | No publicar secretos, audio ni transcripciones en Git/logs; pruebas registran PASS/FAIL/BLOCKED y no simulan funciones ausentes. |
+
+### 21.3 Criterios específicos del piloto Walter
+
+Se precargan como líneas de trabajo con procedencia y estado explícitos, no como diagnósticos ni como umbrales ya ratificados:
+
+1. **Fluidez oral en español** — objetivo general que Walter expresó directamente; formulación de origen conservada: «Y si tengo mucho ganas para hablar más fluidamente en español.» Estado: expresado por el estudiante; definición operacional pendiente de acuerdo.
+2. **Narración de historias en español** — acuerdo documentado por Victor, no cita directa de Walter: contar historias con mayor fluidez y efectividad. Capacidad central propuesta para el piloto; confirmar con el estudiante.
+3. **Ampliación de vocabulario** — interés atribuido a Walter por la documentación/correo del docente; confirmar formulación y ejemplos.
+4. **Conjugación verbal, especialmente tiempos pasados** — interés atribuido/documentado por el docente; confirmar alcance y unidades de observación.
+5. **Tiempos futuros** — interés de prioridad secundaria; no elevarlo por encima de los cuatro criterios principales sin acuerdo.
+
+Intereses temáticos (Biblia, cocinar y deportes) son contextos para conversar, no criterios de evaluación por sí solos. El ejemplo de narrar Juan 4:1–27 sin leer se mantiene como objetivo de desempeño candidato, que debe adaptarse y acordarse tras revisar las grabaciones.
+
+### 21.4 Archivos de audio identificados en Descargas de FILA4 — inventario del ciclo
+
+El operador confirmó la correspondencia:
+- Sesión 1: `Alameda Miguel Hidalgo.m4a`.
+- Sesión 2: `Walter and Victor session 2.1` seguido de `Walter and Victor session 2.2`.
+
+Evidencia técnica local observada:
+- `Alameda Miguel Hidalgo.m4a`: 7,837,559 bytes; cabecera ISO BMFF/MP4; SHA-256 `7D066E9504F6544FB2318CF9D43AB223C91CFD94F4A9BC9E960581B72023C97E`.
+- Fragmento 2.1 sin extensión: 7,286,219 bytes; cabecera ISO BMFF/MP4; SHA-256 `BEA7BD9CA1F9192C21990F116F283F79FFD7CB883A19AEF173C0BAFF3D02399F`.
+- Fragmento 2.2 sin extensión: 3,578,771 bytes; cabecera ISO BMFF/MP4; SHA-256 `8B0E32B94A4440734A8FC88AD05F8C272863ED65510E4F034AEDA442A2447233`.
+- También existen dos MP3 preparados en Descargas: `Walter-and-Victor-session-2_1.mp3` (16,345,467 bytes, aproximadamente 37:18.912) y `Walter-and-Victor-session-2.mp3` (8,045,631 bytes, aproximadamente 18:17.928). Ambos se inspeccionaron por frames MPEG Layer III, 16 kHz.
+- Derivado local creado: `Walter-Victor-session-2-combined.mp3`, concatenado en orden 2.1 → 2.2; 24,390,819 bytes; duración calculada 3,336.840 s (55:36.840); frames de salida = suma de frames de ambas fuentes; SHA-256 `80194c2587ba5103aea5e9f0f88652b8965e413c71776b4bfc483822fed3e82d`.
+- El ensamblado es por concatenación de tramas MP3 compatibles (MPEG-2 Layer III, 16 kHz); no hubo recodificación. Los originales quedaron intactos. El derivado no se subió a GitHub ni a Vercel.
+- La equivalencia acústica exacta entre los MP3 preparados y los M4A originales no se ha verificado mediante reproducción ni decodificación comparativa. La sesión 1 no se ha transcodificado. No usar nombres/tamaños como sustituto de consentimiento del estudiante ni de validación de contenido.
+
+### 21.5 Secuencia de implementación dentro del producto existente
+
+**P0 — versión preliminar operable y verificable**
+1. Mantener el acceso docente del operador con correo `the.willfreeman@gmail.com`, hash scrypt, cookie HttpOnly/HMAC, secreto aleatorio y rotación obligatoria al primer ingreso.
+2. Mantener la entrada de audio manual para dos sesiones y futuras sesiones; mostrar estado real de carga, tamaño, MIME, SHA-256 y estado de persistencia.
+3. Reparar el conflicto de alcance actual: la UI simplificada de `src/app/page.tsx` solo conserva los `File` en memoria, mientras los endpoints antiguos de subida dependen de Drive, que no está conectado.
+4. Reutilizar `src/lib/groq.ts`, rutas de transcripción/análisis existentes y validadores de dominio antes de crear endpoints nuevos.
+5. Mostrar criterios Walter prominentemente, con procedencia/confirmación; habilitar propuestas y conservar versiones antes de tratar criterios como activos.
+6. Implementar o conectar el lector de segmentos con tiempo/hablante y el gate de revisión docente con anotaciones persistentes.
+7. Generar reporte versionado y estrategias como propuestas; exigir revisión docente.
+8. Probar build, lint, login, audio upload, transcripción, análisis y reporte con fallos declarados. El consentimiento del estudiante debe estar comprobado antes de cualquier transferencia a Groq.
+
+**P1 — colaboración docente-estudiante**
+1. Identidades separadas docente/estudiante y relación asignada; RBAC y aislamiento por estudiante.
+2. Confirmación/propuesta/historial de criterios y objetivos, con estados de deliberación.
+3. Estrategias acordadas, práctica nueva, evidencia longitudinal y comprobación comparable.
+4. Perfiles mínimos y cambio seguro de email.
+5. Inbox/chat privado, no leídos y mecanismo de actualización en tiempo real o polling documentado.
+
+**P2 — robustez y escala metodológica**
+1. Procesamiento extenso por chunks con offsets y trazabilidad total.
+2. Rúbricas y reglas de frecuencia generales aprobadas, sin hardcodear a Walter.
+3. Versionado del algoritmo, transcripción, criterios y reporte.
+4. Validación de Safari/iPhone, Chrome/Android y escritorio.
+5. Revisión de accesibilidad, seguridad, retención y mecanismos de borrado/revocación.
+
+### 21.6 Estado técnico observado al iniciar este ciclo — no inferir aceptación E2E
+
+- Rama local: `feat/learning-lab-pilot`; base remota documentada hasta el commit `1798444cd198ac73e5418336f53a6bd21ecc6d21`.
+- Cambios locales sin commit observados: `apps/learning-lab/src/app/api/auth/change-password/route.ts`, `apps/learning-lab/src/app/api/auth/login/route.ts`, `apps/learning-lab/src/app/api/setup/status/route.ts`, `apps/learning-lab/src/app/page.tsx`, `apps/learning-lab/src/lib/security.ts`.
+- La versión local de auth fue probada: `GET /api/setup/status` devolvió `authConfigured=true`, `localOnly=true`, `groqConfigured=true`, `driveConfigured=false`; login de `walter` devolvió HTTP 200, sesión cookie emitida y `forcePasswordChange=true`. El correo `the.willfreeman@gmail.com` quedó asignado como alias de la misma cuenta propietaria/operador; no existe aún cuenta separada `teacher` y `student`.
+- El hash scrypt en `.env.local` requiere escapar signos dólar en el archivo para la expansión dotenv de Next.js. La lectura de vuelta se verificó y el login respondió correctamente después del reinicio.
+- La nueva UI está en modo temporal sin persistencia de expediente. Seleccionar un archivo no equivale a subirlo. Drive permanece desconectado; endpoints previos de `upload-init`/ `upload-part` dependen de ese servicio.
+- La llave Groq existente permanece en `.env.local`; se preservó sin imprimir ni volver a solicitarla.
+- Lint/build habían terminado correctamente antes de este plan, pero las últimas modificaciones y el estado final de este documento deben volver a validarse antes del push y del deployment.
+- Vercel CLI 62.0.0 está autenticada en la cuenta/equipo Hobby `victorhugotorresmendez-8991s-projects`. El proyecto existente `learning-lab` tiene ID `prj_7JDzJTnYaAdSlhJ7j9JeDoYZiDj5`, Node 24.x y root directory reportado como `.`; hay un deployment Production anterior Ready, URL `https://learning-660fd9ekx-victorhugotorresmendez-8991s-projects.vercel.app`. No crear otro proyecto ni tocar proyectos KHORA.
+- La API Vercel de creación/proyecto falló por permisos 403 y el listado API MCP no encontró el proyecto; el CLI sí lo inspecciona. Resolver la vinculación mediante el CLI autenticado, verificar root y destino Preview, y nunca asumir que `--target preview` resultó en Preview sin inspeccionar el deployment.
+- No se ha configurado todavía almacenamiento persistente de audio remoto compatible con Preview. No introducir un Blob store ni recurso facturable sin comprobar autorización/costo; no desplegar una UI que aparente guardar audios si solo los mantiene en RAM.
+- No se ha subido ningún audio a GitHub/Vercel ni se ha procesado con Groq. Consentimiento externo aún no verificado.
+
+### 21.7 Pruebas de aceptación y definición de «listo»
+
+El ciclo P0 solo puede declararse operativo cuando se verifiquen, con read-back, los escenarios aplicables de:
+1. Login por correo/usuario docente y cambio forzoso de contraseña.
+2. Expediente Walter y cuatro criterios prominentes con sus fuentes.
+3. Propuesta de cambio y versionado/historial.
+4. Carga real de sesión 1 y derivado consolidado de sesión 2; los originales conservan SHA; la persistencia se lee de vuelta.
+5. Audio reproducible y transcripción completa segmentada; saltos temporales funcionan o se marca limitación real.
+6. Hablantes estudiante/docente/desconocido; solo intervenciones confirmadas del estudiante entran a conteos.
+7. Consentimiento válido antes de upload externo o análisis Groq; no se inventa aceptación.
+8. Análisis reproducible por versión, evidencia verificable, limitaciones y oportunidades no observadas diferenciadas.
+9. Reporte vinculado a criterios y revisable; anotaciones docentes guardadas.
+10. Estrategia derivada de hallazgos, decisión docente/estudiante y nueva producción para comparar.
+11. Lint/build y pruebas locales; preview inspeccionada con target=preview y URL verificada.
+12. Datos y secretos excluidos de Git; ningún despliegue Production salvo autorización separada.
+
+El éxito de un build no es éxito E2E. Un preview preliminar puede publicarse con advertencias explícitas sobre datos, persistencia y funciones no probadas; no debe anunciarse como plataforma ABDF V1 completa.
+
+### 21.8 Registro del ciclo y salida esperada
+
+- Documentar commits, hashes de blobs/read-back, pruebas y estados reales en este mismo archivo.
+- Subir código y documento a `feat/learning-lab-pilot`; no mezclar con `main` salvo PR aprobada.
+- La versión preliminar autorizada es Vercel Preview solamente. Registrar commit desplegado, target, estado, URL y limitaciones. Producción permanece intacta.
+- Si storage/consentimiento/roles separados/inbox no quedan listos, declararlos BLOCKED o PENDING; no simularlos.
