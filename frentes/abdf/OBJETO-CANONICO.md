@@ -1,4 +1,4 @@
-<!-- METACANON_VERSION=1.31; OBJECT_VERSION=0.1.8; OBJECT_SEAL=ABDF-v0.1.8; SINGLE_LIVE_OBJECT=true -->
+<!-- METACANON_VERSION=1.31; OBJECT_VERSION=0.1.9; OBJECT_SEAL=ABDF-v0.1.9; SINGLE_LIVE_OBJECT=true -->
 # ABDF · Objeto Canónico de Persistencia
 
 > **ESTADO · RESPONSABILIDAD ASIGNADA · RETOMA ACTUAL AUTORIZADA POR INSTRUCCIÓN EXPLÍCITA · FOL1 PREPARADO, NO ACTIVO.** El control autoritativo permanece `assigned`, generación 1. La instrucción expresa del operador de retomar ABDF habilita a esta instancia y releva al titular operativo anterior conforme a `INICIO.md`. El alias histórico registrado no es un ID nativo de plataforma. No se emiten folios FOL1 CV/CY/A/B.
@@ -201,13 +201,13 @@ Antes de operar, adquirir `INICIO.md` y el DUG vigente desde `SeryMente/metodolo
 ## 14. Continuidad de desarrollo y autorización local · 2026-12-01
 
 - **Repositorio privado:** `SeryMente/Language`; ABDF permanece en `main`. Este archivo es el único objeto canónico ABDF.
-- **Documento técnico del MVP:** [`LEARNING-LAB.md`](https://github.com/SeryMente/Language/blob/feat/learning-lab-pilot/LEARNING-LAB.md), rama `feat/learning-lab-pilot`, blob SHA `c93ed67be6e69fd18775901710450c8eb332ddf2`; lectura de vuelta exacta verificada.
+- **Documento técnico del MVP:** [`LEARNING-LAB.md`](https://github.com/SeryMente/Language/blob/feat/learning-lab-pilot/LEARNING-LAB.md), rama `feat/learning-lab-pilot`, blob SHA pendiente de nueva lectura tras esta actualización.
 - **Ramas al corte:** `main` HEAD `e7d4709f2719658e24468ee341f827771aa610ae`; `feat/learning-lab-pilot` HEAD `fd3c780ac8b3a5f61e75a46f82187a7ebf5b2b50`. Comparación: 14 commits adelante y 6 detrás; estado divergente. No fusionar/rebasar sin revisar los cambios de ambos lados.
 - **Trabajo local:** exclusivamente PC-14, perfil Windows `PC 13`. GitHub Device Login confirmó la cuenta `1interprete1`; clon efímero realizado desde `feat/learning-lab-pilot`. No se usó PC10, fila4 ni otro equipo.
 - **Build de referencia:** `npm ci` completado (359 paquetes; auditoría 0 vulnerabilidades reportadas); lint, build y diff check posteriores a la corrección terminaron con código 0.
-- **Commit funcional:** `27789e877dc929932dba642dc6dd548f08b09eab` (`fix(learning-lab): enforce consent and evidence-safe session analysis`), enviado a la rama. Working tree limpio tras el push.
+- **Commit funcional consolidado:** `a9ddb9343c43c8868a829535a5bf14e95880d160`, enviado a `feat/learning-lab-pilot`; contiene los cambios de consentimiento, integridad, revisión editable, conservación del borrador de IA y retirada de métricas no definidas.
 - **Cambios del MVP:** consentimientos separados por finalidad; autorización externa revalidada antes de transcripción y análisis; SHA-256 recalculado antes de enviar audio; tasas no validadas eliminadas; conteos de hallazgos propuestos y citas visibles; nombre/idioma del aprendiz no precargados. El informe muestra propuestas de próxima lección.
-- **Límites aún vigentes:** Google Drive, secretos de autenticación y Groq no están configurados en esta sesión; no hay prueba E2E con audio real, ni deployment, PR o merge. La edición individual del plan de lección aún no está implementada.
+- **Límites aún vigentes:** Google Drive, secretos de autenticación y Groq no están configurados en esta sesión; no hay prueba E2E con audio real, ni deployment, PR o merge. La revisión editable del caso está implementada, pero no sustituye la aprobación metodológica del operador.
 - **Credenciales:** no reutilizar ni copiar almacenes DPAPI de otro perfil. La clave Groq del registro histórico pertenece a PC10/MantenimientoRCI; no es portable y no se solicitó de nuevo.
 - **Datos del aprendiz:** audios, transcripciones y datos identificables fuera de GitHub; procesar solo con consentimiento específico y vigente.
 
@@ -222,7 +222,7 @@ Antes de operar, adquirir `INICIO.md` y el DUG vigente desde `SeryMente/metodolo
 5. Preparar un borrador editable de próxima lección relacionado con los objetivos y las observaciones revisadas; su estructura técnica no constituye una plantilla didáctica aprobada.
 6. Entregar un informe imprimible con objetivos, evidencia, observaciones citadas y borrador revisado de próxima lección.
 
-**Frecuencia y medición:** no se calcula frecuencia ni se agrupan observaciones en categorías en esta versión. El sistema muestra observaciones descriptivas con sus segmentos fuente. La definición de evento, unidad, frecuencia, denominador, recurrencia y comparación requiere instrucción/aprobación expresa del operador.
+**Frecuencia y medición:** la frecuencia es parte esencial del propósito original y del MVP. No se elimina ni se sustituye por recuentos simples; su cálculo requiere aplicar la definición operativa aprobada por el operador (evento, unidad, oportunidades/denominador y comparabilidad). La ausencia de esa especificación impide implementar una fórmula sin inventar el método. Mientras tanto se preservan los datos fuente y las observaciones citadas.
 
 **Fuera de alcance por ahora:** multiusuario, portal de alumno, cursos/grupos, roles complejos, catálogo universal de criterios, motor genérico de métricas, MCER, diarización automática, puntuación de pronunciación desde texto, gráficas, analítica administrativa, notificaciones, calendario, pagos e infraestructura adicional.
 
