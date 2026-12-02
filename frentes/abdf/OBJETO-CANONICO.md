@@ -1,4 +1,4 @@
-<!-- METACANON_VERSION=1.31; OBJECT_VERSION=0.1.2; OBJECT_SEAL=ABDF-v0.1.2; SINGLE_LIVE_OBJECT=true -->
+<!-- METACANON_VERSION=1.31; OBJECT_VERSION=0.1.3; OBJECT_SEAL=ABDF-v0.1.3; SINGLE_LIVE_OBJECT=true -->
 # ABDF · Objeto Canónico de Persistencia
 
 > **ESTADO · RESPONSABILIDAD ASIGNADA · RETOMA ACTUAL AUTORIZADA POR INSTRUCCIÓN EXPLÍCITA · FOL1 PREPARADO, NO ACTIVO.** El control autoritativo permanece `assigned`, generación 1. La instrucción expresa del operador de retomar ABDF habilita a esta instancia y releva al titular operativo anterior conforme a `INICIO.md`. El alias histórico registrado no es un ID nativo de plataforma. No se emiten folios FOL1 CV/CY/A/B.
@@ -205,3 +205,18 @@ Antes de operar, adquirir `INICIO.md` y el DUG vigente desde `SeryMente/metodolo
 - **Estado de la rama:** no se ejecutó build, lint ni prueba de runtime desde GitHub; no se afirma validación nueva del código. Tampoco se creó deployment, PR ni merge.
 - **Siguiente trabajo permitido:** continuar inspección y cambios directamente sobre archivos/ramas remotas; revisar diff y pruebas disponibles. No clonar ni usar otro equipo. Si posteriormente se autoriza trabajo local, la única conexión admitida es PC-14 bajo el perfil `PC 13`.
 
+
+
+## 15. Entrega incremental Learning Lab · 2026-12-01
+
+El plan técnico y la secuencia de demostración residen en el documento ya existente [LEARNING-LAB.md](https://github.com/SeryMente/Language/blob/feat/learning-lab-pilot/LEARNING-LAB.md), rama `feat/learning-lab-pilot`. Se endureció en tres ciclos documentales consecutivos y se verificó la lectura de vuelta de cada uno. No se crea un documento maestro paralelo.
+
+La secuencia acordada es: E0 recorrido seguro; E1 expediente persistente; E2 originales de sesión; E3 transcripción revisada; E4 diagnóstico sustentado; E5 plan de lección; E6 evolución comparable. La primera meta funcional es E1. No se deben priorizar gráficas antes de validar los denominadores de las métricas.
+
+Bloqueos P0 identificados al inspeccionar el código: las tasas actuales derivan sus oportunidades de anotaciones del LLM y no son denominadores completos; el envío a Groq debe revalidar consentimiento vigente y cotejar el SHA del original. Mientras no se resuelvan, no presentar tasas ni procesar audio sin los controles indicados.
+
+Para el cliente, el 2 de diciembre de 2026, mostrar E1 como operativo solo si pasa autenticación, persistencia privada y lectura de vuelta. En otro caso, presentar el flujo como diseño en preparación, sin datos ni resultados simulados.
+
+Se autoriza una sesión técnica efímera de hasta 50 minutos exclusivamente en PC-14, perfil Windows `PC 13`, si el trabajo local acelera build/pruebas. GitHub sigue siendo la persistencia; no usar PC10, fila4 ni otros equipos.
+
+El caso ABDF histórico describe narración en español; Learning Lab está orientado a un servicio de inglés. No se presume que sean la misma tarea, finalidad o conjunto de datos.
