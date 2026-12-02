@@ -75,23 +75,15 @@ Taxonomía inicial propuesta (editable, no definitiva): fluidez, vocabulario y p
 - Acceso mínimo. El estudiante ve su perfil e informes; el operador administra sesiones, criterios y revisión.
 - Borrado y revocación deben ser explícitos; no crear enlaces públicos para transferir audio.
 
-## 7. Criterio de aceptación del piloto
+## 7. Criterio de aceptación
 
-El piloto no se declara listo hasta comprobar en entorno desplegado:
-1. Login real de walter, cambio obligatorio de credencial y sesión persistente segura.
-2. Onboarding que guarde y recupere objetivos/criterios desde Google Drive.
-3. Registro separado de Sesión 1 y Sesión 2.
-4. Carga real de audio a Drive privado, descarga de vuelta y cotejo SHA-256.
-5. Transcripción real por Groq para un audio autorizado; respuesta y tiempos conservados.
-6. Revisión de hablantes antes de calcular indicadores individuales.
-7. Análisis basado en criterios seleccionados, con evidencia verificable y JSON validado.
-8. Métricas deterministas con denominadores/unidades y curva que no inventa valores.
-9. Reporte que distingue dato, cálculo, interpretación del modelo y revisión humana.
-10. Prueba responsive real en iPhone, Android y Windows, más prueba de errores y estados vacíos.
+Los diez puntos siguientes describen el objetivo ampliado del producto, no el bloqueo de la primera entrega. El **MVP vigente y su aceptación mínima están definidos en la sección 15**: un docente, un expediente, un audio real, evidencia revisada y la siguiente lección. Dos sesiones, métricas longitudinales, curva y validación física en todos los dispositivos son posteriores; no deben retrasar el primer recorrido funcional.
 
 ## 8. Estado del ciclo
 
-### Ciclo 0 · Descubrimiento y scaffolding inicial
+### Ciclo 0 · Descubrimiento y scaffolding inicial · registro histórico
+
+> Este bloque conserva las instrucciones y observaciones del ciclo de descubrimiento original. Los equipos, perfiles, conexiones y estados operativos que aparecen abajo son históricos; no autorizan su uso actual ni sustituyen las restricciones de PC-14 / perfil PC 13 establecidas en las secciones 14 y 18.
 
 **Acordado**
 - Nombre de trabajo: Learning Lab (provisional).
@@ -150,7 +142,7 @@ La secuencia inicial de scaffolding y despliegue quedó supersedida por el plan 
 - Revisión manual de hablantes (estudiante/docente/desconocido) y revisión humana de hallazgos. **Corrección tras inspección de código:** el cálculo actual cuenta como «oportunidades» los hallazgos del LLM con estado `correct` o `error`; no cuenta todas las oportunidades lingüísticas presentes en el audio. Por tanto, la tasa resultante no es una frecuencia válida ni debe mostrarse como métrica de desempeño hasta rediseñar y validar el denominador. La curva queda condicionada a ese rediseño.
 - Reporte imprimible mediante el diálogo de impresión del navegador.
 
-**Verificado en el equipo RDC PC10RCIF4EI4, perfil MantenimientoRCI:**
+**Verificado históricamente en el equipo RDC PC10RCIF4EI4, perfil MantenimientoRCI (no repetir ni usar ese equipo):**
 - npm run build: salida de producción completada; código de salida 0. 16 rutas de aplicación/API se generaron o compilaron correctamente; /api/setup/status es dinámica.
 - npm run lint: código de salida 0.
 - Smoke test del servidor de producción local, mediante curl.exe --noproxy "*":
