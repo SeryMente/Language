@@ -624,3 +624,19 @@ El éxito de un build no es éxito E2E. Un preview preliminar puede publicarse c
 - Subir código y documento a `feat/learning-lab-pilot`; no mezclar con `main` salvo PR aprobada.
 - La versión preliminar autorizada es Vercel Preview solamente. Registrar commit desplegado, target, estado, URL y limitaciones. Producción permanece intacta.
 - Si storage/consentimiento/roles separados/inbox no quedan listos, declararlos BLOCKED o PENDING; no simularlos.
+
+
+### 21.9 Resultado comprobado de la versión preliminar · 2026-12-02
+
+- Código sincronizado en GitHub: rama `feat/learning-lab-pilot`, último commit de aplicación `65476fa0a442dff432f4cd0500929d5ef356d25d`; commit anterior de autenticación/UI `8023597aa7cf739808e64b1147f132d2abe1519e`; commit de este plan `8c31a9857f13c252f526304fc061619fd19426d0`.
+- Árbol local verificado limpio tras ambos push. No se añadieron audios, archivos de entorno, secretos ni credenciales a Git.
+- `npm run lint`: código de salida 0.
+- `npm run build`: código de salida 0; 15 páginas estáticas generadas y rutas API compiladas. Persiste una advertencia Turbopack en `src/lib/security.ts`: acceso dinámico al filesystem provoca tracing del proyecto completo. No bloqueó build.
+- Deployment preliminar creado por Vercel CLI desde `apps/learning-lab/`, comando con target explícito `preview`. URL: https://learning-bjmtn9801-victorhugotorresmendez-8991s-projects.vercel.app
+- Inspección CLI de solo lectura verificó: deployment ID `dpl_BFHy6p521whmF7cmTtzGHKiGGdSJ`, target `preview`, estado `Ready`, build de 13 segundos. No se ejecutó `--prod`, no se reasignó el alias de producción y no se modificó el proyecto KHORA.
+- Vercel informa Deployment Protection activa con Vercel Authentication. La API de integración Vercel no pudo resolver este proyecto/deployment (404), por lo que no se generó un enlace temporal de acceso compartible mediante esa integración. La URL directa requiere autenticación Vercel del equipo. No se desactivó la protección.
+- Antes del deploy, `vercel env ls` devolvió `No Environment Variables found` para el proyecto. La copia local `apps/learning-lab/.env.local` sí conserva las variables de Groq y el login; no se debe asumir que se transfirieron a Vercel. El intento de provisionar secretos exclusivamente en Preview quedó pendiente de aprobación del panel de revisión RDC.
+- Consecuencia: la URL preliminar está publicada y lista como deployment, pero el login de la aplicación no está verificado en Vercel y puede responder “cuenta no configurada”. La pantalla de cambio obligatorio de contraseña guarda actualmente el hash en archivo local; no hay persistencia remota duradera para credenciales en funciones serverless. No afirmar que el acceso docente o el flujo de cambio de contraseña ya funciona en Preview.
+- Carga de audio: el deployment no incluye los audios privados ni el MP3 derivado. Las sesiones siguen sin carga persistente en Vercel. La UI actual permite seleccionar archivos en memoria de pestaña; las rutas anteriores de carga dependen de Google Drive desconectado.
+- Vercel permanece en Preview. No se autorizó despliegue de producción.
+
