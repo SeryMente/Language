@@ -1,4 +1,4 @@
-<!-- METACANON_VERSION=1.31; OBJECT_VERSION=0.1.3; OBJECT_SEAL=ABDF-v0.1.3; SINGLE_LIVE_OBJECT=true -->
+<!-- METACANON_VERSION=1.31; OBJECT_VERSION=0.1.4; OBJECT_SEAL=ABDF-v0.1.4; SINGLE_LIVE_OBJECT=true -->
 # ABDF · Objeto Canónico de Persistencia
 
 > **ESTADO · RESPONSABILIDAD ASIGNADA · RETOMA ACTUAL AUTORIZADA POR INSTRUCCIÓN EXPLÍCITA · FOL1 PREPARADO, NO ACTIVO.** El control autoritativo permanece `assigned`, generación 1. La instrucción expresa del operador de retomar ABDF habilita a esta instancia y releva al titular operativo anterior conforme a `INICIO.md`. El alias histórico registrado no es un ID nativo de plataforma. No se emiten folios FOL1 CV/CY/A/B.
@@ -195,28 +195,49 @@ Antes de operar, adquirir `INICIO.md` y el DUG vigente desde `SeryMente/metodolo
 - La sincronización con una copia local u otra plataforma es NO VERIFICADA.
 
 
-## 14. Corte de continuidad y operación remota · 2026-12-01
 
-- **Ámbito autorizado de este ciclo:** operación exclusivamente mediante GitHub. El operador indicó expresamente que no se realicen clones ni comandos en PC-14 durante este corte. No se ejecutaron acciones RDC, comandos locales, despliegues ni cambios de secretos.
-- **Repositorio verificado:** `SeryMente/Language`, privado. `main` HEAD actual al corte: `f7ad9e2cc3e672a50fac6999a2c136295e0dd77f`.
-- **Rama de aplicación:** `feat/learning-lab-pilot`, HEAD `369961dca07d2c4556377f2684e321926f7e4653`; comparación remota contra `main`: 5 commits por delante y 2 por detrás (estado `diverged`). La divergencia incluye los dos commits documentales posteriores de `main`; no se ha hecho merge ni rebase. El último commit de la rama sigue siendo `docs: add remote work resumption checkpoint`, 2026-12-01 23:27:14 UTC.
-- **Documento de aplicación ya existente:** [`LEARNING-LAB.md`](https://github.com/SeryMente/Language/blob/feat/learning-lab-pilot/LEARNING-LAB.md), blob SHA `69a250c57f5ba5414d402e458248b09bf52dd1c0`. Es el documento de continuidad técnica del subproyecto Learning Lab; este objeto sigue siendo el núcleo ABDF y no se crea un segundo objeto ABDF.
-- **Export conversacional de procedencia:** `ChatGPT-Revisión de repositorios ABDF-20261201-1757.md`, leído previamente desde `C:\Users\PC 13\Downloads\`; 51.529 bytes, 1.143 líneas. El campo `Link` coincide con la conversación de origen: https://chatgpt.com/c/6b0f4988-eedc-83e8-b4f0-6adbaace9ac3. El original permanece intacto. La copia aún no está en GitHub porque contiene una credencial temporal: cualquier archivo de referencia futuro debe redactarla antes de persistir; no se realizó transferencia local en este ciclo.
-- **Estado de la rama:** no se ejecutó build, lint ni prueba de runtime desde GitHub; no se afirma validación nueva del código. Tampoco se creó deployment, PR ni merge.
-- **Siguiente trabajo permitido:** continuar inspección y cambios directamente sobre archivos/ramas remotas; revisar diff y pruebas disponibles. No clonar ni usar otro equipo. Si posteriormente se autoriza trabajo local, la única conexión admitida es PC-14 bajo el perfil `PC 13`.
+## 14. Continuidad y alcance de implementación · 2026-12-01
 
+- **Repositorio:** `SeryMente/Language`, privado. Rama canónica ABDF: `main`.
+- **Documento central ABDF:** este archivo, versión 0.1.4. No crear un segundo objeto canónico.
+- **Documento técnico del producto:** [`LEARNING-LAB.md`](https://github.com/SeryMente/Language/blob/feat/learning-lab-pilot/LEARNING-LAB.md), rama `feat/learning-lab-pilot`. Blob SHA actual `62a833521a3f34220d0ecc201020dadc32c63c1b`; el documento se redujo al MVP de extremo a extremo y tuvo lectura de vuelta exacta.
+- **Ramas:** `main` HEAD al corte `6a2d0f4cfb31503513116dbc480c1edf0d1c8589`; `feat/learning-lab-pilot` HEAD `e2a4faeb9048c2515e7ec6db0302aae4ddc43c70`. Comparación: 11 commits por delante y 4 por detrás; estado divergente. No hacer merge/rebase sin revisar y reconciliar ambos lados.
+- **Equipo local autorizado:** exclusivamente PC-14, perfil Windows `PC 13`. Se reinstalaron Git 2.56.1 y GitHub CLI 2.106.0 en la sesión efímera. `gh auth status` todavía reportó que el perfil no estaba autenticado; se inició de nuevo el flujo de Device Login y el CLI informó que copió un código al portapapeles de PC-14. La autorización no se considera completada hasta verificar `gh auth status`. No se ha clonado ni modificado código en esta sesión.
+- **Credenciales:** no copiar credenciales DPAPI de otro perfil ni incluir secretos en Git. La clave Groq documentada en el registro histórico pertenece a PC10/MantenimientoRCI y no es portable a PC-14. No solicitarla de nuevo; resolver solo mediante un canal autorizado.
+- **Datos del aprendiz:** audio, transcripción y datos identificables permanecen fuera de GitHub. No procesarlos sin consentimiento específico para la finalidad y proveedor correspondientes.
 
+## 15. MVP ABDF / Learning Lab
 
-## 15. Entrega incremental Learning Lab · 2026-12-01
+**Resultado que se busca entregar:** una herramienta privada para que un docente convierta una conversación real del alumno en evidencia lingüística revisada y esa evidencia en la siguiente lección. El MVP termina cuando este recorrido funciona de principio a fin; no cuando exista una plataforma educativa general.
 
-El plan técnico y la secuencia de demostración residen en el documento ya existente [LEARNING-LAB.md](https://github.com/SeryMente/Language/blob/feat/learning-lab-pilot/LEARNING-LAB.md), rama `feat/learning-lab-pilot`. Se endureció en tres ciclos documentales consecutivos y se verificó la lectura de vuelta de cada uno. No se crea un documento maestro paralelo.
+### Recorrido mínimo funcional
 
-La secuencia acordada es: E0 recorrido seguro; E1 expediente persistente; E2 originales de sesión; E3 transcripción revisada; E4 diagnóstico sustentado; E5 plan de lección; E6 evolución comparable. La primera meta funcional es E1. No se deben priorizar gráficas antes de validar los denominadores de las métricas.
+1. Crear un expediente con idioma objetivo, propósito, objetivos e intereses.
+2. Definir unos pocos criterios individualizados, sin construir un catálogo universal.
+3. Registrar una actividad y cargar **un audio original autorizado** a almacenamiento privado; verificar integridad por SHA-256.
+4. Obtener transcripción real con segmentos y marcas de tiempo; el docente atribuye hablantes.
+5. La IA propone hallazgos concretos con citas y segmentos verificables. El docente corrige, descarta o acepta.
+6. El sistema prepara una próxima lección editable, derivada de los objetivos y hallazgos aceptados; el docente la aprueba.
+7. Emitir un informe breve imprimible con objetivos, evidencia, áreas observadas y próxima lección.
 
-Bloqueos P0 identificados al inspeccionar el código: las tasas actuales derivan sus oportunidades de anotaciones del LLM y no son denominadores completos; el envío a Groq debe revalidar consentimiento vigente y cotejar el SHA del original. Mientras no se resuelvan, no presentar tasas ni procesar audio sin los controles indicados.
+**Frecuencia en el primer corte:** mostrar conteos de hallazgos aceptados por categoría dentro de la muestra revisada, con sus citas. No mostrar porcentajes de dominio, tasas generales ni puntuaciones. La recurrencia entre sesiones y la comparación longitudinal quedan para después, cuando existan muestras comparables y denominadores definidos.
 
-Para el cliente, el 2 de diciembre de 2026, mostrar E1 como operativo solo si pasa autenticación, persistencia privada y lectura de vuelta. En otro caso, presentar el flujo como diseño en preparación, sin datos ni resultados simulados.
+### Fuera de alcance hasta que el recorrido funcione
 
-Se autoriza una sesión técnica efímera de hasta 50 minutos exclusivamente en PC-14, perfil Windows `PC 13`, si el trabajo local acelera build/pruebas. GitHub sigue siendo la persistencia; no usar PC10, fila4 ni otros equipos.
+Multiusuario, portal del alumno, cursos/grupos, roles complejos, catálogo universal, motor genérico de métricas, MCER, diarización automática, evaluación de pronunciación desde texto, gráficas longitudinales, paneles administrativos, calendario, notificaciones, pagos, servicios/infraestructura adicionales y automatizaciones no imprescindibles.
 
-El caso ABDF histórico describe narración en español; Learning Lab está orientado a un servicio de inglés. No se presume que sean la misma tarea, finalidad o conjunto de datos.
+### Condiciones imprescindibles, no fases adicionales
+
+- Autenticación del docente y rotación de la credencial temporal.
+- Almacenamiento privado con lectura de vuelta.
+- Consentimiento de almacenamiento para el expediente; consentimiento de grabación antes de grabar; consentimiento de procesamiento externo antes de enviar audio a Groq. Verificar el permiso de procesamiento inmediatamente antes del envío.
+- Recalcular SHA-256 del audio descargado y cotejarlo con el original registrado antes de transcribir.
+- No presentar tasas calculadas con la lista selectiva de hallazgos del LLM como si fueran denominadores completos.
+- Mantener evidencia, revisión docente y estados reales. No inventar alumnos, audios, resultados ni persistencia.
+
+### Prioridad de construcción
+
+Primero dejar reproducible el build y retirar las tasas no válidas; después terminar el recorrido del expediente y una sola sesión real; finalmente producir la siguiente lección imprimible. Si una integración externa bloquea una acción, avanzar únicamente en las partes independientes y mostrar el bloqueo; no sustituir Drive/Groq por simulación ni añadir infraestructura.
+
+**Primera demostración al cliente:** mostrar el flujo y el resultado real disponible. Si autenticación, almacenamiento, consentimiento o IA no están configurados, declarar el estado de preparación y no presentar la función como operativa. El caso histórico ABDF de narración en español no se transfiere automáticamente al servicio de inglés; el idioma y propósito se confirman con el alumno.
+
