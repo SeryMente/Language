@@ -229,7 +229,7 @@ La secuencia inicial de scaffolding y despliegue quedó supersedida por el plan 
 - La autenticación de Groq no sustituye la prueba de transcripción con un audio real. Sesión 1 y Sesión 2 siguen pendientes.
 - Para iniciar el entorno local con la credencial persistida: & "$env:LOCALAPPDATA\SeryMente\LearningLab\Start-Learning-Lab.ps1".
 
-## 14. Punto de reanudación para trabajo desde otra ubicación
+## 14. Punto de reanudación histórico · PC10/MantenimientoRCI · supersedido
 
 **Sincronización comprobada el 01-12-2026:**
 - Rama: feat/learning-lab-pilot.
@@ -329,3 +329,60 @@ Esta sección convierte las reglas anteriores en condiciones de paso. El cumplim
 Un gate fallido no detiene el desarrollo de cortes anteriores que no dependan de él. Sí impide declarar terminado el corte dependiente, procesar datos reales o enseñar resultados no sustentados. Cada fallo se comunica como bloqueo específico, no se oculta tras una pantalla verde o un indicador genérico.
 
 **Salida de este ciclo:** la demostración prioriza el flujo y los hallazgos auditables; las tasas, la curva y cualquier afirmación de progreso permanecen fuera hasta cerrar G5/G7.
+
+## 17. Preparación del cliente y siguiente sesión de construcción · Ciclo documental 3
+
+### Reunión con el cliente · miércoles 2 de diciembre de 2026
+
+**Objetivo de la reunión:** validar el problema, el idioma objetivo, las situaciones de uso y las prioridades del aprendiz; acordar qué evidencia puede recopilarse y cómo se utilizaría. La reunión no debe confundirse con una aceptación de producto terminado.
+
+**Recorrido propuesto (10–15 minutos):**
+1. **Resultado buscado (2 min):** el estudiante identifica qué quiere poder hacer en el idioma y en qué situaciones reales.
+2. **Expediente y criterios (3 min):** explicar cómo se registran objetivos, intereses y criterios personalizados; el estudiante decide qué se prioriza.
+3. **Sesiones y evidencia (3 min):** explicar cómo se conservan los originales, se transcribe y se revisan hablantes/segmentos. No subir audio en la reunión salvo consentimiento explícito y entorno privado comprobado.
+4. **Hallazgos y plan (3 min):** mostrar el principio de trazabilidad: observación → segmento → criterio → revisión docente → actividad. No presentar hallazgos o porcentajes inventados.
+5. **Cierre (2–4 min):** validar idioma, objetivo, consentimiento, disponibilidad de grabaciones, expectativas de tratamiento y siguiente sesión.
+
+**Modo según preparación real:**
+- **Ruta A — E1 ya pasa G1/G2:** mostrar el expediente persistido, salir/entrar y comprobar lectura de vuelta. Usar únicamente datos que el cliente autorizó para esa finalidad.
+- **Ruta B — E1 no pasa G1/G2:** presentar el flujo como diseño/prototipo en preparación y recorrer los estados pendientes de manera explícita. No abrir una cuenta sin secretos, no afirmar conexión a Drive y no fingir un expediente guardado.
+- En ambas rutas, E2–E6 son hoja de ruta, no prestaciones disponibles, hasta completar sus gates. No mostrar porcentajes ni curvas hasta cerrar G5/G7.
+
+### Sesión efímera de construcción · 50 minutos · PC-14 / perfil PC 13
+
+La sesión local queda autorizada solo en PC-14 bajo el perfil Windows `PC 13`, y únicamente cuando aporte más valor que trabajar directamente en GitHub. No usar PC10, fila4 ni otros dispositivos. Se permite un clon efímero si es necesario para build/pruebas; no es persistencia. El repositorio GitHub sigue siendo la fuente de verdad.
+
+**Secuencia de trabajo:**
+- **Bloque A · 0–7 min:** confirmar en PC-14 perfil `PC 13`, autenticación GitHub, HEAD remoto de `feat/learning-lab-pilot` y estado limpio. Materializar solo esa rama si hace falta; no copiar secretos DPAPI de otro perfil ni asumir que son portables.
+- **Bloque B · 7–15 min:** instalar dependencias con lockfile, ejecutar lint y build, registrar resultado y commit exacto. Si falla, detener nuevas funciones y reparar primero la causa reproducible.
+- **Bloque C · 15–35 min:** primera corrección de confianza: retirar/suprimir tasas y porcentajes cuyo denominador no esté validado. Mantener visibles los hallazgos cualitativos con sus citas, sin llamarlos frecuencia. Si queda tiempo, atender la revalidación de consentimiento y SHA antes de Groq; no mezclar cambios sin pruebas.
+- **Bloque D · 35–45 min:** probar rutas afectadas, estados vacíos y fallos; ejecutar lint/build nuevamente. No ejecutar pruebas de audio real sin consentimiento y credenciales vigentes.
+- **Bloque E · 45–50 min:** revisar diff, excluir secretos y archivos locales, commit y push a `feat/learning-lab-pilot`; verificar HEAD remoto y lectura de vuelta de los archivos modificados. Actualizar este mismo documento con el resultado real.
+
+Los intervalos son límites de organización, no promesas de duración ni autorización para omitir pruebas. Si una dependencia no está disponible, dejar constancia exacta y avanzar solo con una tarea independiente.
+
+### Orden de implementación posterior
+
+| Orden | Tarea | Resultado comprobable |
+|---|---|---|
+| I0 | Ejecutar baseline en PC-14 y corregir cualquier fallo de build/lint | Commit exacto con build y lint repetibles |
+| I1 | Quitar tasas inválidas de UI/API y corregir semántica de métricas | La interfaz no presenta porcentajes engañosos; los hallazgos conservan evidencia |
+| I2 | Revalidar consentimiento al momento de cada envío a Groq y cotejar SHA del original antes de transcribir | Audio no autorizado o alterado no sale hacia terceros |
+| I3 | Cerrar E1: secretos, login/rotación, OAuth Drive y persistencia de expediente con read-back | Alta/edición real de perfil y criterios, cierre y recuperación |
+| I4 | Cerrar E2: carga de originales y validación de integridad/permisos | Sesiones 1/2 almacenadas en carpeta privada con SHA coincidente |
+| I5 | Cerrar E3: transcripción y revisión de hablantes | Segmentos reales con atribución humana |
+| I6 | Diseñar denominadores por criterio, snapshot de criterios y pruebas metodológicas; después cerrar E4 | Indicadores reproducibles y auditables |
+| I7 | Cerrar E5 y E6 | Plan de lección aprobado; evolución solo si comparable |
+
+**Dependencias externas que no se deben ocultar:** Google Drive OAuth todavía no está conectado; los secretos de autenticación del proyecto no están configurados; Groq no está configurado en Vercel y la clave cifrada mencionada en la sección 13 pertenece al perfil PC10/MantenimientoRCI, no es portable a PC-14. No volver a solicitar la clave al usuario; buscar una vía autorizada de transferencia desde el almacén original solo si el equipo/perfil de origen vuelve a estar dentro del alcance, o dejar la integración bloqueada. No incluir secretos en Git ni sortear controles de seguridad de conectores.
+
+### Definition of Done de cualquier corte
+
+- Código en la rama prevista, diff revisado y sin secretos.
+- Pruebas pertinentes ejecutadas y resultado ligado al commit.
+- Comportamiento real comprobado; ningún test simulado se rotula como integración real.
+- Documento actualizado en este mismo archivo y lectura de vuelta de GitHub verificada.
+- Estado explícito: implementado, probado, pendiente, bloqueado o no verificado.
+- No desplegar ni abrir al cliente hasta acreditar el gate correspondiente.
+
+**Salida de este ciclo:** el cliente recibe una conversación honesta y enfocada; la siguiente sesión técnica tiene un primer objetivo acotado y verificable (retirar tasas inválidas), seguida por los gates de privacidad y, después, el primer corte funcional E1.
