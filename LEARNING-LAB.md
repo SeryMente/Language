@@ -251,140 +251,84 @@ La secuencia inicial de scaffolding y despliegue quedó supersedida por el plan 
 - Este punto de reanudación no representa que Google Drive, Vercel, el usuario walter ni el piloto de audios estén ya habilitados.
 
 
-## 15. Plan de entregas incrementales · Ciclo documental 1
 
-**Regla de construcción:** entregar cortes verticales pequeños, utilizables y verificables. Cada corte debe recorrer UI → API → persistencia → lectura de vuelta cuando corresponda. No construir primero toda la infraestructura ni presentar pantallas vacías como funcionalidad terminada. No fabricar alumnos, audios, transcripciones, análisis, métricas, consentimientos ni resultados.
+## 15. MVP único · objetivo y alcance mínimo
 
-### Orden de entregas
+**Objetivo:** entregar lo antes posible una herramienta privada que permita al docente entender, con evidencia de una sesión real, qué debe trabajar el alumno y preparar la siguiente lección. No construir una plataforma educativa general.
 
-| Corte | Resultado visible | Alcance funcional mínimo | Condición para declararlo entregado |
-|---|---|---|---|
-| E0 · Recorrido seguro | Navegación y estados reales del producto | Acceso protegido, resumen, Onboarding, Sesiones, Análisis y Progreso; estados vacíos/configuración pendientes claros | Build y smoke test; no se presenta como servicio operativo ni muestra datos ficticios |
-| E1 · Expediente del estudiante | Perfil y criterios que sobreviven al cierre y reapertura | Login del operador, cambio obligatorio de clave, alta/edición del perfil, idioma, propósito, objetivos, intereses, criterios y prioridades | Persistencia privada verificada; guardar, salir, entrar y leer exactamente el mismo expediente |
-| E2 · Sesiones originales | Sesión 1 y Sesión 2 registradas sin alterar los originales | Metadatos de actividad/fecha/comparabilidad, consentimiento válido, carga privada, descarga de vuelta y SHA-256 | Cada original existe en Drive privado y el hash de lectura de vuelta coincide; errores y límites se muestran |
-| E3 · Transcripción revisable | Segmentos reales con marcas de tiempo | Envío autorizado a Whisper, transcripción, lengua detectada y revisión manual estudiante/docente/desconocido | Audio real autorizado; transcripción persistida; segmentos y atribución revisados; desconocidos excluidos del análisis individual |
-| E4 · Diagnóstico sustentado | Hallazgos que el docente puede auditar | Criterios del alumno, citas exactas vinculadas a segmentos, corrección sugerida, explicación y estado de incertidumbre | Ningún hallazgo sin evidencia literal; revisión humana; indicadores solo cuando su definición y denominador estén validados |
-| E5 · Lección focalizada | Plan de próxima clase accionable | Prioridades elegidas, objetivo de aprendizaje, práctica, actividad y criterio de éxito por objetivo | Docente revisa/edita y acepta el plan; el aprendiz puede confirmar prioridades. No se genera como decisión automática |
-| E6 · Evolución | Comparación longitudinal defendible | Informes por sesión y comparación de dos o más muestras comparables | Dos mediciones aprobadas con tarea, criterio, unidad y denominador compatibles; sin interpolación ni puntos inventados |
+### Recorrido que debe funcionar de principio a fin
 
-### Prioridad para obtener valor visible pronto
+1. **Alumno:** el docente crea un expediente con nombre, idioma objetivo, propósito, objetivos e intereses. Los criterios iniciales son pocos y editables; no se construye todavía un catálogo universal.
+2. **Sesión:** el docente registra una actividad y carga un audio original autorizado. Se guarda en Drive privado y se comprueba integridad mediante SHA-256.
+3. **Transcripción:** Whisper genera texto y segmentos con tiempo. El docente atribuye cada segmento a alumno, docente o desconocido.
+4. **Diagnóstico:** la IA propone observaciones concretas vinculadas a citas literales y segmentos. El docente revisa, corrige, descarta o acepta cada hallazgo.
+5. **Lección siguiente:** el sistema convierte solo los hallazgos aceptados y los objetivos del alumno en una propuesta de lección editable: objetivo, práctica/actividad y criterio observable de éxito. El docente aprueba.
+6. **Entrega:** informe breve imprimible con objetivos, evidencia, fortalezas, áreas observadas y próxima lección.
 
-1. **Primero E0 + E1.** Es la primera entrega que permite mostrar un flujo real de alta del estudiante y criterios personalizados, sin depender aún de la IA. El valor visible es un expediente persistente y recuperable, no una gráfica prematura.
-2. **Después E2.** Es la primera evidencia de actividad real del alumno y prepara la materia prima para el análisis. La carga no empieza hasta que consentimiento y almacenamiento estén comprobados.
-3. **Después E3 + E4.** Solo cuando las credenciales y los permisos externos funcionan. Mostrar segmentos y hallazgos auditables antes que puntuaciones agregadas.
-4. **Después E5.** Convertir hallazgos validados en una lección que responda a prioridades decididas por el aprendiz.
-5. **Al final E6.** El reporte longitudinal no es requisito para la primera demostración; depende de muestras suficientes y comparables.
+**Resultado mínimo demostrable:** un solo expediente, una sesión real, transcripción revisada, hallazgos con evidencia y una lección siguiente aprobada. Una segunda sesión sirve después para comprobar recurrencia; no bloquea la primera entrega.
 
-### Entregable objetivo para la reunión del 2 de diciembre de 2026
+### Qué significa “frecuencia” en el MVP
 
-- Presentar el propósito y el flujo completo de producto: expediente → sesiones → revisión → hallazgos → plan de lección → evolución.
-- Mostrar E0 y, si el entorno real lo permite, E1 con un expediente autorizado y persistido. Si no hay secretos/Drive listos, mostrar únicamente el recorrido de interfaz y declarar de forma visible qué conexión falta; no guardar un expediente de cliente en almacenamiento local improvisado ni simular persistencia.
-- No prometer E2–E6 como funciones operativas hasta pasar sus pruebas. Se pueden explicar como siguientes cortes, identificados como pendientes.
-- No usar datos de Walter ni grabaciones previas en la reunión sin confirmar identidad, finalidad y consentimiento correspondientes. El objetivo lingüístico español descrito en ABDF no se debe mezclar automáticamente con el producto Learning Lab orientado al inglés.
+- La unidad inicial que puede mostrarse es el **conteo de hallazgos aceptados por categoría dentro de la muestra revisada**, acompañado por los fragmentos que lo sustentan.
+- Ese conteo describe la muestra; no es una tasa general de dominio, no demuestra recurrencia estable y no permite comparar alumnos.
+- No mostrar porcentajes, tasas de error, puntuaciones globales ni curva longitudinal hasta definir y validar el denominador específico de cada criterio. El denominador no se puede derivar de la lista selectiva de hallazgos que propuso el modelo.
+- La segunda sesión comparable permite explorar recurrencia, pero no se declara progreso automáticamente.
 
-**Salida de este ciclo:** el orden de construcción queda decidido por valor visible y dependencias reales; E1 es el primer objetivo funcional, E2 el siguiente y no se invierte esfuerzo prematuro en gráficas.
+### Fuera del MVP
 
-## 16. Gates de calidad, privacidad y aceptación · Ciclo documental 2
+No implementar ahora: multiusuario o roles complejos; portal/autoservicio del alumno; gestión de grupos o cursos; catálogo universal de criterios; motor genérico de métricas; puntuación MCER; diarización automática; puntuación de pronunciación desde texto; curvas/gráficas de progreso; analítica administrativa; notificaciones; calendario; pagos; integraciones adicionales; base de datos multiwriter; automatizaciones o scraping.
 
-Esta sección convierte las reglas anteriores en condiciones de paso. El cumplimiento se acredita con pruebas reales y lectura de vuelta; tener código, variables configuradas o una respuesta HTTP 200 no basta por sí solo.
+La aplicación sigue siendo privada y operada por un docente. Se mantiene Google Drive privado como almacenamiento previsto y Groq como proveedor ya elegido; no se añaden proveedores ni servicios nuevos.
 
-### Gates por entrega
+### Reglas de consentimiento simples
 
-| Gate | Antes de... | Comprobación exigida | Bloqueo actual |
-|---|---|---|---|
-| G0 · Integridad del build | Mostrar E0 como versión ejecutable | `npm ci`, lint, build, arranque de producción y smoke test; registrar commit exacto y entorno | Build/lint previos fueron ejecutados en otro perfil y equipo. No equivalen a validación actual en PC-14 |
-| G1 · Acceso | Crear o abrir expedientes | Secretos de servidor presentes; login real; cookie segura; cambio obligatorio de contraseña temporal probado; logout y expiración | Secretos de autenticación no configurados en el entorno de despliegue; la cuenta `walter` no se declara creada |
-| G2 · Consentimiento y custodia | Guardar perfil o tratar datos personales | Finalidad/aviso informado; consentimientos separados y explícitos; revocación efectiva; carpeta Drive privada comprobada; prueba real de escritura, lectura y borrado | OAuth y carpeta de Drive no verificados; consentimiento del participante no acreditado |
-| G3 · Originales | Subir audios | MIME/tamaño permitidos; metadatos de sesión; original sin mutación; SHA-256 calculado tras lectura de vuelta y cotejado; acceso no público | No hay audios autorizados cargados |
-| G4 · Transcripción | Enviar audio a Whisper | Comprobar consentimiento vigente inmediatamente antes de cada envío; recalcular SHA-256 y compararlo con el original registrado; conservar modelo, idioma, segmentos y marcas de tiempo; manejar fallo sin sobrescribir original | El endpoint actual de transcripción no revalida por sí mismo el consentimiento y no coteja de nuevo el SHA antes de enviar |
-| G5 · Diagnóstico | Mostrar hallazgos o métricas | Cada hallazgo cita segmento y texto literal; criterio versionado; docente revisa; denominador explícito y verificable independiente de la selección de hallazgos del LLM | **Bloqueado:** el código deriva `opportunities` de hallazgos `correct/error`; no equivale a todas las oportunidades lingüísticas. Además, hoy todas las categorías reciben una tasa genérica, aunque sus unidades declaradas difieren |
-| G6 · Lección | Recomendar trabajo didáctico | Docente puede editar/aceptar; cada actividad se vincula a una prioridad elegida, objetivo observable y medida de éxito; conservar quién aprobó y cuándo | El modelo devuelve recomendaciones, pero no existe aún una entidad/flujo completo de plan de lección editable y aprobado |
-| G7 · Evolución | Presentar progreso | Dos o más análisis aprobados; mismas definiciones/versiones de criterios, unidad, denominador y grupo comparable; condiciones descritas; no interpolar | Bloqueado hasta resolver G5 y registrar criterios/versiones comparables |
-| G8 · Acceso cliente / release | Compartir una URL o habilitar uso externo | Target Preview/Production, protección, dominio, variables y commit comprobados; prueba end-to-end con datos autorizados; reversión posible | El deployment registrado está protegido y sin secretos funcionales; no se declara producto disponible |
+- El perfil solo se guarda si existe consentimiento para almacenar esos datos en el espacio privado acordado.
+- La autorización para grabar se registra antes de grabar o incorporar el audio.
+- La autorización para enviar audio a Groq se solicita y verifica inmediatamente antes del envío; puede ser distinta de las dos anteriores y puede revocarse.
+- La ausencia de un permiso bloquea únicamente la acción que requiere ese permiso. Guardar/editar un perfil no debe exigir anticipadamente autorización para enviar audio a un tercero.
+- Nunca reutilizar el consentimiento de otro proyecto, otra sesión o un propósito distinto.
 
-### Hallazgos de revisión del código que condicionan el backlog
+### Criterio de aceptación del MVP
 
-**P0 — Corregir antes de mostrar tasas:**
-- En `src/lib/groq.ts`, `buildAnalysis()` calcula oportunidades a partir de los hallazgos devueltos por el modelo con estado `correct` o `error`. El modelo puede seleccionar ejemplos, pero su lista no es un inventario exhaustivo de oportunidades. Mostrar `errors / opportunities` como porcentaje de desempeño produciría una precisión no respaldada.
-- Las unidades específicas guardadas en cada criterio no gobiernan el cálculo actual: se aplica la misma fórmula genérica a fluidez, vocabulario, gramática y cohesión. Diseñar un catálogo explícito de métricas compatibles con cada criterio, con reglas de inclusión/exclusión, numerador, denominador y método. Mientras no exista, presentar hallazgos cualitativos auditables y etiquetar las tasas como no disponibles.
-- Antes de cada llamada a Groq, revalidar en servidor que el consentimiento de procesamiento externo sigue vigente. La verificación en el momento de la carga no sustituye la comprobación al momento del envío.
-- Antes de cada transcripción, recalcular el SHA-256 del archivo descargado desde Drive y cotejarlo con el valor registrado en la sesión. Un mismatch detiene el envío.
+El MVP se considera terminado solo cuando, en entorno privado y con autorización real:
+- el docente inicia sesión y cambia la credencial temporal;
+- crea, guarda, cierra sesión y recupera el mismo expediente;
+- carga un audio autorizado en Drive privado y la lectura de vuelta conserva el mismo SHA-256;
+- el servidor vuelve a comprobar el permiso de procesamiento y el SHA antes de enviar el audio a Groq;
+- obtiene una transcripción real, revisa hablantes y ve hallazgos vinculados a segmentos y citas exactas;
+- puede corregir/aceptar hallazgos y generar/editar/aprobar la próxima lección;
+- imprime el informe y no aparecen cifras o hechos sin fuente.
 
-**P1 — Resolver antes de longitudinalidad o ampliar el piloto:**
-- Versionar o congelar el snapshot de criterios por sesión/análisis. Un cambio posterior del criterio no debe reescribir retrospectivamente el significado de resultados anteriores.
-- Mantener el almacén JSON de Drive solo bajo uso secuencial de un operador. No ejecutar escrituras concurrentes ni presentar soporte multiusuario/transaccional. Antes de concurrencia, migrar a almacenamiento con control de transacciones/condición de escritura y recuperación.
-- Verificar permisos efectivos de la carpeta Drive y que no existan enlaces públicos; la presencia de credenciales OAuth solo acredita configuración, no privacidad.
-- Definir qué ocurre ante revocación de consentimiento, borrado del original, fallo parcial, repetición de cargas y retención. El original no se sobrescribe.
-- Las métricas de palabras/minuto deben distinguir tiempo de habla del estudiante, solapamientos, pausas y turnos excluidos; no asumir que sumar duraciones de segmentos equivale siempre a tiempo activo.
+No se requiere curva longitudinal, dos sesiones ni despliegue público para aceptar el primer MVP.
 
-### Ambigüedades que no se deben resolver por inferencia
+## 16. Orden mínimo de implementación
 
-- **Idioma/caso:** el OCP ABDF conserva el caso exploratorio de narración en español; Learning Lab está especificado como servicio individual de inglés. No se presume que ese caso histórico sea el mismo uso ni que sus grabaciones sean apropiadas para demostrar la aplicación. Confirmar idioma objetivo y tarea con el cliente en su onboarding.
-- **Cuenta vs. aprendiz:** `walter` es la cuenta prevista de operador/propietario; el perfil de estudiante es un registro separado. No asumir que el titular de la cuenta sea el aprendiz ni crear su perfil con datos precargados sin confirmación.
-- **Datos de demostración:** no se habilita un modo que invente expedientes o análisis. Para enseñar el flujo sin consentimiento, usar estados vacíos y explicar los pasos; no simular un expediente persistido.
-- **Alcance piloto:** el JSON de Drive es provisional para un operador. No venderlo como arquitectura multiusuario, escalable o resistente a escrituras simultáneas.
+Trabajar en esta secuencia, sin convertirla en fases documentales separadas:
 
-### Regla de decisión
+1. **Arranque reproducible:** en PC-14/perfil PC 13, autenticar GitHub, materializar únicamente `feat/learning-lab-pilot`, instalar desde lockfile y ejecutar lint/build. Corregir cualquier fallo antes de añadir funciones.
+2. **Confiabilidad y permisos:** retirar de UI/API las tasas engañosas; separar consentimiento de almacenamiento, grabación y procesamiento externo; comprobar consentimiento vigente y SHA del original inmediatamente antes de transcribir.
+3. **Persistencia del expediente:** configurar login/rotación y Google Drive privado; probar crear → guardar → salir → recuperar. Esta tarea puede solaparse con la anterior solo si no compromete las pruebas.
+4. **Recorrido de una sesión:** carga de un original → Whisper → revisión manual de hablantes → hallazgos con citas verificables → aprobación docente.
+5. **Resultado didáctico:** propuesta de la próxima lección editable, ligada a los objetivos y hallazgos aceptados; impresión de informe.
+6. **Cierre:** lint/build y recorrido E2E con un audio autorizado; revisar diff, excluir secretos, commit/push y lectura de vuelta. Desplegar solo si hace falta para que el cliente lo use y el target/privacidad puedan verificarse.
 
-Un gate fallido no detiene el desarrollo de cortes anteriores que no dependan de él. Sí impide declarar terminado el corte dependiente, procesar datos reales o enseñar resultados no sustentados. Cada fallo se comunica como bloqueo específico, no se oculta tras una pantalla verde o un indicador genérico.
+No construir una tarea de una etapa futura cuando una dependencia de la etapa actual está rota. En caso de bloqueo externo, terminar lo independiente y mostrar el estado real; nunca simular integración.
 
-**Salida de este ciclo:** la demostración prioriza el flujo y los hallazgos auditables; las tasas, la curva y cualquier afirmación de progreso permanecen fuera hasta cerrar G5/G7.
+## 17. Preparación del cliente · miércoles 2 de diciembre de 2026
 
-## 17. Preparación del cliente y siguiente sesión de construcción · Ciclo documental 3
+La reunión sirve primero para validar el problema y los objetivos; no es una certificación del producto.
 
-### Reunión con el cliente · miércoles 2 de diciembre de 2026
+**Recorrido breve:** (1) qué quiere lograr el alumno y en qué situaciones; (2) cómo se acuerdan sus criterios; (3) cómo se analiza una sesión con evidencia; (4) cómo eso se convierte en la siguiente lección. Preguntar/confirmar el idioma objetivo y el propósito con el cliente; el caso histórico de ABDF sobre narración en español no se transfiere automáticamente al producto de inglés.
 
-**Objetivo de la reunión:** validar el problema, el idioma objetivo, las situaciones de uso y las prioridades del aprendiz; acordar qué evidencia puede recopilarse y cómo se utilizaría. La reunión no debe confundirse con una aceptación de producto terminado.
+- Si el MVP real está operativo, mostrar un expediente autorizado y el recorrido con evidencia real.
+- Si aún faltan secretos, Drive, Groq o consentimientos, mostrar el flujo y explicar el bloqueo concreto. No afirmar que existe persistencia, análisis o audio funcional.
+- No mostrar porcentajes ni curvas. No usar grabaciones de Walter u otros participantes sin consentimiento válido para esta finalidad.
+- La promesa de producto es concreta: **convertir una conversación real en evidencia revisada y esa evidencia en la siguiente lección**. Todo lo demás es posterior.
 
-**Recorrido propuesto (10–15 minutos):**
-1. **Resultado buscado (2 min):** el estudiante identifica qué quiere poder hacer en el idioma y en qué situaciones reales.
-2. **Expediente y criterios (3 min):** explicar cómo se registran objetivos, intereses y criterios personalizados; el estudiante decide qué se prioriza.
-3. **Sesiones y evidencia (3 min):** explicar cómo se conservan los originales, se transcribe y se revisan hablantes/segmentos. No subir audio en la reunión salvo consentimiento explícito y entorno privado comprobado.
-4. **Hallazgos y plan (3 min):** mostrar el principio de trazabilidad: observación → segmento → criterio → revisión docente → actividad. No presentar hallazgos o porcentajes inventados.
-5. **Cierre (2–4 min):** validar idioma, objetivo, consentimiento, disponibilidad de grabaciones, expectativas de tratamiento y siguiente sesión.
+## 18. Sesión efímera de construcción · PC-14 / perfil PC 13
 
-**Modo según preparación real:**
-- **Ruta A — E1 ya pasa G1/G2:** mostrar el expediente persistido, salir/entrar y comprobar lectura de vuelta. Usar únicamente datos que el cliente autorizó para esa finalidad.
-- **Ruta B — E1 no pasa G1/G2:** presentar el flujo como diseño/prototipo en preparación y recorrer los estados pendientes de manera explícita. No abrir una cuenta sin secretos, no afirmar conexión a Drive y no fingir un expediente guardado.
-- En ambas rutas, E2–E6 son hoja de ruta, no prestaciones disponibles, hasta completar sus gates. No mostrar porcentajes ni curvas hasta cerrar G5/G7.
+La sesión de hasta 50 minutos está autorizada solo en PC-14 bajo el perfil Windows `PC 13`. GitHub es la persistencia; un clon local es efímero y admisible si es necesario para pruebas. No usar PC10, fila4 ni otros equipos.
 
-### Sesión efímera de construcción · 50 minutos · PC-14 / perfil PC 13
+**Estado de preparación observado:** se confirmó el perfil `PC-14\PC 13`; se instalaron Git 2.56.1 y GitHub CLI 2.106.0. Esta sesión efímera no conservaba una autorización GitHub. Se inició un nuevo `gh auth login --web`; el CLI informó que copió un código temporal al portapapeles de PC-14. No se considera autorizado hasta que `gh auth status` lo confirme. No se ha clonado ni ejecutado build.
 
-**Estado observado al preparar este bloque:** la conexión activa confirmó el perfil `PC-14\PC 13`. Se reinstalaron Git 2.56.1 y GitHub CLI 2.106.0; el perfil efímero no conservaba una sesión autenticada de GitHub. Se inició una nueva autorización de dispositivo y el CLI informó que copió el código al portapapeles de PC-14. La autorización sigue pendiente de completarse; no se ha clonado el repo ni se han cambiado archivos de código.
-
-La sesión local queda autorizada solo en PC-14 bajo el perfil Windows `PC 13`, y únicamente cuando aporte más valor que trabajar directamente en GitHub. No usar PC10, fila4 ni otros dispositivos. Se permite un clon efímero si es necesario para build/pruebas; no es persistencia. El repositorio GitHub sigue siendo la fuente de verdad.
-
-**Secuencia de trabajo:**
-- **Bloque A · 0–7 min:** confirmar en PC-14 perfil `PC 13`, autenticación GitHub, HEAD remoto de `feat/learning-lab-pilot` y estado limpio. Materializar solo esa rama si hace falta; no copiar secretos DPAPI de otro perfil ni asumir que son portables.
-- **Bloque B · 7–15 min:** instalar dependencias con lockfile, ejecutar lint y build, registrar resultado y commit exacto. Si falla, detener nuevas funciones y reparar primero la causa reproducible.
-- **Bloque C · 15–35 min:** primera corrección de confianza: retirar/suprimir tasas y porcentajes cuyo denominador no esté validado. Mantener visibles los hallazgos cualitativos con sus citas, sin llamarlos frecuencia. Si queda tiempo, atender la revalidación de consentimiento y SHA antes de Groq; no mezclar cambios sin pruebas.
-- **Bloque D · 35–45 min:** probar rutas afectadas, estados vacíos y fallos; ejecutar lint/build nuevamente. No ejecutar pruebas de audio real sin consentimiento y credenciales vigentes.
-- **Bloque E · 45–50 min:** revisar diff, excluir secretos y archivos locales, commit y push a `feat/learning-lab-pilot`; verificar HEAD remoto y lectura de vuelta de los archivos modificados. Actualizar este mismo documento con el resultado real.
-
-Los intervalos son límites de organización, no promesas de duración ni autorización para omitir pruebas. Si una dependencia no está disponible, dejar constancia exacta y avanzar solo con una tarea independiente.
-
-### Orden de implementación posterior
-
-| Orden | Tarea | Resultado comprobable |
-|---|---|---|
-| I0 | Ejecutar baseline en PC-14 y corregir cualquier fallo de build/lint | Commit exacto con build y lint repetibles |
-| I1 | Quitar tasas inválidas de UI/API y corregir semántica de métricas | La interfaz no presenta porcentajes engañosos; los hallazgos conservan evidencia |
-| I2 | Revalidar consentimiento al momento de cada envío a Groq y cotejar SHA del original antes de transcribir | Audio no autorizado o alterado no sale hacia terceros |
-| I3 | Cerrar E1: secretos, login/rotación, OAuth Drive y persistencia de expediente con read-back | Alta/edición real de perfil y criterios, cierre y recuperación |
-| I4 | Cerrar E2: carga de originales y validación de integridad/permisos | Sesiones 1/2 almacenadas en carpeta privada con SHA coincidente |
-| I5 | Cerrar E3: transcripción y revisión de hablantes | Segmentos reales con atribución humana |
-| I6 | Diseñar denominadores por criterio, snapshot de criterios y pruebas metodológicas; después cerrar E4 | Indicadores reproducibles y auditables |
-| I7 | Cerrar E5 y E6 | Plan de lección aprobado; evolución solo si comparable |
-
-**Dependencias externas que no se deben ocultar:** Google Drive OAuth todavía no está conectado; los secretos de autenticación del proyecto no están configurados; Groq no está configurado en Vercel y la clave cifrada mencionada en la sección 13 pertenece al perfil PC10/MantenimientoRCI, no es portable a PC-14. No volver a solicitar la clave al usuario; buscar una vía autorizada de transferencia desde el almacén original solo si el equipo/perfil de origen vuelve a estar dentro del alcance, o dejar la integración bloqueada. No incluir secretos en Git ni sortear controles de seguridad de conectores.
-
-### Definition of Done de cualquier corte
-
-- Código en la rama prevista, diff revisado y sin secretos.
-- Pruebas pertinentes ejecutadas y resultado ligado al commit.
-- Comportamiento real comprobado; ningún test simulado se rotula como integración real.
-- Documento actualizado en este mismo archivo y lectura de vuelta de GitHub verificada.
-- Estado explícito: implementado, probado, pendiente, bloqueado o no verificado.
-- No desplegar ni abrir al cliente hasta acreditar el gate correspondiente.
-
-**Salida de este ciclo:** el cliente recibe una conversación honesta y enfocada; la siguiente sesión técnica tiene un primer objetivo acotado y verificable (retirar tasas inválidas), seguida por los gates de privacidad y, después, el primer corte funcional E1.
+**Uso del tiempo:** primero terminar el login y clonar/fetch; luego lint/build; después corregir tasas inválidas y consentimiento/SHA; si queda margen, cerrar una prueba vertical del expediente. No iniciar una integración nueva si no puede probarse y respaldarse. Cada cambio se commitea y se lee de vuelta en GitHub antes de darlo por persistido.
