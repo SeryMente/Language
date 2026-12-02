@@ -261,7 +261,7 @@ La secuencia inicial de scaffolding y despliegue quedó supersedida por el plan 
 
 ### Qué significa “frecuencia” en el MVP
 
-**No se calcula frecuencia ni se agrupan observaciones en categorías en esta versión.** El sistema muestra únicamente observaciones descriptivas con segmentos fuente. La definición de qué cuenta como evento, unidad, frecuencia, denominador, recurrencia y comparación queda pendiente de instrucción/aprobación expresa del operador. No mostrar porcentajes, tasas, puntuaciones ni curvas.
+**La frecuencia forma parte del propósito original de ABDF y es requisito del MVP; no se elimina ni se posterga como función opcional.** No se sustituye por recuentos simples. La implementación de su cálculo queda pendiente hasta que el operador precise/ratifique el evento, unidad, oportunidades/denominador y condiciones de comparabilidad. El sistema conserva observaciones, criterio asociado y segmentos fuente para alimentar ese cálculo. No inventar fórmulas, categorías, umbrales ni tasas.
 
 ### Fuera del MVP
 
@@ -315,37 +315,18 @@ La reunión sirve primero para validar el problema y los objetivos; no es una ce
 - La promesa de producto es concreta: **convertir una conversación real en evidencia revisada y esa evidencia en la siguiente lección**. Todo lo demás es posterior.
 
 
-## 18. Sesión de construcción · PC-14 / perfil PC 13 · 2026-12-01
 
-**Entorno autorizado y autenticación**
-- Equipo: PC-14; perfil Windows verificado: `PC-14\\PC 13`. No se utilizó PC10, fila4 ni otra conexión.
-- Git 2.56.1 y GitHub CLI 2.106.0 instalados en la sesión efímera.
-- `gh auth status` confirmó la cuenta `1interprete1`; Git remoto leyó las ramas y el clon utilizó `gh auth git-credential` como helper de una sola orden.
-- Clon efímero de `feat/learning-lab-pilot` en `C:\\Users\\PC 13\\source\\repos\\Language`. No se considera persistencia: GitHub es la fuente.
+## 18. Estado de construcción y reanudación · 2026-12-01
 
-**Baseline y corrección aplicada**
-- HEAD de partida: `b58a4407ce92b1dde1f269c331d002b71cd75461`; working tree limpio al inicio.
-- `npm ci`: completado; 359 paquetes instalados, auditoría reportó cero vulnerabilidades. Se observó aviso de versión deprecated para ESLint 9.39.5; no bloqueó el build.
-- Se verificó `npm run lint`, `npm run build` y `git diff --check` después de los cambios; los tres terminaron con código 0.
-- Se corrigió el guardado del expediente: ahora exige consentimiento de almacenamiento, no anticipa consentimiento de grabación ni de procesamiento externo.
-- La carga de audio exige consentimiento de grabación y almacenamiento. El envío a Whisper vuelve a comprobar consentimiento externo, descarga el original y coteja SHA-256 antes de enviarlo.
-- El endpoint de análisis vuelve a comprobar el consentimiento externo antes de enviar la transcripción a Groq.
-- Se eliminó el cálculo de tasas cuyo denominador se derivaba de los hallazgos seleccionados por el LLM. La interfaz muestra conteos de hallazgos propuestos por categoría en la muestra, con fragmentos fuente; no presenta porcentajes ni curva.
-- Se retiró el valor inicial precargado `Walter/English`; el docente debe recoger el nombre e idioma objetivo del cliente en el onboarding.
-- Las propuestas de próxima lección se muestran en análisis e informe. La aprobación actual es del análisis completo; la edición individual del plan aún no está implementada.
-
-**Persistencia y límites**
-- Commit creado y push realizado: `27789e877dc929932dba642dc6dd548f08b09eab`, mensaje `fix(learning-lab): enforce consent and evidence-safe session analysis`.
-- El checkout reportó working tree limpio después del push. La rama remota debe mantener este mismo HEAD; comprobar lectura de vuelta en GitHub.
-- No se configuraron secretos de autenticación, Google Drive ni Groq. No se ejecutó prueba real de Drive, transcripción, análisis con audio ni flujo end-to-end.
-- No se creó deployment, PR ni merge. No declarar el MVP operativo ni disponible para el cliente.
-- Google Drive, Groq y el consentimiento del participante siguen siendo dependencias reales. La clave Groq citada en el registro histórico pertenece a otro perfil y no es portable.
-
-**Siguiente acción mínima**
-1. Resolver acceso a secretos y OAuth de Drive sin copiarlos a Git ni reutilizar almacenes de otro perfil.
-2. Ejecutar una prueba real de guardar/recuperar expediente en Drive.
-3. Con consentimiento válido, probar una única sesión: carga → SHA → Whisper → revisión de hablantes → hallazgos → próxima lección.
-4. Corregir únicamente los fallos que impidan ese recorrido; luego decidir si hace falta un deployment protegido para el cliente.
+- **Equipo autorizado:** PC-14, perfil Windows `PC 13`; cuenta GitHub `1interprete1`. Clon efímero en `C:\\Users\\PC 13\\source\\repos\\Language`; GitHub es la persistencia.
+- **Rama:** `feat/learning-lab-pilot`, HEAD remoto `a9ddb9343c43c8868a829535a5bf14e95880d160`. Los cambios funcionales de este corte quedaron enviados. No se hizo merge ni deployment.
+- **Comprobación técnica más reciente:** `npm run lint`, `npm run build` y `git diff --check` terminaron con código 0 antes del último push; el último push dejó el working tree limpio.
+- **Controles conservados:** consentimiento externo revalidado antes de transcripción/análisis; SHA-256 del audio cotejado antes de Whisper; permisos separados por finalidad.
+- **Control del operador sobre el método:** el formulario no precarga criterios ni impone escala de prioridad. Groq propone observaciones con referencia a segmento/cita y no etiqueta automáticamente error/correcto/incierto. No calcula palabras/minuto, fortalezas, tasas ni curvas. No se añadió una taxonomía.
+- **Revisión del caso:** el docente puede editar la explicación y alternativa de la observación y editar el borrador de la próxima lección. El endpoint valida índices/citas/criterios, guarda quién y cuándo revisó y conserva el borrador original de IA separado de lo revisado. Esto solo registra el caso; no aprueba una regla general del método. El formato técnico del borrador sigue siendo provisional.
+- **Estado de frecuencia:** sigue siendo parte obligatoria del propósito original y del MVP. No se simula ni sustituye por recuentos. Falta que el operador especifique/ratifique la definición operativa de evento, unidad, oportunidades/denominador y comparabilidad para implementarla con fidelidad.
+- **Pendiente para recorrido real:** secretos de autenticación, OAuth/Drive y Groq no están configurados ni probados en esta instancia. No se ha procesado audio real ni completado E2E. No declarar el MVP operativo.
+- **Siguiente avance:** cerrar primero configuración/autenticación de entorno cuando los secretos estén disponibles; probar alta/recuperación del expediente y después un audio autorizado. En paralelo, capturar la definición de frecuencia del operador y codificarla literalmente, sin diseñar el método por cuenta propia.
 
 
 ## 19. Autoridad pedagógica, trazabilidad y aprobación del operador
