@@ -21,9 +21,9 @@ const schema = {
     strengths: { type: "array", items: { type: "string" } },
     findings: { type: "array", items: { type: "object", properties: {
       criterion_id: { type: "string" }, segment_id: { type: "string" }, observed: { type: "string" },
-      suggested: { type: "string" }, status: { type: "string", enum: ["error", "correct", "uncertain"] },
+      suggested: { type: "string" },
       explanation: { type: "string" }, timestamp: { type: "number" },
-    }, required: ["criterion_id", "segment_id", "observed", "suggested", "status", "explanation", "timestamp"], additionalProperties: false } },
+    }, required: ["criterion_id", "segment_id", "observed", "suggested", "explanation", "timestamp"], additionalProperties: false } },
     lesson_recommendations: { type: "array", items: { type: "object", properties: {
       title: { type: "string" }, description: { type: "string" }, criterion_ids: { type: "array", items: { type: "string" } }, success_measure: { type: "string" },
     }, required: ["title", "description", "criterion_ids", "success_measure"], additionalProperties: false } },
@@ -33,7 +33,7 @@ const schema = {
 export async function analyze(input: { objectives: string[]; interests: string[]; criteria: Criterion[]; segments: Segment[]; task: string }) {
   const student = input.segments.filter((s) => s.speaker === "student");
   if (!student.length) throw new Error("No hay intervenciones atribuidas al estudiante");
-  const system = "Actúas como analista de adquisición de inglés. Analiza únicamente las intervenciones del estudiante y los criterios entregados. No inventes frases, errores, oportunidades, timestamps ni IDs. Cada hallazgo debe citar un segmento y texto literal contenido en él. Distingue error, uso correcto e incertidumbre. No evalúes pronunciación o acento desde texto. No infieras MCER ni progreso longitudinal desde una sesión. Los pesos solo ordenan prioridades; no crean una puntuación objetiva única. Si hay poca evidencia, indícalo y no fuerces hallazgos. Devuelve únicamente JSON válido.";
+  const system = "Trabaja únicamente con los objetivos, intereses, criterios y segmentos entregados para este caso. No inventes frases, errores, observaciones, oportunidades, marcas de tiempo ni IDs. Cada observación debe citar un segmento y un fragmento literal contenido en él. No asignes etiquetas o categorías diagnósticas, niveles, puntuaciones, prioridades nuevas, pesos, unidades, denominadores ni umbrales. No conviertas una interpretación tentativa en regla del método. No evalúes pronunciación o acento a partir de texto. No infieras MCER ni progreso longitudinal desde una sesión. Las posibles actividades de próxima lección son borradores para que el docente las revise, edite y apruebe; no establezcas secuencias didácticas ni criterios nuevos. Si falta evidencia, declara la limitación y no fuerces observaciones. Devuelve únicamente JSON válido.";
   const prompt = {
     objectives: input.objectives, interests: input.interests, task: input.task, criteria: input.criteria,
     utterances: student.map((s) => ({ segment_id: s.id, start: s.start, end: s.end, text: s.text })),
@@ -50,7 +50,7 @@ export async function analyze(input: { objectives: string[]; interests: string[]
   const value = payload.choices?.[0]?.message?.content; if (!value) throw new Error("Respuesta Groq vacía");
   return JSON.parse(value) as {
     summary: string; strengths: string[];
-    findings: Array<{ criterion_id: string; segment_id: string; observed: string; suggested: string; status: "error" | "correct" | "uncertain"; explanation: string; timestamp: number }>;
+    findings: Array<{ criterion_id: string; segment_id: string; observed: string; suggested: string; explanation: string; timestamp: number }>;
     lesson_recommendations: Array<{ title: string; description: string; criterion_ids: string[]; success_measure: string }>;
   };
 }
@@ -66,7 +66,7 @@ export function buildAnalysis(studentId: string, sessionId: string, criteria: Cr
   const findings = result.findings.flatMap((item) => {
     const segment = studentSegments.get(item.segment_id);
     if (!segment || !criterionIds.has(item.criterion_id) || !item.observed.trim() || !segment.text.toLowerCase().includes(item.observed.toLowerCase())) return [];
-    return [{ criterionId: item.criterion_id, segmentId: item.segment_id, observed: item.observed, suggested: item.suggested, status: item.status, explanation: item.explanation, timestamp: Math.max(segment.start, Math.min(segment.end, item.timestamp)) }];
+    return [{ criterionId: item.criterion_id, segmentId: item.segment_id, observed: item.observed, suggested: item.suggested, explanation: item.explanation, timestamp: Math.max(segment.start, Math.min(segment.end, item.timestamp)) }];
   });
   // El modelo propone una muestra de hallazgos, no un inventario exhaustivo de oportunidades.
   // No calcular tasas hasta validar denominadores por criterio.

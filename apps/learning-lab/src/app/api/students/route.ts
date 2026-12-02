@@ -3,7 +3,7 @@ import { z } from "zod";
 import { currentUser, isOwner } from "@/lib/security";
 import { readStore, writeStore, newId } from "@/lib/storage";
 import type { Student } from "@/lib/domain";
-const criterion = z.object({ id: z.string().min(1), title: z.string().min(2).max(100), definition: z.string().min(3).max(1000), priority: z.number().min(1).max(5), unit: z.string().min(2).max(100) });
+const criterion = z.object({ id: z.string().min(1), title: z.string().min(2).max(100), definition: z.string().min(3).max(1000), priority: z.string().trim().min(1).max(100), unit: z.string().min(2).max(100) });
 const schema = z.object({
   id: z.string().uuid().optional(), name: z.string().min(2).max(100),
   targetLanguage: z.string().min(2).max(60), nativeLanguage: z.string().min(2).max(60),
