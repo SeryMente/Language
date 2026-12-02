@@ -1,11 +1,15 @@
 import { createHmac, randomBytes, scrypt as callback, timingSafeEqual } from "node:crypto";
+import { promises as fs } from "node:fs";
+import { dirname, join } from "node:path";
+import { homedir } from "node:os";
 import { promisify } from "node:util";
 import { cookies } from "next/headers";
-import { readStore } from "./storage";
 const scrypt = promisify(callback);
 const COOKIE = "learning_lab_session";
 const TTL = 43200;
+const AUTH_FILE = process.env.LEARNING_LAB_AUTH_FILE || join(process.env.LOCALAPPDATA || join(homedir(), "AppData", "Local"), "SeryMente", "LearningLab", "auth.json");
 export type User = { username: string; role: "owner"; exp: number; forcePasswordChange: boolean };
+export type OwnerCredential = { username: string; email: string; passwordHash: string; forcePasswordChange: boolean };
 export async function hashPassword(password: string) {
   const salt = randomBytes(16).toString("hex");
   const derived = await scrypt(password, salt, 64) as Buffer;
@@ -17,16 +21,36 @@ export async function verifyPassword(password: string, encoded: string) {
   const actual = await scrypt(password, parts[1], expected.length) as Buffer;
   return expected.length === actual.length && timingSafeEqual(expected, actual);
 }
-export async function getCredential() {
-  const envCredential = {
+async function readLocalCredential(): Promise<OwnerCredential | null> {
+  try {
+    const value = JSON.parse(await fs.readFile(AUTH_FILE, "utf8")) as OwnerCredential;
+    if (!value.username || !value.passwordHash || !value.passwordHash.startsWith("scrypt$")) return null;
+    return { username: value.username, email: value.email || "", passwordHash: value.passwordHash, forcePasswordChange: Boolean(value.forcePasswordChange) };
+  } catch { return null; }
+}
+export async function getCredential(): Promise<OwnerCredential | null> {
+  const local = await readLocalCredential();
+  if (local) return local;
+  const passwordHash = process.env.AUTH_PASSWORD_HASH || "";
+  if (!passwordHash) return null;
+  return {
     username: (process.env.AUTH_USERNAME || "walter").toLowerCase(),
-    passwordHash: process.env.AUTH_PASSWORD_HASH || "",
+    email: (process.env.AUTH_EMAIL || "").toLowerCase(),
+    passwordHash,
     forcePasswordChange: process.env.AUTH_FORCE_PASSWORD_CHANGE !== "0",
   };
-  if (process.env.GOOGLE_DRIVE_CLIENT_ID && process.env.GOOGLE_DRIVE_CLIENT_SECRET && process.env.GOOGLE_DRIVE_REFRESH_TOKEN) {
-    try { const store = await readStore(); if (store.auth) return store.auth; } catch { /* Bootstrap falls back to env until Drive is verified. */ }
-  }
-  return envCredential.passwordHash ? envCredential : null;
+}
+export async function saveCredential(value: OwnerCredential) {
+  const folder = dirname(AUTH_FILE);
+  await fs.mkdir(folder, { recursive: true });
+  const temporary = AUTH_FILE + "." + randomBytes(8).toString("hex") + ".tmp";
+  await fs.writeFile(temporary, JSON.stringify(value, null, 2), { encoding: "utf8", mode: 0o600 });
+  try { await fs.chmod(temporary, 0o600); } catch { /* Windows ACLs govern access. */ }
+  await fs.rename(temporary, AUTH_FILE);
+  process.env.AUTH_USERNAME = value.username;
+  process.env.AUTH_EMAIL = value.email;
+  process.env.AUTH_PASSWORD_HASH = value.passwordHash;
+  process.env.AUTH_FORCE_PASSWORD_CHANGE = value.forcePasswordChange ? "1" : "0";
 }
 export function signToken(user: Omit<User, "exp">) {
   const secret = process.env.APP_SESSION_SECRET || ""; if (secret.length < 32) throw new Error("APP_SESSION_SECRET debe tener al menos 32 caracteres");
