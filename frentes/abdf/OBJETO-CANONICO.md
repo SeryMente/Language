@@ -35,7 +35,7 @@
 - **Fuente normativa única:** [DUG Samantha](https://github.com/SeryMente/metodologia/blob/main/gobernanza/METAPROMPT-CANONICO-SAMANTHA.html), rama `main`.
 - **Gobierno leído:** Samantha **v400 · NX-400m**.
 - **DUG blob SHA:** `ff9e42057597ad9f3829575310a9d6e7d827ad3e`.
-- **Último commit del DUG:** `04fe42c497042feaf297af9f33e7d77355defcf8`, 2026-11-29 23:08:53 UTC.
+- **Último commit del DUG:** `04fe42c497042feaf297af9f33e7d77355defcf8`, 2026-11-29 23:08:53 UTC. GitHub informa que el commit no tiene firma verificada (`unsigned`).
 - **Metacanon:** **1.31**. **GOW:** **2.25**.
 - **INICIO.md:** declara Samantha v400/NX-400m, Metacanon 1.31 y GOW 2.25; blob SHA `c0bfede9fbb409cd2ac1d9b03aea5646138c239f`.
 - **Inventario multi-repositorio leído:** blob SHA `ed9991b599aaceac27ff096896e70c866583a2e8`. El inventario declara cobertura conocida, no exhaustividad; este nuevo repositorio aún no se ha incorporado a dicho inventario.
