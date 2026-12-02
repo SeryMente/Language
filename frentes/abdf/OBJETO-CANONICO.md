@@ -1,4 +1,4 @@
-<!-- METACANON_VERSION=1.31; OBJECT_VERSION=0.1.11; OBJECT_SEAL=ABDF-v0.1.11; SINGLE_LIVE_OBJECT=true -->
+<!-- METACANON_VERSION=1.31; OBJECT_VERSION=0.1.12; OBJECT_SEAL=ABDF-v0.1.12; SINGLE_LIVE_OBJECT=true -->
 # ABDF · Objeto Canónico de Persistencia
 
 > **ESTADO · RESPONSABILIDAD ASIGNADA · RETOMA ACTUAL AUTORIZADA POR INSTRUCCIÓN EXPLÍCITA · FOL1 PREPARADO, NO ACTIVO.** El control autoritativo permanece `assigned`, generación 1. La instrucción expresa del operador de retomar ABDF habilita a esta instancia y releva al titular operativo anterior conforme a `INICIO.md`. El alias histórico registrado no es un ID nativo de plataforma. No se emiten folios FOL1 CV/CY/A/B.
@@ -311,3 +311,36 @@ Recibir la ruta absoluta exacta del Markdown original. Después: leerlo íntegra
 - **Acceso web mediante RDC:** se ejecutó la orden para abrir el URL original en el navegador de PC-14. No se verificó que ChatGPT haya cargado el contenido ni que exista una sesión autenticada en el navegador.
 - **Conclusión:** el archivo `ChatGPT-ABDF-20261201-1944.md` es un exportado de continuidad distinto; no reemplaza ni acredita la lectura íntegra del original `ChatGPT-Revisión de repositorios ABDF-20261201-1757.md`. No se modificó ninguno de los exportados, no se guardó una copia sustitutiva en GitHub y no se declaró verificado el Link del original.
 - **Siguiente paso:** recuperar el original en su ubicación de origen o volver a exportar la conversación identificada por `6b0f4988-eedc-83e8-b4f0-6adbaace9ac3`. Al tener el archivo, leerlo completo, comprobar su campo `Link` y entonces archivar la copia autorizada en el repositorio privado.
+
+
+## 20. Prioridad de entrega para reunión con cliente · 2026-12-02
+
+### Instrucción del operador · literal
+
+> TENGO  DOS HORAS PARA VERME CON MI CLIENTE Y NECESITO TERMINAR ESTO.
+
+### Objetivo inmediato
+
+La reunión con el cliente está prevista para hoy, 2 de diciembre de 2026, alrededor de las 11:00 (hora local). El operador comunica una ventana aproximada de dos horas para terminar y preparar el producto.
+
+La prioridad del ciclo es convertir el estado actual en la demostración más funcional y honesta posible del recorrido ABDF / Learning Lab. Se prioriza trabajo directo sobre la aplicación y no más diseño documental. No anunciar como disponible ninguna integración o resultado que no esté configurado y probado.
+
+### Alcance que no se debe alterar
+
+Mantener el propósito original de ABDF: medición del desempeño a partir de datos y frecuencia, uso de IA para identificar áreas de oportunidad basadas en esos datos y generación de planes de lección enfocados en resolverlas. No eliminar frecuencia ni sustituirla por conteos simples. No inventar criterios, taxonomías, unidades, denominadores, fórmulas, escalas ni secuencias didácticas. Las decisiones metodológicas permanecen bajo responsabilidad y aprobación del operador.
+
+### Estado de construcción de referencia
+
+Rama de aplicación: `feat/learning-lab-pilot`, HEAD leído `f8e23edaa1e9e5a9b5ad2748e429b2abdf7c9502`. El objeto ABDF permanece en `main`. Las ramas siguen divergentes; no fusionar ni rebasar como parte de esta urgencia sin una necesidad concreta y revisión de los cambios.
+
+El código contempla expediente del estudiante, dos sesiones de audio por expediente, carga a Drive, transcripción por Whisper, revisión manual de hablantes, análisis de IA con evidencia vinculada a segmentos, edición docente de hallazgos y borrador de próxima lección, registro de revisión y reporte. Las integraciones externas todavía dependen de credenciales y pruebas reales: no presentar Drive/Groq ni el flujo completo como operativos hasta comprobarlos.
+
+### Orden de trabajo para la ventana de dos horas
+
+1. Recuperar y ejecutar la aplicación actual en PC-14; comprobar login y build si el entorno lo permite.
+2. Identificar y resolver únicamente los bloqueos reales de configuración que impidan la demostración (autenticación, Drive y Groq), sin exponer credenciales ni reutilizar secretos de otro perfil.
+3. Probar el máximo recorrido real posible con datos y audio autorizados; no usar información ficticia como resultado de cliente.
+4. Corregir fallos que bloqueen ese recorrido y respaldar los cambios en la rama de trabajo.
+5. Preparar una explicación breve al cliente que separe funciones disponibles, funciones en código aún no conectadas y definiciones metodológicas reservadas al operador.
+
+Este límite de tiempo no autoriza decisiones pedagógicas nuevas, publicación abierta ni exposición de datos personales.
