@@ -133,16 +133,9 @@ El piloto no se declara listo hasta comprobar en entorno desplegado:
 
 - Ciclo 0: documento creado; clonado y rama verificados; scaffold iniciado. Continuar actualizando esta sección y las secciones afectadas en este mismo archivo, sin crear bitácoras paralelas.
 
-## 10. Próxima secuencia
+## 10. Secuencia anterior · histórica
 
-1. Terminar scaffold de Next.js y fijar versiones/lockfile.
-2. Implementar auth segura, onboarding, perfil Walter, objetivos y criterios editables.
-3. Implementar adaptador real Google Drive OAuth privado y prueba de ida/vuelta.
-4. Implementar carga de audio, SHA-256, transcripción Whisper y validación de hablantes.
-5. Implementar análisis con JSON Schema estricto y motor determinista de métricas/curva.
-6. Implementar reporte y exportación PDF desde evidencia persistida.
-7. Configurar secretos, enlazar Vercel a proyecto nuevo y desplegar preview; después probar desde dispositivos.
-8. La API key Groq se consume una sola vez desde el portapapeles y se conserva cifrada localmente con DPAPI; el secreto Vercel permanece pendiente hasta disponer de un canal autorizado.
+La secuencia inicial de scaffolding y despliegue quedó supersedida por el plan incremental de la sección 15. Se conserva aquí como registro de intención; no es la cola vigente de trabajo. El estado de infraestructura y secretos se rige por las secciones 12–14 y por la matriz de bloqueos de la sección 16.
 
 ## 11. Ciclo 1 · Primera versión funcional del producto
 
@@ -256,3 +249,37 @@ El piloto no se declara listo hasta comprobar en entorno desplegado:
 
 - En otra computadora no se puede descifrar la clave DPAPI de este perfil. No copiar el archivo cifrado a Git ni asumir que es portable. La integración Groq requiere que la clave se configure en un almacén seguro autorizado de ese entorno o en Vercel; esto sigue pendiente.
 - Este punto de reanudación no representa que Google Drive, Vercel, el usuario walter ni el piloto de audios estén ya habilitados.
+
+
+## 15. Plan de entregas incrementales · Ciclo documental 1
+
+**Regla de construcción:** entregar cortes verticales pequeños, utilizables y verificables. Cada corte debe recorrer UI → API → persistencia → lectura de vuelta cuando corresponda. No construir primero toda la infraestructura ni presentar pantallas vacías como funcionalidad terminada. No fabricar alumnos, audios, transcripciones, análisis, métricas, consentimientos ni resultados.
+
+### Orden de entregas
+
+| Corte | Resultado visible | Alcance funcional mínimo | Condición para declararlo entregado |
+|---|---|---|---|
+| E0 · Recorrido seguro | Navegación y estados reales del producto | Acceso protegido, resumen, Onboarding, Sesiones, Análisis y Progreso; estados vacíos/configuración pendientes claros | Build y smoke test; no se presenta como servicio operativo ni muestra datos ficticios |
+| E1 · Expediente del estudiante | Perfil y criterios que sobreviven al cierre y reapertura | Login del operador, cambio obligatorio de clave, alta/edición del perfil, idioma, propósito, objetivos, intereses, criterios y prioridades | Persistencia privada verificada; guardar, salir, entrar y leer exactamente el mismo expediente |
+| E2 · Sesiones originales | Sesión 1 y Sesión 2 registradas sin alterar los originales | Metadatos de actividad/fecha/comparabilidad, consentimiento válido, carga privada, descarga de vuelta y SHA-256 | Cada original existe en Drive privado y el hash de lectura de vuelta coincide; errores y límites se muestran |
+| E3 · Transcripción revisable | Segmentos reales con marcas de tiempo | Envío autorizado a Whisper, transcripción, lengua detectada y revisión manual estudiante/docente/desconocido | Audio real autorizado; transcripción persistida; segmentos y atribución revisados; desconocidos excluidos del análisis individual |
+| E4 · Diagnóstico sustentado | Hallazgos que el docente puede auditar | Criterios del alumno, citas exactas vinculadas a segmentos, corrección sugerida, explicación y estado de incertidumbre | Ningún hallazgo sin evidencia literal; revisión humana; indicadores solo cuando su definición y denominador estén validados |
+| E5 · Lección focalizada | Plan de próxima clase accionable | Prioridades elegidas, objetivo de aprendizaje, práctica, actividad y criterio de éxito por objetivo | Docente revisa/edita y acepta el plan; el aprendiz puede confirmar prioridades. No se genera como decisión automática |
+| E6 · Evolución | Comparación longitudinal defendible | Informes por sesión y comparación de dos o más muestras comparables | Dos mediciones aprobadas con tarea, criterio, unidad y denominador compatibles; sin interpolación ni puntos inventados |
+
+### Prioridad para obtener valor visible pronto
+
+1. **Primero E0 + E1.** Es la primera entrega que permite mostrar un flujo real de alta del estudiante y criterios personalizados, sin depender aún de la IA. El valor visible es un expediente persistente y recuperable, no una gráfica prematura.
+2. **Después E2.** Es la primera evidencia de actividad real del alumno y prepara la materia prima para el análisis. La carga no empieza hasta que consentimiento y almacenamiento estén comprobados.
+3. **Después E3 + E4.** Solo cuando las credenciales y los permisos externos funcionan. Mostrar segmentos y hallazgos auditables antes que puntuaciones agregadas.
+4. **Después E5.** Convertir hallazgos validados en una lección que responda a prioridades decididas por el aprendiz.
+5. **Al final E6.** El reporte longitudinal no es requisito para la primera demostración; depende de muestras suficientes y comparables.
+
+### Entregable objetivo para la reunión del 2 de diciembre de 2026
+
+- Presentar el propósito y el flujo completo de producto: expediente → sesiones → revisión → hallazgos → plan de lección → evolución.
+- Mostrar E0 y, si el entorno real lo permite, E1 con un expediente autorizado y persistido. Si no hay secretos/Drive listos, mostrar únicamente el recorrido de interfaz y declarar de forma visible qué conexión falta; no guardar un expediente de cliente en almacenamiento local improvisado ni simular persistencia.
+- No prometer E2–E6 como funciones operativas hasta pasar sus pruebas. Se pueden explicar como siguientes cortes, identificados como pendientes.
+- No usar datos de Walter ni grabaciones previas en la reunión sin confirmar identidad, finalidad y consentimiento correspondientes. El objetivo lingüístico español descrito en ABDF no se debe mezclar automáticamente con el producto Learning Lab orientado al inglés.
+
+**Salida de este ciclo:** el orden de construcción queda decidido por valor visible y dependencias reales; E1 es el primer objetivo funcional, E2 el siguiente y no se invierte esfuerzo prematuro en gráficas.
