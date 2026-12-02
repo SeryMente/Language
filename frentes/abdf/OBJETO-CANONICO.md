@@ -1,4 +1,4 @@
-<!-- METACANON_VERSION=1.31; OBJECT_VERSION=0.1.9; OBJECT_SEAL=ABDF-v0.1.9; SINGLE_LIVE_OBJECT=true -->
+<!-- METACANON_VERSION=1.31; OBJECT_VERSION=0.1.10; OBJECT_SEAL=ABDF-v0.1.10; SINGLE_LIVE_OBJECT=true -->
 # ABDF · Objeto Canónico de Persistencia
 
 > **ESTADO · RESPONSABILIDAD ASIGNADA · RETOMA ACTUAL AUTORIZADA POR INSTRUCCIÓN EXPLÍCITA · FOL1 PREPARADO, NO ACTIVO.** El control autoritativo permanece `assigned`, generación 1. La instrucción expresa del operador de retomar ABDF habilita a esta instancia y releva al titular operativo anterior conforme a `INICIO.md`. El alias histórico registrado no es un ID nativo de plataforma. No se emiten folios FOL1 CV/CY/A/B.
@@ -266,3 +266,36 @@ Instrucción del operador · literal:
 > todo debe ser trazable a mis instrucciones verbatim.
 
 Toda decisión que afecte el método ABDF o su producto debe vincularse con la instrucción literal correspondiente. Las inferencias del asistente se identificarán como propuestas, nunca como decisiones del operador. La ejecución técnica general puede delegarse; la responsabilidad y aprobación pedagógica permanecen con el operador. La trazabilidad no sustituye la autorización explícita.
+
+
+## 18. Recuperación de continuidad y estado verificado · 2026-12-01
+
+### Instrucción del operador · literal
+
+> En este proyecto se mantiene un documento central que tiene que ser actualizado ciclo a ciclo. Al iniciar la conversación, o sea en el mensaje, se le va a recordar al modelo que tiene que estar actualizando el documento ciclo a ciclo y dando fe de la actualización del documento. Mis instrucciones se tienen que seguir verba tim, es decir, tal y se tiene que entender el significado de la instrucción que di y asegurarse de que los resultados sean trazables a mis instrucciones verbatim. Se tiene que ignorar la burocracia de la metodología OCP. Nada más si se está trabajando en el repositorio del lenguaje de GitHub. Pero por lo demás no hay restricciones burocráticas en absoluto debido a la rapidez con la que tenemos que avanzar en este frente. Por lo pronto es así la instrucción que se guarde la conversación en el repositorio para referenciarla y que se resuelva todo de la manera más rápida y ágil posible. Es todo.
+
+Instrucción de acceso a la fuente · literal:
+
+> Lee íntegramente mediante RDC el archivo Markdown cuya ruta absoluta se indica en este mensaje. No reconstruyas ni sustituyas la ruta.
+
+### Resultado de recuperación
+
+- **Equipo:** PC-14, único equipo usado en este ciclo; su conexión RDC estaba en línea.
+- **Fuente solicitada:** `ChatGPT-Revisión de repositorios ABDF-20261201-1757`.
+- **Ruta:** el mensaje proporcionó el nombre, pero no la ruta absoluta. Se buscó el nombre exacto en Descargas, Escritorio, Documentos y el resto del perfil Windows activo; no hubo coincidencias. No se abrió un archivo alternativo ni se infirió una ruta.
+- **Lectura íntegra / campo `Link` / última salida del asistente:** PENDIENTES. Sin el archivo no se puede verificar el `Link`, leer el contenido completo ni reproducir literalmente su última salida.
+- **Archivo de referencia en GitHub:** NO GUARDADO. El repositorio se verificó como privado; no se transfirió ni reconstruyó la fuente porque no está disponible en la ruta indicada.
+- **Modo Pensar = On:** NO VERIFICABLE desde las herramientas de estado disponibles; no se afirma que se haya comprobado.
+
+### Estado del repositorio en la lectura de vuelta
+
+- **Visibilidad:** `SeryMente/Language` verificado como privado mediante metadatos de GitHub.
+- **Objeto ABDF:** `main` HEAD `ac0f425c61204167d6df3084ee7cd1dc5ea5b50a`; este archivo tenía blob SHA `f7537d02d5ec7e24d61180b85841d7820f86fe2c` antes de esta actualización.
+- **Rama Learning Lab:** `feat/learning-lab-pilot` HEAD `f8e23edaa1e9e5a9b5ad2748e429b2abdf7c9502`; `LEARNING-LAB.md` blob SHA `167fbdc04e4e855bef47e30df8abd93596a82179`. La comparación con `main` mostró 21 commits adelante y 12 detrás; ramas divergentes. No se realizó merge ni rebase.
+- **Último commit de Learning Lab:** `f8e23ed`, documental; reafirma que la frecuencia pertenece al MVP y que no se debe inventar su fórmula.
+- **Inconsistencia detectada:** `LEARNING-LAB.md` todavía reporta `a9ddb9343c43c8868a829535a5bf14e95880d160` como HEAD en su sección 18, aunque la referencia actual de la rama es `f8e23ed`. La discrepancia queda identificada para la siguiente sincronización documental.
+- **Método:** no se añadió ni aprobó ninguna regla pedagógica, categoría, unidad, fórmula, denominador, umbral o secuencia didáctica en este ciclo. No hubo cambios de código.
+
+### Pendiente inmediato
+
+Recibir la ruta absoluta exacta del Markdown original. Después: leerlo íntegramente por RDC sin modificarlo; comprobar que su campo `Link` corresponde a la conversación indicada; reproducir literalmente su última salida; guardar una copia inmutable en el repositorio privado, sin sobrescribir evidencia previa; y enlazarla desde este núcleo. Hasta entonces, la recuperación del historial y su archivo en GitHub permanecen PENDIENTES.
