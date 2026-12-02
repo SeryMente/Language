@@ -17,14 +17,13 @@ export type Session = {
   speakerReviewed: boolean; transcriptionModel: string | null; analysisId: string | null;
 };
 export type Finding = { criterionId: string; segmentId: string; observed: string; suggested: string; explanation: string; timestamp: number };
-export type Metric = { criterionId: string; title: string; errors: number; opportunities: number; rate: number | null; unit: string };
 export type LessonRecommendation = { title: string; description: string; criterionIds: string[]; successMeasure: string };
 export type Analysis = {
   id: string; studentId: string; sessionId: string; createdAt: string; model: string;
-  summary: string; findings: Finding[]; metrics: Metric[]; strengths: string[];
+  summary: string; findings: Finding[];
   lessonRecommendations: LessonRecommendation[];
   originalDraft?: { findings: Finding[]; lessonRecommendations: LessonRecommendation[] };
-  wordCount: number; activeSpeechSeconds: number; wordsPerMinute: number | null; reviewed: boolean;
+  reviewed: boolean;
   reviewedBy: string | null; reviewedAt: string | null;
 };
 export type Store = {

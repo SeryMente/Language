@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { Criterion, Metric, Segment } from "./domain";
+import type { Criterion, Segment } from "./domain";
 export const WHISPER_MODEL = "whisper-large-v3";
 export const ANALYSIS_MODEL = "openai/gpt-oss-120b";
 function secret() { const value = process.env.GROQ_API_KEY; if (!value) throw new Error("GROQ_API_KEY no está configurada"); return value; }
@@ -18,7 +18,6 @@ const schema = {
   type: "object",
   properties: {
     summary: { type: "string" },
-    strengths: { type: "array", items: { type: "string" } },
     findings: { type: "array", items: { type: "object", properties: {
       criterion_id: { type: "string" }, segment_id: { type: "string" }, observed: { type: "string" },
       suggested: { type: "string" },
@@ -28,7 +27,7 @@ const schema = {
       title: { type: "string" }, description: { type: "string" }, criterion_ids: { type: "array", items: { type: "string" } }, success_measure: { type: "string" },
     }, required: ["title", "description", "criterion_ids", "success_measure"], additionalProperties: false } },
   },
-  required: ["summary", "strengths", "findings", "lesson_recommendations"], additionalProperties: false,
+  required: ["summary", "findings", "lesson_recommendations"], additionalProperties: false,
 };
 export async function analyze(input: { objectives: string[]; interests: string[]; criteria: Criterion[]; segments: Segment[]; task: string }) {
   const student = input.segments.filter((s) => s.speaker === "student");
@@ -49,16 +48,10 @@ export async function analyze(input: { objectives: string[]; interests: string[]
   const payload = await res.json() as { choices?: Array<{ message?: { content?: string } }> };
   const value = payload.choices?.[0]?.message?.content; if (!value) throw new Error("Respuesta Groq vacía");
   return JSON.parse(value) as {
-    summary: string; strengths: string[];
+    summary: string;
     findings: Array<{ criterion_id: string; segment_id: string; observed: string; suggested: string; explanation: string; timestamp: number }>;
     lesson_recommendations: Array<{ title: string; description: string; criterion_ids: string[]; success_measure: string }>;
   };
-}
-export function calculateMetrics(segments: Segment[]) {
-  const utterances = segments.filter((s) => s.speaker === "student");
-  const words = utterances.flatMap((s) => s.text.toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g) ?? []);
-  const active = utterances.reduce((sum, s) => sum + Math.max(0, s.end - s.start), 0);
-  return { wordCount: words.length, activeSpeechSeconds: Number(active.toFixed(2)), wordsPerMinute: active > 0 ? Number((words.length * 60 / active).toFixed(2)) : null };
 }
 export function buildAnalysis(studentId: string, sessionId: string, criteria: Criterion[], segments: Segment[], result: Awaited<ReturnType<typeof analyze>>) {
   const studentSegments = new Map(segments.filter((s) => s.speaker === "student").map((s) => [s.id, s]));
@@ -68,15 +61,11 @@ export function buildAnalysis(studentId: string, sessionId: string, criteria: Cr
     if (!segment || !criterionIds.has(item.criterion_id) || !item.observed.trim() || !segment.text.toLowerCase().includes(item.observed.toLowerCase())) return [];
     return [{ criterionId: item.criterion_id, segmentId: item.segment_id, observed: item.observed, suggested: item.suggested, explanation: item.explanation, timestamp: Math.max(segment.start, Math.min(segment.end, item.timestamp)) }];
   });
-  // El modelo propone una muestra de hallazgos, no un inventario exhaustivo de oportunidades.
-  // No calcular tasas hasta validar denominadores por criterio.
-  const metrics: Metric[] = [];
   return {
     id: createHash("sha256").update(sessionId + Date.now().toString()).digest("hex"),
     studentId, sessionId, createdAt: new Date().toISOString(), model: ANALYSIS_MODEL,
-    summary: result.summary, findings, metrics, strengths: result.strengths,
+    summary: result.summary, findings,
     lessonRecommendations: result.lesson_recommendations.map((r) => ({ title: r.title, description: r.description, criterionIds: r.criterion_ids.filter((id) => criterionIds.has(id)), successMeasure: r.success_measure })),
-    ...calculateMetrics(Array.from(studentSegments.values())),
     reviewed: false, reviewedBy: null, reviewedAt: null,
   };
 }
