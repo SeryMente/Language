@@ -1,4 +1,4 @@
-<!-- METACANON_VERSION=1.31; OBJECT_VERSION=0.1.10; OBJECT_SEAL=ABDF-v0.1.10; SINGLE_LIVE_OBJECT=true -->
+<!-- METACANON_VERSION=1.31; OBJECT_VERSION=0.1.11; OBJECT_SEAL=ABDF-v0.1.11; SINGLE_LIVE_OBJECT=true -->
 # ABDF · Objeto Canónico de Persistencia
 
 > **ESTADO · RESPONSABILIDAD ASIGNADA · RETOMA ACTUAL AUTORIZADA POR INSTRUCCIÓN EXPLÍCITA · FOL1 PREPARADO, NO ACTIVO.** El control autoritativo permanece `assigned`, generación 1. La instrucción expresa del operador de retomar ABDF habilita a esta instancia y releva al titular operativo anterior conforme a `INICIO.md`. El alias histórico registrado no es un ID nativo de plataforma. No se emiten folios FOL1 CV/CY/A/B.
@@ -299,3 +299,15 @@ Instrucción de acceso a la fuente · literal:
 ### Pendiente inmediato
 
 Recibir la ruta absoluta exacta del Markdown original. Después: leerlo íntegramente por RDC sin modificarlo; comprobar que su campo `Link` corresponde a la conversación indicada; reproducir literalmente su última salida; guardar una copia inmutable en el repositorio privado, sin sobrescribir evidencia previa; y enlazarla desde este núcleo. Hasta entonces, la recuperación del historial y su archivo en GitHub permanecen PENDIENTES.
+
+
+## 19. Acceso RDC a los exportados y vínculo de origen · 2026-12-01
+
+- **Exportado de continuidad localizado y leído por RDC:** `C:\\Users\\PC 13\\Downloads\\ChatGPT-ABDF-20261201-1944.md`. La lectura indicó 1,254 líneas y cero líneas pendientes.
+- **Metadatos del exportado de continuidad:** título `ABDF`; creado `2026-12-01 17:57:36`; actualizado `2026-12-01 19:42:01`; exportado `2026-12-01 19:44:24`; campo `Link` `https://chatgpt.com/c/6b0f5eec-c488-83e8-a599-8c3decaabd23`.
+- **Fuente original solicitada por el operador, según el prompt literal dentro del exportado de continuidad:** `C:\\Users\\PC 13\\Downloads\\ChatGPT-Revisión de repositorios ABDF-20261201-1757.md`.
+- **Link que el prompt de continuidad declara como esperado para el original:** `https://chatgpt.com/c/6b0f4988-eedc-83e8-b4f0-6adbaace9ac3`. Este Link aparece reproducido en el exportado 1944; no se volvió a verificar contra el archivo original porque la lectura de ese archivo falló.
+- **Lectura directa del original por RDC:** falló con `ENOENT` en la ruta exacta indicada. La búsqueda literal de `1757` en el perfil no encontró el exportado; las coincidencias observadas fueron carpetas de caché no relacionadas. El listado de Descargas contiene el exportado 1944, pero no el original 1757.
+- **Acceso web mediante RDC:** se ejecutó la orden para abrir el URL original en el navegador de PC-14. No se verificó que ChatGPT haya cargado el contenido ni que exista una sesión autenticada en el navegador.
+- **Conclusión:** el archivo `ChatGPT-ABDF-20261201-1944.md` es un exportado de continuidad distinto; no reemplaza ni acredita la lectura íntegra del original `ChatGPT-Revisión de repositorios ABDF-20261201-1757.md`. No se modificó ninguno de los exportados, no se guardó una copia sustitutiva en GitHub y no se declaró verificado el Link del original.
+- **Siguiente paso:** recuperar el original en su ubicación de origen o volver a exportar la conversación identificada por `6b0f4988-eedc-83e8-b4f0-6adbaace9ac3`. Al tener el archivo, leerlo completo, comprobar su campo `Link` y entonces archivar la copia autorizada en el repositorio privado.
