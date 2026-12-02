@@ -253,7 +253,7 @@ Toda propuesta que pueda modificar el método debe distinguir:
 
 La delegación general de ejecución no equivale a aprobación de decisiones particulares.
 
-El propósito original literal de ABDF permanece aprobado. La exigencia de permitir objetivos y criterios personalizados no ratifica los cinco criterios de ejemplo ni una taxonomía universal. Los defaults de fluidez, vocabulario, gramática, cohesión e interacción presentes en el código, sus prioridades y unidades, no se consideran método ratificado hasta autorización expresa. Del mismo modo, la presencia de estados de hallazgo o campos de una recomendación en el esquema técnico no constituye aprobación metodológica.
+El propósito original literal de ABDF permanece aprobado. La exigencia de permitir objetivos y criterios personalizados no ratifica una taxonomía universal. Los cinco criterios de ejemplo precargados en una versión anterior fueron retirados del formulario; el alta empieza sin criterios. Prioridad y unidad se capturan como texto libre, sin escala numérica impuesta. Se retiraron del contrato actual de Groq las etiquetas diagnósticas `error/correct/uncertain`; el modelo propone observaciones descriptivas con cita. Los campos técnicos de la recomendación de lección siguen siendo provisionales, editables y no constituyen una plantilla didáctica ratificada.
 
 El análisis generado por IA es una propuesta. La revisión del docente corresponde al caso concreto; la ratificación de reglas generales del método corresponde al operador. No convertir una aprobación de caso en aprobación de una regla general.
 
