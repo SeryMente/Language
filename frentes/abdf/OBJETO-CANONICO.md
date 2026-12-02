@@ -1,4 +1,4 @@
-<!-- METACANON_VERSION=1.31; OBJECT_VERSION=0.1.6; OBJECT_SEAL=ABDF-v0.1.6; SINGLE_LIVE_OBJECT=true -->
+<!-- METACANON_VERSION=1.31; OBJECT_VERSION=0.1.7; OBJECT_SEAL=ABDF-v0.1.7; SINGLE_LIVE_OBJECT=true -->
 # ABDF · Objeto Canónico de Persistencia
 
 > **ESTADO · RESPONSABILIDAD ASIGNADA · RETOMA ACTUAL AUTORIZADA POR INSTRUCCIÓN EXPLÍCITA · FOL1 PREPARADO, NO ACTIVO.** El control autoritativo permanece `assigned`, generación 1. La instrucción expresa del operador de retomar ABDF habilita a esta instancia y releva al titular operativo anterior conforme a `INICIO.md`. El alias histórico registrado no es un ID nativo de plataforma. No se emiten folios FOL1 CV/CY/A/B.
@@ -229,3 +229,31 @@ Antes de operar, adquirir `INICIO.md` y el DUG vigente desde `SeryMente/metodolo
 **Condiciones esenciales:** login seguro y rotación de credencial; Drive privado con read-back; consentimiento de almacenamiento, grabación y procesamiento externo separado por finalidad; revalidar consentimiento y SHA antes de enviar audio a Groq; evidencia visible y aprobación docente; ninguna cifra o afirmación sin fuente.
 
 **Prioridad:** build reproducible → eliminar tasas no válidas y separar permisos → expediente persistente → una sesión real con hallazgos → próxima lección imprimible. La reunión del 2 de diciembre valida objetivos del cliente y enseña solo lo que realmente funcione. El caso histórico de narración en español no se transfiere automáticamente al servicio de inglés.
+
+
+## 16. Autoridad y responsabilidad pedagógica · instrucción expresa del operador
+
+### Instrucción literal
+
+> No quiero que integres cosas sin mi autorización porque es un método pedagógico didáctico y tengo que asumir responsabilidad de él. No te lo puedo delegar.
+
+Aclaración literal:
+
+> O sea, a grandes rasgos sí te lo voy a delegar, pero necesito estar, necesito tomar responsabilidad de lo que se va a hacer.
+
+**Regla de gobierno:** se delega la ejecución y el avance técnico general; no se delega la autoridad pedagógica/didáctica. El operador conserva la responsabilidad y la aprobación de lo que se incorpore al método.
+
+El asistente puede desarrollar, investigar, ejecutar pruebas, preparar alternativas y presentar recomendaciones. No puede ratificar ni integrar por iniciativa propia categorías, definiciones, prioridades, pesos, unidades, fórmulas, denominadores, frecuencias, umbrales, escalas, secuencias didácticas, plantillas de lección o reglas interpretativas de IA que no provengan de instrucciones literales aprobadas.
+
+Toda propuesta que pueda modificar el método debe distinguir:
+- instrucción literal de origen;
+- propuesta o inferencia añadida;
+- efecto en el producto y en el método;
+- estado explícito: propuesto / pendiente de aprobación / aprobado por el operador / implementado / verificado / rechazado.
+
+La delegación general de ejecución no equivale a aprobación de decisiones particulares.
+
+El propósito original literal de ABDF permanece aprobado. La exigencia de permitir objetivos y criterios personalizados no ratifica los cinco criterios de ejemplo ni una taxonomía universal. Los defaults de fluidez, vocabulario, gramática, cohesión e interacción presentes en el código, sus prioridades y unidades, no se consideran método ratificado hasta autorización expresa. Del mismo modo, la presencia de estados de hallazgo o campos de una recomendación en el esquema técnico no constituye aprobación metodológica.
+
+El análisis generado por IA es una propuesta. La revisión del docente corresponde al caso concreto; la ratificación de reglas generales del método corresponde al operador. No convertir una aprobación de caso en aprobación de una regla general.
+
