@@ -391,13 +391,13 @@ No etiquetar una propuesta como aprobada porque el operador haya delegado la eje
 
 - El propósito original de ABDF citado en el objeto canónico sí está aprobado en sus términos literales.
 - La aplicación debe recoger el idioma, propósito, objetivos e intereses del alumno y admitir criterios personalizados; esto no ratifica por sí mismo una taxonomía universal.
-- Los cinco criterios de ejemplo que hoy aparecen en el código (fluidez, vocabulario, gramática, cohesión e interacción), con sus definiciones, prioridades y unidades, son defaults propuestos por el desarrollo previo; **no se consideran método ratificado**.
-- Los estados `error`, `correct` y `uncertain` y la estructura `title/description/criterionIds/successMeasure` de las recomendaciones de lección existen en la implementación actual. Su presencia en código no demuestra aprobación metodológica. Se tratan como esquema provisional de trabajo hasta que el operador ratifique o modifique su significado.
-- Toda salida de Groq es una sugerencia de IA. La aprobación del docente en la aplicación registra su revisión del caso y no sustituye la aprobación del operador sobre reglas generales del método.
+- Los cinco criterios de ejemplo (fluidez, vocabulario, gramática, cohesión e interacción) que estuvieron precargados en una versión anterior se retiraron del formulario. El alta empieza sin criterios; alumno/docente registra únicamente los que acuerden. No hay escala numérica predefinida: prioridad y unidad son campos de texto definidos por ellos.
+- Las etiquetas diagnósticas `error`, `correct` y `uncertain` se retiraron del contrato de salida actual de Groq; el modelo propone observaciones descriptivas citadas, sin clasificarlas. La estructura técnica de la propuesta de lección (`title/description/criterionIds/successMeasure`) sigue siendo provisional, editable y no equivale a una plantilla didáctica ratificada; la medida de éxito no es obligatoria.
+- Toda salida de Groq es un borrador de IA. La confirmación del docente guarda la versión corregida para ese caso y registra usuario/fecha; no ratifica reglas generales del método. El sistema conserva el borrador original de IA (`originalDraft`) separado de la versión revisada.
 
 ### Flujo de revisión que se está preparando
 
-La interfaz de revisión tiene como finalidad entregar control al docente: inspeccionar la cita y el segmento, modificar o descartar una propuesta solo conforme a categorías autorizadas, editar la siguiente lección y aceptar/rechazar el resultado. No se integra una nueva categoría, plantilla didáctica o criterio universal por iniciativa del asistente. La ampliación local en curso no se considerará integrada ni persistida hasta completar verificación y registrar los elementos metodológicos pendientes como no ratificados.
+La interfaz de revisión permite inspeccionar la cita y el segmento, editar la alternativa y la explicación descriptiva, editar la propuesta de próxima lección y confirmar la revisión de ese caso. No presenta etiquetas diagnósticas automáticas ni introduce categorías de descarte. La confirmación no ratifica ninguna regla general. El cambio local en curso permanece sin commit/push hasta completar sus verificaciones.
 
 
 
