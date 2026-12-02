@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Activity, AudioLines, CheckCircle2, ChevronRight, CircleUserRound, Cloud, FileAudio, FileBarChart2, Home, KeyRound, LogOut, Plus, RefreshCw, ShieldCheck, Sparkles, UserRound, Users, Waves } from "lucide-react";
 import type { Analysis, Criterion, Segment, Session, Student } from "@/lib/domain";
 
@@ -28,35 +28,6 @@ function Brand() {
 function Pill({ ok, label }: { ok: boolean; label: string }) {
   return <span className={"status-pill " + (ok ? "ok" : "warn")}>{ok ? "●" : "○"} {label}</span>;
 }
-function Curve({ student, sessions, analyses }: { student: Student | null; sessions: Session[]; analyses: Analysis[] }) {
-  const series = useMemo(() => {
-    if (!student) return [];
-    return student.criteria.map((criterion) => {
-      const points = analyses.filter((a) => a.reviewed).flatMap((analysis) => {
-        const session = sessions.find((s) => s.id === analysis.sessionId);
-        const metric = analysis.metrics.find((m) => m.criterionId === criterion.id);
-        if (!session || !metric || metric.rate === null || !metric.opportunities) return [];
-        return [{ sequence: session.sequence, group: session.comparableGroup, rate: metric.rate }];
-      }).sort((a,b) => a.sequence - b.sequence);
-      return { criterion, points, comparable: points.length >= 2 && new Set(points.map((p) => p.group)).size === 1 };
-    }).filter((s) => s.points.length);
-  }, [student, sessions, analyses]);
-  if (!series.length) return <div className="empty-state"><strong>La curva aún no tiene puntos verificados</strong>Necesitas análisis aprobados. Dos sesiones con la misma tarea o grupo comparable son necesarias para interpretar evolución.</div>;
-  return <div className="grid-2">{series.map((s) => {
-    const max = Math.max(0.1, ...s.points.map((p) => p.rate));
-    const coords = s.points.map((p, i) => ({ ...p, x: 28 + (s.points.length === 1 ? 240 : i * 240 / (s.points.length - 1)), y: 114 - p.rate / max * 86 }));
-    return <div className="card" key={s.criterion.id}>
-      <div className="card-title">{s.criterion.title}<Pill ok={s.comparable} label={s.comparable ? "Comparable" : "Descriptivo"} /></div>
-      <p className="card-copy">Errores / oportunidades verificadas. Un valor inferior no prueba mejora si cambió la tarea.</p>
-      <svg className="chart-svg" viewBox="0 0 300 145" role="img" aria-label={s.criterion.title}>
-        <path d="M28 20 V116 H278" stroke="#dfe6e1" fill="none" />
-        {coords.length > 1 ? <polyline points={coords.map((p) => p.x + "," + p.y).join(" ")} stroke="#2f716e" fill="none" strokeWidth="3" /> : null}
-        {coords.map((p) => <g key={p.sequence}><circle cx={p.x} cy={p.y} r="5" fill="#d6ad70" stroke="#235b59" strokeWidth="2" /><text x={p.x} y="136" fontSize="10" textAnchor="middle" fill="#718089">S{p.sequence}</text><text x={p.x} y={p.y-10} fontSize="10" textAnchor="middle" fill="#172b35">{Math.round(p.rate*100)}%</text></g>)}
-      </svg>
-      <div className="small-muted">{s.comparable ? "Dos sesiones del mismo grupo; interpretación todavía sujeta a muestra y revisión." : "No existe base suficiente para comparar evolución."}</div>
-    </div>;
-  })}</div>;
-}
 export default function HomePage() {
   const [setup, setSetup] = useState<Setup | null>(null);
   const [authenticated, setAuthenticated] = useState(false);
@@ -74,7 +45,7 @@ export default function HomePage() {
   const [error, setError] = useState("");
   const [speakerEdits, setSpeakerEdits] = useState<Record<string, Record<string, "student" | "teacher" | "unknown">>>({});
   const [form, setForm] = useState({
-    name: "Walter", targetLanguage: "English", nativeLanguage: "", level: "Sin evaluar",
+    name: "", targetLanguage: "", nativeLanguage: "", level: "Sin evaluar",
     purpose: "", objectives: "", interests: "", criteria: defaults,
     recording: false, storage: false, external: false,
   });
@@ -199,7 +170,7 @@ export default function HomePage() {
     student: { title: "Un plan alrededor del estudiante.", description: "Objetivos, intereses y criterios acordados con la persona." },
     sessions: { title: "Cada conversación deja evidencia.", description: "Conserva ambas sesiones, revisa hablantes y después mide." },
     analysis: { title: "De la transcripción a los hallazgos.", description: "El modelo propone; la evidencia respalda; el docente revisa." },
-    report: { title: "Progreso demostrable, no supuesto.", description: "Curva basada en mediciones aprobadas y comparables." },
+    report: { title: "Evidencia y próxima lección.", description: "Informe basado en hallazgos revisados; sin tasas no validadas." },
   };
   if (!authenticated) return <main className="login-screen"><section className="login-card">
     <Brand /><div className="eyebrow">Acceso privado · piloto</div><h1 className="page-title" style={{fontSize:32}}>Medir para aprender mejor.</h1>
@@ -278,7 +249,7 @@ export default function HomePage() {
           <label className="list-row"><span><div className="list-title">Almacenamiento privado en Google Drive</div><div className="list-subtitle">Audios y reportes no serán públicos ni subidos a Git.</div></span><input type="checkbox" checked={form.storage} onChange={(e)=>setForm({...form,storage:e.target.checked})}/></label>
           <label className="list-row"><span><div className="list-title">Transcripción y análisis mediante Groq</div><div className="list-subtitle">Audio enviado a tercero para los procesos aceptados.</div></span><input type="checkbox" checked={form.external} onChange={(e)=>setForm({...form,external:e.target.checked})}/></label>
           <div className="notice" style={{marginTop:14}}>No marques aceptaciones que no hayan sido otorgadas explícitamente.</div>
-          <div className="form-actions"><button className="button-primary" disabled={busy||!form.name.trim()||!form.recording||!form.storage||!form.external} onClick={()=>run(saveStudent)}>Guardar perfil en Drive <ChevronRight size={15}/></button></div>
+          <div className="form-actions"><button className="button-primary" disabled={busy||!form.name.trim()||!form.targetLanguage.trim()||!form.storage} onClick={()=>run(saveStudent)}>Guardar perfil en Drive <ChevronRight size={15}/></button></div>
         </div>
       </> : null}
       {tab==="sessions" ? <>
@@ -292,11 +263,11 @@ export default function HomePage() {
                 <div className="field" style={{marginTop:14}}><label>Descripción de la conversación</label><textarea value={meta.task} onChange={(e)=>setSessionMeta({...sessionMeta,[sequence]:{...meta,task:e.target.value}})} placeholder="¿Qué actividad o conversación realizaron?"/></div>
                 <div className="field" style={{marginTop:10}}><label>Grupo de comparabilidad</label><input value={meta.comparableGroup} onChange={(e)=>setSessionMeta({...sessionMeta,[sequence]:{...meta,comparableGroup:e.target.value}})}/></div>
                 <div className="field" style={{marginTop:10}}><label>Fecha de grabación</label><input type="date" value={meta.recordedAt} onChange={(e)=>setSessionMeta({...sessionMeta,[sequence]:{...meta,recordedAt:e.target.value}})}/></div>
-                <div className="field" style={{marginTop:14}}><label>Audio original</label><input type="file" accept="audio/*" disabled={busy||!setup?.driveConfigured||!student.consent.externalProcessing} onChange={(e)=>{const f=e.target.files?.[0];if(f)uploadAudio(sequence,f);e.currentTarget.value="";}}/><div className="small-muted">Límite configurado: {Math.round((setup?.maxAudioBytes||0)/1048576)} MB.</div></div>
+                <div className="field" style={{marginTop:14}}><label>Audio original</label><input type="file" accept="audio/*" disabled={busy||!setup?.driveConfigured||!student.consent.recording||!student.consent.storage} onChange={(e)=>{const f=e.target.files?.[0];if(f)uploadAudio(sequence,f);e.currentTarget.value="";}}/><div className="small-muted">Límite configurado: {Math.round((setup?.maxAudioBytes||0)/1048576)} MB.</div></div>
               </> : <>
                 <div className="list-title" style={{marginTop:16}}>{existing.fileName}</div><div className="list-subtitle">{(existing.sizeBytes/1048576).toFixed(2)} MB · SHA-256 {existing.sha256.slice(0,16)}…</div>
                 <div className="form-actions"><Pill ok={Boolean(existing.transcriptText)} label={existing.transcriptText?"Transcrito":"Pendiente de Whisper"}/><Pill ok={existing.speakerReviewed} label={existing.speakerReviewed?"Hablantes revisados":"Hablantes pendientes"}/></div>
-                {!existing.transcriptText ? <button className="button-primary" style={{marginTop:12}} disabled={busy||!setup?.groqConfigured} onClick={()=>transcribeSession(existing.id)}><Waves size={14}/>Transcribir con Whisper</button>:null}
+                {!existing.transcriptText ? <button className="button-primary" style={{marginTop:12}} disabled={busy||!setup?.groqConfigured||!student.consent.externalProcessing} onClick={()=>transcribeSession(existing.id)}><Waves size={14}/>Transcribir con Whisper</button>:null}
               </>}
             </div>;
           })}</div>
@@ -321,11 +292,13 @@ export default function HomePage() {
             <div className="card-title">Sesión {session.sequence}<Pill ok={Boolean(analysis?.reviewed)} label={analysis?.reviewed?"Revisado":analysis?"Revisión pendiente":"Sin analizar"}/></div>
             {analysis ? <>
               <p className="card-copy">{analysis.summary}</p>
-              <div className="grid-3" style={{marginTop:14}}>{analysis.metrics.map((m)=><div className="card" style={{boxShadow:"none"}} key={m.criterionId}><div className="small-muted">{m.title}</div><div className="metric-value">{m.rate===null?"N/A":(m.rate*100).toFixed(1)+"%"}</div><div className="metric-label">{m.errors} errores / {m.opportunities} oportunidades</div></div>)}</div>
+              <div className="grid-3" style={{marginTop:14}}>{student?.criteria.map((criterion)=><div className="card" style={{boxShadow:"none"}} key={criterion.id}><div className="small-muted">{criterion.title}</div><div className="metric-value">{analysis.findings.filter((f)=>f.criterionId===criterion.id).length}</div><div className="metric-label">hallazgos propuestos en esta muestra</div></div>)}</div>
               <div className="section-heading"><div><h2>Hallazgos con evidencia</h2><p>{analysis.findings.length} observaciones vinculadas a transcripción verificada.</p></div></div>
-              {analysis.findings.map((f,i)=><div className="list-row" key={i}><div><div className="list-title">{f.observed} → {f.suggested||"Sin corrección"}</div><div className="list-subtitle">{f.explanation} · {f.timestamp.toFixed(1)}s</div></div><Pill ok={f.status==="correct"} label={f.status}/></div>)}
+              {analysis.findings.map((f,i)=><div className="list-row" key={i}><div><div className="list-title">{f.observed} → {f.suggested||"Sin corrección"}</div><div className="list-subtitle">{f.explanation} · {f.timestamp.toFixed(1)}s · {session.segments.find((s)=>s.id===f.segmentId)?.text || "Segmento no disponible"}</div></div><Pill ok={f.status==="correct"} label={f.status}/></div>)}
+              {analysis.lessonRecommendations.length ? <div className="section-heading"><div><h2>Próxima lección propuesta</h2><p>Propuesta de IA basada en los hallazgos; requiere aprobación docente.</p></div></div> : null}
+              {analysis.lessonRecommendations.map((lesson,i)=><div className="card" key={i} style={{marginTop:10,boxShadow:"none"}}><div className="list-title">{lesson.title}</div><p className="card-copy">{lesson.description}</p><div className="list-subtitle">Éxito observable: {lesson.successMeasure}</div></div>)}
               {!analysis.reviewed ? <button className="button-primary" style={{marginTop:14}} disabled={busy} onClick={()=>reviewAnalysis(session.id)}>Aprobar revisión humana</button>:null}
-            </> : <div style={{marginTop:14}}><p className="card-copy">Requiere transcripción, revisión de hablantes y criterios guardados.</p><button className="button-primary" disabled={busy||!session.speakerReviewed||!setup?.groqConfigured} onClick={()=>analyzeSession(session.id)}><Sparkles size={14}/>Analizar con Groq</button></div>}
+            </> : <div style={{marginTop:14}}><p className="card-copy">Requiere transcripción, revisión de hablantes y criterios guardados.</p><button className="button-primary" disabled={busy||!session.speakerReviewed||!setup?.groqConfigured||!student?.consent.externalProcessing} onClick={()=>analyzeSession(session.id)}><Sparkles size={14}/>Analizar con Groq</button></div>}
           </div>;
         })}
         {!currentSessions.length ? <div className="empty-state"><strong>No hay sesiones</strong>Carga los audios para comenzar el análisis.</div>:null}
@@ -337,7 +310,8 @@ export default function HomePage() {
           <div className="grid-3" style={{marginTop:18}}><div><div className="metric-value">{student?.name||"—"}</div><div className="metric-label">Estudiante</div></div><div><div className="metric-value">{currentSessions.length}</div><div className="metric-label">Sesiones</div></div><div><div className="metric-value">{currentAnalyses.filter((a)=>a.reviewed).length}</div><div className="metric-label">Análisis aprobados</div></div></div>
           <div className="only-print small-muted">Learning Lab · Reporte basado en evidencia revisada</div>
         </div>
-        <Curve student={student} sessions={currentSessions} analyses={currentAnalyses}/>
+        {currentAnalyses.filter((a)=>a.reviewed).map((analysis)=><div className="card" key={analysis.id} style={{marginBottom:16}}><div className="card-title">Sesión {currentSessions.find((s)=>s.id===analysis.sessionId)?.sequence} · Evidencia revisada</div><p className="card-copy">{analysis.summary}</p><div className="section-heading"><div><h2>Hallazgos revisados</h2><p>Observaciones con cita y referencia temporal.</p></div></div>{analysis.findings.map((finding,i)=><div className="list-row" key={i}><div><div className="list-title">{finding.observed} → {finding.suggested || "Sin corrección"}</div><div className="list-subtitle">{finding.explanation} · {finding.timestamp.toFixed(1)}s · {currentSessions.find((s)=>s.id===analysis.sessionId)?.segments.find((segment)=>segment.id===finding.segmentId)?.text || "Segmento no disponible"}</div></div></div>)}<div className="section-heading"><div><h2>Próxima lección aprobada</h2><p>Derivada de evidencia revisada y objetivos del alumno.</p></div></div>{analysis.lessonRecommendations.map((lesson,i)=><div className="list-row" key={i}><div><div className="list-title">{lesson.title}</div><div className="list-subtitle">{lesson.description} · Éxito: {lesson.successMeasure}</div></div></div>)}</div>)}
+        <div className="notice">La comparación longitudinal y las tasas están deshabilitadas hasta validar denominadores y muestras comparables. El informe muestra hallazgos y planes revisados.</div>
       </> : null}
       <footer className="small-muted" style={{marginTop:30,borderTop:"1px solid var(--line)",paddingTop:16}}>Learning Lab · Datos privados · Sin resultados cuando faltan fuentes, denominadores o revisión humana.</footer>
     </section>

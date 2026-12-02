@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { Criterion, Segment } from "./domain";
+import type { Criterion, Metric, Segment } from "./domain";
 export const WHISPER_MODEL = "whisper-large-v3";
 export const ANALYSIS_MODEL = "openai/gpt-oss-120b";
 function secret() { const value = process.env.GROQ_API_KEY; if (!value) throw new Error("GROQ_API_KEY no está configurada"); return value; }
@@ -68,11 +68,9 @@ export function buildAnalysis(studentId: string, sessionId: string, criteria: Cr
     if (!segment || !criterionIds.has(item.criterion_id) || !item.observed.trim() || !segment.text.toLowerCase().includes(item.observed.toLowerCase())) return [];
     return [{ criterionId: item.criterion_id, segmentId: item.segment_id, observed: item.observed, suggested: item.suggested, status: item.status, explanation: item.explanation, timestamp: Math.max(segment.start, Math.min(segment.end, item.timestamp)) }];
   });
-  const metrics = criteria.map((criterion) => {
-    const opportunities = findings.filter((f) => f.criterionId === criterion.id && f.status !== "uncertain");
-    const errors = opportunities.filter((f) => f.status === "error").length;
-    return { criterionId: criterion.id, title: criterion.title, errors, opportunities: opportunities.length, rate: opportunities.length ? Number((errors / opportunities.length).toFixed(4)) : null, unit: "errores / oportunidades verificadas" };
-  });
+  // El modelo propone una muestra de hallazgos, no un inventario exhaustivo de oportunidades.
+  // No calcular tasas hasta validar denominadores por criterio.
+  const metrics: Metric[] = [];
   return {
     id: createHash("sha256").update(sessionId + Date.now().toString()).digest("hex"),
     studentId, sessionId, createdAt: new Date().toISOString(), model: ANALYSIS_MODEL,

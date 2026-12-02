@@ -27,8 +27,8 @@ export async function POST(request: Request) {
   if (!isOwner(user)) return NextResponse.json({ error: "No autenticado." }, { status: 401 });
   try {
     const body = schema.parse(await request.json());
-    if (!body.consent.recording || !body.consent.storage || !body.consent.externalProcessing) {
-      return NextResponse.json({ error: "Se requiere registrar consentimiento explícito para grabación, almacenamiento y procesamiento externo." }, { status: 400 });
+    if (!body.consent.storage) {
+      return NextResponse.json({ error: "Se requiere consentimiento explícito para guardar el expediente en almacenamiento privado." }, { status: 400 });
     }
     const store = await readStore();
     const id = body.id || newId();

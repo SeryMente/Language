@@ -18,7 +18,7 @@ export async function POST(request: Request) {
     const store = await readStore();
     const student = store.students.find((s) => s.id === body.studentId);
     if (!student) return NextResponse.json({ error: "Estudiante no encontrado." }, { status: 404 });
-    if (!student.consent.recording || !student.consent.storage || !student.consent.externalProcessing) return NextResponse.json({ error: "No existe consentimiento para esta operación." }, { status: 403 });
+    if (!student.consent.recording || !student.consent.storage) return NextResponse.json({ error: "Falta consentimiento para grabación y almacenamiento del audio." }, { status: 403 });
     if (store.sessions.some((s) => s.studentId === body.studentId && s.sequence === body.sequence)) return NextResponse.json({ error: "Ya existe esa sesión. No se reemplazan originales." }, { status: 409 });
     const name = "student-" + body.studentId + "-session-" + body.sequence + "-" + body.fileName.replace(/[^a-zA-Z0-9._-]/g, "_");
     const upload = await createUpload(name, body.mimeType, body.sizeBytes);

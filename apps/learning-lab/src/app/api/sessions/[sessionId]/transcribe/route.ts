@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { createHash } from "node:crypto";
 import { currentUser, isOwner } from "@/lib/security";
 import { download, readStore, writeStore } from "@/lib/storage";
 import { transcribe, WHISPER_MODEL } from "@/lib/groq";
@@ -11,7 +12,19 @@ export async function POST(_request: Request, context: { params: Promise<{ sessi
     const session = store.sessions.find((s) => s.id === sessionId);
     if (!session) return NextResponse.json({ error: "Sesión no encontrada." }, { status: 404 });
     if (session.transcriptText) return NextResponse.json({ error: "Ya existe transcripción; no se sobrescribe el original." }, { status: 409 });
-    const result = await transcribe(await download(session.fileId), session.fileName, session.mimeType);
+    const student = store.students.find((s) => s.id === session.studentId);
+    if (!student || !student.consent.recording || !student.consent.storage) {
+      return NextResponse.json({ error: "Falta consentimiento vigente para grabación y almacenamiento." }, { status: 403 });
+    }
+    if (!student.consent.externalProcessing || !student.consent.acceptedAt) {
+      return NextResponse.json({ error: "Falta consentimiento vigente para enviar este audio a Groq." }, { status: 403 });
+    }
+    const audio = await download(session.fileId);
+    const sha256 = createHash("sha256").update(audio).digest("hex");
+    if (sha256 !== session.sha256) {
+      return NextResponse.json({ error: "El SHA-256 del audio no coincide con el original registrado. Se bloqueó el envío." }, { status: 409 });
+    }
+    const result = await transcribe(audio, session.fileName, session.mimeType);
     session.transcriptText = result.text || "";
     session.transcriptLanguage = result.language || null;
     session.transcriptionModel = WHISPER_MODEL;

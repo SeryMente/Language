@@ -14,6 +14,9 @@ export async function POST(_request: Request, context: { params: Promise<{ sessi
     if (session.analysisId) return NextResponse.json({ error: "Ya existe análisis. No se sobrescribe." }, { status: 409 });
     const student = store.students.find((s) => s.id === session.studentId);
     if (!student) return NextResponse.json({ error: "Estudiante no encontrado." }, { status: 404 });
+    if (!student.consent.externalProcessing || !student.consent.acceptedAt) {
+      return NextResponse.json({ error: "Falta consentimiento vigente para enviar la transcripción a Groq." }, { status: 403 });
+    }
     const generated = await analyze({ objectives: student.objectives, interests: student.interests, criteria: student.criteria, segments: session.segments, task: session.task });
     const analysis = buildAnalysis(student.id, session.id, student.criteria, session.segments, generated);
     store.analyses.push(analysis); session.status = "analyzed"; session.analysisId = analysis.id;
