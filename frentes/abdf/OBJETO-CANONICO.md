@@ -1,4 +1,4 @@
-<!-- METACANON_VERSION=1.31; OBJECT_VERSION=0.1.5; OBJECT_SEAL=ABDF-v0.1.5; SINGLE_LIVE_OBJECT=true -->
+<!-- METACANON_VERSION=1.31; OBJECT_VERSION=0.1.6; OBJECT_SEAL=ABDF-v0.1.6; SINGLE_LIVE_OBJECT=true -->
 # ABDF · Objeto Canónico de Persistencia
 
 > **ESTADO · RESPONSABILIDAD ASIGNADA · RETOMA ACTUAL AUTORIZADA POR INSTRUCCIÓN EXPLÍCITA · FOL1 PREPARADO, NO ACTIVO.** El control autoritativo permanece `assigned`, generación 1. La instrucción expresa del operador de retomar ABDF habilita a esta instancia y releva al titular operativo anterior conforme a `INICIO.md`. El alias histórico registrado no es un ID nativo de plataforma. No se emiten folios FOL1 CV/CY/A/B.
@@ -197,14 +197,19 @@ Antes de operar, adquirir `INICIO.md` y el DUG vigente desde `SeryMente/metodolo
 
 
 
+
 ## 14. Continuidad de desarrollo y autorización local · 2026-12-01
 
-- **Repositorio privado:** `SeryMente/Language`; ABDF se mantiene en `main`. Este documento es el único objeto canónico ABDF.
-- **Documento técnico del MVP:** [`LEARNING-LAB.md`](https://github.com/SeryMente/Language/blob/feat/learning-lab-pilot/LEARNING-LAB.md), rama `feat/learning-lab-pilot`, blob SHA `5170defe06e3fe511d6f5f633353684f818ff85e`; lectura de vuelta exacta verificada.
-- **Estado de ramas:** `main` HEAD `8fc43f3e2fe6679b33b47d6d3d1eda85e34f3eff`; `feat/learning-lab-pilot` HEAD `b58a4407ce92b1dde1f269c331d002b71cd75461`. Comparación: rama de aplicación 12 commits adelante y 5 detrás; divergente. No fusionar/rebasar sin revisar y reconciliar los dos lados.
-- **Equipo local permitido:** exclusivamente PC-14 bajo el perfil `PC 13`. La sesión efímera confirmó ese perfil e instaló Git 2.56.1 y GitHub CLI 2.106.0. `gh auth status` reportó inicialmente sin sesión; se inició una autorización de dispositivo nueva y el CLI indicó que copió el código al portapapeles de PC-14. Falta completar y verificar esa autorización. No se ha clonado ni ejecutado código en esta sesión.
-- **Credenciales:** el almacén DPAPI de Groq documentado en LEARNING-LAB corresponde al perfil histórico PC10/MantenimientoRCI y no es portable. No se copia a PC-14 ni se pide nuevamente la clave; solo transferir mediante un canal autorizado.
-- **Datos del aprendiz:** originales, transcripciones y datos personales fuera de GitHub. Cualquier procesamiento requiere consentimiento específico y vigente.
+- **Repositorio privado:** `SeryMente/Language`; ABDF permanece en `main`. Este archivo es el único objeto canónico ABDF.
+- **Documento técnico del MVP:** [`LEARNING-LAB.md`](https://github.com/SeryMente/Language/blob/feat/learning-lab-pilot/LEARNING-LAB.md), rama `feat/learning-lab-pilot`, blob SHA `c93ed67be6e69fd18775901710450c8eb332ddf2`; lectura de vuelta exacta verificada.
+- **Ramas al corte:** `main` HEAD `e7d4709f2719658e24468ee341f827771aa610ae`; `feat/learning-lab-pilot` HEAD `fd3c780ac8b3a5f61e75a46f82187a7ebf5b2b50`. Comparación: 14 commits adelante y 6 detrás; estado divergente. No fusionar/rebasar sin revisar los cambios de ambos lados.
+- **Trabajo local:** exclusivamente PC-14, perfil Windows `PC 13`. GitHub Device Login confirmó la cuenta `1interprete1`; clon efímero realizado desde `feat/learning-lab-pilot`. No se usó PC10, fila4 ni otro equipo.
+- **Build de referencia:** `npm ci` completado (359 paquetes; auditoría 0 vulnerabilidades reportadas); lint, build y diff check posteriores a la corrección terminaron con código 0.
+- **Commit funcional:** `27789e877dc929932dba642dc6dd548f08b09eab` (`fix(learning-lab): enforce consent and evidence-safe session analysis`), enviado a la rama. Working tree limpio tras el push.
+- **Cambios del MVP:** consentimientos separados por finalidad; autorización externa revalidada antes de transcripción y análisis; SHA-256 recalculado antes de enviar audio; tasas no validadas eliminadas; conteos de hallazgos propuestos y citas visibles; nombre/idioma del aprendiz no precargados. El informe muestra propuestas de próxima lección.
+- **Límites aún vigentes:** Google Drive, secretos de autenticación y Groq no están configurados en esta sesión; no hay prueba E2E con audio real, ni deployment, PR o merge. La edición individual del plan de lección aún no está implementada.
+- **Credenciales:** no reutilizar ni copiar almacenes DPAPI de otro perfil. La clave Groq del registro histórico pertenece a PC10/MantenimientoRCI; no es portable y no se solicitó de nuevo.
+- **Datos del aprendiz:** audios, transcripciones y datos identificables fuera de GitHub; procesar solo con consentimiento específico y vigente.
 
 ## 15. MVP único ABDF / Learning Lab
 
