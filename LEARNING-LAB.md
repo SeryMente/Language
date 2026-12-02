@@ -349,3 +349,53 @@ La reunión sirve primero para validar el problema y los objetivos; no es una ce
 2. Ejecutar una prueba real de guardar/recuperar expediente en Drive.
 3. Con consentimiento válido, probar una única sesión: carga → SHA → Whisper → revisión de hablantes → hallazgos → próxima lección.
 4. Corregir únicamente los fallos que impidan ese recorrido; luego decidir si hace falta un deployment protegido para el cliente.
+
+
+## 19. Autoridad pedagógica, trazabilidad y aprobación del operador
+
+### Instrucción del operador · literal
+
+> No quiero que integres cosas sin mi autorización porque es un método pedagógico didáctico y tengo que asumir responsabilidad de él. No te lo puedo delegar.
+
+Aclaración posterior del operador · literal:
+
+> O sea, a grandes rasgos sí te lo voy a delegar, pero necesito estar, necesito tomar responsabilidad de lo que se va a hacer.
+
+### Interpretación operativa obligatoria
+
+El operador delega la ejecución y el avance general del proyecto, pero conserva la autoridad y responsabilidad sobre el método pedagógico/didáctico. El asistente puede investigar, implementar infraestructura y código, preparar borradores, probar, documentar y recomendar; no puede convertir criterio pedagógico propio o generado por IA en una regla del método sin autorización expresa del operador.
+
+**Requieren instrucción literal previa o aprobación explícita antes de integrarse como método, defaults activos, lógica de decisión o salida normativa:**
+- taxonomías y categorías de observación;
+- definiciones de criterios, prioridades, pesos y unidades;
+- qué cuenta como error, acierto, oportunidad, frecuencia, recurrencia o mejora;
+- denominadores, fórmulas, umbrales, escalas o puntuaciones;
+- criterios de selección, orden y progresión didáctica;
+- estructura, campos obligatorios y secuencia de una lección;
+- reglas de interpretación de IA y de clasificación de hallazgos;
+- cualquier texto de prompt, automatismo o regla que imponga una decisión pedagógica.
+
+**Permitido sin aprobación metodológica adicional:** cambios puramente técnicos que preserven las decisiones expresas (seguridad, permisos, integridad, persistencia, navegación, accesibilidad, build, validación de entrada, trazas y manejo de errores). Si un cambio técnico obliga a elegir una regla pedagógica, separar la parte técnica y dejar la elección como propuesta pendiente.
+
+### Trazabilidad mínima por propuesta
+
+Cada decisión que pueda afectar el método debe acompañarse de:
+1. instrucción del operador citada verbatim o identificación clara de que no existe instrucción fuente;
+2. comportamiento propuesto y ubicación exacta en el producto;
+3. supuestos o decisiones nuevas, separados de la instrucción literal;
+4. estado: **propuesto**, **pendiente de aprobación**, **aprobado por el operador**, **implementado**, **verificado** o **rechazado**.
+
+No etiquetar una propuesta como aprobada porque el operador haya delegado la ejecución general. La aprobación de una propuesta debe referirse a su contenido concreto.
+
+### Estado de los elementos pedagógicos existentes
+
+- El propósito original de ABDF citado en el objeto canónico sí está aprobado en sus términos literales.
+- La aplicación debe recoger el idioma, propósito, objetivos e intereses del alumno y admitir criterios personalizados; esto no ratifica por sí mismo una taxonomía universal.
+- Los cinco criterios de ejemplo que hoy aparecen en el código (fluidez, vocabulario, gramática, cohesión e interacción), con sus definiciones, prioridades y unidades, son defaults propuestos por el desarrollo previo; **no se consideran método ratificado**.
+- Los estados `error`, `correct` y `uncertain` y la estructura `title/description/criterionIds/successMeasure` de las recomendaciones de lección existen en la implementación actual. Su presencia en código no demuestra aprobación metodológica. Se tratan como esquema provisional de trabajo hasta que el operador ratifique o modifique su significado.
+- Toda salida de Groq es una sugerencia de IA. La aprobación del docente en la aplicación registra su revisión del caso y no sustituye la aprobación del operador sobre reglas generales del método.
+
+### Flujo de revisión que se está preparando
+
+La interfaz de revisión tiene como finalidad entregar control al docente: inspeccionar la cita y el segmento, modificar o descartar una propuesta solo conforme a categorías autorizadas, editar la siguiente lección y aceptar/rechazar el resultado. No se integra una nueva categoría, plantilla didáctica o criterio universal por iniciativa del asistente. La ampliación local en curso no se considerará integrada ni persistida hasta completar verificación y registrar los elementos metodológicos pendientes como no ratificados.
+
