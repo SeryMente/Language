@@ -350,6 +350,8 @@ Un gate fallido no detiene el desarrollo de cortes anteriores que no dependan de
 
 ### Sesión efímera de construcción · 50 minutos · PC-14 / perfil PC 13
 
+**Estado observado al preparar este bloque:** la conexión activa confirmó el perfil `PC-14\\PC 13`. Se reinstalaron Git 2.56.1 y GitHub CLI 2.106.0; el perfil efímero no conservaba una sesión autenticada de GitHub. Se inició una nueva autorización de dispositivo y el CLI informó que copió el código al portapapeles de PC-14. La autorización sigue pendiente de completarse; no se ha clonado el repo ni se han cambiado archivos de código.
+
 La sesión local queda autorizada solo en PC-14 bajo el perfil Windows `PC 13`, y únicamente cuando aporte más valor que trabajar directamente en GitHub. No usar PC10, fila4 ni otros dispositivos. Se permite un clon efímero si es necesario para build/pruebas; no es persistencia. El repositorio GitHub sigue siendo la fuente de verdad.
 
 **Secuencia de trabajo:**
