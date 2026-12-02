@@ -384,3 +384,91 @@ La interfaz de revisión permite inspeccionar la cita y el segmento, editar la a
 > todo debe ser trazable a mis instrucciones verbatim.
 
 Se aplica a toda decisión y función con impacto en el método: conservar la instrucción fuente literal, no atribuir al operador inferencias del asistente, y separar propuesta de aprobación. La trazabilidad documental no sustituye la autorización de contenido.
+
+## 20. Instrucciones del operador y trazabilidad de resultados — 2026-12-02
+
+### 20.1 Fuente primaria y conservación literal
+
+Fuente de conversación recuperada por RDC: C:\Users\fila4\Downloads\ChatGPT-ABDF (1)-20261202-0934.md (1.281 líneas; conversación exportada ABDF (1), actualizada el 2026-12-02 a las 09:32:34 y exportada a las 09:34:46). El archivo fuente se leyó; no se modificó. El brief técnico que sigue se transcribe literalmente del mensaje del operador de esta mañana. El mismo bloque aparece duplicado en el mensaje/exportado; se conserva aquí una instancia literal para evitar duplicar el registro, sin alterar el original.
+
+#### Instrucción del operador — literal
+
+<pre>
+Ok, ve construyendo la web app y súbela mediante localhost, aunque vamos a utilizar los filtros de interacción continua de GitHub para que la calidad sea buena. Sin embargo, trata de establecer un balance. No sé utilizar GitHub muy bien, pero debido a la urgencia y mi noción de que trabajar en local sin integración continua obviamente produce resultados espontáneos versus el tiempo que demora aplicar los filtros de calidad. Trata de encontrar un balance entre ambas cosas para que podamos terminar a tiempo. Ve construyendo la web app con las features que me acabas de demostrar. Acuérdate que tiene que ser responsiva para iPhone y Android. Y en lo que tú trabajas eso, yo trabajo en otro hilo que instanciaré con un prompt que me vas a dar ahora mismo para trabajar la parte del criterio del análisis. Tú mientras encárgate de arreglar que pueda subir las sesiones, ve resolviendo la integración con Whisper mediante Groq para el análisis del desempeño, o mejor dicho para la transcripción. Debe ser una transcripción fiel, tanto en inglés como en español. Ve revisando algún criterio de corrección post transcripción para aumentar la calidad y asegurarnos de que sea perfecta. El flujo, establécelo. Te lo voy a delegar a ti por la premura. Asegúrate de que sea un flujo, bueno, pues consistente, íntegro, que incluya, bueno, a ver si lo podemos idear ahorita rápidamente. El estudiante tiene dos sesiones. Entonces subimos sesión 1, sesión 2. Y hay un conjunto de criterios que el estudiante elige para determinar qué es lo que a él le interesa aprender. Esos criterios van a ser fijados y esto forma parte de lo que yo voy a trabajar en el otro hilo. Así que considéralo para el prompt. Estos criterios van a ser colgados, por así decirlo, en la plataforma y van a servir de criterio director para el análisis y el roadmap, o mejor dicho los objetivos concretos que el estudiante va a tener. Recuerda que es un método basado en los datos, aprendizaje basado en datos y frecuencia. Enraiza tanto el contenido de las lecciones como los objetivos concretos a alcanzar de manera pura en los datos, es decir, basado en los datos, basado en los datos, basado en los datos. Entonces debe de venir alguna sección donde podamos colgar los objetivos del estudiante. Ahora, lo que yo te decía que me anotaras en el prompt es que de alguna manera estos criterios han de ser estandarizados y refinados para que se puedan utilizar funcionalmente. Son el criterio de verdad original para todo lo que se va a hacer, pero de alguna manera tienen que ser revisados para determinar su validez y la capacidad que tienen de ser útiles en tanto que criterios de verdad para todo lo que viene después, como ya dije. Entonces, eso por un lado. Ahora te voy a compartir de una vez los criterios que este cliente o estudiante en particular eligió. Había pensado en no hacerlo y más bien trabajarlo con el otro hilo. Pero debido a la urgencia con la que tenemos que resolver te los voy a dar para que por lo menos la versión preliminar de la plataforma esté lista independientemente de que, por ejemplo, el criterio que voy a utilizar no esté todavía perfecto, como debe y necesita estar, por lo menos a partir de la siguiente sesión. Entonces te voy a compartir de una vez el hilo de correo electrónico que he tenido con esa persona. Léelo cuidadosamente e identifica esos criterios que el estudiante fijó. Asimismo, identifica algunas tareas que habían quedado acordadas para llevar a cabo el día en la sesión de hoy. Bueno, el flujo de momento nada más me parece, lo voy a delegar en ti. Nada más que incluya la revisión docente, es decir un candado que me obligue de alguna manera a observar los resultados del análisis basado en el algoritmo más el uso de los criterios específicos al estudiante. Se realiza la transcripción, se analiza el desempeño y se me presenta el reporte. El reporte tiene que estar orientado a los objetivos concretos que se desprenden de los criterios que el estudiante eligió para su desarrollo. Entonces yo reviso el reporte y lo marco como leído o revisado. Hago anotaciones que me permita hacer anotaciones y por lo pronto es todo. El informe imprimible también hay que llevarlo a cabo. Y en cuanto a la estética, que sea una estética sobria, neutral, minimalista, de buen gusto. Date unos diez ciclos de autocrítica para la cuestión estética, iterando, observando lo que hiciste y criticándolo con una actitud de mejora continua hasta que lo hayas terminado. Date cinco ciclos de esta naturaleza y otros cinco ciclos de autocrítica y mejora continua para todo lo que estoy delegando en ti. También te voy a pasar de una vez las transcripciones que tengo del desempeño del estudiante\
+\
+Las tienes en downloads accede via rdc aqui en fila4\
+mantenimientorci queda disponible para usar con elevacion para fila4
+</pre>
+
+#### Instrucciones complementarias del mismo encargo — literal
+
+<pre>
+Listo, entonces en lo que yo trabajo con el otro hilo, ¿qué más vas a necesitar? ¿Necesitas la llave de Groq? Porque si es así, recolectala de una vez
+
+ChatGPT-ABDF (1)-20261202-0934.md
+Lee,esta en fila4,  downloads, via rdc.
+Retomac ontexto cuidadosamente,  repite la ultima salida del modelo.  Hubo interrupcion del proceso de recoleccionde la llave groq del portapapeles.
+
+Tengo poco tiempo resuelve de extremoa extremo .
+
+Primero de la covneracion documenta mis instrucciones verbatim d esta mañana, y traza los resultados a esas instrucciones. Pero apurate,  es urgente.
+</pre>
+
+### 20.2 Hechos contextuales confirmados, no convertidos en criterios
+
+- El correo de Walter contiene su deseo general de hablar español con más fluidez; esto es un objetivo general expresado, no una definición operacional completa.
+- Walter mencionó Biblia, cocinar y deportes como intereses conversacionales. No son criterios de evaluación por sí solos.
+- El correo confirma que para la sesión del 2026-12-02 se habían preparado Juan 4:1–27 y el análisis de las grabaciones anteriores.
+- Los dos archivos de audio están en Descargas de fila4: Walter and Victor session 2.1 y Walter and Victor session 2.2. Se identificaron previamente como contenedores M4A sin extensión convencional. Su ubicación no equivale a consentimiento verificado para transferencia externa.
+- La definición, validez y normalización de criterios quedó encomendada al hilo paralelo del operador. No se inventa ni aprueba aquí una taxonomía o fórmula de frecuencia.
+
+### 20.3 Matriz de trazabilidad: instrucción → resultado → evidencia → estado
+
+| ID | Instrucción literal / requisito | Resultado relacionado | Evidencia disponible en este ciclo | Estado real |
+|---|---|---|---|---|
+| I-01 | “ve construyendo la web app” | Se trabajó sobre apps/learning-lab en feat/learning-lab-pilot; sin cambios de código en este ciclo de documentación. | Checkout en f8e23ed; lint y build ejecutados. | Base existente; no se afirma nuevo desarrollo funcional en este turno. |
+| I-02 | “súbela mediante localhost” | Servidor Next.js local iniciado y probado. | http://127.0.0.1:3000 respondió HTTP 200; /api/setup/status respondió HTTP 200. | VERIFICADO en PC10RCIF4EI4. |
+| I-03 | “utilizar los filtros de interacción continua de GitHub… balance” | Se priorizaron comprobaciones locales rápidas de lint/build; no se esperó ni se simuló un ciclo de CI. | npm run lint y npm run build terminaron con código 0. No se consultó estado de GitHub Actions en este ciclo. | VALIDACIÓN LOCAL VERIFICADA; CI REMOTA PENDIENTE. |
+| I-04 | “responsiva para iPhone y Android” | La rama contiene CSS responsive y layout adaptable según la implementación previa. | Build compiló; no se realizó prueba física ni viewport automatizada en iPhone/Android en este ciclo. | IMPLEMENTACIÓN EXISTENTE; VALIDACIÓN EN DISPOSITIVOS PENDIENTE. |
+| I-05 | “subir las sesiones… El estudiante tiene dos sesiones… sesión 1, sesión 2” | Los dos audios de Walter siguen localizados; la aplicación incluye rutas de carga por partes y finalización. | Archivos en C:\Users\fila4\Downloads; build incluye /api/sessions/upload-init, /upload-part y /complete. | RUTAS COMPILADAS; CARGA REAL E2E PENDIENTE. |
+| I-06 | “integración con Whisper mediante Groq… transcripción” | Se capturó la llave desde el portapapeles en el perfil autorizado y se configuró en .env.local. | Resultado remoto: longitud 56; lectura de vuelta coincidente; temporal eliminado; GET https://api.groq.com/openai/v1/models devolvió HTTP 200 autenticado. Nunca se imprimió el secreto. | CREDENCIAL CONFIGURADA Y AUTENTICADA. |
+| I-07 | “transcripción fiel, tanto en inglés como en español” | La ruta de transcripción está presente en el build; la autenticación general de Groq ya funciona. | Build incluye /api/sessions/[sessionId]/transcribe; no se ha enviado aún el audio de Walter a Whisper en este ciclo. | INTEGRACIÓN REAL CON WHISPER Y FIDELIDAD BILINGÜE PENDIENTES DE PRUEBA. |
+| I-08 | “criterio de corrección post transcripción” | El flujo de la aplicación incluye revisión de hablantes/segmentos; se mantiene la necesidad de conservar original y correcciones separadas. | Build incluye /api/sessions/[sessionId]/speakers; no se hizo una corrección cotejada contra audio real en este ciclo. | RUTA COMPILADA; CONTROL DE CALIDAD REAL PENDIENTE. |
+| I-09 | “conjunto de criterios que el estudiante elige” y “estandarizados y refinados” | El brief y el prompt del hilo paralelo separan criterios originales, normalización propuesta y aprobación metodológica. | Correo leído; no hay lista inequívoca completa de criterios formales confirmada en ese correo. | OBJETIVO GENERAL IDENTIFICADO; CRITERIOS FORMALES Y VALIDACIÓN PENDIENTES DEL HILO PARALELO. |
+| I-10 | “basado en los datos… y frecuencia” | No se introdujo fórmula ni taxonomía nueva. | La autenticación/build no prueban cálculo de frecuencia; definición de evento, oportunidades, unidad y comparabilidad sigue pendiente de decisión metodológica. | PRINCIPIO PRESERVADO; IMPLEMENTACIÓN DE FRECUENCIA PENDIENTE DE DEFINICIÓN APROBADA. |
+| I-11 | “objetivos concretos” del estudiante | El sistema contiene un expediente/onboarding y análisis ligado a criterios; los objetivos confirmados se deben mantener separados de inferencias. | Ruta /api/students y /api/sessions/[sessionId]/analyze incluidas en build. No se ejecutó análisis de Walter. | RUTAS COMPILADAS; RECORRIDO REAL PENDIENTE. |
+| I-12 | “candado” de “revisión docente” y “Hago anotaciones” | La app incluye endpoint de revisión y vista de reporte en el build. | /api/sessions/[sessionId]/review y /api/reports/[studentId] compiladas; no se envió informe real ni se guardaron notas de Walter en esta verificación. | RUTAS COMPILADAS; APROBACIÓN/NOTAS E2E PENDIENTES. |
+| I-13 | “informe imprimible” | La interfaz/reportes está incluida en la implementación existente. | Build correcto; no se generó ni imprimió un informe con datos reales en este ciclo. | IMPLEMENTACIÓN AÚN NO VALIDADA CON UN CASO REAL. |
+| I-14 | “estética sobria, neutral, minimalista” y “diez ciclos… cinco ciclos… otros cinco ciclos” | No se atribuyen ciclos ceremoniales que no se ejecutaron. | La compilación no prueba calidad estética; no se documentan 15 ciclos de autocrítica como realizados. | REVISIÓN ITERATIVA EXPLÍCITA PENDIENTE. |
+
+### 20.4 Estado técnico del ciclo — 2026-12-02
+
+- Equipo/identidad de configuración: PC10RCIF4EI4, CENTRAL\MantenimientoRCI.
+- Repositorio: SeryMente/Language; rama feat/learning-lab-pilot.
+- HEAD: f8e23edaa1e9e5a9b5ad2748e429b2abdf7c9502.
+- La configuración local contiene exactamente una entrada GROQ_API_KEY; no se copia el valor a este documento, a Git, a logs ni a la conversación.
+- Validación Groq: HTTP 200 en endpoint de modelos.
+- npm run lint: código 0.
+- npm run build: código 0; Next.js 16.4.6 compiló TypeScript, generó 15 páginas estáticas y las rutas API del MVP.
+- Servidor dev iniciado; página raíz y endpoint setup devuelven HTTP 200.
+- No se realizaron commits ni push para este registro en el momento de esta anotación. El árbol tenía un log local de servidor sin seguimiento; no se incorpora al repositorio.
+- No se han subido ni transcrito los audios reales de Walter, ni se ha emitido un análisis, ni se ha producido un informe con datos reales. La autorización del operador para usar Groq no sustituye el consentimiento del estudiante que exige la aplicación antes de transferencia externa.
+- No se declara finalización E2E, fidelidad perfecta, prueba física móvil ni estado verde de CI.
+
+### 20.5 Siguiente recorrido E2E y bloqueos concretos
+
+1. Completar el onboarding del estudiante con objetivos/criterios confirmados por el hilo paralelo; mantener formulaciones originales y propuestas separadas.
+2. Verificar en la interfaz los consentimientos requeridos antes de cualquier transferencia de audio a Groq.
+3. Cargar Sesión 1 y Sesión 2, conservar originales y hashes, y comprobar lectura de vuelta.
+4. Transcribir con Whisper sin forzar un único idioma; conservar alternancia inglés/español y marcas temporales.
+5. Revisar audio y transcripción, atribuir hablantes y corregir segmentos sin sobrescribir el original.
+6. Analizar únicamente contra criterios activos y datos observables; no inventar fórmula de frecuencia mientras siga sin definición aprobada.
+7. Exigir revisión docente, permitir anotaciones y guardar quién/cuándo revisó.
+8. Verificar informe imprimible y, después, pruebas responsive de viewport/dispositivo.
+9. Ejecutar CI remota o registrar explícitamente su ausencia antes de promover cambios.
+
+La aplicación no debe presentar el caso como completado hasta que estos pasos se hayan ejecutado y sus resultados se hayan leído de vuelta.
+
+### 20.6 Fe de actualización
+
+Esta sección registra literalmente el brief y vincula cada requisito con evidencia observada, distinguiendo compilación, autenticación, disponibilidad local y flujo real aún no probado. La presente anotación se considera persistida únicamente después de completar git diff --check, lectura de vuelta, commit y push de esta rama. No modifica el propósito de ABDF ni aprueba decisiones pedagógicas.
