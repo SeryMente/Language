@@ -472,3 +472,24 @@ La aplicación no debe presentar el caso como completado hasta que estos pasos s
 ### 20.6 Fe de actualización
 
 Esta sección registra literalmente el brief y vincula cada requisito con evidencia observada, distinguiendo compilación, autenticación, disponibilidad local y flujo real aún no probado. La presente anotación se considera persistida únicamente después de completar git diff --check, lectura de vuelta, commit y push de esta rama. No modifica el propósito de ABDF ni aprueba decisiones pedagógicas.
+
+### 20.7 Corrección tras inspección de rutas, UI y configuración runtime — 2026-12-02
+
+Esta inspección posterior precisa el alcance del estado anterior; sustituye cualquier lectura implícita de “rutas compiladas” como “flujo funcional E2E”:
+
+- GET /api/setup/status respondió HTTP 200 con authConfigured=false, driveConfigured=false, groqConfigured=true y maxAudioBytes=26214400.
+- .env.local contiene las entradas VERCEL_OIDC_TOKEN y GROQ_API_KEY. No se encontraron entradas de autenticación ni credenciales OAuth de Google Drive. Los valores no se copian a este documento.
+- src/lib/storage.ts usa Google Drive como almacenamiento de datos y audio; no contiene fallback de almacenamiento local. El botón de guardado de perfil indica “Guardar perfil en Drive” y el selector de audio se deshabilita cuando driveConfigured es false. Por tanto, localhost responde, pero el usuario todavía no puede completar onboarding/carga desde la interfaz en la configuración actual.
+- El login responde 503 cuando getCredential() no encuentra los secretos del propietario; authConfigured=false confirma que este entorno no está listo para acceso autenticado.
+- La ruta de transcripción comprueba consentimiento de grabación, almacenamiento y procesamiento externo, así como acceptedAt. No hay evidencia en el store actual de consentimiento del estudiante; no se ejecutó ni se debe forzar la transferencia de sus audios a Groq.
+- El código de transcripción utiliza whisper-large-v3, verbose_json y granularidad por segmento. El campo GROQ_TRANSCRIPTION_LANGUAGE es opcional; no existe tal entrada en .env.local, por lo que esta instancia no impone el idioma inglés. Esto es configuración apta para autodetección, no garantía de fidelidad perfecta.
+- El tipo Analysis y la interfaz inspeccionados no contienen un campo independiente teacherNotes. La revisión actual permite editar hallazgos y borradores de lección y marcar reviewed; no satisface todavía la anotación libre solicitada por el operador.
+- GitHub CLI autenticado consultó gh run list para feat/learning-lab-pilot y devolvió una lista vacía. No se ha confirmado un resultado de CI remota para el commit documental.
+- La comprobación HTTP previa de localhost sigue siendo válida: la raíz y /api/setup/status respondieron HTTP 200. Esto prueba disponibilidad de la interfaz, no que la aplicación esté lista para operar un expediente real.
+
+Resultado actualizado: Groq autenticado y servidor local activo; build/lint aprobados. E2E permanece BLOQUEADO por configuración ausente de autenticación y Drive, y por consentimiento externo no acreditado. Además, anotaciones docentes libres y prueba real de Whisper/transcripción bilingüe quedan pendientes de implementación/verificación. No enviar audio ni crear consentimientos ficticios para cerrar artificialmente el flujo.
+
+#### Persistencia de esta trazabilidad
+
+- Registro literal y matriz inicial: commit 8e259e6543cda9b3f0d1a6e9b847c7815aa28c75.
+- Esta corrección agrega el estado real descubierto después de aquella lectura de vuelta.
