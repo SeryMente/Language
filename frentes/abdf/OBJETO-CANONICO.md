@@ -1,4 +1,4 @@
-<!-- METACANON_VERSION=1.31; OBJECT_VERSION=0.1.7; OBJECT_SEAL=ABDF-v0.1.7; SINGLE_LIVE_OBJECT=true -->
+<!-- METACANON_VERSION=1.31; OBJECT_VERSION=0.1.8; OBJECT_SEAL=ABDF-v0.1.8; SINGLE_LIVE_OBJECT=true -->
 # ABDF · Objeto Canónico de Persistencia
 
 > **ESTADO · RESPONSABILIDAD ASIGNADA · RETOMA ACTUAL AUTORIZADA POR INSTRUCCIÓN EXPLÍCITA · FOL1 PREPARADO, NO ACTIVO.** El control autoritativo permanece `assigned`, generación 1. La instrucción expresa del operador de retomar ABDF habilita a esta instancia y releva al titular operativo anterior conforme a `INICIO.md`. El alias histórico registrado no es un ID nativo de plataforma. No se emiten folios FOL1 CV/CY/A/B.
@@ -257,3 +257,12 @@ El propósito original literal de ABDF permanece aprobado. La exigencia de permi
 
 El análisis generado por IA es una propuesta. La revisión del docente corresponde al caso concreto; la ratificación de reglas generales del método corresponde al operador. No convertir una aprobación de caso en aprobación de una regla general.
 
+
+
+## 17. Trazabilidad literal de las decisiones
+
+Instrucción del operador · literal:
+
+> todo debe ser trazable a mis instrucciones verbatim.
+
+Toda decisión que afecte el método ABDF o su producto debe vincularse con la instrucción literal correspondiente. Las inferencias del asistente se identificarán como propuestas, nunca como decisiones del operador. La ejecución técnica general puede delegarse; la responsabilidad y aprobación pedagógica permanecen con el operador. La trazabilidad no sustituye la autorización explícita.
