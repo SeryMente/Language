@@ -1,0 +1,1 @@
+Necesito que subas, que resuelvas los cuatro ámbitos para observabilidad y que me expliques qué es lo que faltaría para usar el laboratorio de integración continua sin problemas en sustitución de GitHub nube o si sí se entiende, o sea, que se va a utilizar la instancia local primero y después la nube en caso de algún problema.

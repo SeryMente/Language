@@ -51,3 +51,5 @@ Transporta el OCP, las instrucciones de entrada, ambos roles, el CDD, sus fuente
 ## 13. Persistencia y revisión
 
 Preserva identidad y versión. Documenta la base y el estado de cada entrega. Guarda y verifica cada original ligado al CDD.
+
+Frente derivado: [Observabilidad](frentes/observabilidad/OCP.md). Alta documental; revision Codex pendiente.

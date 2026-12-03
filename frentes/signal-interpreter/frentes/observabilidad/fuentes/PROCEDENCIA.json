@@ -1,0 +1,11 @@
+{
+  "autor": "Interprete",
+  "plataforma": "ChatGPT normal, constructor externo",
+  "fecha_local": "2026-12-03",
+  "chat_id": null,
+  "hora_exacta": "NO VERIFICADA",
+  "fuente_local": "entrada-20261203-chatgpt.txt",
+  "sha256": "6b763aad42fe0d419b03f72f876aaa14e82631bf030d68c3aabcd0a81b1b2a59",
+  "procedencia": "mensaje literal del operador en Signal Interpreter General; no es captura nativa de Codex",
+  "alcance": "alta y homologacion documental; CI local-first"
+}

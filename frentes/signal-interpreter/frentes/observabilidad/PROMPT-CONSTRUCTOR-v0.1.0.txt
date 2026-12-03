@@ -1,0 +1,2 @@
+OCP · Signal Interpreter · Observabilidad · CONSTRUCTOR · v0.1.0
+Lee OCP, CDD, AGENTS y expediente. Verifica workspace, remoto, revisión, permisos y CI-LAB. Ejecuta solo el encargo autorizado, usa rama aislada y CI local-first; no eludas fallos. Protege datos de llamadas. Guarda evidencia y ENTREGA.md para Codex. No dupliques infraestructura ni interfieras con otros frentes.
