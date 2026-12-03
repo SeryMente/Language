@@ -1,0 +1,10 @@
+{
+  "version": "0.1.0",
+  "repositorio": "SeryMente/Language",
+  "corte": "2026-12-03",
+  "alta": "manual por Interprete",
+  "frentes": [
+    {"slug": "abdf", "nombre": "ABDF", "entrada": "OBJETO-CANONICO.md"},
+    {"slug": "signal-interpreter", "nombre": "Signal Interpreter", "entrada": "README.md"}
+  ]
+}
