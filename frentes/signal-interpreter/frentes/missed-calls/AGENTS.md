@@ -1,0 +1,3 @@
+# Entrada de Missed Calls
+
+Recupera local:signal-interpreter/missed-calls del Barril Operativo y abre el OCP rector, CDD y metaprompt del rol en el workspace autorizado. CI-LAB común: LOCAL-FIRST, contingencia GitHub Actions equivalente ante infraestructura indisponible, con incidencia registrada. Nunca eludas TEST_FAIL ni amplíes alcance. [Procedimiento común](https://github.com/SeryMente/metodologia/blob/f2b69edf51ab36338ad8f05b3d308d75d2f56a02/frentes/ci-lab/CI-LAB-RUNTIME/docs/CONTINGENCIA-REMOTA.md). Desarrollo versionable: admisión, SHA exacto, recibo, PR borrador y revisión; sin merge ni despliegue.

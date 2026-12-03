@@ -1,0 +1,1 @@
+Puntero MP-A de local:signal-interpreter/missed-calls. Recupera el original en workspace Language/frentes/signal-interpreter/frentes/missed-calls/PROMPT-ASISTENTE-v0.1.0.txt, coteja su huella y el encargo vigente. Esta referencia no es el prompt rector.
