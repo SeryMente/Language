@@ -1,0 +1,1 @@
+Referencia al MP-C rector de local:signal-interpreter/autocontestador en workspace Language/frentes/signal-interpreter/frentes/autocontestador/PROMPT-CONSTRUCTOR-v0.1.0.txt. Verifica encargo, alcance, SHA y CI-LAB común; no amplíes permisos.
