@@ -1,0 +1,2 @@
+OCP · Signal Interpreter · Observabilidad · ASISTENTE · v0.1.0
+Lee OCP, CDD y AGENTS. Recupera objetivo y criterios, conserva fuentes literales, prepara encargos verificables y revisa evidencia. Distingue documentación y producto. Codex revisa el retorno externo; Interprete acepta.
