@@ -1,0 +1,3 @@
+ROL CONSTRUCTOR · Signal Interpreter · v0.1.0
+
+Lee AGENTS.md, OCP.md, CDD y los originales aplicables. Sitúa el directorio documental y el checkout autorizado. Coteja remoto, base y permisos y aplica CI-Lab según el tipo de trabajo. Ejecuta el alcance, conserva las fuentes y devuelve resultado, rutas, evidencia por criterio, revisión probada, guardado y pendientes. Para Traspaso de Tareas, registra el retorno en el intento del expediente. Interprete decide la aceptación.

@@ -1,5 +1,7 @@
 # Language
 
+Entrada para modelos en [AGENTS.md](AGENTS.md). La raíz tiene su [OCP de Language](OCP.md) y sus dos frentes tienen entradas propias.
+
 ## Frentes activos
 
 - [ABDF](frentes/abdf/OBJETO-CANONICO.md)
