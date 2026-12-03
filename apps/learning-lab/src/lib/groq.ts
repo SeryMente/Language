@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { Criterion, Segment } from "./domain";
+import type { Criterion, Segment } from "./domain"; import { snapshotCriteria } from "./criteria-core";
 export const WHISPER_MODEL = "whisper-large-v3";
 export const ANALYSIS_MODEL = "openai/gpt-oss-120b";
 function secret() { const value = process.env.GROQ_API_KEY; if (!value) throw new Error("GROQ_API_KEY no está configurada"); return value; }
@@ -64,7 +64,7 @@ export function buildAnalysis(studentId: string, sessionId: string, criteria: Cr
   return {
     id: createHash("sha256").update(sessionId + Date.now().toString()).digest("hex"),
     studentId, sessionId, createdAt: new Date().toISOString(), model: ANALYSIS_MODEL,
-    summary: result.summary, findings,
+    summary: result.summary, criteriaSnapshot: snapshotCriteria(criteria), findings,
     lessonRecommendations: result.lesson_recommendations.map((r) => ({ title: r.title, description: r.description, criterionIds: r.criterion_ids.filter((id) => criterionIds.has(id)), successMeasure: r.success_measure })),
     reviewed: false, reviewedBy: null, reviewedAt: null,
   };

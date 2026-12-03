@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { currentUser, isOwner } from "@/lib/security";
 import { readStore, writeStore, newId } from "@/lib/storage";
-import type { Student } from "@/lib/domain";
-const criterion = z.object({ id: z.string().min(1), title: z.string().min(2).max(100), definition: z.string().min(3).max(1000), priority: z.string().trim().min(1).max(100), unit: z.string().min(2).max(100) });
+import type { Student } from "@/lib/domain"; import { versionCriteria } from "@/lib/criteria-core";
+const criterion = z.object({ id: z.string().min(1), title: z.string().min(2).max(100), definition: z.string().min(3).max(1000), priority: z.string().trim().min(1).max(100), unit: z.string().min(2).max(100), provenance: z.string().max(2000).optional(), measurement: z.object({ kind: z.enum(["reviewed_opportunities","timed_sample","rubric"]), evidence: z.enum(["transcript","audio","teacher"]), numerator: z.string().min(1).max(500), denominator: z.string().min(1).max(500), comparability: z.string().min(1).max(1000), count: z.enum(["correct","error"]).optional() }).refine(m => m.kind !== "reviewed_opportunities" || Boolean(m.count), "El conteo debe estar definido.").optional() });
 const schema = z.object({
   id: z.string().uuid().optional(), name: z.string().min(2).max(100),
   targetLanguage: z.string().min(2).max(60), nativeLanguage: z.string().min(2).max(60),
@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     const id = body.id || newId();
     const existing = store.students.find((s) => s.id === id);
     const student: Student = {
-      ...body, id,
+      ...body, ...versionCriteria(existing?.criteria ?? [], existing?.criterionHistory ?? [], body.criteria), id,
       username: body.name.toLowerCase().replace(/[^a-z0-9]+/g, ".").replace(/^\\.|\\.$/g, ""),
       consent: { ...body.consent, acceptedAt: body.consent.acceptedAt || new Date().toISOString() },
       createdAt: existing?.createdAt || new Date().toISOString(),

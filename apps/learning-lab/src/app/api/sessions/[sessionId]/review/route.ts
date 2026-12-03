@@ -58,7 +58,7 @@ export async function POST(request: Request, context: { params: Promise<{ sessio
       return NextResponse.json({ error: "La revisión debe incluir todos los hallazgos, sin omitir ninguno." }, { status: 400 });
     }
 
-    const allowedCriteria = new Set(student.criteria.map((criterion) => criterion.id));
+    const allowedCriteria = new Set((analysis.criteriaSnapshot ?? student.criteria).map((criterion) => criterion.id));
     for (const lesson of body.lessonRecommendations) {
       if (lesson.criterionIds.some((id) => !allowedCriteria.has(id))) {
         return NextResponse.json({ error: "La lección contiene un criterio que no pertenece al expediente." }, { status: 400 });

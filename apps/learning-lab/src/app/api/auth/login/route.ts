@@ -12,7 +12,7 @@ export async function POST(request: Request) {
     if (!matches || !(await verifyPassword(body.password, credential.passwordHash))) {
       return NextResponse.json({ error: "Usuario, correo o contraseña incorrectos." }, { status: 401 });
     }
-    const token = signToken({ username: credential.username, role: "owner", forcePasswordChange: credential.forcePasswordChange });
+    const token = signToken(credential);
     const response = NextResponse.json({ ok: true, username: credential.username, forcePasswordChange: credential.forcePasswordChange });
     response.cookies.set(cookieName(), token, cookieOptions);
     return response;
