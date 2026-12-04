@@ -1,0 +1,28 @@
+name: OBS-009 consumer custody compatibility
+on:
+  push:
+    branches:
+      - ocp/observabilidad/OBS-009-13-consumer-20261204
+    paths:
+      - 'ci/obs-009-consumer/**'
+      - '.github/workflows/obs-009-consumer.yml'
+permissions:
+  contents: read
+jobs:
+  consumer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: SeryMente/signal-interpreter
+          ref: 808afd75ea5a852bbf57e18fb7f72dd9968ad0e4
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node ci/obs-009-consumer/test-custodia.mjs
