@@ -67,6 +67,23 @@ try{
  const teacherAudio=await req(audioPath,{cookies:owner});assert.equal(teacherAudio.status,200);assert.equal(sha(Buffer.from(await teacherAudio.arrayBuffer())),digest);
  assert.equal((await req("/api/practice/upload",{cookies:owner,method:"POST",headers:{"x-abdf-upload":start.token,"x-abdf-status":"1"}})).status,401);
  check("teacher rotation, assigned expediente and byte-identical playback, no student write with teacher cookie");
+
+ const exchange="/api/practice/exchange";
+ assert.equal((await req(exchange)).status,401);
+ assert.deepEqual((await expectJSON(exchange,{cookies:newStudent})).items,[]);
+ const word={kind:"word",requestId:randomUUID(),sampleId:done.sample.id,word:"well",context:"the place",share:true};
+ assert.equal((await req(exchange,{cookies:newStudent,method:"POST",body:{...word,share:false}})).status,400);
+ assert.equal((await req(exchange,{cookies:owner,method:"POST",body:word})).status,403);
+ const w=await expectJSON(exchange,{cookies:newStudent,method:"POST",body:word});
+ assert.equal(w.item.word,"well");assert.equal((await expectJSON(exchange,{cookies:newStudent,method:"POST",body:word})).item.id,w.item.id);
+ assert.equal((await req(exchange,{cookies:newStudent,method:"POST",body:{...word,word:"water"}})).status,409);
+ const feedback={kind:"feedback",requestId:randomUUID(),sampleId:done.sample.id,observation:"Evidence reviewed.",nextStep:"Try pozo.",action:"continue",share:true};
+ assert.equal((await req(exchange,{cookies:newStudent,method:"POST",body:feedback})).status,403);
+ assert.equal((await req(exchange,{cookies:owner,method:"POST",body:{...feedback,sampleId:"unknown_sample_123"}})).status,400);
+ const f=await expectJSON(exchange,{cookies:owner,method:"POST",body:feedback});
+ const fromStudent=await expectJSON(exchange,{cookies:newStudent});assert.equal(fromStudent.items.length,2);assert.ok(fromStudent.items.some(x=>x.id===f.item.id&&x.nextStep==="Try pozo."));
+ assert.equal((await expectJSON(exchange,{cookies:owner})).items.length,2);
+ check("student vocabulary and explicit teacher feedback persist, with sample authorization, consent, replay and role checks");
  await expectJSON("/api/practice/auth",{cookies:newStudent,method:"DELETE"});assert.equal((await req(audioPath,{cookies:newStudent})).status,401);
  await expectJSON("/api/auth/logout",{cookies:owner,method:"POST"});assert.equal((await req(audioPath,{cookies:owner})).status,401);check("both logouts revoke client access");
  console.log(JSON.stringify({status:"PASS_HTTP_SYNTHETIC",checks,scope:"actual compiled Next routes and synthetic Drive only; no real provider/device/production certification"}));

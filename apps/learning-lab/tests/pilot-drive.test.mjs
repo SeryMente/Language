@@ -51,3 +51,26 @@ test("credentials are independent, private and round-trip with revision changes"
  const next={...s,passwordHash:"fixture-rotated-hash",forcePasswordChange:false};await writePilotCredential("student",next);assert.deepEqual(await readPilotCredential("student"),next);
  assert.deepEqual(await readPilotCredential("owner"),t);
 });
+
+
+test("pedagogical exchange is private, sample-bound, role-separated and idempotent",async()=>{
+ const {appendExchange,listExchanges}=await import("../src/lib/pilot-drive.ts");
+ const sample=(await listPractice(studentId))[0];
+ const word={kind:"word",requestId:randomUUID(),sampleId:sample.id,word:"  well  ",context:"I wanted to say the place."};
+ assert.deepEqual(await listExchanges(studentId),[]);
+ const saved=await appendExchange(studentId,"student",word);assert.equal(saved.word,"well");
+ assert.deepEqual(await appendExchange(studentId,"student",word),saved);
+ await assert.rejects(appendExchange(studentId,"student",{...word,word:"water"}),/otro contenido/);
+ await assert.rejects(appendExchange(otherId,"student",word),/no pertenece/);
+ await assert.rejects(appendExchange(studentId,"owner",word),/rol/);
+ const note={kind:"feedback",requestId:randomUUID(),sampleId:sample.id,observation:"Evidence reviewed.",nextStep:"Retell with the word pozo.",action:"continue"};
+ await assert.rejects(appendExchange(studentId,"student",note),/rol/);
+ const feedback=await appendExchange(studentId,"owner",note);assert.equal(feedback.sampleId,sample.id);
+ assert.equal((await listExchanges(studentId)).length,2);assert.deepEqual(await listExchanges(otherId),[]);
+ mock.objects.get(feedback.id).bytes[0]^=1;
+ await assert.rejects(listExchanges(studentId),/Integridad/);
+ mock.objects.get(feedback.id).bytes[0]^=1;
+ mock.objects.get(feedback.id).meta.shared=true;
+ await assert.rejects(listExchanges(studentId),/privados/);
+ mock.objects.get(feedback.id).meta.shared=false;
+});

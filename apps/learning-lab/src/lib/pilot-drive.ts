@@ -193,3 +193,77 @@ export async function writePilotCredential(role:Role,value:unknown){
  const read=await readPilotCredential(role);
  if(JSON.stringify(read)!==json)throw new Error("No se acreditó persistencia de la nueva credencial.");
 }
+
+
+// ABDF V1: immutable, explicitly shared pedagogical exchanges. No AI inference.
+const EXCHANGE_KIND="abdf-exchange-v1";
+export type ExchangeInput=
+ |{kind:"word";requestId:string;sampleId:string|null;word:string;context:string}
+ |{kind:"feedback";requestId:string;sampleId:string;observation:string;nextStep:string;action:"continue"|"more-evidence"};
+export type Exchange=ExchangeInput&{id:string;studentId:string;createdAt:string};
+export class ExchangeConflict extends Error{}
+export class ExchangeInvalid extends Error{}
+const boundedText=(v:unknown,min:number,max:number):string=>{
+ if(typeof v!=="string")throw new ExchangeInvalid("Texto requerido.");
+ const t=v.trim();if(t.length<min||t.length>max||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(t))throw new ExchangeInvalid("Texto fuera de límites.");
+ return t;
+};
+function exchangeInput(v:unknown):ExchangeInput{
+ if(!v||typeof v!=="object"||Array.isArray(v))throw new ExchangeInvalid("Solicitud inválida.");
+ const p=v as Record<string,unknown>;const requestId=String(p.requestId||"").toLowerCase();
+ if(!uuidOK(requestId))throw new ExchangeInvalid("Identificador de solicitud inválido.");
+ const sampleId=p.sampleId===null||p.sampleId===undefined||p.sampleId===""?null:p.sampleId;
+ if(sampleId!==null&&(typeof sampleId!=="string"||!idOK(sampleId)))throw new ExchangeInvalid("Muestra inválida.");
+ if(p.kind==="word")return{kind:"word",requestId,sampleId,word:boundedText(p.word,1,120),context:boundedText(p.context??"",0,500)};
+ if(p.kind==="feedback"&&sampleId&&(p.action==="continue"||p.action==="more-evidence"))return{kind:"feedback",requestId,sampleId,observation:boundedText(p.observation,1,1800),nextStep:boundedText(p.nextStep,1,600),action:p.action};
+ throw new ExchangeInvalid("Intercambio inválido.");
+}
+const exchangeFilters=(studentId:string)=>[prop("abdfKind",EXCHANGE_KIND),prop("studentId",studentId)];
+async function exchangeSample(root:string,studentId:string,sampleId:string){
+ const m=await meta(sampleId);
+ if(!m||!privateChild(m,root)||m.appProperties?.abdfKind!==KIND||m.appProperties.studentId!==studentId||m.appProperties.committed!=="1")throw new ExchangeInvalid("La muestra no pertenece al expediente asignado.");
+ return receipt(m);
+}
+async function readExchange(m:Meta,root:string,studentId:string):Promise<Exchange>{
+ const p=m.appProperties||{},size=Number(m.size);
+ if(!privateChild(m,root)||p.abdfKind!==EXCHANGE_KIND||p.studentId!==studentId||m.mimeType!=="application/json"||!uuidOK(p.requestId||"")||!hashOK(p.sha256||"")||!Number.isSafeInteger(size)||size<1||size>16384||!m.createdTime||!Number.isFinite(Date.parse(m.createdTime)))throw new Error("Intercambio privado inválido.");
+ const r=await request(API+"/files/"+encodeURIComponent(m.id)+"?alt=media");
+ const bytes=Buffer.from(await r.arrayBuffer());
+ if(bytes.length!==size||createHash("sha256").update(bytes).digest("hex")!==p.sha256||(m.sha256Checksum!==undefined&&m.sha256Checksum!==p.sha256))throw new Error("Integridad del intercambio no acreditada.");
+ const data=exchangeInput(JSON.parse(bytes.toString("utf8")));
+ if(data.requestId!==p.requestId||data.kind!==p.exchangeKind||JSON.stringify(data)!==bytes.toString("utf8"))throw new Error("Metadatos del intercambio no coinciden.");
+ return{...data,id:m.id,studentId,createdAt:m.createdTime};
+}
+export async function listExchanges(studentId:string){
+ if(!uuidOK(studentId))throw new ExchangeInvalid("Asignación inválida.");
+ const root=await privateRoot(),rows=await list(root,exchangeFilters(studentId));
+ if(rows.length>200)throw new Error("El intercambio requiere paginación adicional; no se entrega una lista parcial.");
+ const result:Exchange[]=[];
+ for(const m of rows)result.push(await readExchange(m,root,studentId));
+ if(new Set(result.map(x=>x.requestId)).size!==result.length)throw new Error("Intercambios duplicados; requieren revisión.");
+ return result.sort((a,b)=>b.createdAt.localeCompare(a.createdAt)||b.id.localeCompare(a.id));
+}
+export async function appendExchange(studentId:string,role:"owner"|"student",value:unknown):Promise<Exchange>{
+ if(!uuidOK(studentId))throw new ExchangeInvalid("Asignación inválida.");
+ const input=exchangeInput(value);
+ if((role==="owner"&&input.kind!=="feedback")||(role==="student"&&input.kind!=="word"))throw new ExchangeInvalid("El rol no puede publicar este intercambio.");
+ const root=await privateRoot();
+ if(input.sampleId)await exchangeSample(root,studentId,input.sampleId);
+ const content=JSON.stringify(input),digest=createHash("sha256").update(content).digest("hex");
+ if(Buffer.byteLength(content)>16384)throw new ExchangeInvalid("Intercambio demasiado grande.");
+ const filters=[...exchangeFilters(studentId),prop("requestId",input.requestId)];
+ const existing=await list(root,filters);
+ if(existing.length>1)throw new ExchangeConflict("Identificador duplicado; requiere revisión.");
+ if(existing.length===1){
+  if(existing[0].appProperties?.sha256!==digest)throw new ExchangeConflict("La solicitud ya existe con otro contenido.");
+  return readExchange(existing[0],root,studentId);
+ }
+ const id=await newDriveId(),boundary="abdf"+randomBytes(18).toString("hex");
+ const metadata={id,name:"abdf-exchange-"+input.requestId+".json",mimeType:"application/json",parents:[root],appProperties:{abdfKind:EXCHANGE_KIND,studentId,requestId:input.requestId,exchangeKind:input.kind,sha256:digest}};
+ const body="--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(metadata)+"\r\n--"+boundary+"\r\nContent-Type: application/json\r\n\r\n"+content+"\r\n--"+boundary+"--\r\n";
+ const m=await(await request(UPLOAD+"/files?uploadType=multipart&fields="+encodeURIComponent(FIELDS),{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+boundary},body})).json() as Meta;
+ if(m.id!==id||m.appProperties?.sha256!==digest)throw new Error("La publicación no está confirmada.");
+ const confirmed=await list(root,filters);
+ if(confirmed.length!==1||confirmed[0].id!==id)throw new ExchangeConflict("No se acreditó una publicación única; consulta el expediente.");
+ return readExchange(confirmed[0],root,studentId);
+}

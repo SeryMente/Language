@@ -53,3 +53,6 @@ button,.field input,.field select{min-height:44px}.button-primary,.button-second
 .pilot-back{display:inline-flex;align-items:center;gap:8px;color:#2449B4;font-size:14px;margin:8px 0}
 .login-card form{display:grid;gap:14px}.login-card form .button-primary{justify-content:center}.pilot-panel progress{width:60%;accent-color:#2449B4}
 @media(max-width:580px){.pilot-shell{width:calc(100% - 24px);gap:14px;padding-top:12px}.pilot-top .abdf-brand-art{width:170px;height:44px}.pilot-actions>*{max-width:100%}.pilot-panel-head{align-items:flex-start}.pilot-panel .button-primary,.pilot-panel .button-secondary{min-height:46px}}
+
+
+.pilot-exchange-form{display:grid;gap:14px}.pilot-exchange-item{overflow-wrap:anywhere}.pilot-exchange-item h3{margin:0;font-size:18px}.pilot-exchange-item p{white-space:pre-wrap}.pilot-exchange-item .pilot-panel-head strong{display:inline-flex;align-items:center;gap:6px}
