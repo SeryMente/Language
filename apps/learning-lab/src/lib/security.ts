@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { homedir } from "node:os";
 import { promisify } from "node:util";
 import { cookies } from "next/headers";
+import { pilotDriveConfigured, readPilotCredential, writePilotCredential } from "./pilot-drive";
 const scrypt = promisify(callback);
 const COOKIE = "learning_lab_session";
 import { createSessionToken, verifySessionToken, SESSION_TTL, type OwnerCredential } from "./auth-core"; export type { User, OwnerCredential } from "./auth-core"; export { isOwner, isAuthenticatedOwner } from "./auth-core"; const TTL = SESSION_TTL;
@@ -27,18 +28,23 @@ async function readLocalCredential(): Promise<OwnerCredential | null> {
   } catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return null; throw error; }
 }
 export async function getCredential(): Promise<OwnerCredential | null> {
-  const local = await readLocalCredential();
-  if (local) return local;
+  if (pilotDriveConfigured()) {
+    const stored = await readPilotCredential("owner") as OwnerCredential | null;
+    if (stored) {
+      if (typeof stored.username !== "string" || !stored.username || typeof stored.email !== "string" || typeof stored.forcePasswordChange !== "boolean" || !/^scrypt\$[0-9a-f]{32}\$[0-9a-f]{128}$/i.test(stored.passwordHash)) throw new Error("Credencial docente inválida.");
+      return stored;
+    }
+  }
+  if (process.env.VERCEL !== "1") {
+    const local = await readLocalCredential();
+    if (local) return local;
+  }
   const passwordHash = process.env.AUTH_PASSWORD_HASH || "";
-  if (!passwordHash) return null;
-  return {
-    username: (process.env.AUTH_USERNAME || "walter").toLowerCase(),
-    email: (process.env.AUTH_EMAIL || "").toLowerCase(),
-    passwordHash,
-    forcePasswordChange: process.env.AUTH_FORCE_PASSWORD_CHANGE !== "0",
-  };
+  const username = (process.env.AUTH_USERNAME || "").trim().toLowerCase();
+  if (!username || !/^scrypt\$[0-9a-f]{32}\$[0-9a-f]{128}$/i.test(passwordHash)) return null;
+  return { username, email: (process.env.AUTH_EMAIL || "").toLowerCase(), passwordHash, forcePasswordChange: process.env.AUTH_FORCE_PASSWORD_CHANGE !== "0" };
 }
-export async function saveCredential(value: OwnerCredential) { if (process.env.VERCEL === "1") throw new Error("El cambio de contraseña requiere almacenamiento persistente de credenciales; no está habilitado en este despliegue.");
+export async function saveCredential(value: OwnerCredential) { if (pilotDriveConfigured()) { await writePilotCredential("owner", value); return; } if (process.env.VERCEL === "1") throw new Error("El cambio de contraseña requiere almacenamiento persistente de credenciales.");
   const folder = dirname(AUTH_FILE);
   await fs.mkdir(folder, { recursive: true });
   const temporary = AUTH_FILE + "." + randomBytes(8).toString("hex") + ".tmp";

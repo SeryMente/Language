@@ -33,3 +33,23 @@ button,.field input,.field select{min-height:44px}.button-primary,.button-second
 :where(button,input,select,textarea,a):focus-visible{outline:3px solid #2449B4;outline-offset:3px}
 .sidebar :where(button,a):focus-visible{outline-color:#fff}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* ABDF V1 first vertical slice: actual persisted samples, not temporary fixtures. */
+.pilot-entry{display:grid;gap:16px}.pilot-entry .button-primary,.pilot-entry .button-secondary{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.pilot-shell{width:min(100% - 32px,980px);margin:auto;display:grid;gap:22px;padding:22px 0 40px}
+.pilot-top,.pilot-panel-head,.pilot-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pilot-top{border-bottom:1px solid var(--line);padding-bottom:12px}
+.pilot-panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:clamp(16px,3vw,28px);display:grid;gap:16px}
+.pilot-panel h1{font-size:clamp(24px,4vw,36px);line-height:1.22;color:var(--ink);margin:0}
+.pilot-panel h2{font-size:20px;margin:0}.pilot-panel p{line-height:1.5;margin:0}
+.pilot-panel-head>div{flex:1;min-width:0}.pilot-intro{font-size:18px}
+.pilot-muted,.pilot-panel-head p{color:var(--muted);font-size:14px}
+.pilot-status{display:inline-flex;gap:6px;align-items:center;color:#2449B4;font-size:14px;font-weight:600}
+.pilot-consent,.pilot-draft,.pilot-sample{background:#F8F7F2;border:1px solid var(--line);border-radius:8px;padding:16px;display:grid;gap:12px}
+.pilot-consent{display:flex;align-items:flex-start;gap:12px}.pilot-consent>svg{flex:none}.pilot-consent p{font-size:14px}
+.pilot-check{display:flex;align-items:center;gap:10px;line-height:1.5;min-height:44px}.pilot-check input{width:20px;height:20px;flex:none;accent-color:#2449B4}
+.pilot-actions{justify-content:flex-start}.pilot-import{position:relative;cursor:pointer;overflow:hidden;min-height:44px;display:inline-flex;align-items:center}.pilot-import input{opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.pilot-import:focus-within{outline:3px solid #2449B4;outline-offset:3px}.pilot-import:has(input:disabled){opacity:.45;cursor:not-allowed}
+.pilot-panel audio{display:block;width:100%;max-width:100%}.pilot-hash{overflow-wrap:anywhere;font-size:12px;white-space:normal}
+.pilot-back{display:inline-flex;align-items:center;gap:8px;color:#2449B4;font-size:14px;margin:8px 0}
+.login-card form{display:grid;gap:14px}.login-card form .button-primary{justify-content:center}.pilot-panel progress{width:60%;accent-color:#2449B4}
+@media(max-width:580px){.pilot-shell{width:calc(100% - 24px);gap:14px;padding-top:12px}.pilot-top .abdf-brand-art{width:170px;height:44px}.pilot-actions>*{max-width:100%}.pilot-panel-head{align-items:flex-start}.pilot-panel .button-primary,.pilot-panel .button-secondary{min-height:46px}}
