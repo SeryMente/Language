@@ -1,0 +1,162 @@
+"use client";
+import {useCallback,useEffect,useRef,useState} from "react";
+import Link from "next/link";
+import {PilotExchangePanel} from "./PilotExchangePanel";
+import {AudioLines,CheckCircle2,FileAudio,LogOut,Mic,Square,Upload,RefreshCw,ArrowLeft,ShieldCheck} from "lucide-react";
+type Role="owner"|"student";
+type Me={username:string;role:Role;studentId?:string;forcePasswordChange:boolean};
+type Sample={id:string;draftId:string;mimeType:string;sizeBytes:number;sha256:string;createdAt:string;task:string};
+type Draft={blob:Blob;id:string;mimeType:string};
+type UploadResult={done:boolean;sample?:Sample;token?:string;nextOffset?:number;chunkBytes?:number};
+const MAX=25*1024*1024,CHUNK=1024*1024,NOTICE="abdf-pilot-audio-v1";
+const allowed=new Set(["audio/webm","audio/mp4","audio/mpeg","audio/wav","audio/x-wav","audio/ogg","audio/flac","audio/aac","audio/x-m4a","audio/aiff","audio/x-aiff","audio/3gpp","audio/3gpp2","audio/x-flac","video/mp4"]);
+function audioMime(blob:Blob,fileName=""){
+ const mime=blob.type.split(";")[0].toLowerCase();if(allowed.has(mime))return mime;
+ const ext=fileName.toLowerCase().split(".").pop();
+ return ({m4a:"audio/mp4",mp4:"audio/mp4",mp3:"audio/mpeg",wav:"audio/wav",webm:"audio/webm",ogg:"audio/ogg",opus:"audio/ogg",flac:"audio/flac",aac:"audio/aac",aiff:"audio/aiff",aif:"audio/aiff","3gp":"audio/3gpp"} as Record<string,string>)[ext||""]||"";
+}
+async function json<T>(path:string,init:RequestInit={}):Promise<T>{
+ const r=await fetch(path,{...init,cache:"no-store",credentials:"same-origin"});const d=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(typeof d.error==="string"?d.error:"No se pudo completar la operación ("+r.status+").");
+ return d as T;
+}
+function post<T>(path:string,value:unknown){return json<T>(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(value)});}
+function Brand(){return <Link href="/" aria-label="ABDF Language Lab, inicio" className="abdf-brand-art"/>;}
+function SampleList({samples,loading,error,onRefresh}:{samples:Sample[]|null;loading:boolean;error:string;onRefresh:()=>void}){
+ return <section className="pilot-panel" aria-labelledby="samples-heading">
+  <div className="pilot-panel-head"><div><h2 id="samples-heading">Muestras compartidas</h2><p>Grabaciones recibidas y verificadas por el servidor.</p></div><button className="button-secondary" disabled={loading} onClick={onRefresh}><RefreshCw size={16}/> Actualizar</button></div>
+  {loading?<p role="status">Consultando expediente privado…</p>:null}
+  {error?<p className="notice error" role="alert">{error}</p>:null}
+  {samples!==null&&!loading&&!error&&samples.length===0?<p className="notice">Aún no hay muestras compartidas.</p>:null}
+  {samples?.map(s=><article className="pilot-sample" key={s.id}>
+   <div className="pilot-panel-head"><div><strong>Relato de la escena del pozo</strong><p>{new Date(s.createdAt).toLocaleString("es-MX")} · {(s.sizeBytes/1048576).toFixed(2)} MB</p></div><span className="pilot-status"><CheckCircle2 size={17}/> Recibida</span></div>
+   <audio controls preload="none" aria-label="Escuchar muestra compartida" src={"/api/practice/audio/"+encodeURIComponent(s.id)} onError={e=>{const el=e.currentTarget;el.title="No se pudo reproducir. Vuelve a autenticarte o actualiza.";}}/>
+   <details><summary>Comprobante de integridad</summary><code className="pilot-hash">{s.sha256}</code><p>Identificador: {s.id}</p></details>
+  </article>)}
+ </section>;
+}
+function Capture({onSaved}:{onSaved:()=>Promise<void>}){
+ const [recordingConsent,setRecordingConsent]=useState(false),[storageConsent,setStorageConsent]=useState(false);
+ const [draft,setDraft]=useState<Draft|null>(null),[preview,setPreview]=useState(""),[previewOK,setPreviewOK]=useState(false);
+ const [recording,setRecording]=useState(false),[busy,setBusy]=useState(false),[elapsed,setElapsed]=useState(0);
+ const [progress,setProgress]=useState<number|null>(null),[error,setError]=useState(""),[message,setMessage]=useState("");
+ const [receipt,setReceipt]=useState<Sample|null>(null);
+ const rec=useRef<MediaRecorder|null>(null),stream=useRef<MediaStream|null>(null),start=useRef(0),mounted=useRef(true),lock=useRef(false),ticket=useRef<{draftId:string;token:string}|null>(null);
+  const previewRef=useRef("");
+ const clearDraft=()=>{if(previewRef.current)URL.revokeObjectURL(previewRef.current);previewRef.current="";setPreview("");setPreviewOK(false);setDraft(null);};
+ const stop=useCallback(()=>{if(rec.current?.state==="recording")rec.current.stop();},[]);
+ useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;if(rec.current?.state==="recording"){rec.current.onstop=null;rec.current.stop();}stream.current?.getTracks().forEach(t=>t.stop());if(previewRef.current)URL.revokeObjectURL(previewRef.current);};},[]);
+
+ useEffect(()=>{if(!recording)return;const timer=window.setInterval(()=>setElapsed(Math.floor((Date.now()-start.current)/1000)),500);return()=>clearInterval(timer);},[recording]);
+ const select=(blob:Blob,name="")=>{
+  setError("");setMessage("");setReceipt(null);setProgress(null);setPreviewOK(false);ticket.current=null;
+  const mime=audioMime(blob,name);
+  if(!mime||!blob.size||blob.size>MAX){setError("Formato no admitido, audio vacío o superior a 25 MB. Conserva el original.");return;}
+  if(previewRef.current)URL.revokeObjectURL(previewRef.current);previewRef.current=URL.createObjectURL(blob);setPreview(previewRef.current);setDraft({blob,id:crypto.randomUUID(),mimeType:mime});
+ };
+ const startRecording=async()=>{
+  if(!recordingConsent||lock.current)return;
+  lock.current=true;setError("");setMessage("");setElapsed(0);
+  try{
+   if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined")throw new Error("Este dispositivo no permite grabar aquí. Importa una grabación de tu aplicación de audio.");
+   const input=await navigator.mediaDevices.getUserMedia({audio:true,video:false});stream.current=input;
+   if(!mounted.current){input.getTracks().forEach(t=>t.stop());return;}
+   const chosen=["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"].find(m=>MediaRecorder.isTypeSupported(m));
+   const recorder=new MediaRecorder(input,chosen?{mimeType:chosen}:undefined);rec.current=recorder;
+   const chunks:Blob[]=[];let total=0,failed=false;
+   recorder.ondataavailable=e=>{if(e.data.size){chunks.push(e.data);total+=e.data.size;if(total>MAX){failed=true;if(recorder.state==="recording")recorder.stop();}}};
+   recorder.onerror=()=>{failed=true;if(recorder.state==="recording")recorder.stop();};
+   recorder.onstop=()=>{
+    input.getTracks().forEach(t=>t.stop());stream.current=null;rec.current=null;
+    if(!mounted.current)return;setRecording(false);
+    if(failed){setError("La grabación se interrumpió o superó el límite. No se compartió ninguna toma.");return;}
+    const blob=new Blob(chunks,{type:recorder.mimeType||chunks[0]?.type||""});
+    select(blob);
+   };
+   recorder.start(1000);start.current=Date.now();setRecording(true);
+  }catch(e){stream.current?.getTracks().forEach(t=>t.stop());stream.current=null;setError(e instanceof Error?e.message:"No se pudo acceder al micrófono.");}
+  finally{lock.current=false;}
+ };
+ const share=async()=>{
+  if(!draft||!recordingConsent||!storageConsent||!previewOK||lock.current)return;
+  lock.current=true;setBusy(true);setError("");setMessage("");setReceipt(null);
+  try{
+   const digest=await crypto.subtle.digest("SHA-256",await draft.blob.arrayBuffer());
+   const sha256=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,"0")).join("");
+   const begin=()=>post<UploadResult>("/api/practice/samples",{draftId:draft.id,mimeType:draft.mimeType,sizeBytes:draft.blob.size,sha256,noticeVersion:NOTICE,recording:true,storage:true});
+   const status=(token:string)=>json<UploadResult>("/api/practice/upload",{method:"POST",headers:{"x-abdf-upload":token,"x-abdf-status":"1"}});
+   let result:UploadResult;let token=ticket.current?.draftId===draft.id?ticket.current.token:"";
+   if(token){try{result=await status(token);}catch{result=await begin();if(result.token){token=result.token;ticket.current={draftId:draft.id,token};}}}
+   else {result=await begin();if(result.token){token=result.token;ticket.current={draftId:draft.id,token};}}
+   let iterations=0;
+   while(!result.done){
+    if(!token)throw new Error("No se inició una sesión de carga.");
+    const offset=result.nextOffset;
+    if(typeof offset!=="number"||!Number.isSafeInteger(offset)||offset<0||offset>=draft.blob.size||++iterations>Math.ceil(draft.blob.size/CHUNK)+4)throw new Error("No se pudo comprobar la continuidad de la carga.");
+    setProgress(Math.floor(100*offset/draft.blob.size));
+    const next=await json<UploadResult>("/api/practice/upload",{method:"POST",headers:{"x-abdf-upload":token,"x-abdf-offset":String(offset),"Content-Type":"application/octet-stream"},body:draft.blob.slice(offset,offset+CHUNK)});
+    if(!next.done&&(typeof next.nextOffset!=="number"||next.nextOffset<=offset))throw new Error("Drive no confirmó el bloque. Reintenta conservando la toma.");
+    result=next;
+   }
+   if(!result.sample||result.sample.draftId!==draft.id||result.sample.sha256!==sha256||result.sample.sizeBytes!==draft.blob.size)throw new Error("No se recibió un comprobante coincidente. Conserva la toma.");
+   setReceipt(result.sample);setProgress(100);setMessage("Muestra recibida y comprobada. Tu docente ya puede abrirla en el expediente.");ticket.current=null;clearDraft();
+   await onSaved();
+  }catch(e){setError(e instanceof Error?e.message:"La toma no está confirmada. Reintenta.");}
+  finally{setBusy(false);lock.current=false;}
+ };
+ return <section className="pilot-panel">
+  <div className="pilot-panel-head"><div><span className="eyebrow">Práctica de hoy · Relato oral</span><h1>¿Cómo contarías la escena del pozo?</h1></div><span className="pilot-status"><AudioLines size={18}/> 1 minuto aprox.</span></div>
+  <p className="pilot-intro">Cuenta con tus propias palabras qué ocurrió en el encuentro de Jesús con la mujer en el pozo (Juan 4). ¿Qué la sorprendió y qué pasó después?</p>
+  <p className="pilot-muted" lang="en">Tell the story in your own Spanish. Try a short retelling, listen to it, and share the take you want your teacher to hear.</p>
+  <div className="pilot-consent"><ShieldCheck size={20}/><div><strong>Tú decides qué compartir.</strong><p>La grabación se guardará de forma privada y solo estará disponible para tu cuenta y tu docente. Esta práctica no envía audio a IA. Puedes escucharla antes de compartirla.</p></div></div>
+  <label className="pilot-check"><input type="checkbox" checked={recordingConsent} disabled={recording||busy} onChange={e=>setRecordingConsent(e.target.checked)}/> Autorizo grabar mi voz o compartir una grabación que tengo derecho a utilizar.</label>
+  <label className="pilot-check"><input type="checkbox" checked={storageConsent} disabled={busy} onChange={e=>setStorageConsent(e.target.checked)}/> Autorizo guardar esta muestra en el expediente privado y que mi docente la escuche.</label>
+  <div className="pilot-actions">
+   {recording?<button className="button-danger" onClick={stop}><Square size={17}/> Detener · {Math.floor(elapsed/60)}:{String(elapsed%60).padStart(2,"0")}</button>:<button className="button-primary" disabled={!recordingConsent||busy} onClick={startRecording}><Mic size={18}/> {draft?"Grabar otra toma":"Grabar mi relato"}</button>}
+   <label className="button-secondary pilot-import"><Upload size={17}/> Importar audio<input type="file" accept="audio/*,.m4a,.mp4,.mp3,.wav,.webm,.ogg,.flac,.aac,.aiff,.3gp" disabled={!recordingConsent||busy||recording} onChange={e=>{const f=e.target.files?.[0];if(f)select(f,f.name);e.currentTarget.value="";}}/></label>
+  </div>
+  {recording?<p className="notice" role="status">Grabando… detén la toma cuando termines.</p>:null}
+  {draft&&preview?<div className="pilot-draft"><h2>Escucha antes de compartir</h2><audio key={preview} controls src={preview} preload="metadata" onLoadedMetadata={()=>setPreviewOK(true)} onCanPlay={()=>setPreviewOK(true)} onError={()=>{setPreviewOK(false);setError("El navegador no puede reproducir este audio. Importa otra toma compatible.");}}/><p>{(draft.blob.size/1048576).toFixed(2)} MB · Aún no compartida. Si cierras la pestaña antes de recibir confirmación, conserva el original.</p><div className="pilot-actions"><button className="button-primary" disabled={busy||recording||!recordingConsent||!storageConsent||!previewOK} onClick={share}><Upload size={17}/> {busy?"Comprobando carga…":"Compartir con mi docente"}</button><button className="button-secondary" disabled={busy||recording} onClick={()=>{clearDraft();ticket.current=null;setError("");setProgress(null);}}>Descartar toma local</button></div></div>:null}
+  {progress!==null&&busy?<div role="status"><progress max={100} value={progress}/><span> {progress}% enviado; pendiente de comprobación.</span></div>:null}
+  {error?<p className="notice error" role="alert">{error}</p>:null}
+  {message?<p className="notice success" role="status"><CheckCircle2 size={17}/> {message}</p>:null}
+  {receipt?<p className="pilot-muted">Comprobante: <code className="pilot-hash">{receipt.sha256}</code></p>:null}
+ </section>;
+}
+export function PilotWorkspace({role}:{role:Role}){
+ const isStudent=role==="student", authPath=isStudent?"/api/practice/auth":"/api/auth/me",loginPath=isStudent?"/api/practice/auth":"/api/auth/login";
+ const [me,setMe]=useState<Me|null>(null),[checking,setChecking]=useState(true),[busy,setBusy]=useState(false);
+ const [username,setUsername]=useState(""),[password,setPassword]=useState(""),[next,setNext]=useState(""),[confirm,setConfirm]=useState("");
+ const [error,setError]=useState(""),[samples,setSamples]=useState<Sample[]|null>(null),[sampleError,setSampleError]=useState(""),[loading,setLoading]=useState(false);
+ const generation=useRef(0);
+ const load=useCallback(async()=>{
+  const epoch=generation.current;setLoading(true);setSampleError("");
+  try{const d=await json<{samples:Sample[];role:Role}>("/api/practice/samples");if(d.role!==role)throw new Error("La sesión activa corresponde a otro rol.");if(generation.current===epoch)setSamples(d.samples);}
+  catch(e){if(generation.current===epoch){setSamples(null);setSampleError(e instanceof Error?e.message:"No se pudo recuperar el expediente.");}}
+  finally{if(generation.current===epoch)setLoading(false);}
+ },[role]);
+ useEffect(()=>{let live=true;json<Me>(authPath).then(d=>{if(live&&d.role===role){setMe(d);if(!d.forcePasswordChange)void load();}}).catch(()=>{}).finally(()=>{if(live)setChecking(false);});return()=>{live=false;generation.current++;};},[authPath,role,load]);
+ const login=async()=>{
+  setBusy(true);setError("");try{await post(loginPath,{username,password});setPassword("");const d=await json<Me>(authPath);if(d.role!==role)throw new Error("El acceso no corresponde a este rol.");setMe(d);if(!d.forcePasswordChange)void load();}catch(e){setError(e instanceof Error?e.message:"No se pudo iniciar sesión.");}finally{setBusy(false);}
+ };
+ const rotate=async()=>{
+  setBusy(true);setError("");try{if(next.length<14||next!==confirm)throw new Error("Usa al menos 14 caracteres y confirma la contraseña.");await post(isStudent?"/api/practice/auth/change":"/api/auth/change-password",{newPassword:next});setNext("");setConfirm("");const d=await json<Me>(authPath);if(d.role!==role||d.forcePasswordChange)throw new Error("El cambio no está confirmado.");setMe(d);void load();}catch(e){setError(e instanceof Error?e.message:"No se confirmó el cambio.");}finally{setBusy(false);}
+ };
+ const logout=async()=>{
+  setBusy(true);setError("");try{await json(isStudent?"/api/practice/auth":"/api/auth/logout",{method:isStudent?"DELETE":"POST"});generation.current++;setMe(null);setSamples(null);setSampleError("");setLoading(false);setUsername("");}catch{setError("No se pudo cerrar la sesión.");}finally{setBusy(false);}
+ };
+ if(checking)return <main className="login-screen"><section className="login-card"><Brand/><p role="status">Comprobando acceso…</p></section></main>;
+ if(!me||me.forcePasswordChange)return <main className="login-screen"><section className="login-card">
+  <Brand/><Link href="/" className="pilot-back"><ArrowLeft size={16}/> Cambiar rol</Link>
+  <div className="eyebrow">{isStudent?"Estudiante":"Docente"}</div><h1 className="page-title">{me?"Establece tu contraseña":"Acceso "+(isStudent?"a tu práctica":"al expediente")}</h1>
+  {!me?<form onSubmit={e=>{e.preventDefault();void login();}}><div className="field"><label htmlFor="username">Usuario o correo</label><input id="username" autoComplete="username" value={username} onChange={e=>setUsername(e.target.value)} required/></div><div className="field"><label htmlFor="password">Contraseña</label><input id="password" type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required/></div><button className="button-primary" disabled={busy||!username||!password}>{busy?"Verificando…":"Entrar"}</button></form>:<form onSubmit={e=>{e.preventDefault();void rotate();}}><p>Antes de acceder a los datos, elige una contraseña personal de al menos 14 caracteres.</p><div className="field"><label htmlFor="new-password">Nueva contraseña</label><input id="new-password" type="password" autoComplete="new-password" value={next} onChange={e=>setNext(e.target.value)} minLength={14} required/></div><div className="field"><label htmlFor="confirm">Confirmar</label><input id="confirm" type="password" autoComplete="new-password" value={confirm} onChange={e=>setConfirm(e.target.value)} required/></div><button className="button-primary" disabled={busy||next.length<14||next!==confirm}>Guardar y continuar</button><button type="button" className="button-secondary" disabled={busy} onClick={logout}>Cerrar sesión</button></form>}
+  {error?<p className="notice error" role="alert">{error}</p>:null}
+ </section></main>;
+ return <main className="pilot-shell"><header className="pilot-top"><Brand/><div className="pilot-actions"><span className="pilot-muted">{isStudent?"Estudiante":"Docente"} · {me.username}</span><button className="button-secondary" disabled={busy} onClick={logout}><LogOut size={16}/> Salir</button></div></header>
+  {error?<p className="notice error">{error}</p>:null}
+  {isStudent?<Capture onSaved={load}/>:<section className="pilot-panel"><div className="eyebrow">Docente · Expediente</div><h1>Expediente de aprendizaje</h1><p>La evidencia oral compartida por el alumno asignado. Las muestras se pueden escuchar sin fabricar puntuaciones o comparaciones.</p><div className="pilot-consent"><FileAudio size={20}/><div><strong>Primera entrega</strong><p>El expediente recibe las tomas de la práctica de hoy. El análisis, las métricas y la revisión pedagógica se incorporarán en sus etapas verificadas.</p></div></div></section>}
+  <SampleList samples={samples} loading={loading} error={sampleError} onRefresh={()=>void load()}/>
+  <PilotExchangePanel key={role+":"+me.username} role={role} samples={samples}/>
+  <footer className="pilot-muted">ABDF Language Lab · Evidencia antes de medición · Acceso privado</footer>
+ </main>;
+}

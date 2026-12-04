@@ -1,0 +1,45 @@
+name: ABDF first slice - cloud validation
+on:
+  push:
+    branches:
+      - feat/abdf-v1-first-slice-20261204
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: abdf-first-slice-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: apps/learning-lab
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      CI: "true"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24.0.0"
+      - name: Confirm revision
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node --version
+          npm --version
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Lint changed application sources
+        run: npx --no-install eslint src/lib/pilot-drive.ts src/lib/pilot-student.ts src/lib/security.ts src/app/api/practice src/app/api/auth src/app/api/setup/status/route.ts src/app/components/PilotWorkspace.tsx src/app/components/PilotExchangePanel.tsx src/app/page.tsx src/app/expediente/page.tsx src/app/practica/page.tsx
+      - name: TypeScript
+        run: npx --no-install tsc --noEmit --incremental false
+      - name: Unit tests - synthetic only
+        run: node --test tests/auth-core.test.mjs tests/criteria-core.test.mjs tests/student-auth-core.test.mjs tests/pilot-drive.test.mjs
+      - name: Production build
+        run: node node_modules/next/dist/bin/next build --webpack
+      - name: HTTP tests - isolated synthetic provider
+        run: node tests/pilot-http.mjs

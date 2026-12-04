@@ -1,0 +1,91 @@
+import assert from "node:assert/strict";
+import {spawn} from "node:child_process";
+import {createServer} from "node:net";
+import {fileURLToPath} from "node:url";
+import {randomUUID} from "node:crypto";
+import {wav,sha} from "./fixtures/mock-drive.mjs";
+const port=await new Promise((resolve,reject)=>{const s=createServer();s.once("error",reject);s.listen(0,"127.0.0.1",()=>{const p=s.address().port;s.close(()=>resolve(p));});});
+const base="http://127.0.0.1:"+port;
+const preload=new URL("./fixtures/http-mock-drive.mjs",import.meta.url).href;
+const next=fileURLToPath(new URL("../node_modules/next/dist/bin/next",import.meta.url));
+const server=spawn(process.execPath,["--import",preload,next,"start","--hostname","127.0.0.1","--port",String(port)],{stdio:["ignore","pipe","pipe"],env:{...process.env,NEXT_TELEMETRY_DISABLED:"1"},windowsHide:true});
+let logs="",checks=0;
+server.stdout.on("data",b=>logs+=b.toString());server.stderr.on("data",b=>logs+=b.toString());
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function check(label){checks++;console.log("PASS "+label);}
+const jar=()=>new Map();
+async function req(path,{cookies=jar(),method="GET",body,headers={}}={}){
+ const h=new Headers(headers);if(cookies.size)h.set("Cookie",[...cookies].map(([k,v])=>k+"="+v).join("; "));
+ if(body!==undefined&&!(body instanceof Uint8Array)){h.set("Content-Type","application/json");body=JSON.stringify(body);}
+ const r=await fetch(base+path,{method,body,headers:h,redirect:"manual"});
+ for(const sc of r.headers.getSetCookie()){const part=sc.split(";")[0],pos=part.indexOf("=");if(pos>0){const k=part.slice(0,pos),v=part.slice(pos+1);if(v)cookies.set(k,v);else cookies.delete(k);}}
+ return r;
+}
+async function expectJSON(path,options,status=200){const r=await req(path,options);assert.equal(r.status,status,path+" response "+r.status);return r.json();}
+try{
+ let ready=false;
+ for(let i=0;i<100;i++){if(server.exitCode!==null)throw new Error("Server exited");try{const r=await fetch(base);if(r.ok){ready=true;break;}}catch{}await wait(250);}
+ assert.ok(ready,"Server started");
+ for(const path of ["/","/practica","/expediente","/manifest.webmanifest"]){assert.equal((await req(path)).status,200);}
+ check("compiled entry, practice, teacher and manifest routes");
+ const h=await expectJSON("/api/setup/status",{});assert.equal(h.authConfigured,true);assert.equal(h.studentAuthConfigured,true);assert.equal(h.driveConfigured,true);check("runtime setup status on synthetic configuration");
+ assert.equal((await req("/api/practice/samples")).status,401);check("anonymous evidence denied");
+ const student=jar(),owner=jar();
+ await expectJSON("/api/practice/auth",{cookies:student,method:"POST",body:{username:"fixture-student",password:"synthetic-student-initial-42"}});
+ const bootstrap=await expectJSON("/api/practice/auth",{cookies:student});assert.equal(bootstrap.role,"student");assert.equal(bootstrap.forcePasswordChange,true);
+ assert.equal((await req("/api/practice/samples",{cookies:student})).status,401);
+ assert.equal((await req("/api/students",{cookies:student})).status,401);
+ const oldStudent=new Map(student);
+ await expectJSON("/api/practice/auth/change",{cookies:student,method:"POST",body:{newPassword:"synthetic-student-rotated-42"}});
+ assert.equal((await req("/api/practice/auth",{cookies:oldStudent})).status,401);
+ assert.equal((await expectJSON("/api/practice/auth",{cookies:student})).forcePasswordChange,false);
+ check("student bootstrap, persistent rotation, stale session denial and teacher API denial");
+ assert.equal((await expectJSON("/api/practice/samples",{cookies:student})).samples.length,0);check("empty real fixture list without fictitious samples");
+ const b=wav(650000),digest=sha(b),draftId=randomUUID(),init={draftId,mimeType:"audio/wav",sizeBytes:b.length,sha256:digest,noticeVersion:"abdf-pilot-audio-v1",recording:true,storage:true};
+ assert.equal((await req("/api/practice/samples",{cookies:student,method:"POST",body:{...init,storage:false}})).status,503);
+ const start=await expectJSON("/api/practice/samples",{cookies:student,method:"POST",body:init});assert.equal(start.done,false);
+ const part=await expectJSON("/api/practice/upload",{cookies:student,method:"POST",headers:{"x-abdf-upload":start.token,"x-abdf-offset":"0","Content-Type":"application/octet-stream"},body:b.subarray(0,1048576)});assert.equal(part.nextOffset,1048576);
+ assert.equal((await expectJSON("/api/practice/samples",{cookies:student})).samples.length,0);
+ const resume=await expectJSON("/api/practice/upload",{cookies:student,method:"POST",headers:{"x-abdf-upload":start.token,"x-abdf-status":"1"}});assert.equal(resume.nextOffset,1048576);
+ const done=await expectJSON("/api/practice/upload",{cookies:student,method:"POST",headers:{"x-abdf-upload":start.token,"x-abdf-offset":"1048576","Content-Type":"application/octet-stream"},body:b.subarray(1048576)});assert.equal(done.done,true);assert.equal(done.sample.sha256,digest);
+ const repeat=await expectJSON("/api/practice/samples",{cookies:student,method:"POST",body:init});assert.equal(repeat.sample.id,done.sample.id);
+ check("two-chunk upload, interruption/resume, receipt and replay deduplication");
+ const newStudent=jar();await expectJSON("/api/practice/auth",{cookies:newStudent,method:"POST",body:{username:"fixture-student",password:"synthetic-student-rotated-42"}});
+ const list=(await expectJSON("/api/practice/samples",{cookies:newStudent})).samples;assert.equal(list.length,1);assert.equal(list[0].sha256,digest);
+ const audioPath="/api/practice/audio/"+done.sample.id;
+ const read=await req(audioPath,{cookies:newStudent});assert.equal(read.status,200);assert.equal(sha(Buffer.from(await read.arrayBuffer())),digest);
+ const range=await req(audioPath,{cookies:newStudent,headers:{Range:"bytes=0-43"}});assert.equal(range.status,206);assert.deepEqual(Buffer.from(await range.arrayBuffer()),b.subarray(0,44));
+ assert.equal((await req(audioPath)).status,401);check("new student session recovers byte-identical audio; range and anonymous denial");
+ await expectJSON("/api/auth/login",{cookies:owner,method:"POST",body:{username:"fixture-owner",password:"synthetic-owner-initial-42"}});
+ assert.equal((await expectJSON("/api/auth/me",{cookies:owner})).forcePasswordChange,true);
+ assert.equal((await req("/api/practice/samples",{cookies:owner})).status,401);
+ const oldOwner=new Map(owner);
+ await expectJSON("/api/auth/change-password",{cookies:owner,method:"POST",body:{newPassword:"synthetic-owner-rotated-42"}});
+ assert.equal((await req("/api/auth/me",{cookies:oldOwner})).status,401);
+ assert.equal((await expectJSON("/api/auth/me",{cookies:owner})).role,"owner");
+ const got=await expectJSON("/api/practice/samples",{cookies:owner});assert.equal(got.role,"owner");assert.equal(got.samples.length,1);assert.equal(got.samples[0].id,done.sample.id);
+ const teacherAudio=await req(audioPath,{cookies:owner});assert.equal(teacherAudio.status,200);assert.equal(sha(Buffer.from(await teacherAudio.arrayBuffer())),digest);
+ assert.equal((await req("/api/practice/upload",{cookies:owner,method:"POST",headers:{"x-abdf-upload":start.token,"x-abdf-status":"1"}})).status,401);
+ check("teacher rotation, assigned expediente and byte-identical playback, no student write with teacher cookie");
+
+ const exchange="/api/practice/exchange";
+ assert.equal((await req(exchange)).status,401);
+ assert.deepEqual((await expectJSON(exchange,{cookies:newStudent})).items,[]);
+ const word={kind:"word",requestId:randomUUID(),sampleId:done.sample.id,word:"well",context:"the place",share:true};
+ assert.equal((await req(exchange,{cookies:newStudent,method:"POST",body:{...word,share:false}})).status,400);
+ assert.equal((await req(exchange,{cookies:owner,method:"POST",body:word})).status,403);
+ const w=await expectJSON(exchange,{cookies:newStudent,method:"POST",body:word});
+ assert.equal(w.item.word,"well");assert.equal((await expectJSON(exchange,{cookies:newStudent,method:"POST",body:word})).item.id,w.item.id);
+ assert.equal((await req(exchange,{cookies:newStudent,method:"POST",body:{...word,word:"water"}})).status,409);
+ const feedback={kind:"feedback",requestId:randomUUID(),sampleId:done.sample.id,observation:"Evidence reviewed.",nextStep:"Try pozo.",action:"continue",share:true};
+ assert.equal((await req(exchange,{cookies:newStudent,method:"POST",body:feedback})).status,403);
+ assert.equal((await req(exchange,{cookies:owner,method:"POST",body:{...feedback,sampleId:"unknown_sample_123"}})).status,400);
+ const f=await expectJSON(exchange,{cookies:owner,method:"POST",body:feedback});
+ const fromStudent=await expectJSON(exchange,{cookies:newStudent});assert.equal(fromStudent.items.length,2);assert.ok(fromStudent.items.some(x=>x.id===f.item.id&&x.nextStep==="Try pozo."));
+ assert.equal((await expectJSON(exchange,{cookies:owner})).items.length,2);
+ check("student vocabulary and explicit teacher feedback persist, with sample authorization, consent, replay and role checks");
+ await expectJSON("/api/practice/auth",{cookies:newStudent,method:"DELETE"});assert.equal((await req(audioPath,{cookies:newStudent})).status,401);
+ await expectJSON("/api/auth/logout",{cookies:owner,method:"POST"});assert.equal((await req(audioPath,{cookies:owner})).status,401);check("both logouts revoke client access");
+ console.log(JSON.stringify({status:"PASS_HTTP_SYNTHETIC",checks,scope:"actual compiled Next routes and synthetic Drive only; no real provider/device/production certification"}));
+}catch(e){console.error(String(e));console.error(logs.slice(-4000));process.exitCode=1;}
+finally{server.kill();await Promise.race([new Promise(r=>server.once("exit",r)),wait(2000)]);}
