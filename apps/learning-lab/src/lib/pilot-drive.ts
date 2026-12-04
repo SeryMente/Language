@@ -1,4 +1,5 @@
 import {createHash,createHmac,randomBytes,createCipheriv,createDecipheriv} from "node:crypto";
+import {normalizeD02,prepareD02,resolveD02,replayD02,D02Invalid,D02Conflict} from "./d02-review.mjs";
 
 const API="https://www.googleapis.com/drive/v3";
 const UPLOAD="https://www.googleapis.com/upload/drive/v3";
@@ -663,4 +664,54 @@ export async function appendGoal(studentId:string,actor:GoalActor,value:unknown)
  const fresh=await goalEvents(root,studentId),confirmed=fresh.find(x=>x.id===id);
  if(!confirmed)throw new Error("Registro de objetivo aún no recuperado.");
  return{event:confirmed,state:goalState(fresh)};
+}
+
+
+// D02 private teacher-only append-only candidate records. Original goal and media
+// registries are resolved by the server; the browser cannot supply their hashes.
+const D02_KIND="abdf-d02-review-v1",D02_MAX=1024*1024;
+type D02Request=ReturnType<typeof normalizeD02>;
+type D02Record={id:string;createdAt:string;actor:"owner";request:D02Request;payload:ReturnType<typeof prepareD02>};
+const d02Filters=(studentId:string)=>[prop("abdfKind",D02_KIND),prop("studentId",studentId)];
+async function readD02Record(m:Meta,root:string,studentId:string):Promise<D02Record>{
+ const p=m.appProperties||{},n=Number(m.size);
+ if(!privateChild(m,root)||p.abdfKind!==D02_KIND||p.studentId!==studentId||p.actor!=="owner"||m.mimeType!=="application/json"||!uuidOK(p.requestId||"")||!hashOK(p.sha256||"")||!Number.isSafeInteger(n)||n<1||n>D02_MAX||!m.createdTime||!Number.isFinite(Date.parse(m.createdTime)))throw new Error("Registro privado D02 inválido.");
+ const bytes=Buffer.from(await(await request(API+"/files/"+encodeURIComponent(m.id)+"?alt=media")).arrayBuffer());
+ if(bytes.length!==n||createHash("sha256").update(bytes).digest("hex")!==p.sha256||(m.sha256Checksum!==undefined&&m.sha256Checksum!==p.sha256))throw new Error("Integridad D02 no acreditada.");
+ const raw=JSON.parse(bytes.toString("utf8")),req=normalizeD02(raw.request);
+ if(raw.actor!=="owner"||req.requestId!==p.requestId||req.kind!==p.recordKind||JSON.stringify({actor:"owner",request:req,payload:raw.payload})!==bytes.toString("utf8"))throw new Error("Procedencia D02 incoherente.");
+ if(req.kind==="run")replayD02(raw.payload);
+ return{id:m.id,createdAt:m.createdTime,actor:"owner",request:req,payload:raw.payload};
+}
+async function d02Records(root:string,studentId:string){
+ const rows=await list(root,d02Filters(studentId));
+ if(rows.length>200)throw new D02Conflict("Historial D02 supera el límite del piloto; no se entrega un estado parcial.");
+ const events:D02Record[]=[];
+ for(let i=0;i<rows.length;i+=8)events.push(...await Promise.all(rows.slice(i,i+8).map(m=>readD02Record(m,root,studentId))));
+ return events;
+}
+async function d02Snapshot(studentId:string,root:string){
+ const [goals,history,events]=await Promise.all([listGoals(studentId),listHistory(studentId),d02Records(root,studentId)]);
+ const sources=history.flatMap(s=>s.assets.filter(a=>a.slot!=="playback").map(a=>({id:a.id,sessionId:s.id,kind:"formal-original",sha256:a.sha256,durationMs:a.durationMs,title:s.title+" · "+a.name,sequence:s.sequence,slot:a.slot})));
+ return{events,state:resolveD02(events,goals.current,sources)};
+}
+export async function listD02(studentId:string){
+ if(!uuidOK(studentId))throw new D02Invalid("Asignación inválida.");
+ return(await d02Snapshot(studentId,await privateRoot())).state;
+}
+export async function appendD02(studentId:string,value:unknown){
+ if(!uuidOK(studentId))throw new D02Invalid("Asignación inválida.");
+ const req=normalizeD02(value),root=await privateRoot(),{events,state}=await d02Snapshot(studentId,root);
+ const replay=events.find(e=>e.request.requestId===req.requestId);
+ if(replay){if(JSON.stringify(replay.request)!==JSON.stringify(req))throw new D02Conflict("La solicitud ya existe con otro contenido.");return{event:replay,state};}
+ const payload=prepareD02(req,state),content=JSON.stringify({actor:"owner",request:req,payload});
+ if(Buffer.byteLength(content)>D02_MAX)throw new D02Invalid("Registro D02 demasiado grande; requiere partición explícita.");
+ const id=await newDriveId(),digest=createHash("sha256").update(content).digest("hex"),boundary="abdf"+randomBytes(18).toString("hex");
+ const metadata={id,name:"abdf-d02-"+req.requestId+".json",mimeType:"application/json",parents:[root],appProperties:{abdfKind:D02_KIND,studentId,requestId:req.requestId,actor:"owner",recordKind:req.kind,sha256:digest}};
+ const body="--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(metadata)+"\r\n--"+boundary+"\r\nContent-Type: application/json\r\n\r\n"+content+"\r\n--"+boundary+"--\r\n";
+ const m=await(await request(UPLOAD+"/files?uploadType=multipart&fields="+encodeURIComponent(FIELDS),{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+boundary},body})).json() as Meta;
+ if(m.id!==id||m.appProperties?.sha256!==digest)throw new Error("Registro D02 no confirmado.");
+ const fresh=await d02Snapshot(studentId,root),confirmed=fresh.events.find(e=>e.id===id);
+ if(!confirmed||JSON.stringify(confirmed.request)!==JSON.stringify(req))throw new Error("Registro D02 no recuperado.");
+ return{event:confirmed,state:fresh.state};
 }
