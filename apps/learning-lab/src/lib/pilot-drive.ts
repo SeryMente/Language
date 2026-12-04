@@ -1,6 +1,7 @@
 import {createHash,createHmac,randomBytes,createCipheriv,createDecipheriv} from "node:crypto";
 import {normalizeD02,prepareD02,resolveD02,replayD02,D02Invalid,D02Conflict} from "./d02-review.mjs";
 import {pcmWaveDuration} from "./d02-practice-duration.mjs";
+import {oggOpusDuration,webmOpusDuration} from "./d02-opus-duration.mjs";
 
 const API="https://www.googleapis.com/drive/v3";
 const UPLOAD="https://www.googleapis.com/upload/drive/v3";
@@ -772,6 +773,8 @@ export async function appendD02(studentId:string,value:unknown){
   let durationMs:number,durationMethod:string;
   try{
    if(["audio/wav","audio/x-wav"].includes(s.mimeType)){durationMs=pcmWaveDuration(bytes);durationMethod="pcm-wave-complete-data-v1";}
+   else if(s.mimeType==="audio/ogg"){durationMs=oggOpusDuration(bytes);durationMethod="ogg-opus-granule-packets-v1";}
+   else if(s.mimeType==="audio/webm"){durationMs=webmOpusDuration(bytes);durationMethod="webm-opus-packets-delay-v1";}
    else if(historyMimeOK(s.mimeType)){durationMs=validateHistoryMedia(bytes,s.mimeType);durationMethod="existing-historical-structural-v1";}
    else throw new Error("Unsupported");
   }catch{throw new D02Invalid("Duración estructural no acreditada para este formato. La práctica permanece disponible para escucha; no se puntúa ni se cambia el original.");}
