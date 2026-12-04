@@ -830,3 +830,27 @@ export async function recordPreviewConsultation(studentId:string,actor:string,re
  const fresh=await list(root,filters);if(fresh.length!==1||fresh[0].id!==id)throw new Error("Consulta no recuperada.");
  return verify(fresh[0]);
 }
+
+// Owner recovery authorization: one immutable provider-reserved claim, never
+// a password, code, student identity, or change to the pedagogical ledger.
+export async function reserveOwnerRecoverySlot(){
+ const root=await privateRoot(),slotId=await newDriveId();
+ if(slotId===root||await meta(slotId))throw new Error("Reserva de recuperación no disponible.");
+ return{root,slotId};
+}
+export async function claimOwnerRecovery(root:string,slotId:string,grantSha256:string,operation:"recover"|"change"){
+ if(await privateRoot()!==root||!idOK(slotId)||slotId===root||!hashOK(grantSha256)||!["recover","change"].includes(operation))throw new Error("Ámbito de recuperación inválido.");
+ const kind="abdf-owner-recovery-use-v1",content=JSON.stringify({version:1,grantSha256,operation}),digest=createHash("sha256").update(content).digest("hex");
+ const metadata={id:slotId,name:"abdf-owner-recovery-use.json",mimeType:"application/json",parents:[root],appProperties:{abdfKind:kind,accountRole:"owner",grantSha256,sha256:digest}};
+ const boundary="abdf"+randomBytes(18).toString("hex");
+ const body="--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(metadata)+"\r\n--"+boundary+"\r\nContent-Type: application/json\r\n\r\n"+content+"\r\n--"+boundary+"--\r\n";
+ // A 409 or uncertain response never authorizes a second password write.
+ const r=await request(UPLOAD+"/files?uploadType=multipart&fields="+encodeURIComponent(FIELDS),{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+boundary},body},[409]);
+ if(r.status===409)return false;
+ const created=await r.json() as Meta;if(created.id!==slotId)throw new Error("Reclamación no confirmada.");
+ const m=await meta(slotId);
+ if(!m||m.id!==slotId||!privateChild(m,root)||m.mimeType!=="application/json"||m.appProperties?.abdfKind!==kind||m.appProperties?.accountRole!=="owner"||m.appProperties?.grantSha256!==grantSha256||m.appProperties?.sha256!==digest||Number(m.size)!==Buffer.byteLength(content)||(m.sha256Checksum!==undefined&&m.sha256Checksum!==digest))throw new Error("Reclamación de recuperación no acreditada.");
+ const bytes=Buffer.from(await(await request(API+"/files/"+encodeURIComponent(slotId)+"?alt=media")).arrayBuffer());
+ if(bytes.toString("utf8")!==content)throw new Error("Reclamación de recuperación no recuperada.");
+ return true;
+}

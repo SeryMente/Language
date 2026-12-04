@@ -34,3 +34,10 @@ globalThis.fetch=(input,init)=>{
  if(["127.0.0.1","localhost"].includes(url.hostname))return realFetch(input,init);
  throw new Error("Isolated test blocked external destination.");
 };
+
+if(process.env.ABDF_TEST_RECOVERY_FIXTURE==="1"){
+ const {createRecoveryGrant,sha256}=await import("../../src/lib/owner-recovery-core.ts");
+ const code=Buffer.alloc(32,77).toString("base64url");
+ const c={username:process.env.AUTH_USERNAME,email:"",passwordHash:process.env.AUTH_PASSWORD_HASH,forcePasswordChange:true};
+ process.env.ABDF_OWNER_RECOVERY_JSON=JSON.stringify(createRecoveryGrant(sha256(code),c,rootId,"fixture_owner_recovery_slot_01",process.env.APP_SESSION_SECRET));
+}else delete process.env.ABDF_OWNER_RECOVERY_JSON;

@@ -6,6 +6,7 @@ import {PilotHistoryPanel} from "./PilotHistoryPanel";
 import {PilotGoalsPanel} from "./PilotGoalsPanel";
 import {PilotD02Panel} from "./PilotD02Panel";
 import {PilotStudentPreview} from "./PilotStudentPreview";
+import {PilotOwnerRecovery} from "./PilotOwnerRecovery";
 import {AudioLines,CheckCircle2,FileAudio,LogOut,Mic,Square,Upload,RefreshCw,ArrowLeft,ShieldCheck} from "lucide-react";
 type Role="owner"|"student";
 type Me={username:string;role:Role;studentId?:string;forcePasswordChange:boolean};
@@ -133,7 +134,7 @@ export function PilotWorkspace({role}:{role:Role}){
  const [me,setMe]=useState<Me|null>(null),[checking,setChecking]=useState(true),[busy,setBusy]=useState(false);
  const [username,setUsername]=useState(""),[password,setPassword]=useState(""),[next,setNext]=useState(""),[confirm,setConfirm]=useState("");
  const [error,setError]=useState(""),[samples,setSamples]=useState<Sample[]|null>(null),[sampleError,setSampleError]=useState(""),[loading,setLoading]=useState(false);
- const generation=useRef(0);const [previewOpen,setPreviewOpen]=useState(false);
+ const generation=useRef(0);const [previewOpen,setPreviewOpen]=useState(false),[recoveryOpen,setRecoveryOpen]=useState(false);
  const load=useCallback(async()=>{
   const epoch=generation.current;setLoading(true);setSampleError("");
   try{const d=await json<{samples:Sample[];role:Role}>("/api/practice/samples");if(d.role!==role)throw new Error("La sesión activa corresponde a otro rol.");if(generation.current===epoch)setSamples(d.samples);}
@@ -151,10 +152,12 @@ export function PilotWorkspace({role}:{role:Role}){
   setBusy(true);setError("");try{await json(isStudent?"/api/practice/auth":"/api/auth/logout",{method:isStudent?"DELETE":"POST"});generation.current++;setPreviewOpen(false);setMe(null);setSamples(null);setSampleError("");setLoading(false);setUsername("");}catch{setError("No se pudo cerrar la sesión.");}finally{setBusy(false);}
  };
  if(checking)return <main className="login-screen"><section className="login-card"><Brand/><p role="status">Comprobando acceso…</p></section></main>;
+ if(!me&&!isStudent&&recoveryOpen)return <main className="login-screen"><section className="login-card"><Brand/><PilotOwnerRecovery onBack={()=>{setRecoveryOpen(false);setError("");}}/></section></main>;
  if(!me||me.forcePasswordChange)return <main className="login-screen"><section className="login-card">
   <Brand/><Link href="/" className="pilot-back"><ArrowLeft size={16}/> Cambiar rol</Link>
   <div className="eyebrow">{isStudent?"Estudiante":"Docente"}</div><h1 className="page-title">{me?"Establece tu contraseña":"Acceso "+(isStudent?"a tu práctica":"al expediente")}</h1>
   {!me?<form onSubmit={e=>{e.preventDefault();void login();}}><div className="field"><label htmlFor="username">Usuario o correo</label><input id="username" autoComplete="username" value={username} onChange={e=>setUsername(e.target.value)} required/></div><div className="field"><label htmlFor="password">Contraseña</label><input id="password" type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required/></div><button className="button-primary" disabled={busy||!username||!password}>{busy?"Verificando…":"Entrar"}</button></form>:<form onSubmit={e=>{e.preventDefault();void rotate();}}><p>Antes de acceder a los datos, elige una contraseña personal de al menos 14 caracteres.</p><div className="field"><label htmlFor="new-password">Nueva contraseña</label><input id="new-password" type="password" autoComplete="new-password" value={next} onChange={e=>setNext(e.target.value)} minLength={14} required/></div><div className="field"><label htmlFor="confirm">Confirmar</label><input id="confirm" type="password" autoComplete="new-password" value={confirm} onChange={e=>setConfirm(e.target.value)} required/></div><button className="button-primary" disabled={busy||next.length<14||next!==confirm}>Guardar y continuar</button><button type="button" className="button-secondary" disabled={busy} onClick={logout}>Cerrar sesión</button></form>}
+  {!me&&!isStudent?<button type="button" className="button-secondary" disabled={busy} onClick={()=>{setPassword("");setError("");setRecoveryOpen(true);}}>Olvidé mi contraseña</button>:null}
   {error?<p className="notice error" role="alert">{error}</p>:null}
  </section></main>;
  return <main className="pilot-shell"><header className="pilot-top"><Brand/><div className="pilot-actions"><span className="pilot-muted">{isStudent?"Estudiante":"Docente"} · {me.username}</span><button className="button-secondary" disabled={busy} onClick={logout}><LogOut size={16}/> Salir</button></div></header>
