@@ -178,6 +178,32 @@ try{
  assert.equal((await req(d02,{cookies:newStudent})).status,403);
  check("D02 private reviewed rubric, original-bound observation, reproducible run, idempotency and student denial");
 
+ const draftReq=dReq("rubric-draft",{baseId:dr.event.id,areas:rubricReq.areas});
+ assert.equal((await req(d02,{cookies:newStudent,method:"POST",body:draftReq})).status,403);
+ const draft=await expectJSON(d02,{cookies:owner,method:"POST",body:draftReq});ds=draft.state;
+ assert.equal(draft.event.payload.status,"draft-not-approved");assert.equal(ds.rubric.id,dr.event.id);assert.equal(ds.drafts[0].id,draft.event.id);
+ const practice=dReq("practice-source",{sampleId:done.sample.id,recordedDate:"2026-12-03",sessionReason:"Synthetic date confirmed",reviewedSession:true,durationMs:86400000,sha256:"0".repeat(64)});
+ assert.equal((await req(d02,{cookies:newStudent,method:"POST",body:practice})).status,403);
+ const pv=await expectJSON(d02,{cookies:owner,method:"POST",body:practice});ds=pv.state;
+ assert.equal(pv.event.payload.sha256,digest);assert.ok(pv.event.payload.durationMs>0&&pv.event.payload.durationMs<86400000);
+ assert.ok(ds.sources.some(x=>x.id===done.sample.id&&x.kind==="practice-original"));
+ const ob2=dReq("observation",{...ob,requestId:randomUUID(),expectedHead:ds.head,logicalId:randomUUID(),productionId:"fixture-performance-2",order:2,startMs:ob.endMs,endMs:Math.min(original.durationMs,ob.endMs+20)});
+ const second=await expectJSON(d02,{cookies:owner,method:"POST",body:ob2});ds=second.state;
+ const rr2=await expectJSON(d02,{cookies:owner,method:"POST",body:dReq("run",{rubricId:dr.event.id})});ds=rr2.state;
+ const cohort=rr2.event.payload.result.candidates.find(c=>c.state==="corroborated").cohort;
+ const intervention=dReq("intervention",{rubricId:dr.event.id,runId:rr2.event.id,cohort,order:3,performedDate:"2026-12-02",strategy:"Synthetic strategy",exercise:"Synthetic practice",newTask:"Synthetic comparable task",effort:"Synthetic observed effort",performed:true});
+ assert.equal((await req(d02,{cookies:newStudent,method:"POST",body:intervention})).status,403);
+ assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...intervention,performed:false}})).status,400);
+ const iv=await expectJSON(d02,{cookies:owner,method:"POST",body:intervention});ds=iv.state;
+ const transfer=(n,patch={})=>dReq("observation",{...ob,requestId:randomUUID(),expectedHead:ds.head,logicalId:randomUUID(),sourceId:done.sample.id,productionId:"new-performance-"+n,order:3+n,startMs:(n-1)*30,endMs:(n-1)*30+20,phase:"new",interventionId:iv.event.id,outcome:"success",...patch});
+ assert.equal((await req(d02,{cookies:owner,method:"POST",body:transfer(1,{sourceId:original.id})})).status,400);
+ for(const n of [1,2]){const v=await expectJSON(d02,{cookies:owner,method:"POST",body:transfer(n)});ds=v.state;}
+ const tr=await expectJSON(d02,{cookies:owner,method:"POST",body:dReq("run",{rubricId:dr.event.id})});ds=tr.state;
+ assert.equal(tr.event.payload.result.candidates.find(c=>c.cohort===cohort).state,"provisional-resolution");
+ const fresh=(await expectJSON(d02,{cookies:owner})).state;assert.equal(fresh.interventions[0].id,iv.event.id);assert.equal(fresh.runs.at(-1).payload.resultSha256,tr.event.payload.resultSha256);assert.equal(fresh.rubric.id,dr.event.id);
+ check("D02 draft not active, server-proven practice duration, role-safe intervention and two independent transfer observations");
+
+
  await expectJSON("/api/practice/auth",{cookies:newStudent,method:"DELETE"});assert.equal((await req(audioPath,{cookies:newStudent})).status,401);
  await expectJSON("/api/auth/logout",{cookies:owner,method:"POST"});assert.equal((await req(audioPath,{cookies:owner})).status,401);check("both logouts revoke client access");
  console.log(JSON.stringify({status:"PASS_HTTP_SYNTHETIC",checks,scope:"actual compiled Next routes and synthetic Drive only; no real provider/device/production certification"}));

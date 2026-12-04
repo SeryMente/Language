@@ -1,5 +1,6 @@
 import {createHash,createHmac,randomBytes,createCipheriv,createDecipheriv} from "node:crypto";
 import {normalizeD02,prepareD02,resolveD02,replayD02,D02Invalid,D02Conflict} from "./d02-review.mjs";
+import {pcmWaveDuration} from "./d02-practice-duration.mjs";
 
 const API="https://www.googleapis.com/drive/v3";
 const UPLOAD="https://www.googleapis.com/upload/drive/v3";
@@ -691,9 +692,9 @@ async function d02Records(root:string,studentId:string){
  return events;
 }
 async function d02Snapshot(studentId:string,root:string){
- const [goals,history,events]=await Promise.all([listGoals(studentId),listHistory(studentId),d02Records(root,studentId)]);
- const sources=history.flatMap(s=>s.assets.filter(a=>a.slot!=="playback").map(a=>({id:a.id,sessionId:s.id,kind:"formal-original",sha256:a.sha256,durationMs:a.durationMs,title:s.title+" · "+a.name,sequence:s.sequence,slot:a.slot})));
- return{events,state:resolveD02(events,goals.current,sources)};
+ const [goals,history,events,practice]=await Promise.all([listGoals(studentId),listHistory(studentId),d02Records(root,studentId),listPractice(studentId)]);
+ const sources=history.flatMap(s=>s.assets.filter(a=>a.slot!=="playback").map(a=>({id:a.id,sessionId:s.id,kind:"formal-original",sha256:a.sha256,durationMs:a.durationMs,title:s.title+" · "+a.name,sequence:s.sequence,slot:a.slot,recordedDate:s.recordedAt})));
+ return{events,state:resolveD02(events,goals.current,sources,practice)};
 }
 export async function listD02(studentId:string){
  if(!uuidOK(studentId))throw new D02Invalid("Asignación inválida.");
@@ -704,7 +705,27 @@ export async function appendD02(studentId:string,value:unknown){
  const req=normalizeD02(value),root=await privateRoot(),{events,state}=await d02Snapshot(studentId,root);
  const replay=events.find(e=>e.request.requestId===req.requestId);
  if(replay){if(JSON.stringify(replay.request)!==JSON.stringify(req))throw new D02Conflict("La solicitud ya existe con otro contenido.");return{event:replay,state};}
- const payload=prepareD02(req,state),content=JSON.stringify({actor:"owner",request:req,payload});
+ let verifiedPractice:{id:string;sha256:string;sizeBytes:number;mimeType:string;durationMs:number;durationMethod:string}|null=null;
+ if(req.kind==="practice-source"){
+  if(!("sampleId" in req))throw new D02Invalid("Referencia de práctica inválida.");
+  if(req.expectedHead!==state.head)throw new D02Conflict("El expediente cambió. Actualiza y vuelve a revisar.");
+  const s=state.practiceSamples.find(x=>x.id===req.sampleId);
+  if(!s||s.registered)throw new D02Invalid("La práctica no está disponible o ya está acreditada.");
+  const m=await meta(s.id);
+  if(!m||!privateChild(m,root)||m.appProperties?.studentId!==studentId||m.appProperties?.abdfKind!==KIND||m.appProperties?.committed!=="1")throw new D02Invalid("Original de práctica no autorizado.");
+  const current=receipt(m);
+  if(current.sha256!==s.sha256||current.sizeBytes!==s.sizeBytes||current.mimeType!==s.mimeType)throw new D02Conflict("La práctica cambió.");
+  const bytes=Buffer.from(await(await request(API+"/files/"+encodeURIComponent(s.id)+"?alt=media")).arrayBuffer());
+  if(bytes.length!==s.sizeBytes||createHash("sha256").update(bytes).digest("hex")!==s.sha256)throw new D02Invalid("Integridad del original de práctica no acreditada.");
+  let durationMs:number,durationMethod:string;
+  try{
+   if(["audio/wav","audio/x-wav"].includes(s.mimeType)){durationMs=pcmWaveDuration(bytes);durationMethod="pcm-wave-complete-data-v1";}
+   else if(historyMimeOK(s.mimeType)){durationMs=validateHistoryMedia(bytes,s.mimeType);durationMethod="existing-historical-structural-v1";}
+   else throw new Error("Unsupported");
+  }catch{throw new D02Invalid("Duración estructural no acreditada para este formato. La práctica permanece disponible para escucha; no se puntúa ni se cambia el original.");}
+  verifiedPractice={id:s.id,sha256:s.sha256,sizeBytes:s.sizeBytes,mimeType:s.mimeType,durationMs,durationMethod};
+ }
+ const payload=prepareD02(req,state,verifiedPractice),content=JSON.stringify({actor:"owner",request:req,payload});
  if(Buffer.byteLength(content)>D02_MAX)throw new D02Invalid("Registro D02 demasiado grande; requiere partición explícita.");
  const id=await newDriveId(),digest=createHash("sha256").update(content).digest("hex"),boundary="abdf"+randomBytes(18).toString("hex");
  const metadata={id,name:"abdf-d02-"+req.requestId+".json",mimeType:"application/json",parents:[root],appProperties:{abdfKind:D02_KIND,studentId,requestId:req.requestId,actor:"owner",recordKind:req.kind,sha256:digest}};
