@@ -175,7 +175,7 @@ export async function practiceAudio(id:string,studentId:string,range:string|null
  for(const k of ["content-range","content-length"])if(r.headers.has(k))out.set(k,r.headers.get(k)!);
  return new Response(r.body,{status:r.status,headers:out});
 }
-type Role="owner"|"student";
+type Role="owner"|"student"|`student-${string}`;
 const credentialFilters=(role:Role)=>[prop("abdfKind","abdf-credential-v1"),prop("accountRole",role)];
 export async function readPilotCredential(role:Role):Promise<unknown|null>{
  const root=await privateRoot();const rows=await list(root,credentialFilters(role));
@@ -735,4 +735,28 @@ export async function appendD02(studentId:string,value:unknown){
  const fresh=await d02Snapshot(studentId,root),confirmed=fresh.events.find(e=>e.id===id);
  if(!confirmed||JSON.stringify(confirmed.request)!==JSON.stringify(req))throw new Error("Registro D02 no recuperado.");
  return{event:confirmed,state:fresh.state};
+}
+
+
+// Durable teacher consultation receipt, isolated from learner activity/consent/KPI.
+export async function recordPreviewConsultation(studentId:string,actor:string,requestId:string){
+ if(!uuidOK(studentId)||!uuidOK(requestId)||typeof actor!=="string"||!actor.trim()||actor.length>254)throw new Error("Consulta inválida.");
+ const root=await privateRoot(),kind="abdf-preview-audit-v1",actorHash=createHash("sha256").update(actor).digest("hex");
+ const filters=[prop("abdfKind",kind),prop("requestId",requestId)];
+ const content=JSON.stringify({kind,actor:"owner",actorHash,studentId,requestId,operation:"student-view-read-only"});
+ const digest=createHash("sha256").update(content).digest("hex");
+ async function verify(m:Meta){
+  if(!privateChild(m,root)||m.appProperties?.studentId!==studentId||m.appProperties?.actorHash!==actorHash||m.appProperties?.sha256!==digest||m.mimeType!=="application/json"||Number(m.size)!==Buffer.byteLength(content))throw new Error("Recibo de consulta no coincide.");
+  const b=Buffer.from(await(await request(API+"/files/"+encodeURIComponent(m.id)+"?alt=media")).arrayBuffer());
+  if(b.toString("utf8")!==content)throw new Error("Recibo de consulta no acreditado.");
+  return{id:m.id};
+ }
+ const existing=await list(root,filters);if(existing.length>1)throw new Error("Consulta duplicada; requiere revisión.");if(existing.length===1)return verify(existing[0]);
+ const id=await newDriveId(),boundary="abdf"+randomBytes(18).toString("hex");
+ const metadata={id,name:"abdf-preview-"+requestId+".json",mimeType:"application/json",parents:[root],appProperties:{abdfKind:kind,studentId,requestId,actorHash,sha256:digest}};
+ const body="--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(metadata)+"\r\n--"+boundary+"\r\nContent-Type: application/json\r\n\r\n"+content+"\r\n--"+boundary+"--\r\n";
+ const m=await(await request(UPLOAD+"/files?uploadType=multipart&fields="+encodeURIComponent(FIELDS),{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+boundary},body})).json() as Meta;
+ if(m.id!==id)throw new Error("Consulta no confirmada.");
+ const fresh=await list(root,filters);if(fresh.length!==1||fresh[0].id!==id)throw new Error("Consulta no recuperada.");
+ return verify(fresh[0]);
 }

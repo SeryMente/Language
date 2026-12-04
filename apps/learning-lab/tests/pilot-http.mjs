@@ -204,6 +204,56 @@ try{
  check("D02 draft not active, server-proven practice duration, role-safe intervention and two independent transfer observations");
 
 
+
+ const previewPath="/api/preview",fixtureB=jar(),fixtureC=jar(),idB="be03f73d-c52e-44b9-a42e-d49e247e3d81",idC="af20564a-36eb-45c5-97a1-c46d62f9c120";
+ const registerFixture=async(cookies,username,pw)=>{await expectJSON("/api/practice/auth",{cookies,method:"POST",body:{username,password:pw}});const b=await expectJSON("/api/practice/auth",{cookies});assert.equal(b.forcePasswordChange,true);assert.equal((await req("/api/practice/samples",{cookies})).status,401);await expectJSON("/api/practice/auth/change",{cookies,method:"POST",body:{newPassword:pw+"-rotated"}});return await expectJSON("/api/practice/auth",{cookies});};
+ assert.equal((await registerFixture(fixtureB,"fixture-student-b","synthetic-student-b-42")).studentId,idB);
+ assert.equal((await registerFixture(fixtureC,"fixture-student-c","synthetic-student-c-42")).studentId,idC);
+ const freshB=jar();await expectJSON("/api/practice/auth",{cookies:freshB,method:"POST",body:{username:"fixture-student-b",password:"synthetic-student-b-42-rotated"}});
+ assert.equal((await req("/api/practice/auth",{cookies:jar(),method:"POST",body:{username:"fixture-student-b",password:"synthetic-student-rotated-42"}})).status,401);
+ assert.equal((await req("/api/practice/auth",{cookies:jar(),method:"POST",body:{username:"fixture-student",password:"synthetic-student-b-42-rotated"}})).status,401);
+ const fixtureSample=async(cookies,size)=>{const bytes=wav(size),hash=sha(bytes);const d=await expectJSON("/api/practice/samples",{cookies,method:"POST",body:{...init,draftId:randomUUID(),sizeBytes:bytes.length,sha256:hash}});const v=await expectJSON("/api/practice/upload",{cookies,method:"POST",headers:{"x-abdf-upload":d.token,"x-abdf-offset":"0","Content-Type":"application/octet-stream"},body:bytes});return v.sample;};
+ const bSample=await fixtureSample(freshB,1700),cSample=await fixtureSample(fixtureC,1900);
+ const bWord={kind:"word",requestId:randomUUID(),sampleId:bSample.id,word:"fixture B distinct word",context:"Fixture B",share:true};
+ await expectJSON(exchange,{cookies:freshB,method:"POST",body:bWord});
+ await expectJSON(exchange,{cookies:fixtureC,method:"POST",body:{...bWord,requestId:randomUUID(),sampleId:cSample.id,word:"fixture C private word"}});
+ const bGoal={...goalContent,objectives:[{...goalContent.objectives[0],original:"Fixture B separate objective"}]};
+ await expectJSON("/api/goals",{cookies:freshB,method:"POST",body:{kind:"proposal",requestId:randomUUID(),baseId:"fixture_seed_goal_b_publication",derivedFrom:null,content:bGoal,confirm:true}});
+ const getShared=async cookies=>({samples:(await expectJSON("/api/practice/samples",{cookies})).samples,goals:(await expectJSON("/api/goals",{cookies})).state,items:(await expectJSON(exchange,{cookies})).items,sessions:(await expectJSON("/api/history",{cookies})).sessions});
+ const aBefore=await getShared(newStudent),bBefore=await getShared(freshB),cBefore=await getShared(fixtureC);
+ assert.equal(bBefore.goals.current.proposal.content.objectives[0].original,"Fixture B published narrative goal");assert.ok(bBefore.items.some(x=>x.kind==="feedback"&&x.observation==="Fixture B published teacher feedback"));assert.notEqual(aBefore.goals.current.publication.id,bBefore.goals.current.publication.id);
+ const ownerBefore=[...owner];const roster=await expectJSON(previewPath,{cookies:owner});assert.equal(roster.actor,"owner");assert.equal(roster.students.length,2);assert.ok(roster.students.some(x=>x.id===idB));assert.ok(!roster.students.some(x=>x.id===idC));assert.ok(roster.students.every(x=>Object.keys(x).sort().join(",")==="id,name"));
+ const reqPreview=async(studentId,requestId=randomUUID(),cookies=owner)=>expectJSON(previewPath,{cookies,method:"POST",headers:{Origin:base},body:{studentId,requestId}});
+ const idA=(await expectJSON("/api/practice/auth",{cookies:newStudent})).studentId,requestId=randomUUID();
+ const aView=await reqPreview(idA,requestId);assert.equal(aView.actor,"owner");assert.equal(aView.mode,"read-only-preview");assert.equal(aView.studentId,idA);
+ const bView=await reqPreview(idB);
+ for(const k of ["samples","goals","items","sessions"]){assert.deepEqual(aView[k],aBefore[k]);assert.deepEqual(bView[k],bBefore[k]);}
+ assert.equal((await reqPreview(idA,requestId)).auditId,aView.auditId);
+ assert.equal((await req(previewPath,{cookies:owner,method:"POST",headers:{Origin:base},body:{studentId:idB,requestId}})).status,503);
+ assert.equal((await req(previewPath,{cookies:owner,method:"POST",headers:{Origin:base},body:{studentId:idC,requestId:randomUUID()}})).status,404);
+ assert.equal((await req(previewPath,{cookies:owner,method:"POST",headers:{Origin:"https://unrelated.invalid"},body:{studentId:idA,requestId:randomUUID()}})).status,403);
+ assert.equal((await req(previewPath,{cookies:owner,method:"POST",headers:{Origin:base},body:{studentId:idA,requestId:randomUUID(),role:"student"}})).status,400);
+ assert.equal((await req(previewPath,{cookies:newStudent})).status,401);
+ assert.equal((await req(previewPath,{cookies:fixtureC,method:"POST",headers:{Origin:base},body:{studentId:idC,requestId:randomUUID()}})).status,401);
+ assert.equal((await req(previewPath)).status,401);
+ const previewAudio=(id,studentId,kind="practice")=>"/api/preview/audio/"+id+"?kind="+kind+"&studentId="+studentId;
+ const bAudio=await req(previewAudio(bSample.id,idB),{cookies:owner});assert.equal(bAudio.status,200);assert.equal(sha(Buffer.from(await bAudio.arrayBuffer())),bSample.sha256);
+ const aAudio=await req(previewAudio(done.sample.id,idA),{cookies:owner,headers:{Range:"bytes=0-43"}});assert.equal(aAudio.status,206);assert.deepEqual(Buffer.from(await aAudio.arrayBuffer()),b.subarray(0,44));
+ assert.equal((await req(previewAudio(bSample.id,idA),{cookies:owner})).status,404);
+ assert.equal((await req(previewAudio(cSample.id,idC),{cookies:owner})).status,404);
+ assert.equal((await req(previewAudio(cSample.id,idB),{cookies:owner})).status,404);
+ assert.equal((await req(previewAudio(done.sample.id,idA),{cookies:freshB})).status,401);
+ assert.equal((await req("/api/practice/audio/"+done.sample.id,{cookies:freshB})).status,404);
+ assert.equal((await req("/api/practice/audio/"+cSample.id,{cookies:owner})).status,404);
+ const historical=await req(previewAudio(original.id,idA,"history"),{cookies:owner,headers:{Range:"bytes=0-15"}});assert.equal(historical.status,206);
+ assert.equal((await req(previewAudio(original.id,idB,"history"),{cookies:owner})).status,404);
+ assert.equal((await req("/api/practice/samples",{cookies:owner,method:"POST",body:init})).status,401);
+ assert.equal((await req(exchange,{cookies:owner,method:"POST",body:bWord})).status,403);
+ assert.equal((await req("/api/goals",{cookies:owner,method:"POST",body:{kind:"agreement",requestId:randomUUID(),proposalId:"fixture-invalid",confirm:true}})).status,403);
+ assert.deepEqual(await getShared(newStudent),aBefore);assert.deepEqual(await getShared(freshB),bBefore);assert.deepEqual(await getShared(fixtureC),cBefore);
+ assert.deepEqual([...owner],ownerBefore);assert.equal((await expectJSON("/api/auth/me",{cookies:owner})).role,"owner");
+ check("Multi-student read-only teacher preview: exact A/B parity, unaffiliated C denied, byte/range isolation, idempotent audit and no student data or identity changes");
+
  await expectJSON("/api/practice/auth",{cookies:newStudent,method:"DELETE"});assert.equal((await req(audioPath,{cookies:newStudent})).status,401);
  await expectJSON("/api/auth/logout",{cookies:owner,method:"POST"});assert.equal((await req(audioPath,{cookies:owner})).status,401);check("both logouts revoke client access");
  console.log(JSON.stringify({status:"PASS_HTTP_SYNTHETIC",checks,scope:"actual compiled Next routes and synthetic Drive only; no real provider/device/production certification"}));

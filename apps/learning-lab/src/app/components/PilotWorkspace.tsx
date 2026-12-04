@@ -5,6 +5,7 @@ import {PilotExchangePanel} from "./PilotExchangePanel";
 import {PilotHistoryPanel} from "./PilotHistoryPanel";
 import {PilotGoalsPanel} from "./PilotGoalsPanel";
 import {PilotD02Panel} from "./PilotD02Panel";
+import {PilotStudentPreview} from "./PilotStudentPreview";
 import {AudioLines,CheckCircle2,FileAudio,LogOut,Mic,Square,Upload,RefreshCw,ArrowLeft,ShieldCheck} from "lucide-react";
 type Role="owner"|"student";
 type Me={username:string;role:Role;studentId?:string;forcePasswordChange:boolean};
@@ -25,7 +26,7 @@ async function json<T>(path:string,init:RequestInit={}):Promise<T>{
 }
 function post<T>(path:string,value:unknown){return json<T>(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(value)});}
 function Brand(){return <Link href="/" aria-label="ABDF Language Lab, inicio" className="abdf-brand-art"/>;}
-function SampleList({samples,loading,error,onRefresh}:{samples:Sample[]|null;loading:boolean;error:string;onRefresh:()=>void}){
+export function SampleList({samples,loading,error,onRefresh,audioURL}:{samples:Sample[]|null;loading:boolean;error:string;onRefresh:()=>void;audioURL?:(id:string)=>string}){
  return <section className="pilot-panel" aria-labelledby="samples-heading">
   <div className="pilot-panel-head"><div><h2 id="samples-heading">Muestras compartidas</h2><p>Grabaciones recibidas y verificadas por el servidor.</p></div><button className="button-secondary" disabled={loading} onClick={onRefresh}><RefreshCw size={16}/> Actualizar</button></div>
   {loading?<p role="status">Consultando expediente privado…</p>:null}
@@ -33,12 +34,12 @@ function SampleList({samples,loading,error,onRefresh}:{samples:Sample[]|null;loa
   {samples!==null&&!loading&&!error&&samples.length===0?<p className="notice">Aún no hay muestras compartidas.</p>:null}
   {samples?.map(s=><article className="pilot-sample" key={s.id}>
    <div className="pilot-panel-head"><div><strong>Relato de la escena del pozo</strong><p>{new Date(s.createdAt).toLocaleString("es-MX")} · {(s.sizeBytes/1048576).toFixed(2)} MB</p></div><span className="pilot-status"><CheckCircle2 size={17}/> Recibida</span></div>
-   <audio controls preload="none" aria-label="Escuchar muestra compartida" src={"/api/practice/audio/"+encodeURIComponent(s.id)} onError={e=>{const el=e.currentTarget;el.title="No se pudo reproducir. Vuelve a autenticarte o actualiza.";}}/>
+   <audio controls preload="none" aria-label="Escuchar muestra compartida" src={audioURL?audioURL(s.id):"/api/practice/audio/"+encodeURIComponent(s.id)} onError={e=>{const el=e.currentTarget;el.title="No se pudo reproducir. Vuelve a autenticarte o actualiza.";}}/>
    <details><summary>Comprobante de integridad</summary><code className="pilot-hash">{s.sha256}</code><p>Identificador: {s.id}</p></details>
   </article>)}
  </section>;
 }
-function Capture({onSaved}:{onSaved:()=>Promise<void>}){
+export function Capture({onSaved,readOnly=false}:{onSaved:()=>Promise<void>;readOnly?:boolean}){
  const [recordingConsent,setRecordingConsent]=useState(false),[storageConsent,setStorageConsent]=useState(false);
  const [draft,setDraft]=useState<Draft|null>(null),[preview,setPreview]=useState(""),[previewOK,setPreviewOK]=useState(false);
  const [recording,setRecording]=useState(false),[busy,setBusy]=useState(false),[elapsed,setElapsed]=useState(0);
@@ -58,7 +59,7 @@ function Capture({onSaved}:{onSaved:()=>Promise<void>}){
   if(previewRef.current)URL.revokeObjectURL(previewRef.current);previewRef.current=URL.createObjectURL(blob);setPreview(previewRef.current);setDraft({blob,id:crypto.randomUUID(),mimeType:mime});
  };
  const startRecording=async()=>{
-  if(!recordingConsent||lock.current)return;
+  if(readOnly||!recordingConsent||lock.current)return;
   lock.current=true;setError("");setMessage("");setElapsed(0);
   try{
    if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined")throw new Error("Este dispositivo no permite grabar aquí. Importa una grabación de tu aplicación de audio.");
@@ -81,7 +82,7 @@ function Capture({onSaved}:{onSaved:()=>Promise<void>}){
   finally{lock.current=false;}
  };
  const share=async()=>{
-  if(!draft||!recordingConsent||!storageConsent||!previewOK||lock.current)return;
+  if(readOnly||!draft||!recordingConsent||!storageConsent||!previewOK||lock.current)return;
   lock.current=true;setBusy(true);setError("");setMessage("");setReceipt(null);
   try{
    const digest=await crypto.subtle.digest("SHA-256",await draft.blob.arrayBuffer());
@@ -112,11 +113,12 @@ function Capture({onSaved}:{onSaved:()=>Promise<void>}){
   <p className="pilot-intro">Cuenta con tus propias palabras qué ocurrió en el encuentro de Jesús con la mujer en el pozo (Juan 4). ¿Qué la sorprendió y qué pasó después?</p>
   <p className="pilot-muted" lang="en">Tell the story in your own Spanish. Try a short retelling, listen to it, and share the take you want your teacher to hear.</p>
   <div className="pilot-consent"><ShieldCheck size={20}/><div><strong>Tú decides qué compartir.</strong><p>La grabación se guardará de forma privada y solo estará disponible para tu cuenta y tu docente. Esta práctica no envía audio a IA. Puedes escucharla antes de compartirla.</p></div></div>
-  <label className="pilot-check"><input type="checkbox" checked={recordingConsent} disabled={recording||busy} onChange={e=>setRecordingConsent(e.target.checked)}/> Autorizo grabar mi voz o compartir una grabación que tengo derecho a utilizar.</label>
-  <label className="pilot-check"><input type="checkbox" checked={storageConsent} disabled={busy} onChange={e=>setStorageConsent(e.target.checked)}/> Autorizo guardar esta muestra en el expediente privado y que mi docente la escuche.</label>
+  {readOnly?<p className="notice">Vista de consulta: la toma privada local solo existe en la sesión del estudiante.</p>:null}
+  <label className="pilot-check"><input type="checkbox" checked={recordingConsent} disabled={readOnly||recording||busy} onChange={e=>setRecordingConsent(e.target.checked)}/> Autorizo grabar mi voz o compartir una grabación que tengo derecho a utilizar.</label>
+  <label className="pilot-check"><input type="checkbox" checked={storageConsent} disabled={readOnly||busy} onChange={e=>setStorageConsent(e.target.checked)}/> Autorizo guardar esta muestra en el expediente privado y que mi docente la escuche.</label>
   <div className="pilot-actions">
-   {recording?<button className="button-danger" onClick={stop}><Square size={17}/> Detener · {Math.floor(elapsed/60)}:{String(elapsed%60).padStart(2,"0")}</button>:<button className="button-primary" disabled={!recordingConsent||busy} onClick={startRecording}><Mic size={18}/> {draft?"Grabar otra toma":"Grabar mi relato"}</button>}
-   <label className="button-secondary pilot-import"><Upload size={17}/> Importar audio<input type="file" accept="audio/*,.m4a,.mp4,.mp3,.wav,.webm,.ogg,.flac,.aac,.aiff,.3gp" disabled={!recordingConsent||busy||recording} onChange={e=>{const f=e.target.files?.[0];if(f)select(f,f.name);e.currentTarget.value="";}}/></label>
+   {recording?<button className="button-danger" onClick={stop}><Square size={17}/> Detener · {Math.floor(elapsed/60)}:{String(elapsed%60).padStart(2,"0")}</button>:<button className="button-primary" disabled={readOnly||!recordingConsent||busy} onClick={startRecording}><Mic size={18}/> {draft?"Grabar otra toma":"Grabar mi relato"}</button>}
+   <label className="button-secondary pilot-import"><Upload size={17}/> Importar audio<input type="file" accept="audio/*,.m4a,.mp4,.mp3,.wav,.webm,.ogg,.flac,.aac,.aiff,.3gp" disabled={readOnly||!recordingConsent||busy||recording} onChange={e=>{const f=e.target.files?.[0];if(f)select(f,f.name);e.currentTarget.value="";}}/></label>
   </div>
   {recording?<p className="notice" role="status">Grabando… detén la toma cuando termines.</p>:null}
   {draft&&preview?<div className="pilot-draft"><h2>Escucha antes de compartir</h2><audio key={preview} controls src={preview} preload="metadata" onLoadedMetadata={()=>setPreviewOK(true)} onCanPlay={()=>setPreviewOK(true)} onError={()=>{setPreviewOK(false);setError("El navegador no puede reproducir este audio. Importa otra toma compatible.");}}/><p>{(draft.blob.size/1048576).toFixed(2)} MB · Aún no compartida. Si cierras la pestaña antes de recibir confirmación, conserva el original.</p><div className="pilot-actions"><button className="button-primary" disabled={busy||recording||!recordingConsent||!storageConsent||!previewOK} onClick={share}><Upload size={17}/> {busy?"Comprobando carga…":"Compartir con mi docente"}</button><button className="button-secondary" disabled={busy||recording} onClick={()=>{clearDraft();ticket.current=null;setError("");setProgress(null);}}>Descartar toma local</button></div></div>:null}
@@ -131,7 +133,7 @@ export function PilotWorkspace({role}:{role:Role}){
  const [me,setMe]=useState<Me|null>(null),[checking,setChecking]=useState(true),[busy,setBusy]=useState(false);
  const [username,setUsername]=useState(""),[password,setPassword]=useState(""),[next,setNext]=useState(""),[confirm,setConfirm]=useState("");
  const [error,setError]=useState(""),[samples,setSamples]=useState<Sample[]|null>(null),[sampleError,setSampleError]=useState(""),[loading,setLoading]=useState(false);
- const generation=useRef(0);
+ const generation=useRef(0);const [previewOpen,setPreviewOpen]=useState(false);
  const load=useCallback(async()=>{
   const epoch=generation.current;setLoading(true);setSampleError("");
   try{const d=await json<{samples:Sample[];role:Role}>("/api/practice/samples");if(d.role!==role)throw new Error("La sesión activa corresponde a otro rol.");if(generation.current===epoch)setSamples(d.samples);}
@@ -146,7 +148,7 @@ export function PilotWorkspace({role}:{role:Role}){
   setBusy(true);setError("");try{if(next.length<14||next!==confirm)throw new Error("Usa al menos 14 caracteres y confirma la contraseña.");await post(isStudent?"/api/practice/auth/change":"/api/auth/change-password",{newPassword:next});setNext("");setConfirm("");const d=await json<Me>(authPath);if(d.role!==role||d.forcePasswordChange)throw new Error("El cambio no está confirmado.");setMe(d);void load();}catch(e){setError(e instanceof Error?e.message:"No se confirmó el cambio.");}finally{setBusy(false);}
  };
  const logout=async()=>{
-  setBusy(true);setError("");try{await json(isStudent?"/api/practice/auth":"/api/auth/logout",{method:isStudent?"DELETE":"POST"});generation.current++;setMe(null);setSamples(null);setSampleError("");setLoading(false);setUsername("");}catch{setError("No se pudo cerrar la sesión.");}finally{setBusy(false);}
+  setBusy(true);setError("");try{await json(isStudent?"/api/practice/auth":"/api/auth/logout",{method:isStudent?"DELETE":"POST"});generation.current++;setPreviewOpen(false);setMe(null);setSamples(null);setSampleError("");setLoading(false);setUsername("");}catch{setError("No se pudo cerrar la sesión.");}finally{setBusy(false);}
  };
  if(checking)return <main className="login-screen"><section className="login-card"><Brand/><p role="status">Comprobando acceso…</p></section></main>;
  if(!me||me.forcePasswordChange)return <main className="login-screen"><section className="login-card">
@@ -157,12 +159,14 @@ export function PilotWorkspace({role}:{role:Role}){
  </section></main>;
  return <main className="pilot-shell"><header className="pilot-top"><Brand/><div className="pilot-actions"><span className="pilot-muted">{isStudent?"Estudiante":"Docente"} · {me.username}</span><button className="button-secondary" disabled={busy} onClick={logout}><LogOut size={16}/> Salir</button></div></header>
   {error?<p className="notice error">{error}</p>:null}
-  {isStudent?<Capture onSaved={load}/>:<section className="pilot-panel"><div className="eyebrow">Docente · Expediente</div><h1>Expediente de aprendizaje</h1><p>La evidencia oral compartida por el alumno asignado. Las muestras se pueden escuchar sin fabricar puntuaciones o comparaciones.</p><div className="pilot-consent"><FileAudio size={20}/><div><strong>Primera entrega</strong><p>El expediente recibe las tomas de la práctica de hoy. El análisis, las métricas y la revisión pedagógica se incorporarán en sus etapas verificadas.</p></div></div></section>}
+  {!isStudent&&previewOpen?<PilotStudentPreview onExit={()=>setPreviewOpen(false)}/>:<>
+  {isStudent?<Capture onSaved={load}/>:<section className="pilot-panel"><div className="eyebrow">Docente · Expediente</div><h1>Expediente de aprendizaje</h1><button className="button-secondary" onClick={()=>setPreviewOpen(true)}>Ver como estudiante</button><p>La evidencia oral compartida por el alumno asignado. Las muestras se pueden escuchar sin fabricar puntuaciones o comparaciones.</p><div className="pilot-consent"><FileAudio size={20}/><div><strong>Primera entrega</strong><p>El expediente recibe las tomas de la práctica de hoy. El laboratorio D02 permite revisar evidencia, rúbricas y resultados privados; no se generan diagnósticos sin revisión.</p></div></div></section>}
   <SampleList samples={samples} loading={loading} error={sampleError} onRefresh={()=>void load()}/>
   <PilotGoalsPanel key={"goals:"+role+":"+me.username} role={role}/>
   <PilotExchangePanel key={role+":"+me.username} role={role} samples={samples}/>
   <PilotHistoryPanel key={"history:"+role+":"+me.username} role={role}/>
   {!isStudent?<PilotD02Panel key={"d02:"+me.username}/>:null}
+  </>}
   <footer className="pilot-muted">ABDF Language Lab · Evidencia antes de medición · Acceso privado</footer>
  </main>;
 }
