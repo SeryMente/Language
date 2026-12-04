@@ -34,7 +34,7 @@ jobs:
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
       - name: Lint changed application sources
-        run: npx --no-install eslint src/lib/pilot-drive.ts src/lib/pilot-student.ts src/lib/security.ts src/app/api/practice src/app/api/auth src/app/api/setup/status/route.ts src/app/components/PilotWorkspace.tsx src/app/components/PilotExchangePanel.tsx src/app/page.tsx src/app/expediente/page.tsx src/app/practica/page.tsx
+        run: npx --no-install eslint src/lib/pilot-drive.ts src/lib/pilot-student.ts src/lib/security.ts src/app/api/practice src/app/api/auth src/app/api/setup/status/route.ts src/app/components/PilotWorkspace.tsx src/app/components/PilotExchangePanel.tsx src/app/components/PilotHistoryPanel.tsx src/app/api/history src/app/page.tsx src/app/expediente/page.tsx src/app/practica/page.tsx
       - name: TypeScript
         run: npx --no-install tsc --noEmit --incremental false
       - name: Unit tests - synthetic only

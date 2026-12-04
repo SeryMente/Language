@@ -2,6 +2,7 @@
 import {useCallback,useEffect,useRef,useState} from "react";
 import Link from "next/link";
 import {PilotExchangePanel} from "./PilotExchangePanel";
+import {PilotHistoryPanel} from "./PilotHistoryPanel";
 import {AudioLines,CheckCircle2,FileAudio,LogOut,Mic,Square,Upload,RefreshCw,ArrowLeft,ShieldCheck} from "lucide-react";
 type Role="owner"|"student";
 type Me={username:string;role:Role;studentId?:string;forcePasswordChange:boolean};
@@ -157,6 +158,7 @@ export function PilotWorkspace({role}:{role:Role}){
   {isStudent?<Capture onSaved={load}/>:<section className="pilot-panel"><div className="eyebrow">Docente · Expediente</div><h1>Expediente de aprendizaje</h1><p>La evidencia oral compartida por el alumno asignado. Las muestras se pueden escuchar sin fabricar puntuaciones o comparaciones.</p><div className="pilot-consent"><FileAudio size={20}/><div><strong>Primera entrega</strong><p>El expediente recibe las tomas de la práctica de hoy. El análisis, las métricas y la revisión pedagógica se incorporarán en sus etapas verificadas.</p></div></div></section>}
   <SampleList samples={samples} loading={loading} error={sampleError} onRefresh={()=>void load()}/>
   <PilotExchangePanel key={role+":"+me.username} role={role} samples={samples}/>
+  <PilotHistoryPanel key={"history:"+role+":"+me.username} role={role}/>
   <footer className="pilot-muted">ABDF Language Lab · Evidencia antes de medición · Acceso privado</footer>
  </main>;
 }

@@ -74,3 +74,60 @@ test("pedagogical exchange is private, sample-bound, role-separated and idempote
  await assert.rejects(listExchanges(studentId),/privados/);
  mock.objects.get(feedback.id).meta.shared=false;
 });
+
+
+test("formal historical sessions preserve separate originals, exact derivative and explicit permission",async()=>{
+ const {beginHistoricalAsset,historicalUploadStatus,historicalUploadChunk,historicalAudio,listHistory,publishHistory,validateHistoryMedia}=await import("../src/lib/pilot-drive.ts");
+ const {formalM4a,formalPart1,formalPart2,formalCombined}=await import("./fixtures/history-media.mjs");
+ const auth="Synthetic fixture consent for recording and private storage";
+ const b=formalM4a(),a=formalPart1(),c=formalPart2(),d=formalCombined();
+ assert.ok(validateHistoryMedia(b,"audio/mp4")>0);assert.ok(validateHistoryMedia(a,"audio/mpeg")>0);
+ assert.throws(()=>validateHistoryMedia(Buffer.from("ID3bad"),"audio/mpeg"),/MP3/);
+ assert.throws(()=>validateHistoryMedia(Buffer.alloc(32),"audio/mp4"),/M4A/);
+ const make=(seq,slot,bytes,mime)=>({studentId,draftId:randomUUID(),sequence:seq,slot,mimeType:mime,sizeBytes:bytes.length,sha256:sha(bytes),authorizationReference:auth,recording:true,storage:true});
+ const i=make(1,"original-1",b,"audio/mp4");
+ await assert.rejects(beginHistoricalAsset({...i,storage:false}),/autorización/);
+ const started=await beginHistoricalAsset(i);assert.equal(started.done,false);
+ await assert.rejects(practiceUploadStatus(started.token,studentId),/válida/);
+ await assert.rejects(historicalUploadStatus(started.token,otherId),/válida/);
+ const first=await historicalUploadChunk(started.token,studentId,0,b);assert.equal(first.asset.sha256,sha(b));
+ assert.equal((await historicalAudio(first.asset.id,studentId,null)).status,404);
+ assert.equal((await listHistory(studentId)).length,0);
+ const replay=await beginHistoricalAsset({...i,draftId:randomUUID()});assert.equal(replay.asset.id,first.asset.id);
+ const sessionInput=(sequence,assets)=>({sequence,title:"Fixture formal session "+sequence,recordedAt:null,authorizationReference:auth,recording:true,storage:true,assets:assets.map((x,i)=>({...x,name:"synthetic-"+i+(x.mimeType==="audio/mp4"?".m4a":".mp3")}))});
+ const f1=sessionInput(1,[first.asset]);const s1=await publishHistory(studentId,f1);
+ assert.equal(s1.recordedAt,null);assert.equal(s1.proof.method,"original-preserved");assert.equal(s1.authorizationReference,undefined);
+ assert.equal((await publishHistory(studentId,f1)).id,s1.id);
+ await assert.rejects(publishHistory(studentId,{...f1,title:"Replacement"}),/no se puede modificar/);
+ assert.equal((await historicalAudio(first.asset.id,otherId,null)).status,404);
+ assert.equal((await practiceAudio(first.asset.id,studentId,null)).status,404);
+ const media=await historicalAudio(first.asset.id,studentId,"bytes=0-31");assert.equal(media.status,206);assert.deepEqual(Buffer.from(await media.arrayBuffer()),b.subarray(0,32));
+ const uploaded=[];
+ for(const [slot,bytes] of [["original-1",a],["original-2",c],["playback",d]]){const start=await beginHistoricalAsset(make(2,slot,bytes,"audio/mpeg"));uploaded.push((await historicalUploadChunk(start.token,studentId,0,bytes)).asset);}
+ await assert.rejects(publishHistory(studentId,sessionInput(2,[uploaded[1],uploaded[0],uploaded[2]])),/Orden/);
+ const s2=await publishHistory(studentId,sessionInput(2,uploaded));assert.equal(s2.proof.method,"exact-coded-mp3-frames");assert.ok(s2.proof.frameCount>0);
+ assert.equal(s2.assets.length,3);assert.equal((await listHistory(studentId)).length,2);
+ assert.deepEqual(await listHistory(otherId),[]);assert.equal((await listPractice(studentId)).length,1);
+ const r=await historicalAudio(s2.assets[2].id,studentId,null);assert.equal(sha(Buffer.from(await r.arrayBuffer())),sha(d));
+ mock.objects.get(s2.assets[2].id).meta.shared=true;
+ await assert.rejects(listHistory(studentId),/privados|válido/);
+ assert.equal((await historicalAudio(s2.assets[2].id,studentId,null)).status,404);
+ mock.objects.get(s2.assets[2].id).meta.shared=false;
+});
+test("an unrelated derivative cannot establish a historical session",async()=>{
+ const {beginHistoricalAsset,historicalUploadChunk,publishHistory,listHistory}=await import("../src/lib/pilot-drive.ts");
+ const {formalPart1,formalPart2,formalCombined}=await import("./fixtures/history-media.mjs");
+ const auth="Fixture prior permission";const assets=[];
+ for(const [slot,b] of [["original-1",formalPart1()],["original-2",formalPart2()],["playback",formalPart1()]]){
+  const start=await beginHistoricalAsset({studentId,draftId:randomUUID(),sequence:3,slot,mimeType:"audio/mpeg",sizeBytes:b.length,sha256:sha(b),authorizationReference:auth,recording:true,storage:true});
+  const a=(await historicalUploadChunk(start.token,studentId,0,b)).asset;assets.push({...a,name:"fixture-"+slot+".mp3"});
+ }
+ await assert.rejects(publishHistory(studentId,{sequence:3,title:"Wrong derivative",recordedAt:null,authorizationReference:auth,recording:true,storage:true,assets}),/derivado/);
+ assert.equal((await listHistory(studentId)).length,2);
+ const corrected=formalCombined(),begun=await beginHistoricalAsset({studentId,draftId:randomUUID(),sequence:3,slot:"playback",mimeType:"audio/mpeg",sizeBytes:corrected.length,sha256:sha(corrected),authorizationReference:auth,recording:true,storage:true});
+ const correctedAsset=(await historicalUploadChunk(begun.token,studentId,0,corrected)).asset;
+ const s=await publishHistory(studentId,{sequence:3,title:"Corrected derivative",recordedAt:null,authorizationReference:auth,recording:true,storage:true,assets:[assets[0],assets[1],{...correctedAsset,name:"fixture-corrected.mp3"}]});
+ assert.equal(s.proof.method,"exact-coded-mp3-frames");
+ assert.equal((await listHistory(studentId)).length,3);
+ await assert.rejects(beginHistoricalAsset({studentId,draftId:randomUUID(),sequence:3,slot:"playback",mimeType:"audio/mpeg",sizeBytes:formalPart1().length,sha256:sha(formalPart1()),authorizationReference:auth,recording:true,storage:true}),/no se reemplazan/);
+});

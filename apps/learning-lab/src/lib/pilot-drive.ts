@@ -13,7 +13,7 @@ type Props=Record<string,string>;
 type Meta={id:string;name:string;mimeType:string;size?:string;parents?:string[];shared?:boolean;trashed?:boolean;appProperties?:Props;createdTime?:string;sha256Checksum?:string;permissions?:{type:string;role:string}[]};
 export type Sample={id:string;draftId:string;studentId:string;mimeType:string;sizeBytes:number;sha256:string;createdAt:string;task:string};
 type Init={draftId:string;studentId:string;mimeType:string;sizeBytes:number;sha256:string;noticeVersion:string;recording:boolean;storage:boolean};
-type Ticket={id:string;root:string;location:string;studentId:string;draftId:string;mimeType:string;sizeBytes:number;sha256:string;exp:number};
+type Ticket={id:string;root:string;location:string;studentId:string;draftId:string;mimeType:string;sizeBytes:number;sha256:string;exp:number;history?:HistoryContext};
 const idOK=(v:string)=>/^[A-Za-z0-9_-]{5,200}$/.test(v);
 const uuidOK=(v:string)=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const hashOK=(v:string)=>/^[a-f0-9]{64}$/.test(v);
@@ -94,14 +94,14 @@ function urlOK(location:string){
 }
 function ticketKey(){const secret=env("APP_SESSION_SECRET");if(secret.length<32)throw new Error("Sesión de aplicación sin configurar.");return createHmac("sha256",secret).update("abdf:pilot-upload:v1").digest();}
 function seal(t:Ticket){const iv=randomBytes(12);const c=createCipheriv("aes-256-gcm",ticketKey(),iv);const data=Buffer.concat([c.update(JSON.stringify(t)),c.final()]);return Buffer.concat([iv,c.getAuthTag(),data]).toString("base64url");}
-function open(token:string,studentId:string):Ticket{
+function open(token:string,studentId:string,expected:"practice"|"history"="practice"):Ticket{
  try{
   if(token.length>8192)throw new Error();
   const b=Buffer.from(token,"base64url");if(b.length<29||b.toString("base64url")!==token)throw new Error();
   const d=createDecipheriv("aes-256-gcm",ticketKey(),b.subarray(0,12));d.setAuthTag(b.subarray(12,28));
   const t=JSON.parse(Buffer.concat([d.update(b.subarray(28)),d.final()]).toString("utf8")) as Ticket;
   if(t.studentId!==studentId||!uuidOK(t.draftId)||!idOK(t.id)||!idOK(t.root)||!hashOK(t.sha256)||!urlOK(t.location)||!normalizeAudioMime(t.mimeType)||!Number.isSafeInteger(t.sizeBytes)||t.sizeBytes<=0||t.sizeBytes>PILOT_MAX||!Number.isSafeInteger(t.exp)||t.exp<=Date.now())throw new Error();
-  return t;
+  if(expected==="history"?(!historyContextOK(t.history)||!historyMimeOK(t.mimeType)):t.history!==undefined)throw new Error();return t;
  }catch{throw new Error("La sesión de carga no es válida o expiró. Reintenta desde la toma.");}
 }
 function validateInit(x:Init){
@@ -266,4 +266,249 @@ export async function appendExchange(studentId:string,role:"owner"|"student",val
  const confirmed=await list(root,filters);
  if(confirmed.length!==1||confirmed[0].id!==id)throw new ExchangeConflict("No se acreditó una publicación única; consulta el expediente.");
  return readExchange(confirmed[0],root,studentId);
+}
+
+
+// Historical formal sessions are distinct from autonomous practice.
+// The owner attests prior permission; no audio is sent to an AI provider.
+type HistorySlot="original-1"|"original-2"|"playback";
+type HistoryContext={sequence:number;slot:HistorySlot;authorizationHash:string};
+type HistoryInit={studentId:string;draftId:string;sequence:number;slot:HistorySlot;mimeType:string;sizeBytes:number;sha256:string;authorizationReference:string;recording:boolean;storage:boolean};
+export type HistoryAsset={id:string;sequence:number;slot:HistorySlot;mimeType:string;sizeBytes:number;sha256:string;durationMs:number};
+type HistoryAssetEntry=HistoryAsset&{name:string};
+type HistoryProof={method:"original-preserved"|"exact-coded-mp3-frames";frameCount?:number;payloadSha256?:string};
+type HistoryContent={sequence:number;title:string;recordedAt:string|null;authorizationReference:string;recording:true;storage:true;externalProcessing:false;assets:HistoryAssetEntry[];proof:HistoryProof};
+export type HistorySession=Omit<HistoryContent,"authorizationReference">&{id:string;createdAt:string};
+const HISTORY_MEDIA="abdf-history-media-v1",HISTORY_SESSION="abdf-history-session-v1";
+const historySlotOK=(v:unknown):v is HistorySlot=>v==="original-1"||v==="original-2"||v==="playback";
+const historySequenceOK=(v:unknown):v is number=>typeof v==="number"&&Number.isSafeInteger(v)&&v>=1&&v<=999999;
+const historyMimeOK=(v:unknown):v is string=>v==="audio/mpeg"||v==="audio/mp4"||v==="audio/x-m4a";
+function historyContextOK(h:unknown):h is HistoryContext{
+ const v=h as HistoryContext;return !!v&&historySequenceOK(v.sequence)&&historySlotOK(v.slot)&&typeof v.authorizationHash==="string"&&hashOK(v.authorizationHash);
+}
+function historyAuthorization(v:unknown){return boundedText(v,3,400);}
+function historyDate(v:unknown){
+ if(v===null||v===undefined||v==="")return null;
+ if(typeof v!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(v)||!Number.isFinite(Date.parse(v))||new Date(v).toISOString().slice(0,10)!==v)throw new ExchangeInvalid("Fecha no válida; déjala vacía si no se conoce.");
+ return v;
+}
+function historyAssetName(v:unknown){const s=boundedText(v,1,200);if(/[\\/]/.test(s))throw new ExchangeInvalid("Usa únicamente el nombre del archivo.");return s;}
+// Inspect every MPEG Layer III frame; omit only the initial Xing/Info frame and file tags.
+// This is a structural and coded-payload check, not a claim of perceptual decoding.
+function mp3Payload(b:Buffer,combined?:ReturnType<typeof createHash>){
+ let p=0;if(b.subarray(0,3).toString("ascii")==="ID3"){
+  if(b.length<10||[b[6],b[7],b[8],b[9]].some(x=>x&128))throw new ExchangeInvalid("Etiqueta MP3 inválida.");
+  p=10+((b[6]<<21)|(b[7]<<14)|(b[8]<<7)|b[9])+((b[5]&16)?10:0);
+ }
+ const digest=createHash("sha256");let count=0,frames=0,duration=0,xingFrames:number|null=null;
+ while(p<b.length){
+  if(b.length-p===128&&b.subarray(p,p+3).toString("ascii")==="TAG")break;
+  if(p+4>b.length)throw new ExchangeInvalid("Frame MP3 truncado.");
+  const h=b.readUInt32BE(p),ver=(h>>>19)&3,layer=(h>>>17)&3,bi=(h>>>12)&15,sri=(h>>>10)&3,pad=(h>>>9)&1;
+  if((h>>>21)!==2047||ver===1||layer!==1||bi===0||bi===15||sri===3)throw new ExchangeInvalid("Secuencia MP3 inválida.");
+  const sr=[44100,48000,32000][sri]/(ver===3?1:ver===2?2:4);
+  const kb=(ver===3?[0,32,40,48,56,64,80,96,112,128,160,192,224,256,320]:[0,8,16,24,32,40,48,56,64,80,96,112,128,144,160])[bi];
+  const len=Math.floor((ver===3?144000:72000)*kb/sr)+pad;
+  if(len<24||p+len>b.length)throw new ExchangeInvalid("Frame MP3 incompleto.");
+  const f=b.subarray(p,p+len),mono=((h>>>6)&3)===3,off=(ver===3?(mono?21:36):(mono?13:21))+(((h>>>16)&1)?0:2);
+  const tag=f.subarray(off,off+4).toString("ascii");
+  if(count===0&&(tag==="Xing"||tag==="Info")){
+   if(off+8>len)throw new ExchangeInvalid("Índice MP3 incompleto.");
+   const flags=f.readUInt32BE(off+4);
+   if(flags&1){if(off+12>len)throw new ExchangeInvalid("Índice MP3 incompleto.");xingFrames=f.readUInt32BE(off+8);}
+  }else{digest.update(f);combined?.update(f);frames++;duration+=(ver===3?1152:576)/sr;}
+  count++;p+=len;
+ }
+ if(frames<1||!Number.isFinite(duration)||duration<=0)throw new ExchangeInvalid("MP3 sin audio.");
+ if(xingFrames!==null&&xingFrames!==frames)throw new ExchangeInvalid("Índice de duración MP3 desactualizado; utiliza un derivado remultiplexado.");
+ return{frames,durationMs:Math.round(duration*1000),payloadSha256:digest.digest("hex"),xingFrames};
+}
+type BoxInfo={kind:string;start:number;end:number};
+function mediaBoxes(b:Buffer,start:number,end:number):BoxInfo[]{
+ const result:BoxInfo[]=[];let p=start;
+ while(p<end){
+  if(p+8>end||result.length>100000)throw new ExchangeInvalid("Contenedor M4A incompleto.");
+  let size=b.readUInt32BE(p),header=8;const kind=b.subarray(p+4,p+8).toString("ascii");
+  if(size===1){if(p+16>end)throw new ExchangeInvalid("Caja M4A incompleta.");const extended=b.readBigUInt64BE(p+8);if(extended>BigInt(Number.MAX_SAFE_INTEGER))throw new ExchangeInvalid("Caja M4A demasiado grande.");size=Number(extended);header=16;}
+  else if(size===0)size=end-p;
+  if(size<header||p+size>end)throw new ExchangeInvalid("Tamaño de caja M4A inválido.");
+  result.push({kind,start:p+header,end:p+size});p+=size;
+ }
+ return result;
+}
+function m4aDuration(b:Buffer){
+ const top=mediaBoxes(b,0,b.length),moov=top.filter(x=>x.kind==="moov");
+ if(!top.some(x=>x.kind==="ftyp")||!top.some(x=>x.kind==="mdat"&&x.end>x.start)||moov.length!==1)throw new ExchangeInvalid("M4A sin contenedor de audio completo.");
+ const tracks=mediaBoxes(b,moov[0].start,moov[0].end).filter(x=>x.kind==="trak");
+ const durations:number[]=[];
+ for(const track of tracks){
+  const mdia=mediaBoxes(b,track.start,track.end).find(x=>x.kind==="mdia");if(!mdia)throw new ExchangeInvalid("Pista M4A inválida.");
+  const boxes=mediaBoxes(b,mdia.start,mdia.end),handler=boxes.find(x=>x.kind==="hdlr"),mdhd=boxes.find(x=>x.kind==="mdhd");
+  if(!handler||handler.start+12>handler.end)throw new ExchangeInvalid("Pista M4A sin tipo.");
+  const type=b.subarray(handler.start+8,handler.start+12).toString("ascii");
+  if(type==="vide")throw new ExchangeInvalid("Se requiere audio, no una pista de video.");
+  if(type!=="soun")continue;
+  if(!mdhd||mdhd.start+20>mdhd.end)throw new ExchangeInvalid("Pista sin duración.");
+  const version=b[mdhd.start];let scale:number,duration:number;
+  if(version===0){scale=b.readUInt32BE(mdhd.start+12);duration=b.readUInt32BE(mdhd.start+16);}
+  else if(version===1&&mdhd.start+32<=mdhd.end){scale=b.readUInt32BE(mdhd.start+20);duration=Number(b.readBigUInt64BE(mdhd.start+24));}
+  else throw new ExchangeInvalid("Duración M4A no admitida.");
+  if(!scale||!Number.isSafeInteger(duration)||duration<=0)throw new ExchangeInvalid("Duración de audio inválida.");
+  durations.push(Math.round(duration*1000/scale));
+ }
+ if(durations.length!==1||durations[0]<1)throw new ExchangeInvalid("Se requiere una sola pista de audio M4A.");
+ return durations[0];
+}
+export function validateHistoryMedia(b:Buffer,mime:string){if(mime==="audio/mpeg")return mp3Payload(b).durationMs;if(mime==="audio/mp4"||mime==="audio/x-m4a")return m4aDuration(b);throw new ExchangeInvalid("Formato histórico no admitido.");}
+const historyAssetFilters=(id:string,h:Pick<HistoryContext,"sequence"|"slot">,sha256:string,authorizationHash:string)=>[prop("abdfKind",HISTORY_MEDIA),prop("studentId",id),prop("sequence",String(h.sequence)),prop("slot",h.slot),prop("sha256",sha256),prop("authorizationHash",authorizationHash),prop("committed","1")];
+const historyManifestFilters=(id:string,sequence?:number)=>[prop("abdfKind",HISTORY_SESSION),prop("studentId",id),...(sequence===undefined?[]:[prop("sequence",String(sequence))]),prop("committed","1")];
+function historyAssetReceipt(m:Meta,root:string,studentId:string):HistoryAsset{
+ const p=m.appProperties||{},size=Number(m.size),sequence=Number(p.sequence),durationMs=Number(p.durationMs);
+ if(!privateChild(m,root)||p.abdfKind!==HISTORY_MEDIA||p.studentId!==studentId||p.committed!=="1"||!historySequenceOK(sequence)||!historySlotOK(p.slot)||!hashOK(p.sha256||"")||!hashOK(p.authorizationHash||"")||!historyMimeOK(m.mimeType)||!Number.isSafeInteger(size)||size<=0||size>PILOT_MAX||!Number.isSafeInteger(durationMs)||durationMs<=0||(m.sha256Checksum!==undefined&&m.sha256Checksum!==p.sha256))throw new Error("Recibo histórico no válido.");
+ return{id:m.id,sequence,slot:p.slot,mimeType:m.mimeType,sizeBytes:size,sha256:p.sha256,durationMs};
+}
+export async function beginHistoricalAsset(x:HistoryInit){
+ if(!x||!uuidOK(x.studentId)||!uuidOK(x.draftId)||!historySequenceOK(x.sequence)||!historySlotOK(x.slot)||!historyMimeOK(x.mimeType)||!hashOK(x.sha256)||!Number.isSafeInteger(x.sizeBytes)||x.sizeBytes<=0||x.sizeBytes>PILOT_MAX||x.recording!==true||x.storage!==true)throw new ExchangeInvalid("Archivo histórico o autorización inválidos.");
+ const authorizationHash=createHash("sha256").update(historyAuthorization(x.authorizationReference)).digest("hex");
+ const root=await privateRoot(),h:HistoryContext={sequence:x.sequence,slot:x.slot,authorizationHash};
+ const published=await list(root,historyManifestFilters(x.studentId,x.sequence));
+ if(published.length>1)throw new ExchangeConflict("Hay sesiones duplicadas; requiere revisión.");
+ if(published.length===1){
+  const old=await readHistoryManifest(published[0],root,x.studentId),a=old.view.assets.find(a=>a.slot===x.slot);
+  if(!a||a.sha256!==x.sha256||a.sizeBytes!==x.sizeBytes||a.mimeType!==x.mimeType||createHash("sha256").update(old.data.authorizationReference).digest("hex")!==authorizationHash)throw new ExchangeConflict("La sesión ya está publicada y sus originales no se reemplazan.");
+  return{done:true as const,asset:a};
+ }
+ const rows=await list(root,historyAssetFilters(x.studentId,h,x.sha256,authorizationHash));
+ if(rows.length>1)throw new ExchangeConflict("Hay archivos históricos duplicados; requiere revisión.");
+ if(rows.length===1){const a=historyAssetReceipt(rows[0],root,x.studentId);if(a.sha256!==x.sha256||a.sizeBytes!==x.sizeBytes||a.mimeType!==x.mimeType)throw new ExchangeConflict("El original ya registrado no corresponde al reintento.");return{done:true as const,asset:a};}
+ const id=await newDriveId();
+ const props:Props={abdfKind:HISTORY_MEDIA,studentId:x.studentId,draftId:x.draftId,sequence:String(x.sequence),slot:x.slot,authorizationHash,sha256:x.sha256,committed:"0"};
+ const r=await request(UPLOAD+"/files?uploadType=resumable&fields="+encodeURIComponent(FIELDS),{method:"POST",headers:{"Content-Type":"application/json; charset=UTF-8","X-Upload-Content-Type":x.mimeType,"X-Upload-Content-Length":String(x.sizeBytes)},body:JSON.stringify({id,name:"abdf-history-"+x.sequence+"-"+x.slot,mimeType:x.mimeType,parents:[root],appProperties:props,description:JSON.stringify({recordingAuthorizedByOwner:true,storageAuthorizedByOwner:true,externalProcessing:false,authorizationHash})})});
+ const location=r.headers.get("Location");if(!location||!urlOK(location))throw new Error("Carga histórica no iniciada.");
+ return{done:false as const,token:seal({id,root,location,studentId:x.studentId,draftId:x.draftId,mimeType:x.mimeType,sizeBytes:x.sizeBytes,sha256:x.sha256,exp:Date.now()+2*60*60*1000,history:h}),nextOffset:0,chunkBytes:PILOT_CHUNK};
+}
+async function finalizeHistory(t:Ticket,m:Meta){
+ const h=t.history,p=m.appProperties||{};
+ if(!h||m.id!==t.id||!privateChild(m,t.root)||p.abdfKind!==HISTORY_MEDIA||p.studentId!==t.studentId||p.draftId!==t.draftId||p.sequence!==String(h.sequence)||p.slot!==h.slot||p.authorizationHash!==h.authorizationHash||p.sha256!==t.sha256||m.mimeType!==t.mimeType||Number(m.size)!==t.sizeBytes)throw new Error("Original histórico no corresponde a la carga.");
+ if(p.committed==="1")return{done:true as const,asset:historyAssetReceipt(m,t.root,t.studentId)};
+ const bytes=Buffer.from(await(await request(API+"/files/"+encodeURIComponent(t.id)+"?alt=media")).arrayBuffer());
+ if(bytes.length!==t.sizeBytes||createHash("sha256").update(bytes).digest("hex")!==t.sha256)throw new Error("Integridad del original no acreditada.");
+ const durationMs=validateHistoryMedia(bytes,t.mimeType);
+ if((await list(t.root,historyManifestFilters(t.studentId,h.sequence))).length)throw new ExchangeConflict("La sesión ya está publicada; no admite nuevos originales.");
+ const other=await list(t.root,historyAssetFilters(t.studentId,h,t.sha256,h.authorizationHash));
+ if(other.length)throw new ExchangeConflict("El original ya fue registrado; no se reemplaza.");
+ const after=await(await request(API+"/files/"+encodeURIComponent(t.id)+"?fields="+encodeURIComponent(FIELDS),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({appProperties:{...p,committed:"1",durationMs:String(durationMs)}})})).json() as Meta;
+ const found=await list(t.root,historyAssetFilters(t.studentId,h,t.sha256,h.authorizationHash));
+ if(found.length!==1||found[0].id!==t.id)throw new ExchangeConflict("Registro histórico no único; requiere revisión.");
+ return{done:true as const,asset:historyAssetReceipt(after,t.root,t.studentId)};
+}
+async function inspectHistory(t:Ticket,r:Response){
+ if(r.status===308)return{done:false as const,nextOffset:offset(r,t.sizeBytes)};
+ if(r.status===404||r.status===410){const m=await meta(t.id);if(m&&Number(m.size)===t.sizeBytes)return finalizeHistory(t,m);throw new Error("Carga histórica expirada; conserva los originales y reintenta.");}
+ if(!r.ok)throw new Error("Drive no confirmó el bloque histórico.");
+ const m=await meta(t.id);if(!m)throw new Error("Original aún no persistido.");
+ return finalizeHistory(t,m);
+}
+export async function historicalUploadStatus(token:string,studentId:string){
+ const t=open(token,studentId,"history");if(await privateRoot()!==t.root)throw new Error("La carpeta autorizada cambió.");
+ const m=await meta(t.id);if(m&&Number(m.size)===t.sizeBytes)return finalizeHistory(t,m);
+ return inspectHistory(t,await fetch(t.location,{method:"PUT",headers:{"Content-Length":"0","Content-Range":"bytes */"+t.sizeBytes},body:new Uint8Array(0),cache:"no-store",redirect:"manual"}));
+}
+export async function historicalUploadChunk(token:string,studentId:string,start:number,bytes:Buffer){
+ const t=open(token,studentId,"history");if(await privateRoot()!==t.root)throw new Error("La carpeta autorizada cambió.");
+ if(!Number.isSafeInteger(start)||start<0||start%(256*1024)!==0||bytes.length<1||bytes.length>PILOT_CHUNK||start+bytes.length>t.sizeBytes||(start+bytes.length<t.sizeBytes&&bytes.length%(256*1024)!==0))throw new ExchangeInvalid("Bloque histórico no válido.");
+ const m=await meta(t.id);if(m&&Number(m.size)===t.sizeBytes)return finalizeHistory(t,m);
+ return inspectHistory(t,await fetch(t.location,{method:"PUT",headers:{"Content-Type":t.mimeType,"Content-Length":String(bytes.length),"Content-Range":"bytes "+start+"-"+(start+bytes.length-1)+"/"+t.sizeBytes},body:new Uint8Array(bytes),cache:"no-store",redirect:"manual"}));
+}
+async function historicalBytes(a:HistoryAsset){
+ const b=Buffer.from(await(await request(API+"/files/"+encodeURIComponent(a.id)+"?alt=media")).arrayBuffer());
+ if(b.length!==a.sizeBytes||createHash("sha256").update(b).digest("hex")!==a.sha256)throw new Error("Integridad del audio histórico no acreditada.");
+ return b;
+}
+function normalizedHistoryInput(value:unknown){
+ if(!value||typeof value!=="object")throw new ExchangeInvalid("Sesión inválida.");
+ const x=value as Record<string,unknown>;
+ if(!historySequenceOK(x.sequence)||x.recording!==true||x.storage!==true||!Array.isArray(x.assets)||![1,3].includes(x.assets.length))throw new ExchangeInvalid("Sesión o autorización inválidas.");
+ const expected:HistorySlot[]=x.assets.length===1?["original-1"]:["original-1","original-2","playback"];
+ const assets=x.assets.map((a,i)=>{if(!a||typeof a!=="object"||a.slot!==expected[i]||typeof a.id!=="string"||!idOK(a.id)||typeof a.sha256!=="string"||!hashOK(a.sha256))throw new ExchangeInvalid("Orden de originales o identificadores inválidos.");return{id:a.id as string,slot:expected[i],sha256:a.sha256 as string,name:historyAssetName(a.name)};});
+ if(new Set(assets.map(a=>a.id)).size!==assets.length)throw new ExchangeInvalid("No se reutiliza el mismo objeto como partes distintas.");
+ return{sequence:x.sequence,title:boundedText(x.title,2,120),recordedAt:historyDate(x.recordedAt),authorizationReference:historyAuthorization(x.authorizationReference),assets};
+}
+async function checkedHistoryAssets(input:ReturnType<typeof normalizedHistoryInput>,root:string,studentId:string){
+ const authorizationHash=createHash("sha256").update(input.authorizationReference).digest("hex"),assets:HistoryAssetEntry[]=[];
+ for(const a of input.assets){
+  const m=await meta(a.id);if(!m)throw new ExchangeInvalid("Falta original en el expediente privado.");
+  const found=historyAssetReceipt(m,root,studentId);
+  if(found.sequence!==input.sequence||found.slot!==a.slot||found.sha256!==a.sha256||m.appProperties?.authorizationHash!==authorizationHash)throw new ExchangeInvalid("Original o autorización no coinciden.");
+  const rows=await list(root,historyAssetFilters(studentId,found,found.sha256,authorizationHash));
+  if(rows.length!==1||rows[0].id!==found.id)throw new ExchangeConflict("Original no único; revisión necesaria.");
+  assets.push({...found,name:a.name});
+ }
+ return assets;
+}
+function publicHistory(data:HistoryContent,id:string,createdAt:string):HistorySession{
+ return{sequence:data.sequence,title:data.title,recordedAt:data.recordedAt,recording:true,storage:true,externalProcessing:false,assets:data.assets,proof:data.proof,id,createdAt};
+}
+async function readHistoryManifest(m:Meta,root:string,studentId:string):Promise<{data:HistoryContent;view:HistorySession}>{
+ const p=m.appProperties||{},size=Number(m.size);
+ if(!privateChild(m,root)||p.abdfKind!==HISTORY_SESSION||p.studentId!==studentId||p.committed!=="1"||m.mimeType!=="application/json"||!hashOK(p.sha256||"")||!Number.isSafeInteger(size)||size<1||size>16384||!m.createdTime)throw new Error("Manifiesto histórico inválido.");
+ const bytes=Buffer.from(await(await request(API+"/files/"+encodeURIComponent(m.id)+"?alt=media")).arrayBuffer());
+ if(bytes.length!==size||createHash("sha256").update(bytes).digest("hex")!==p.sha256||(m.sha256Checksum!==undefined&&m.sha256Checksum!==p.sha256))throw new Error("Integridad del manifiesto no acreditada.");
+ const data=JSON.parse(bytes.toString("utf8")) as HistoryContent;
+ const input=normalizedHistoryInput(data);
+ if(String(input.sequence)!==p.sequence||data.externalProcessing!==false||data.proof?.method!==(data.assets.length===1?"original-preserved":"exact-coded-mp3-frames"))throw new Error("Manifiesto incompatible.");
+ const assets=await checkedHistoryAssets(input,root,studentId);
+ if(JSON.stringify(assets)!==JSON.stringify(data.assets))throw new Error("Los originales del manifiesto cambiaron.");
+ if(assets.length===3&&(!hashOK(data.proof.payloadSha256||"")||!Number.isSafeInteger(data.proof.frameCount)||Number(data.proof.frameCount)<1))throw new Error("Prueba de derivación inválida.");
+ return{data,view:publicHistory(data,m.id,m.createdTime)};
+}
+export async function listHistory(studentId:string){
+ if(!uuidOK(studentId))throw new ExchangeInvalid("Asignación inválida.");
+ const root=await privateRoot(),rows=await list(root,historyManifestFilters(studentId)),result:HistorySession[]=[];
+ for(const m of rows)result.push((await readHistoryManifest(m,root,studentId)).view);
+ if(new Set(result.map(x=>x.sequence)).size!==result.length)throw new ExchangeConflict("Sesiones duplicadas; requiere revisión.");
+ return result.sort((a,b)=>a.sequence-b.sequence);
+}
+export async function publishHistory(studentId:string,value:unknown){
+ if(!uuidOK(studentId))throw new ExchangeInvalid("Asignación inválida.");
+ const input=normalizedHistoryInput(value),root=await privateRoot();
+ const existing=await list(root,historyManifestFilters(studentId,input.sequence));
+ if(existing.length>1)throw new ExchangeConflict("Sesión histórica duplicada.");
+ const assets=await checkedHistoryAssets(input,root,studentId);
+ if(existing.length){
+  const old=await readHistoryManifest(existing[0],root,studentId),oldInput=normalizedHistoryInput(old.data);
+  if(JSON.stringify(input)!==JSON.stringify(oldInput))throw new ExchangeConflict("La sesión histórica original no se puede modificar.");
+  return old.view;
+ }
+ let proof:HistoryProof={method:"original-preserved"};
+ if(assets.length===3){
+  if(assets.some(a=>a.mimeType!=="audio/mpeg"))throw new ExchangeInvalid("Para dos partes usa los originales MP3 y el derivado MP3 sin recodificar.");
+  const combined=createHash("sha256");
+  const first=mp3Payload(await historicalBytes(assets[0]),combined),second=mp3Payload(await historicalBytes(assets[1]),combined),derived=mp3Payload(await historicalBytes(assets[2]));
+  const expected=combined.digest("hex");
+  if(first.frames+second.frames!==derived.frames||expected!==derived.payloadSha256||derived.xingFrames!==derived.frames)throw new ExchangeInvalid("El derivado no conserva todos los frames en el orden acreditado, o su índice no es correcto.");
+  proof={method:"exact-coded-mp3-frames",frameCount:derived.frames,payloadSha256:derived.payloadSha256};
+ }
+ const data:HistoryContent={sequence:input.sequence,title:input.title,recordedAt:input.recordedAt,authorizationReference:input.authorizationReference,recording:true,storage:true,externalProcessing:false,assets,proof};
+ const content=JSON.stringify(data),digest=createHash("sha256").update(content).digest("hex"),id=await newDriveId(),boundary="abdf"+randomBytes(18).toString("hex");
+ const metadata={id,name:"abdf-history-session-"+input.sequence+".json",mimeType:"application/json",parents:[root],appProperties:{abdfKind:HISTORY_SESSION,studentId,sequence:String(input.sequence),sha256:digest,committed:"1"}};
+ const body="--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(metadata)+"\r\n--"+boundary+"\r\nContent-Type: application/json\r\n\r\n"+content+"\r\n--"+boundary+"--\r\n";
+ const m=await(await request(UPLOAD+"/files?uploadType=multipart&fields="+encodeURIComponent(FIELDS),{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+boundary},body})).json() as Meta;
+ const confirmed=await list(root,historyManifestFilters(studentId,input.sequence));
+ if(m.id!==id||confirmed.length!==1||confirmed[0].id!==id)throw new ExchangeConflict("No se confirmó una sesión única.");
+ return(await readHistoryManifest(confirmed[0],root,studentId)).view;
+}
+export async function historicalAudio(id:string,studentId:string,range:string|null){
+ if(!uuidOK(studentId)||!idOK(id))return new Response(null,{status:404});
+ const root=await privateRoot(),m=await meta(id);
+ if(!m||!privateChild(m,root)||m.appProperties?.abdfKind!==HISTORY_MEDIA||m.appProperties.studentId!==studentId||m.appProperties.committed!=="1")return new Response(null,{status:404});
+ const a=historyAssetReceipt(m,root,studentId),rows=await list(root,historyManifestFilters(studentId,a.sequence));
+ if(rows.length!==1)return new Response(null,{status:404});
+ const manifest=(await readHistoryManifest(rows[0],root,studentId)).view;
+ if(!manifest.assets.some(x=>x.id===id&&x.sha256===a.sha256))return new Response(null,{status:404});
+ const headers:Record<string,string>={};if(range){if(!/^bytes=(?:\d+-\d*|-\d+)$/.test(range))return new Response(null,{status:416});headers.Range=range;}
+ const r=await request(API+"/files/"+encodeURIComponent(a.id)+"?alt=media",{headers},[416]);
+ const out=new Headers({"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","Content-Type":a.mimeType,"Content-Disposition":"inline","Accept-Ranges":"bytes"});
+ for(const k of ["content-range","content-length"])if(r.headers.has(k))out.set(k,r.headers.get(k)!);
+ return new Response(r.body,{status:r.status,headers:out});
 }
