@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {evaluate,REFERENCE,VERSION} from "../src/lib/motor-d02.mjs";
+import {compareD02Experiment} from "../src/lib/d02-experiment.mjs";
 const goal={id:"goal-synthetic",version:1,approved:true,targetLanguage:"es"};
 const rubric={id:"rubric-synthetic",version:1,goalId:goal.id,goalVersion:1,scale:"binary-reviewed-opportunity",areas:[
  {id:"participants",criterion:"Listener identifies participants and request",exercise:"Describe a new exchange.",relevance:2,practiceUtility:2},
@@ -44,3 +45,23 @@ test("bad source within a reviewed production cannot silently leave a scored sub
 test("unreviewed metadata cannot silently preserve complete coverage in same production",()=>{const r=run([b1,obs("bad",1,{reviewedBy:"",startMs:2000,endMs:3000})]);assert.equal(measure(r).denominator,0);assert.equal(trace(r,"b1").reason,"ambiguous-production");});
 test("intervention must match the whole comparison tuple, not merely its label",()=>{const r=run([b1,b2,n3,n4],{interventions:[{...intervention,context:"different context"}]});assert.equal(participant(r).state,"corroborated");assert.equal(r.trace.transitions.filter(t=>t.reason==="no-matching-reviewed-intervention-or-comparability").length,2);});
 test("every new success or refusal has a transition trace",()=>{const r=run([b1,b2,n3,n4,f5]);assert.equal(r.trace.transitions.filter(t=>t.status==="success").length,3);assert.equal(r.trace.transitions.at(-1).reason,"later-session-retention");});
+
+test("D02 lab compares exact immutable reference and restores rules",()=>{
+ const input={goal,rubric,sources,interventions:[intervention],observations:[b1,b2,n3,n4],cut:99,parameters:{...REFERENCE}};
+ const payload={status:"candidate-teacher-review-required",engine:VERSION,input,inputSha256:"1".repeat(64),result:evaluate(input),resultSha256:"2".repeat(64)},before=JSON.stringify(payload);
+ const c=compareD02Experiment(payload,{...REFERENCE,transfer:3}),r=c.rows.find(x=>x.criterion===rubric.areas[0].criterion);
+ assert.equal(r.reference.state,"provisional-resolution");assert.equal(r.variant.state,"corroborated");assert.equal(r.measurement.denominator,2);assert.equal(r.changed,true);assert.equal(c.evidenceUnchanged,true);assert.equal(JSON.stringify(payload),before);
+ const reset=compareD02Experiment(payload,{...REFERENCE});assert.equal(reset.rows.filter(x=>x.changed).length,0);assert.equal(reset.changedParameters.length,0);assert.equal(JSON.stringify(payload),before);
+});
+test("D02 lab priority variant changes rank but not evidence or actions of reference",()=>{
+ const input={goal,rubric,sources,interventions:[intervention],observations:[b1,b2,obs("v1",1,{areaId:"verb",impact:1}),obs("v2",2,{areaId:"verb",impact:1}),obs("v3",3,{areaId:"verb",impact:1})],cut:99,parameters:{...REFERENCE}};
+ const payload={status:"candidate-teacher-review-required",engine:VERSION,input,inputSha256:"1".repeat(64),result:evaluate(input),resultSha256:"2".repeat(64)};
+ const c=compareD02Experiment(payload,{...REFERENCE,priority:"frequency"}),r=c.rows.find(x=>x.criterion===rubric.areas[1].criterion);assert.equal(r.reference.rank.position,2);assert.equal(r.variant.rank.position,1);assert.equal(r.changed,true);assert.equal(c.evidenceUnchanged,true);
+});
+test("D02 lab rejects non-reproducible reference and invalid parameters",()=>{
+ const input={goal,rubric,sources,interventions:[],observations:[],cut:0,parameters:{...REFERENCE}},p={status:"candidate-teacher-review-required",engine:VERSION,input,inputSha256:"1".repeat(64),result:evaluate(input),resultSha256:"2".repeat(64)};
+ assert.throws(()=>compareD02Experiment({...p,result:{}},{...REFERENCE}),/no se reproduce/);
+ assert.throws(()=>compareD02Experiment(p,{...REFERENCE,transfer:7}),/inválidos/);
+ assert.throws(()=>compareD02Experiment(p,{...REFERENCE,extra:true}),/inválidos/);
+ assert.ok(compareD02Experiment(p,{...REFERENCE,transfer:1}).rows.every(x=>x.measurement.difficultyRate===null&&x.variant.state==="insufficient-evidence"));
+});

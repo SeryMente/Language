@@ -1,5 +1,6 @@
 "use client";
 import {useCallback,useEffect,useRef,useState} from "react";
+import {PilotD02Experiment} from "./PilotD02Experiment";
 
 type Area={id:string;goalIndex:number;criterion:string;exercise:string;relevance:number;practiceUtility:number;approvedCriterion?:string};
 type Goal={id:string;version:number;targetLanguage:string;supportLanguage:string;objectives:{original:string;criterion:string}[]};
@@ -95,5 +96,6 @@ export function PilotD02Panel(){
  </>:null}</>:null}
  {state&&state.runs.length>0?<><h3>Corridas reproducibles · no publicadas</h3><label>Corrida<select value={run?.id??""} onChange={e=>setRunId(e.target.value)}>{state.runs.map(x=><option key={x.id} value={x.id}>{new Date(x.createdAt).toLocaleString("es-MX")} · {x.payload.engine}</option>)}</select></label></>:null}
  {run?<div><p>Objetivo v{run.payload.input.goal.version} · Rúbrica v{run.payload.input.rubric.version}. Solo evidencia original revisada. No equivale a línea base suficiente ni plan de aprendizaje acreditado.</p><div style={{overflowX:"auto"}}><table><thead><tr><th>Área / grupo</th><th>Logros</th><th>Dificultades</th><th>Ocasiones</th><th>Tasa de dificultad</th><th>Insuf.</th><th>Excl.</th></tr></thead><tbody>{run.payload.result.measurements.map(m=><tr key={m.cohort}><td>{run.payload.input.rubric.areas.find(a=>a.id===m.areaId)?.criterion??m.areaId}{m.comparison?<small style={{display:"block"}}>{m.comparison.taskClass} · {m.comparison.context} · {m.comparison.modality} · {m.comparison.language} · {m.comparison.help}</small>:null}</td><td>{m.successes}</td><td>{m.difficulties}</td><td>{m.denominator}</td><td>{m.difficultyRate===null?"Sin estimación":<span>{(100*m.difficultyRate).toFixed(1)}% <meter min={0} max={1} value={m.difficultyRate} aria-label="Proporción de dificultades"/></span>}</td><td>{m.insufficient}</td><td>{m.excluded}</td></tr>)}</tbody></table></div><p>Entrada: <code className="pilot-hash">{run.payload.inputSha256}</code></p><p>Resultado: <code className="pilot-hash">{run.payload.resultSha256}</code></p><details><summary>Trazas y propuestas no publicadas</summary><pre style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{JSON.stringify({candidates:run.payload.result.candidates,actions:run.payload.result.actions,trace:run.payload.result.trace},null,2)}</pre></details></div>:null}
+ {run?<PilotD02Experiment key={run.id} payload={run.payload}/>:null}
  </section>;
 }
