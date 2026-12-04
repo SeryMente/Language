@@ -537,3 +537,130 @@ export async function historicalAudio(id:string,studentId:string,range:string|nu
  for(const k of ["content-range","content-length"])if(r.headers.has(k))out.set(k,r.headers.get(k)!);
  return new Response(r.body,{status:r.status,headers:out});
 }
+
+
+// D01/D02: append-only agreed learning goals. Independent of the legacy exchange store.
+const GOALS_KIND="abdf-goals-v1";
+export type GoalCriterion={original:string;task:string;behavior:string;context:string;evidence:string;comparison:string;criterion:string};
+export type GoalContent={targetLanguage:string;supportLanguage:string;objectives:GoalCriterion[]};
+export type GoalInput=
+ |{kind:"proposal";requestId:string;baseId:string|null;derivedFrom:string|null;content:GoalContent}
+ |{kind:"agreement";requestId:string;proposalId:string}
+ |{kind:"publication";requestId:string;proposalId:string;baseId:string|null;agreementId:string|null;agreementReference:string};
+type GoalActor="owner"|"student";
+export type GoalEvent=GoalInput&{actor:GoalActor;id:string;createdAt:string};
+type GoalProposal=Extract<GoalEvent,{kind:"proposal"}>;
+type GoalAgreement=Extract<GoalEvent,{kind:"agreement"}>;
+type GoalPublication=Extract<GoalEvent,{kind:"publication"}>;
+export type GoalVersion={version:number;publication:GoalPublication;proposal:GoalProposal;agreement:GoalAgreement|null};
+export type GoalState={current:GoalVersion|null;versions:GoalVersion[];proposals:GoalProposal[];agreements:GoalAgreement[]};
+const goalRef=(v:unknown,optional=false):string|null=>{
+ if(optional&&(v===null||v===undefined||v===""))return null;
+ if(typeof v!=="string"||!idOK(v))throw new ExchangeInvalid("Referencia de objetivo inválida.");
+ return v;
+};
+function goalContent(value:unknown):GoalContent{
+ if(!value||typeof value!=="object"||Array.isArray(value))throw new ExchangeInvalid("Objetivos inválidos.");
+ const v=value as Record<string,unknown>;
+ if(!Array.isArray(v.objectives)||v.objectives.length<1||v.objectives.length>6)throw new ExchangeInvalid("Incluye de uno a seis objetivos.");
+ return{targetLanguage:boundedText(v.targetLanguage,1,60),supportLanguage:boundedText(v.supportLanguage,0,60),objectives:v.objectives.map(o=>{
+  if(!o||typeof o!=="object"||Array.isArray(o))throw new ExchangeInvalid("Objetivo inválido.");
+  return{original:boundedText(o.original,1,800),task:boundedText(o.task??"",0,400),behavior:boundedText(o.behavior??"",0,400),context:boundedText(o.context??"",0,400),evidence:boundedText(o.evidence??"",0,400),comparison:boundedText(o.comparison??"",0,400),criterion:boundedText(o.criterion??"",0,400)};
+ })};
+}
+export function goalComplete(content:GoalContent){return content.objectives.every(o=>[o.original,o.task,o.behavior,o.context,o.evidence,o.comparison,o.criterion].every(x=>x.trim().length>0));}
+function goalInput(value:unknown):GoalInput{
+ if(!value||typeof value!=="object"||Array.isArray(value))throw new ExchangeInvalid("Solicitud de objetivos inválida.");
+ const p=value as Record<string,unknown>,requestId=typeof p.requestId==="string"?p.requestId.toLowerCase():"";
+ if(!uuidOK(requestId))throw new ExchangeInvalid("Solicitud de objetivos sin identificador.");
+ if(p.kind==="proposal")return{kind:"proposal",requestId,baseId:goalRef(p.baseId,true),derivedFrom:goalRef(p.derivedFrom,true),content:goalContent(p.content)};
+ if(p.kind==="agreement")return{kind:"agreement",requestId,proposalId:goalRef(p.proposalId)!};
+ if(p.kind==="publication"){
+  const agreementId=goalRef(p.agreementId,true),agreementReference=boundedText(p.agreementReference??"",0,500);
+  if((!!agreementId===!!agreementReference)||(!agreementId&&agreementReference.length<3))throw new ExchangeInvalid("Acredita un acuerdo del alumno o una referencia verificable a un acuerdo existente.");
+  return{kind:"publication",requestId,proposalId:goalRef(p.proposalId)!,baseId:goalRef(p.baseId,true),agreementId,agreementReference};
+ }
+ throw new ExchangeInvalid("Operación de objetivos inválida.");
+}
+function goalRoleAllowed(actor:GoalActor,kind:GoalInput["kind"]){return kind==="proposal"||(kind==="agreement"?actor==="student":actor==="owner");}
+const goalFilters=(studentId:string)=>[prop("abdfKind",GOALS_KIND),prop("studentId",studentId)];
+async function readGoal(m:Meta,root:string,studentId:string):Promise<GoalEvent>{
+ const p=m.appProperties||{},n=Number(m.size);
+ if(!privateChild(m,root)||p.abdfKind!==GOALS_KIND||p.studentId!==studentId||m.mimeType!=="application/json"||!uuidOK(p.requestId||"")||!hashOK(p.sha256||"")||!Number.isSafeInteger(n)||n<1||n>32768||!m.createdTime||!Number.isFinite(Date.parse(m.createdTime)))throw new Error("Registro de objetivo inválido.");
+ const bytes=Buffer.from(await(await request(API+"/files/"+encodeURIComponent(m.id)+"?alt=media")).arrayBuffer());
+ if(bytes.length!==n||createHash("sha256").update(bytes).digest("hex")!==p.sha256||(m.sha256Checksum!==undefined&&m.sha256Checksum!==p.sha256))throw new Error("Integridad del objetivo no acreditada.");
+ const raw=JSON.parse(bytes.toString("utf8")),data=goalInput(raw),actor=raw.actor as GoalActor;
+ if((actor!=="owner"&&actor!=="student")||!goalRoleAllowed(actor,data.kind)||actor!==p.actor||data.kind!==p.goalKind||data.requestId!==p.requestId||JSON.stringify({...data,actor})!==bytes.toString("utf8"))throw new Error("Procedencia del objetivo no acreditada.");
+ return{...data,actor,id:m.id,createdAt:m.createdTime};
+}
+function goalState(events:GoalEvent[]):GoalState{
+ if(new Set(events.map(e=>e.id)).size!==events.length||new Set(events.map(e=>e.requestId)).size!==events.length)throw new ExchangeConflict("Objetivos duplicados; requiere revisión.");
+ const proposals=events.filter((x):x is GoalProposal=>x.kind==="proposal"),agreements=events.filter((x):x is GoalAgreement=>x.kind==="agreement"),publications=events.filter((x):x is GoalPublication=>x.kind==="publication");
+ const ps=new Map(proposals.map(p=>[p.id,p])),as=new Map(agreements.map(a=>[a.id,a])),pubs=new Map(publications.map(p=>[p.id,p]));
+ for(const p of proposals){
+  if(p.baseId!==null&&(!pubs.has(p.baseId)||pubs.get(p.baseId)!.createdAt>p.createdAt))throw new Error("Versión de referencia inexistente o posterior.");
+    const ancestry=new Set([p.id]);let node=p;
+  while(node.derivedFrom){const parent=ps.get(node.derivedFrom);if(!parent||parent.baseId!==p.baseId||ancestry.has(parent.id)||parent.createdAt>node.createdAt)throw new Error("Procedencia de propuesta inválida.");ancestry.add(parent.id);node=parent;}
+ }
+  if(new Set(agreements.map(a=>a.proposalId)).size!==agreements.length)throw new ExchangeConflict("Acuerdos duplicados para una propuesta; requiere revisión.");
+ for(const a of agreements)if(!ps.has(a.proposalId)||a.actor!=="student"||ps.get(a.proposalId)!.createdAt>a.createdAt)throw new Error("Acuerdo sin propuesta del expediente.");
+ const versions:GoalVersion[]=[];let head:string|null=null;
+ for(;;){
+  const next=publications.filter(p=>p.baseId===head);
+  if(next.length>1)throw new ExchangeConflict("Hay dos publicaciones para la misma versión; revisión necesaria.");
+  if(next.length===0)break;
+  const p=next[0],proposal=ps.get(p.proposalId),agreement=p.agreementId?as.get(p.agreementId):null;
+  if(!proposal||proposal.baseId!==p.baseId||proposal.createdAt>p.createdAt||!goalComplete(proposal.content)||p.actor!=="owner"||(p.agreementId&&(!agreement||agreement.proposalId!==proposal.id||agreement.createdAt>p.createdAt))||(!p.agreementId&&!p.agreementReference)||versions.some(v=>v.publication.id===p.id))throw new Error("Publicación de objetivos incoherente.");
+  versions.push({version:versions.length+1,publication:p,proposal,agreement:agreement??null});head=p.id;
+ }
+ if(versions.length!==publications.length)throw new Error("Historial de objetivos no lineal.");
+ const order=(a:GoalEvent,b:GoalEvent)=>b.createdAt.localeCompare(a.createdAt)||b.id.localeCompare(a.id);
+ return{current:versions.at(-1)??null,versions,proposals:[...proposals].sort(order),agreements:[...agreements].sort(order)};
+}
+async function goalEvents(root:string,studentId:string){
+ const rows=await list(root,goalFilters(studentId));
+ if(rows.length>200)throw new Error("El historial de objetivos requiere paginación; no se entrega un estado parcial.");
+ const events:GoalEvent[]=[];
+ for(let i=0;i<rows.length;i+=8)events.push(...await Promise.all(rows.slice(i,i+8).map(m=>readGoal(m,root,studentId))));
+ return events;
+}
+export async function listGoals(studentId:string){
+ if(!uuidOK(studentId))throw new ExchangeInvalid("Asignación inválida.");
+ const root=await privateRoot();return goalState(await goalEvents(root,studentId));
+}
+export async function appendGoal(studentId:string,actor:GoalActor,value:unknown){
+ if(!uuidOK(studentId))throw new ExchangeInvalid("Asignación inválida.");
+ const input=goalInput(value);
+ if(!goalRoleAllowed(actor,input.kind))throw new ExchangeInvalid("El rol no puede realizar esta operación.");
+ const root=await privateRoot(),events=await goalEvents(root,studentId),state=goalState(events);
+ const data={...input,actor},content=JSON.stringify(data),digest=createHash("sha256").update(content).digest("hex");
+ if(Buffer.byteLength(content)>32768)throw new ExchangeInvalid("Objetivos demasiado extensos.");
+ const replay=events.find(e=>e.requestId===input.requestId);
+ if(replay){
+  if(JSON.stringify({...goalInput(replay),actor:replay.actor})!==content)throw new ExchangeConflict("La solicitud ya existe con otro contenido.");
+  return{event:replay,state};
+ }
+ const baseId=state.current?.publication.id??null;
+ if(input.kind==="proposal"){
+  if(input.baseId!==baseId)throw new ExchangeConflict("La versión vigente cambió; actualiza antes de proponer.");
+  if(input.derivedFrom&&!state.proposals.some(p=>p.id===input.derivedFrom&&p.baseId===baseId))throw new ExchangeInvalid("Propuesta de procedencia no vigente.");
+ }else{
+  const p=state.proposals.find(x=>x.id===input.proposalId);
+  if(!p||p.baseId!==baseId)throw new ExchangeConflict("La propuesta no corresponde a la versión vigente.");
+  if(!goalComplete(p.content))throw new ExchangeInvalid("Completa tarea, conducta, contexto, evidencia, comparación y criterio antes del acuerdo.");
+  if(input.kind==="agreement"){
+   if(state.agreements.some(a=>a.proposalId===p.id))throw new ExchangeConflict("La propuesta ya tiene acuerdo del alumno.");
+  }else{
+   if(input.baseId!==baseId)throw new ExchangeConflict("La versión vigente cambió; actualiza.");
+   if(input.agreementId&&!state.agreements.some(a=>a.id===input.agreementId&&a.proposalId===p.id))throw new ExchangeInvalid("El acuerdo no corresponde exactamente a esta propuesta.");
+  }
+ }
+ const id=await newDriveId(),boundary="abdf"+randomBytes(18).toString("hex");
+ const metadata={id,name:"abdf-goal-"+input.requestId+".json",mimeType:"application/json",parents:[root],appProperties:{abdfKind:GOALS_KIND,studentId,requestId:input.requestId,actor,goalKind:input.kind,sha256:digest}};
+ const body="--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(metadata)+"\r\n--"+boundary+"\r\nContent-Type: application/json\r\n\r\n"+content+"\r\n--"+boundary+"--\r\n";
+ const m=await(await request(UPLOAD+"/files?uploadType=multipart&fields="+encodeURIComponent(FIELDS),{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+boundary},body})).json() as Meta;
+ if(m.id!==id||m.appProperties?.sha256!==digest)throw new Error("Registro de objetivo no confirmado.");
+ const fresh=await goalEvents(root,studentId),confirmed=fresh.find(x=>x.id===id);
+ if(!confirmed)throw new Error("Registro de objetivo aún no recuperado.");
+ return{event:confirmed,state:goalState(fresh)};
+}

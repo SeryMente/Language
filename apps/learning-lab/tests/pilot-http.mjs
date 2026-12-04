@@ -134,6 +134,27 @@ try{
  const sharedHistory=(await expectJSON(exchange,{cookies:newStudent})).items;
  assert.equal(sharedHistory.length,3);assert.ok(sharedHistory.some(x=>x.id===historicalSaved.item.id&&x.kind==="history-feedback"));
  check("teacher-reviewed historical feedback: original hash, bounded interval, speaker, consent, role, immutable replay and student recovery");
+
+ const goals="/api/goals";
+ assert.equal((await req(goals)).status,401);
+ const g0=await expectJSON(goals,{cookies:newStudent});assert.equal(g0.state.current,null);
+ const goalContent={targetLanguage:"Spanish",supportLanguage:"English",objectives:[{original:"Synthetic goal",task:"Tell a new story",behavior:"Listener identifies participants",context:"Independent speech",evidence:"Reviewed original audio",comparison:"Comparable task and help",criterion:"Identify who asked for what"}]};
+ const gProposal={kind:"proposal",requestId:randomUUID(),baseId:null,derivedFrom:null,content:goalContent,confirm:true};
+ assert.equal((await req(goals,{cookies:owner,method:"POST",body:{...gProposal,confirm:false}})).status,400);
+ const gp=await expectJSON(goals,{cookies:owner,method:"POST",body:gProposal});assert.equal(gp.state.current,null);
+ const gAgreement={kind:"agreement",requestId:randomUUID(),proposalId:gp.event.id,confirm:true};
+ assert.equal((await req(goals,{cookies:owner,method:"POST",body:gAgreement})).status,403);
+ const ga=await expectJSON(goals,{cookies:newStudent,method:"POST",body:gAgreement});assert.equal(ga.state.current,null);
+ const gPublish={kind:"publication",requestId:randomUUID(),proposalId:gp.event.id,baseId:null,agreementId:ga.event.id,agreementReference:"",confirm:true};
+ assert.equal((await req(goals,{cookies:newStudent,method:"POST",body:gPublish})).status,403);
+ assert.equal((await req(goals,{cookies:owner,method:"POST",body:{...gPublish,agreementId:null}})).status,400);
+ const gv=await expectJSON(goals,{cookies:owner,method:"POST",body:gPublish});assert.equal(gv.state.current.version,1);
+ assert.equal((await expectJSON(goals,{cookies:owner,method:"POST",body:gPublish})).event.id,gv.event.id);
+ assert.equal((await req(goals,{cookies:owner,method:"POST",body:{...gProposal,requestId:randomUUID()}})).status,409);
+ const gp2=await expectJSON(goals,{cookies:newStudent,method:"POST",body:{...gProposal,requestId:randomUUID(),baseId:gv.event.id,content:{...goalContent,objectives:[{...goalContent.objectives[0],original:"Suggest a different goal"}]}}});
+ assert.equal(gp2.state.current.version,1);assert.equal(gp2.event.actor,"student");
+ assert.deepEqual((await expectJSON(goals,{cookies:newStudent})).state.current.proposal.content,goalContent);
+ check("goal proposal, explicit student agreement, teacher-only publication, immutable version, stale rejection, student suggestion");
  await expectJSON("/api/practice/auth",{cookies:newStudent,method:"DELETE"});assert.equal((await req(audioPath,{cookies:newStudent})).status,401);
  await expectJSON("/api/auth/logout",{cookies:owner,method:"POST"});assert.equal((await req(audioPath,{cookies:owner})).status,401);check("both logouts revoke client access");
  console.log(JSON.stringify({status:"PASS_HTTP_SYNTHETIC",checks,scope:"actual compiled Next routes and synthetic Drive only; no real provider/device/production certification"}));
