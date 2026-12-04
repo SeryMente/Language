@@ -9,6 +9,7 @@ on:
       - feat/abdf-d02-atomic-20261204
       - feat/abdf-d02-opus-20261204
       - feat/abdf-d02-lab-20261204
+      - feat/abdf-d02-export-20261204
   workflow_dispatch:
 permissions:
   contents: read
@@ -40,7 +41,7 @@ jobs:
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
       - name: Lint changed application sources
-        run: npx --no-install eslint src/lib/pilot-drive.ts src/lib/pilot-student.ts src/lib/security.ts src/app/api/practice src/app/api/auth src/app/api/setup/status/route.ts src/app/components/PilotWorkspace.tsx src/app/components/PilotExchangePanel.tsx src/app/components/PilotHistoryPanel.tsx src/app/components/PilotGoalsPanel.tsx src/app/components/PilotD02Panel.tsx src/lib/d02-review.mjs src/lib/pilot-student.ts src/lib/pilot-preview.ts src/app/api/preview src/app/components/PilotStudentPreview.tsx src/lib/d02-practice-duration.mjs src/lib/d02-opus-duration.mjs src/lib/d02-experiment.mjs src/app/components/PilotD02Experiment.tsx src/lib/motor-d02.mjs src/app/api/d02 src/app/api/goals src/app/api/history src/app/page.tsx src/app/expediente/page.tsx src/app/practica/page.tsx
+        run: npx --no-install eslint src/lib/pilot-drive.ts src/lib/pilot-student.ts src/lib/security.ts src/app/api/practice src/app/api/auth src/app/api/setup/status/route.ts src/app/components/PilotWorkspace.tsx src/app/components/PilotExchangePanel.tsx src/app/components/PilotHistoryPanel.tsx src/app/components/PilotGoalsPanel.tsx src/app/components/PilotD02Panel.tsx src/lib/d02-review.mjs src/lib/pilot-student.ts src/lib/pilot-preview.ts src/app/api/preview src/app/components/PilotStudentPreview.tsx src/lib/d02-practice-duration.mjs src/lib/d02-opus-duration.mjs src/lib/d02-experiment.mjs src/lib/d02-experiment-export.mjs src/app/components/PilotD02Experiment.tsx src/lib/motor-d02.mjs src/app/api/d02 src/app/api/goals src/app/api/history src/app/page.tsx src/app/expediente/page.tsx src/app/practica/page.tsx
       - name: TypeScript
         run: npx --no-install tsc --noEmit --incremental false
       - name: Unit tests - synthetic only

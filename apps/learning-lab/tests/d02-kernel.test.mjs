@@ -1,4 +1,6 @@
 import test from "node:test";
+import {createHash} from "node:crypto";
+import {exportD02Experiment,verifyD02Experiment} from "../src/lib/d02-experiment-export.mjs";
 import assert from "node:assert/strict";
 import {evaluate,REFERENCE,VERSION} from "../src/lib/motor-d02.mjs";
 import {compareD02Experiment} from "../src/lib/d02-experiment.mjs";
@@ -64,4 +66,29 @@ test("D02 lab rejects non-reproducible reference and invalid parameters",()=>{
  assert.throws(()=>compareD02Experiment(p,{...REFERENCE,transfer:7}),/inválidos/);
  assert.throws(()=>compareD02Experiment(p,{...REFERENCE,extra:true}),/inválidos/);
  assert.ok(compareD02Experiment(p,{...REFERENCE,transfer:1}).rows.every(x=>x.measurement.difficultyRate===null&&x.variant.state==="insufficient-evidence"));
+});
+
+test("D02 private export and independent local replay preserve exact reference and variant",async()=>{
+ const input={goal,rubric,sources,interventions:[intervention],observations:[b1,b2,n3,n4],cut:99,parameters:{...REFERENCE}};
+ const hash=x=>createHash("sha256").update(JSON.stringify(x)).digest("hex"),result=evaluate(input);
+ const payload={status:"candidate-teacher-review-required",engine:VERSION,input,inputSha256:hash(input),result,resultSha256:hash(result)},before=JSON.stringify(payload);
+ const raw=await exportD02Experiment(payload,{...REFERENCE,transfer:3}),f=JSON.parse(raw),proof=await verifyD02Experiment(raw);
+ assert.equal(proof.status,"verified-local-experiment-not-published");assert.equal(proof.changedGroups,1);assert.equal(proof.parameters.transfer,3);assert.equal(proof.referenceResultSha256,payload.resultSha256);assert.equal(proof.variantResultSha256,hash(f.variantResult));assert.equal(JSON.stringify(payload),before);
+ assert.equal(await exportD02Experiment(payload,{...REFERENCE,transfer:3}),raw);
+ assert.deepEqual(f.variantResult.measurements,result.measurements);
+ assert.equal((await verifyD02Experiment(await exportD02Experiment(payload,{...REFERENCE}))).changedGroups,0);
+ assert.ok(!("audio" in f)&&!("credentials" in f));
+});
+test("D02 export rejects corrupted original, edited envelope and forged rehashed variant",async()=>{
+ const hash=x=>createHash("sha256").update(JSON.stringify(x)).digest("hex"),input={goal,rubric,sources,interventions:[],observations:[b1,b2],cut:99,parameters:{...REFERENCE}},result=evaluate(input);
+ const p={status:"candidate-teacher-review-required",engine:VERSION,input,inputSha256:hash(input),result,resultSha256:hash(result)};
+ await assert.rejects(exportD02Experiment({...p,inputSha256:"0".repeat(64)},REFERENCE),/huella de entrada/);
+ await assert.rejects(exportD02Experiment({...p,resultSha256:"0".repeat(64)},REFERENCE),/huella de referencia/);
+ const raw=await exportD02Experiment(p,{...REFERENCE,corroborate:3}),f=JSON.parse(raw);f.parameters.corroborate=4;
+ await assert.rejects(verifyD02Experiment(JSON.stringify(f)),/huella del archivo/);
+ const g=JSON.parse(raw);g.variantResult.candidates[0].state="retention-observed";g.variantResultSha256=hash(g.variantResult);const {envelopeSha256,...body}=g;g.envelopeSha256=hash(body);
+ await assert.rejects(verifyD02Experiment(JSON.stringify(g)),/variante no se reproduce/);
+ await assert.rejects(verifyD02Experiment(raw.replace("abdf-d02-experiment-v1","abdf-d02-experiment-v9")),/versión/);
+ await assert.rejects(verifyD02Experiment("x".repeat(1024*1024+1)),/límite/);
+ await assert.rejects(verifyD02Experiment("{"),/inválido/);
 });
