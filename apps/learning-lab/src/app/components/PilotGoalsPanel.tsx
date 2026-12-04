@@ -9,19 +9,20 @@ const fields=Object.keys(labels) as (keyof GoalCriterion)[];
 const complete=(content:GoalContent)=>content.objectives.every(o=>fields.every(f=>!!o[f].trim()));
 function Summary({content}:{content:GoalContent}){return <div><p className="pilot-muted">Idioma objetivo: {content.targetLanguage} · Apoyo: {content.supportLanguage||"Sin especificar"}</p>{content.objectives.map((o,i)=><div key={i} className="pilot-sample"><strong>{o.original}</strong>{fields.filter(f=>f!=="original"&&o[f]).map(f=><p key={f}><strong>{labels[f]}:</strong> {o[f]}</p>)}</div>)}</div>;}
 async function call<T>(init?:RequestInit){const r=await fetch("/api/goals",{...init,cache:"no-store",credentials:"same-origin"});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof d.error==="string"?d.error:"No se confirmó la operación.");return d as T;}
-export function PilotGoalsPanel({role}:{role:Role}){
- const [state,setState]=useState<GoalState|null>(null),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
+export function PilotGoalsPanel({role,previewState}:{role:Role;previewState?:GoalState}){
+ const readOnly=previewState!==undefined;
+ const [state,setState]=useState<GoalState|null>(previewState??null),[loading,setLoading]=useState(!readOnly),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const [content,setContent]=useState<GoalContent>({targetLanguage:"Español",supportLanguage:"Inglés",objectives:[blank()]}),[derivedFrom,setDerivedFrom]=useState<string|null>(null),[confirm,setConfirm]=useState(false);
  const [offline,setOffline]=useState<Record<string,string>>({}),[ack,setAck]=useState<Record<string,boolean>>({});
  const [pending,setPending]=useState<GoalInput|null>(null),[draftBase,setDraftBase]=useState<string|null|undefined>(undefined);
  const generation=useRef(0),lock=useRef(false);
- const load=useCallback(async()=>{const e=++generation.current;setLoading(true);setError("");try{const d=await call<{role:Role;state:GoalState}>();if(d.role!==role)throw new Error("Rol incorrecto.");if(e===generation.current)setState(d.state);}catch(err){if(e===generation.current){setState(null);setError(err instanceof Error?err.message:"No se pudo recuperar.");}}finally{if(e===generation.current)setLoading(false);}},[role]);
+ const load=useCallback(async()=>{if(readOnly)return;const e=++generation.current;setLoading(true);setError("");try{const d=await call<{role:Role;state:GoalState}>();if(d.role!==role)throw new Error("Rol incorrecto.");if(e===generation.current)setState(d.state);}catch(err){if(e===generation.current){setState(null);setError(err instanceof Error?err.message:"No se pudo recuperar.");}}finally{if(e===generation.current)setLoading(false);}},[role,readOnly]);
  useEffect(()=>{let live=true;void Promise.resolve().then(()=>{if(live)return load();});return()=>{live=false;generation.current++;};},[load]);
-  const baseId=state?.current?.publication.id??null,owner=role==="owner",disabled=busy||loading||!!pending||!state;
+  const baseId=state?.current?.publication.id??null,owner=role==="owner",disabled=readOnly||busy||loading||!!pending||!state;
  const draftStale=draftBase!==undefined&&draftBase!==baseId;
  const touch=()=>{if(draftBase===undefined)setDraftBase(baseId);setConfirm(false);};
  const recover=async()=>{
-  if(!pending||lock.current)return;lock.current=true;setBusy(true);setError("");
+  if(readOnly||!pending||lock.current)return;lock.current=true;setBusy(true);setError("");
   try{const d=await call<{role:Role;state:GoalState}>();if(d.role!==role)throw new Error("Rol incorrecto.");setState(d.state);
    const events=[...d.state.proposals,...d.state.agreements,...d.state.versions.map(v=>v.publication)];
    const e=events.find(x=>x.requestId===pending.requestId);
@@ -31,7 +32,7 @@ export function PilotGoalsPanel({role}:{role:Role}){
   finally{lock.current=false;setBusy(false);}
  };
  const send=async(input:GoalInput)=>{
-  if(lock.current)return;lock.current=true;setPending(input);setBusy(true);setError("");setNotice("");
+  if(readOnly||lock.current)return;lock.current=true;setPending(input);setBusy(true);setError("");setNotice("");
   try{const d=await call<{event:GoalEvent;state:GoalState}>({method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...input,confirm:true})});if(d.event.requestId!==input.requestId||d.event.kind!==input.kind)throw new Error("Comprobante no coincidente.");setState(d.state);setPending(null);setConfirm(false);setAck({});if(input.kind==="publication")window.dispatchEvent(new Event("abdf-goal-published"));setNotice(input.kind==="publication"?"Versión publicada y recuperada.":input.kind==="agreement"?"Acuerdo del estudiante registrado. Pendiente de publicación docente.":"Propuesta registrada; todavía no cambia el objetivo vigente.");if(input.kind==="proposal"){setDerivedFrom(null);setDraftBase(undefined);setContent({targetLanguage:"Español",supportLanguage:"Inglés",objectives:[blank()]});}}
   catch(e){setError(e instanceof Error?e.message:"No se confirmó. Conserva el texto y reintenta.");}
   finally{lock.current=false;setBusy(false);}
@@ -39,7 +40,7 @@ export function PilotGoalsPanel({role}:{role:Role}){
  const valid=!!content.targetLanguage.trim()&&content.objectives.every(o=>!!o.original.trim())&&confirm&&!draftStale;
  const update=(i:number,f:keyof GoalCriterion,value:string)=>{setContent(c=>({...c,objectives:c.objectives.map((o,j)=>i===j?{...o,[f]:value}:o)}));touch();};
  const currentProposals=state?.proposals.filter(p=>p.baseId===baseId)||[];
- return <section className="pilot-panel" aria-labelledby="goals-heading"><div className="pilot-panel-head"><div><span className="eyebrow">Exploración y acuerdo</span><h2 id="goals-heading"><Target size={18}/> Objetivos de aprendizaje</h2><p>Las propuestas no sustituyen a los objetivos aprobados. No se calculan métricas a partir de una propuesta.</p></div><button className="button-secondary" onClick={()=>void load()} disabled={busy||loading}><RefreshCw size={16}/> Actualizar objetivos</button></div>
+ return <section className="pilot-panel" aria-labelledby="goals-heading"><div className="pilot-panel-head"><div><span className="eyebrow">Exploración y acuerdo</span><h2 id="goals-heading"><Target size={18}/> Objetivos de aprendizaje</h2><p>Las propuestas no sustituyen a los objetivos aprobados. No se calculan métricas a partir de una propuesta.</p></div><button className="button-secondary" onClick={()=>void load()} disabled={readOnly||busy||loading}><RefreshCw size={16}/> Actualizar objetivos</button></div>
  {loading?<p role="status">Consultando versiones privadas…</p>:null}{error?<p role="alert" className="notice error">{error}</p>:null}{notice?<p role="status" className="notice success"><CheckCircle2 size={16}/> {notice}</p>:null}
  {pending&&!busy?<div><button className="button-primary" onClick={()=>void send(pending)}>Reintentar mismo registro</button><p className="pilot-muted">Conserva el identificador y texto. No se crea una versión nueva por reintento.</p><button className="button-secondary" onClick={()=>void recover()}>Consultar si el intento se registró</button><button className="button-secondary" onClick={()=>{setPending(null);setConfirm(false);setAck({});setNotice("Intento descartado localmente. Si llegó al servidor, permanecerá en el historial.");void load();}}>Descartar intento local</button></div>:null}
  {state?.current?<div className="pilot-sample"><strong>Vigente · versión {state.current.version}</strong><p className="pilot-muted">Publicada por docente · {new Date(state.current.publication.createdAt).toLocaleString("es-MX")} · {state.current.agreement?"Acuerdo registrado por estudiante":"Acuerdo previo acreditado por docente"}</p><Summary content={state.current.proposal.content}/>{state.current.publication.agreementReference?<p>Referencia: {state.current.publication.agreementReference}</p>:null}</div>:state?<p className="notice">Sin objetivo acordado publicado. Propuesta inicial del diseño: contar historias comprensibles en español. Aún no constituye una aprobación ni una medición.</p>:null}

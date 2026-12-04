@@ -1,13 +1,30 @@
 // Only loaded explicitly by the isolated HTTP test runner.
-import {createMockDrive,rootId,studentId} from "./mock-drive.mjs";
+import {createMockDrive,rootId,studentId,sha,wav} from "./mock-drive.mjs";
 import {scryptSync} from "node:crypto";
 const realFetch=globalThis.fetch;
 const mock=createMockDrive();
+
+ // Explicit synthetic B history for parity checks; no production credentials or learner data.
+ const fixtureB="be03f73d-c52e-44b9-a42e-d49e247e3d81";
+ const seed=(id,mimeType,bytes,props,createdTime)=>{
+  const b=Buffer.from(bytes),hash=sha(b);
+  mock.objects.set(id,{bytes:b,meta:{id,name:id,mimeType,size:String(b.length),parents:[rootId],shared:false,trashed:false,appProperties:{...props,studentId:fixtureB,sha256:hash},createdTime,sha256Checksum:hash,permissions:[{type:"user",role:"owner"}]}});
+ };
+ const seedGoal={targetLanguage:"Spanish",supportLanguage:"English",objectives:[{original:"Fixture B published narrative goal",task:"Tell a different story",behavior:"Listener recovers a relation",context:"Synthetic second assignment",evidence:"Synthetic audio",comparison:"Comparable oral tasks",criterion:"Identify a cause"}]};
+ const propB={kind:"proposal",requestId:"cae0b4d5-b249-4d85-8f15-3bb884531001",baseId:null,derivedFrom:null,content:seedGoal,actor:"owner"};
+ const pubB={kind:"publication",requestId:"cae0b4d5-b249-4d85-8f15-3bb884531002",proposalId:"fixture_seed_goal_b_proposal",baseId:null,agreementId:null,agreementReference:"Synthetic preloaded prior agreement for B only",actor:"owner"};
+ for(const [id,event,at] of [["fixture_seed_goal_b_proposal",propB,"2026-11-20T10:00:00.000Z"],["fixture_seed_goal_b_publication",pubB,"2026-11-20T10:01:00.000Z"]])seed(id,"application/json",JSON.stringify(event),{abdfKind:"abdf-goals-v1",requestId:event.requestId,actor:event.actor,goalKind:event.kind},at);
+ const seedAudio=wav(1400);
+ seed("fixture_seed_practice_b","audio/wav",seedAudio,{abdfKind:"abdf-practice-v1",draftId:"cae0b4d5-b249-4d85-8f15-3bb884531003",committed:"1",task:"john4-well-v1",notice:"abdf-pilot-audio-v1"},"2026-11-20T10:02:00.000Z");
+ const feedB={kind:"feedback",requestId:"cae0b4d5-b249-4d85-8f15-3bb884531004",sampleId:"fixture_seed_practice_b",observation:"Fixture B published teacher feedback",nextStep:"Try a distinct synthetic task",action:"continue"};
+ seed("fixture_seed_feedback_b","application/json",JSON.stringify(feedB),{abdfKind:"abdf-exchange-v1",requestId:feedB.requestId,exchangeKind:feedB.kind},"2026-11-20T10:03:00.000Z");
+
 const hash=(password,salt)=>"scrypt$"+salt+"$"+scryptSync(password,salt,64).toString("hex");
 Object.assign(process.env,{
  VERCEL:"1",GOOGLE_DRIVE_CLIENT_ID:"fixture-client",GOOGLE_DRIVE_CLIENT_SECRET:"fixture-secret",GOOGLE_DRIVE_REFRESH_TOKEN:"fixture-refresh",GOOGLE_DRIVE_FOLDER_ID:rootId,
  APP_SESSION_SECRET:"fixture-only-not-a-real-secret-01234567890123456789",
  AUTH_USERNAME:"fixture-owner",AUTH_PASSWORD_HASH:hash("synthetic-owner-initial-42","1".repeat(32)),AUTH_FORCE_PASSWORD_CHANGE:"1",
+ ABDF_ADDITIONAL_STUDENTS_JSON:JSON.stringify([{id:"be03f73d-c52e-44b9-a42e-d49e247e3d81",username:"fixture-student-b",name:"Fixture Student B",teacherAssigned:true,passwordHash:hash("synthetic-student-b-42","3".repeat(32))},{id:"af20564a-36eb-45c5-97a1-c46d62f9c120",username:"fixture-student-c",name:"Fixture Unassigned C",teacherAssigned:false,passwordHash:hash("synthetic-student-c-42","4".repeat(32))}]),
  ABDF_STUDENT_ID:studentId,ABDF_STUDENT_USERNAME:"fixture-student",ABDF_STUDENT_PASSWORD_HASH:hash("synthetic-student-initial-42","2".repeat(32)),ABDF_STUDENT_FORCE_PASSWORD_CHANGE:"1",
 });
 globalThis.fetch=(input,init)=>{

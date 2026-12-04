@@ -3,30 +3,57 @@ import {createStudentSession,verifyStudentSession,studentMayAccess,type StudentC
 import {pilotDriveConfigured,readPilotCredential,writePilotCredential} from "./pilot-drive";
 const COOKIE="abdf_student_session";
 const hashOK=(v:unknown):v is string=>typeof v==="string"&&/^scrypt\$[0-9a-f]{32}\$[0-9a-f]{128}$/i.test(v);
-export function configuredStudentId(){const v=process.env.ABDF_STUDENT_ID||"";return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)?v:null;}
-function validate(c:unknown):StudentCredential{
- const v=c as StudentCredential;const id=configuredStudentId();
- if(!v||v.role!=="student"||!id||v.studentId!==id||typeof v.username!=="string"||v.username.length<2||v.username.length>254||!hashOK(v.passwordHash)||typeof v.forcePasswordChange!=="boolean")throw new Error("Credencial estudiantil inválida.");
- const owner=(process.env.AUTH_USERNAME||"").trim().toLowerCase(),ownerEmail=(process.env.AUTH_EMAIL||"").trim().toLowerCase();
- if(v.username.trim().toLowerCase()===owner||v.username.trim().toLowerCase()===ownerEmail)throw new Error("Las identidades del docente y del estudiante deben ser distintas.");
+const uuidOK=(v:unknown):v is string=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+export function configuredStudentId(){const v=process.env.ABDF_STUDENT_ID||"";return uuidOK(v)?v:null;}
+type Assignment={id:string;username:string;name:string;legacy:boolean;teacherAssigned:boolean;bootstrapHash?:string};
+const normalized=(v:string)=>v.trim().toLowerCase();
+const ownerNames=()=>[process.env.AUTH_USERNAME||"",process.env.AUTH_EMAIL||""].map(normalized).filter(Boolean);
+function assignments():Assignment[]{
+ const primary=configuredStudentId(),rows:Assignment[]=[];
+ if(primary)rows.push({id:primary,username:normalized(process.env.ABDF_STUDENT_USERNAME||""),name:(process.env.ABDF_STUDENT_DISPLAY_NAME||process.env.ABDF_STUDENT_USERNAME||"Estudiante asignado").trim(),legacy:true,teacherAssigned:true});
+ const raw=process.env.ABDF_ADDITIONAL_STUDENTS_JSON;
+ if(raw){const data:unknown=JSON.parse(raw);if(!Array.isArray(data)||data.length>30)throw new Error("Registro de asignaciones inválido.");
+ for(const a of data){
+  if(!a||!uuidOK(a.id)||typeof a.username!=="string"||normalized(a.username).length<2||normalized(a.username).length>254||typeof a.name!=="string"||a.name.trim().length<2||a.name.trim().length>120||!hashOK(a.passwordHash)||typeof a.teacherAssigned!=="boolean")throw new Error("Asignación adicional inválida.");
+  rows.push({id:a.id.toLowerCase(),username:normalized(a.username),name:a.name.trim(),legacy:false,teacherAssigned:a.teacherAssigned,bootstrapHash:a.passwordHash});
+ }}
+ if(new Set(rows.map(a=>a.id.toLowerCase())).size!==rows.length||new Set(rows.map(a=>a.username)).size!==rows.length||rows.some(a=>ownerNames().includes(a.username)))throw new Error("Asignaciones duplicadas o identidades no separadas.");
+ return rows;
+}
+export function assignedStudents(){return assignments().filter(a=>a.teacherAssigned).map(({id,name})=>({id,name}));}
+export function isAssignedStudent(id:string){return assignments().some(a=>a.id===id&&a.teacherAssigned);}
+function credentialKey(a:Assignment):"student"|`student-${string}`{return a.legacy?"student":`student-${a.id}`;}
+function validate(c:unknown,a:Assignment):StudentCredential{
+ const v=c as StudentCredential;
+ if(!v||v.role!=="student"||v.studentId!==a.id||typeof v.username!=="string"||v.username.length<2||v.username.length>254||!hashOK(v.passwordHash)||typeof v.forcePasswordChange!=="boolean"||(!a.legacy&&normalized(v.username)!==a.username)||ownerNames().includes(normalized(v.username)))throw new Error("Credencial estudiantil inválida.");
  return v;
 }
-export async function getStudentCredential():Promise<StudentCredential|null>{
- const id=configuredStudentId();if(!id)return null;
+export async function getStudentCredential(studentId=configuredStudentId()):Promise<StudentCredential|null>{
+ const a=assignments().find(a=>a.id===studentId);if(!a)return null;
  if(pilotDriveConfigured()){
-  const stored=await readPilotCredential("student");if(stored!==null)return validate(stored);
+  const stored=await readPilotCredential(credentialKey(a));if(stored!==null)return validate(stored,a);
  }
- const username=(process.env.ABDF_STUDENT_USERNAME||"").trim().toLowerCase();
- const passwordHash=process.env.ABDF_STUDENT_PASSWORD_HASH||"";
- if(!username||!passwordHash)return null;
- return validate({role:"student",username,studentId:id,passwordHash,forcePasswordChange:process.env.ABDF_STUDENT_FORCE_PASSWORD_CHANGE!=="0"});
+ const passwordHash=a.legacy?process.env.ABDF_STUDENT_PASSWORD_HASH||"":a.bootstrapHash||"";
+ if(!a.username||!passwordHash)return null;
+ return validate({role:"student",username:a.username,studentId:a.id,passwordHash,forcePasswordChange:a.legacy?process.env.ABDF_STUDENT_FORCE_PASSWORD_CHANGE!=="0":true},a);
 }
-export async function saveStudentCredential(c:StudentCredential){await writePilotCredential("student",validate(c));}
+export async function getStudentCredentialForLogin(username:string){
+ const candidates=assignments(),named=candidates.find(a=>a.username===normalized(username)&&!a.legacy);
+ if(named)return getStudentCredential(named.id);
+ // Preserve the existing pilot credential (including previously persisted username).
+ return getStudentCredential();
+}
+export async function saveStudentCredential(c:StudentCredential){const a=assignments().find(a=>a.id===c.studentId);if(!a)throw new Error("Asignación inválida.");await writePilotCredential(credentialKey(a),validate(c,a));}
 export const studentCookie=()=>COOKIE;
 export const studentCookieOptions={httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax" as const,path:"/",maxAge:43200};
 export function signStudent(c:StudentCredential){return createStudentSession(c,process.env.APP_SESSION_SECRET||"");}
 export async function currentStudent(){
- try{const token=(await cookies()).get(COOKIE)?.value;if(!token)return null;const c=await getStudentCredential();return c?verifyStudentSession(token,c,process.env.APP_SESSION_SECRET||""):null;}catch{return null;}
+ try{const token=(await cookies()).get(COOKIE)?.value;if(!token||token.length>4096)return null;
+ // Untrusted selector only; authorization follows full signature, credential tag and assignment checks.
+ const hint=JSON.parse(Buffer.from(token.split(".")[0],"base64url").toString("utf8"));
+ if(!uuidOK(hint.studentId))return null;
+ const c=await getStudentCredential(hint.studentId);return c?verifyStudentSession(token,c,process.env.APP_SESSION_SECRET||""):null;
+ }catch{return null;}
 }
 export async function practiceStudent(){const s=await currentStudent();return s&&studentMayAccess(s,s.studentId)?s:null;}
 export function sameOrigin(request:Request){
