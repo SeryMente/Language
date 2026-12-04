@@ -25,14 +25,14 @@ export function PilotGoalsPanel({role}:{role:Role}){
   try{const d=await call<{role:Role;state:GoalState}>();if(d.role!==role)throw new Error("Rol incorrecto.");setState(d.state);
    const events=[...d.state.proposals,...d.state.agreements,...d.state.versions.map(v=>v.publication)];
    const e=events.find(x=>x.requestId===pending.requestId);
-   if(e){if(e.actor!==role||e.kind!==pending.kind)throw new Error("Solicitud recuperada no coincide.");setPending(null);setConfirm(false);setAck({});setNotice("Registro previo localizado y recuperado.");if(e.kind==="proposal"){setDerivedFrom(null);setDraftBase(undefined);setContent({targetLanguage:"Español",supportLanguage:"Inglés",objectives:[blank()]});}}
+   if(e){if(e.actor!==role||e.kind!==pending.kind)throw new Error("Solicitud recuperada no coincide.");setPending(null);setConfirm(false);setAck({});setNotice("Registro previo localizado y recuperado.");if(e.kind==="publication")window.dispatchEvent(new Event("abdf-goal-published"));if(e.kind==="proposal"){setDerivedFrom(null);setDraftBase(undefined);setContent({targetLanguage:"Español",supportLanguage:"Inglés",objectives:[blank()]});}}
    else setNotice("Aún no consta el intento. Conserva su identificador para reintentar o descártalo explícitamente.");
   }catch(e){setError(e instanceof Error?e.message:"No se pudo consultar el intento.");}
   finally{lock.current=false;setBusy(false);}
  };
  const send=async(input:GoalInput)=>{
   if(lock.current)return;lock.current=true;setPending(input);setBusy(true);setError("");setNotice("");
-  try{const d=await call<{event:GoalEvent;state:GoalState}>({method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...input,confirm:true})});if(d.event.requestId!==input.requestId||d.event.kind!==input.kind)throw new Error("Comprobante no coincidente.");setState(d.state);setPending(null);setConfirm(false);setAck({});setNotice(input.kind==="publication"?"Versión publicada y recuperada.":input.kind==="agreement"?"Acuerdo del estudiante registrado. Pendiente de publicación docente.":"Propuesta registrada; todavía no cambia el objetivo vigente.");if(input.kind==="proposal"){setDerivedFrom(null);setDraftBase(undefined);setContent({targetLanguage:"Español",supportLanguage:"Inglés",objectives:[blank()]});}}
+  try{const d=await call<{event:GoalEvent;state:GoalState}>({method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...input,confirm:true})});if(d.event.requestId!==input.requestId||d.event.kind!==input.kind)throw new Error("Comprobante no coincidente.");setState(d.state);setPending(null);setConfirm(false);setAck({});if(input.kind==="publication")window.dispatchEvent(new Event("abdf-goal-published"));setNotice(input.kind==="publication"?"Versión publicada y recuperada.":input.kind==="agreement"?"Acuerdo del estudiante registrado. Pendiente de publicación docente.":"Propuesta registrada; todavía no cambia el objetivo vigente.");if(input.kind==="proposal"){setDerivedFrom(null);setDraftBase(undefined);setContent({targetLanguage:"Español",supportLanguage:"Inglés",objectives:[blank()]});}}
   catch(e){setError(e instanceof Error?e.message:"No se confirmó. Conserva el texto y reintenta.");}
   finally{lock.current=false;setBusy(false);}
  };
