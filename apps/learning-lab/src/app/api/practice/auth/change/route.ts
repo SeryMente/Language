@@ -13,7 +13,7 @@ export async function POST(request:Request){
   if(!c||c.studentId!==user.studentId)return NextResponse.json({error:"Identidad inválida."},{status:409,headers});
   if(await verifyPassword(body.newPassword,c.passwordHash))return NextResponse.json({error:"La contraseña nueva debe ser diferente."},{status:400,headers});
   const next={...c,passwordHash:await hashPassword(body.newPassword),forcePasswordChange:false};
-  await saveStudentCredential(next);
+  await saveStudentCredential(next,c);
   const r=NextResponse.json({ok:true},{headers});r.cookies.set(studentCookie(),signStudent(next),studentCookieOptions);return r;
  }catch{return NextResponse.json({error:"No se pudo guardar y comprobar la contraseña nueva. El acceso protegido permanece limitado."},{status:503,headers});}
 }
