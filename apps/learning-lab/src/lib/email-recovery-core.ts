@@ -22,6 +22,7 @@ export function parseRecoveryConfig(raw:string|undefined):RecoveryConfig|null{
  const origin=new URL(v.origin);if(origin.protocol!=="https:"||origin.origin!==v.origin||origin.username||origin.password)throw Error("Origen de recuperación inválido.");
  for(const a of v.accounts){if(!a||!keys(a,"baselineTag,email,key,username")||typeof a.key!=="string"||!accountKey(a.key)||!hex(a.baselineTag)||typeof a.username!=="string"||a.username!==normalized(a.username)||a.username.length<1||a.username.length>254||!validEmail(a.email)||a.email!==normalized(a.email))throw Error("Cuenta de recuperación inválida.");}
  if(new Set(v.accounts.map(a=>a.key)).size!==v.accounts.length||new Set(v.accounts.map(a=>a.email)).size!==v.accounts.length||new Set(v.accounts.map(a=>a.username)).size!==v.accounts.length)throw Error("Asignación de recuperación duplicada.");
+ const aliases=new Map<string,string>();for(const a of v.accounts)for(const identity of new Set([a.username,a.email])){const k=(a.key==="owner"?"owner:":"student:")+identity;if(aliases.has(k)&&aliases.get(k)!==a.key)throw Error("Identidad de recuperación ambigua.");aliases.set(k,a.key);}
  return v;
 }
 type Issue={kind:"issue";at:number;origin:string;subject:string;key:string|null;tag:string|null;digest:string|null;expiresAt:number};
@@ -67,11 +68,12 @@ export function makeRecoveryJournal(config:RecoveryConfig,secret:string,store:Jo
   if(!eq(credentialTag(key,result,secret),v.tag))throw Error("La credencial activa no coincide.");
   return result;
  }
- async function append(s:Awaited<ReturnType<typeof snapshot>>,event:Event){
+ async function append(s:Awaited<ReturnType<typeof snapshot>>,event:Event,deadline?:number){
   if(s.count>=MAX_EVENTS)throw Error("Límite de registro de recuperación alcanzado.");
   const next=await store.reserve();if(!slot(next)||next===s.head||await store.read(next)!==null)throw Error("Reserva de recuperación inválida.");
   const record:Entry={version:1,previous:s.previous,next,event,signature:mac(secret,"entry",[s.head,s.previous,next,event])};
   const raw=JSON.stringify(record);
+  if(deadline!==undefined&&clock()>=deadline)throw denied();
   try{await store.create(s.head,raw);}catch{/* Ambiguous commit is resolved by exact-slot read-back. */}
   const saved=await store.read(s.head);
   if(saved===null)throw Error("No se confirmó la persistencia de recuperación.");
@@ -102,7 +104,7 @@ export function makeRecoveryJournal(config:RecoveryConfig,secret:string,store:Jo
    if(resetDigest!==null&&(!v.latest?.digest||!eq(v.latest.digest,resetDigest)||v.latest.tag!==tag||v.latest.at>now||v.latest.expiresAt<=now))throw denied();
    const next={...c,passwordHash:newHash,forcePasswordChange:false};
    const newTag=credentialTag(key,next,secret);
-   if(await append(s,{kind:"rotate",at:now,key,expectedTag:tag,newHash,newTag,resetDigest})){
+   if(await append(s,{kind:"rotate",at:now,key,expectedTag:tag,newHash,newTag,resetDigest},resetDigest===null?undefined:v.latest!.expiresAt)){
     if(!eq(credentialTag(key,active(key,base,await snapshot()),secret),newTag))throw Error("Rotación no recuperada.");
     return next;
    }
