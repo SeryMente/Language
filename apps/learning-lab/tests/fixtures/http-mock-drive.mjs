@@ -1,6 +1,8 @@
 // Only loaded explicitly by the isolated HTTP test runner.
 import {createMockDrive,rootId,studentId,sha,wav} from "./mock-drive.mjs";
 import {scryptSync} from "node:crypto";
+import {appendFileSync} from "node:fs";
+import {credentialTag} from "../../src/lib/email-recovery-core.ts";
 const realFetch=globalThis.fetch;
 const mock=createMockDrive();
 
@@ -28,8 +30,26 @@ Object.assign(process.env,{
  ABDF_ADDITIONAL_STUDENTS_JSON:JSON.stringify([{id:"be03f73d-c52e-44b9-a42e-d49e247e3d81",username:"fixture-student-b",name:"Fixture Student B",teacherAssigned:true,passwordHash:hash("synthetic-student-b-42","3".repeat(32))},{id:"af20564a-36eb-45c5-97a1-c46d62f9c120",username:"fixture-student-c",name:"Fixture Unassigned C",teacherAssigned:false,passwordHash:hash("synthetic-student-c-42","4".repeat(32))}]),
  ABDF_STUDENT_ID:studentId,ABDF_STUDENT_USERNAME:"fixture-student",ABDF_STUDENT_PASSWORD_HASH:hash("synthetic-student-initial-42","2".repeat(32)),ABDF_STUDENT_FORCE_PASSWORD_CHANGE:"1",
 });
+const recoveryMailbox=process.env.ABDF_RECOVERY_TEST_MAILBOX;
+if(recoveryMailbox){
+ const owner={username:process.env.AUTH_USERNAME,passwordHash:process.env.AUTH_PASSWORD_HASH,forcePasswordChange:true};
+ const student={username:process.env.ABDF_STUDENT_USERNAME,passwordHash:process.env.ABDF_STUDENT_PASSWORD_HASH,forcePasswordChange:true};
+ const key="student-"+studentId,secret=process.env.APP_SESSION_SECRET;
+ Object.assign(process.env,{
+  AUTH_EMAIL:"owner@example.test",
+  ABDF_EMAIL_RECOVERY_CONFIG_JSON:JSON.stringify({version:1,firstSlot:"fixture_auth_recovery_first_0001",origin:"https://abdf-recovery-fixture.test",accounts:[{key:"owner",username:owner.username,email:"owner@example.test",baselineTag:credentialTag("owner",owner,secret)},{key,username:student.username,email:"student@example.test",baselineTag:credentialTag(key,student,secret)}]}),
+  ABDF_RECOVERY_MAIL_ENABLED:"1",ABDF_RECOVERY_MAIL_CLIENT_ID:"fixture-recovery-mail",ABDF_RECOVERY_MAIL_CLIENT_SECRET:"fixture-mail-only",ABDF_RECOVERY_MAIL_REFRESH_TOKEN:"fixture-mail-only",ABDF_RECOVERY_MAIL_FROM:"sender@example.test"
+ });
+}
 globalThis.fetch=(input,init)=>{
  const url=new URL(typeof input==="string"?input:input instanceof URL?input.href:input.url);
+ if(recoveryMailbox&&url.hostname==="oauth2.googleapis.com"&&String(init?.body).includes("client_id=fixture-recovery-mail"))return Promise.resolve(Response.json({access_token:"fixture-recovery-mail-access",scope:"https://www.googleapis.com/auth/gmail.send"}));
+ if(recoveryMailbox&&url.hostname==="gmail.googleapis.com"){
+  if(url.pathname!=="/gmail/v1/users/me/messages/send"||new Headers(init?.headers).get("Authorization")!=="Bearer fixture-recovery-mail-access")throw Error("Unexpected synthetic mail destination");
+  const mime=Buffer.from(JSON.parse(init.body).raw,"base64url").toString("utf8");
+  appendFileSync(recoveryMailbox,JSON.stringify({mime})+"\n",{mode:0o600});
+  return Promise.resolve(Response.json({id:"fixture-synthetic-mail"}));
+ }
  if(["oauth2.googleapis.com","www.googleapis.com"].includes(url.hostname))return mock.fetch(input instanceof URL?input.href:input,init);
  if(["127.0.0.1","localhost"].includes(url.hostname))return realFetch(input,init);
  throw new Error("Isolated test blocked external destination.");
