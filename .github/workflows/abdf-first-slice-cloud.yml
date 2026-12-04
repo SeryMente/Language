@@ -9,6 +9,7 @@ on:
       - feat/abdf-d02-atomic-20261204
       - feat/abdf-d02-opus-20261204
       - feat/abdf-d02-lab-20261204
+      - feat/abdf-password-min8-20261204
   workflow_dispatch:
 permissions:
   contents: read
