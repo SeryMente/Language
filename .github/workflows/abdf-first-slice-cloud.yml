@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - feat/abdf-v1-first-slice-20261204
+      - feat/abdf-d02-integration-20261204
   workflow_dispatch:
 permissions:
   contents: read
@@ -34,11 +35,11 @@ jobs:
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
       - name: Lint changed application sources
-        run: npx --no-install eslint src/lib/pilot-drive.ts src/lib/pilot-student.ts src/lib/security.ts src/app/api/practice src/app/api/auth src/app/api/setup/status/route.ts src/app/components/PilotWorkspace.tsx src/app/components/PilotExchangePanel.tsx src/app/components/PilotHistoryPanel.tsx src/app/components/PilotGoalsPanel.tsx src/app/api/goals src/app/api/history src/app/page.tsx src/app/expediente/page.tsx src/app/practica/page.tsx
+        run: npx --no-install eslint src/lib/pilot-drive.ts src/lib/pilot-student.ts src/lib/security.ts src/app/api/practice src/app/api/auth src/app/api/setup/status/route.ts src/app/components/PilotWorkspace.tsx src/app/components/PilotExchangePanel.tsx src/app/components/PilotHistoryPanel.tsx src/app/components/PilotGoalsPanel.tsx src/app/components/PilotD02Panel.tsx src/lib/d02-review.mjs src/lib/motor-d02.mjs src/app/api/d02 src/app/api/goals src/app/api/history src/app/page.tsx src/app/expediente/page.tsx src/app/practica/page.tsx
       - name: TypeScript
         run: npx --no-install tsc --noEmit --incremental false
       - name: Unit tests - synthetic only
-        run: node --test tests/auth-core.test.mjs tests/criteria-core.test.mjs tests/student-auth-core.test.mjs tests/pilot-drive.test.mjs
+        run: node --test tests/auth-core.test.mjs tests/criteria-core.test.mjs tests/student-auth-core.test.mjs tests/pilot-drive.test.mjs tests/d02-kernel.test.mjs
       - name: Production build
         run: node node_modules/next/dist/bin/next build --webpack
       - name: HTTP tests - isolated synthetic provider

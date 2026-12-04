@@ -155,6 +155,29 @@ try{
  assert.equal(gp2.state.current.version,1);assert.equal(gp2.event.actor,"student");
  assert.deepEqual((await expectJSON(goals,{cookies:newStudent})).state.current.proposal.content,goalContent);
  check("goal proposal, explicit student agreement, teacher-only publication, immutable version, stale rejection, student suggestion");
+
+ const d02="/api/d02";
+ assert.equal((await req(d02)).status,401);
+ assert.equal((await req(d02,{cookies:newStudent})).status,403);
+ let ds=(await expectJSON(d02,{cookies:owner})).state;
+ assert.equal(ds.goal.id,gv.event.id);assert.equal(ds.rubric,null);assert.equal(ds.sources.length,3);
+ const dReq=(kind,extra={})=>({kind,requestId:randomUUID(),expectedHead:ds.head,goalId:ds.goal.id,confirm:true,...extra});
+ const rubricReq=dReq("rubric",{baseId:null,areas:[{id:"narrative-area",goalIndex:0,criterion:"Synthetic observable criterion",exercise:"Synthetic original practice",relevance:2,practiceUtility:1}]});
+ assert.equal((await req(d02,{cookies:newStudent,method:"POST",body:rubricReq})).status,403);
+ const dr=await expectJSON(d02,{cookies:owner,method:"POST",body:rubricReq});ds=dr.state;
+ const ob=dReq("observation",{rubricId:dr.event.id,logicalId:randomUUID(),baseId:null,sourceId:original.id,areaId:"narrative-area",productionId:"fixture-performance-1",order:1,startMs:0,endMs:Math.min(100,original.durationMs),taskClass:"narrative",context:"comparable synthetic narration",modality:"oral",comparisonKey:"narrative-1",language:"Spanish",help:"none",speaker:"student",attribution:"teacher-reviewed",quality:"adequate",coverage:"complete",opportunity:"eligible",outcome:"difficulty",independent:true,impact:2,reason:"Synthetic observation, not real pedagogy",listened:true});
+ assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...ob,sourceId:parts[2].id}})).status,400);
+ assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...ob,attribution:"unresolved"}})).status,400);
+ const dv=await expectJSON(d02,{cookies:owner,method:"POST",body:ob});ds=dv.state;
+ assert.equal(dv.event.payload.sourceSha256,original.sha256);
+ const rr=dReq("run",{rubricId:dr.event.id});
+ const result=await expectJSON(d02,{cookies:owner,method:"POST",body:rr});ds=result.state;
+ assert.equal(result.event.payload.result.measurements[0].denominator,1);assert.equal(result.event.payload.result.measurements[0].difficultyRate,1);
+ assert.equal((await expectJSON(d02,{cookies:owner,method:"POST",body:rr})).event.id,result.event.id);
+ assert.equal((await expectJSON(d02,{cookies:owner})).state.runs[0].payload.resultSha256,result.event.payload.resultSha256);
+ assert.equal((await req(d02,{cookies:newStudent})).status,403);
+ check("D02 private reviewed rubric, original-bound observation, reproducible run, idempotency and student denial");
+
  await expectJSON("/api/practice/auth",{cookies:newStudent,method:"DELETE"});assert.equal((await req(audioPath,{cookies:newStudent})).status,401);
  await expectJSON("/api/auth/logout",{cookies:owner,method:"POST"});assert.equal((await req(audioPath,{cookies:owner})).status,401);check("both logouts revoke client access");
  console.log(JSON.stringify({status:"PASS_HTTP_SYNTHETIC",checks,scope:"actual compiled Next routes and synthetic Drive only; no real provider/device/production certification"}));
