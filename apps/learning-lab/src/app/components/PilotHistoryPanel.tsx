@@ -41,7 +41,7 @@ export function PilotHistoryPanel({role}:{role:Role}){
    setNotice("Confirmando originales y procedencia…");
    const d=await post<{session:HistorySession}>("/api/history",{sequence,title:title.trim(),recordedAt:date||null,authorizationReference:auth.trim(),recording:true,storage:true,assets:results});
    if(d.session.sequence!==sequence||d.session.assets.length!==slots.length||d.session.assets.some((a,i)=>a.sha256!==results[i].sha256))throw new Error("Manifiesto no confirmado.");
-   clear();setTitle("");setDate("");setAuth("");setRecording(false);setStorage(false);setNotice("Sesión histórica recibida y comprobada. Los originales permanecen separados.");await load();
+   clear();setTitle("");setDate("");setAuth("");setRecording(false);setStorage(false);setNotice("Sesión histórica recibida y comprobada. Los originales permanecen separados.");await load();window.dispatchEvent(new Event("abdf-history-updated"));
   }catch(e){setError(e instanceof Error?e.message:"No se confirmó la sesión. Conserva los originales.");setNotice("");}
   finally{setBusy(false);lock.current=false;}
  };

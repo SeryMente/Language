@@ -119,6 +119,21 @@ try{
  assert.equal((await req("/api/practice/audio/"+parts[2].id,{cookies:newStudent})).status,404);
  assert.equal((await expectJSON("/api/practice/samples",{cookies:newStudent})).samples.length,1);
  check("historical owner-only import, consent, two original sessions, exact combined proof, assigned playback and independent practice");
+
+ const original=parts[0],historicalNote={kind:"history-feedback",requestId:randomUUID(),sampleId:original.id,history:{sessionId:two.session.id,sequence:2,sha256:original.sha256,startMs:0,endMs:Math.min(100,original.durationMs),speaker:"student",attribution:"teacher-listened"},reviewed:true,observation:"Synthetic original reviewed.",nextStep:"Retell a new example.",action:"continue",share:true};
+ assert.equal((await req(exchange,{cookies:newStudent,method:"POST",body:historicalNote})).status,403);
+ assert.equal((await req(exchange,{cookies:owner,method:"POST",body:{...historicalNote,share:false}})).status,400);
+ assert.equal((await req(exchange,{cookies:owner,method:"POST",body:{...historicalNote,reviewed:false}})).status,400);
+ assert.equal((await req(exchange,{cookies:owner,method:"POST",body:{...historicalNote,sampleId:parts[2].id,history:{...historicalNote.history,sha256:parts[2].sha256}}})).status,400);
+ assert.equal((await req(exchange,{cookies:owner,method:"POST",body:{...historicalNote,history:{...historicalNote.history,endMs:original.durationMs+1}}})).status,400);
+ assert.equal((await req(exchange,{cookies:owner,method:"POST",body:{...historicalNote,history:{...historicalNote.history,speaker:"unknown",attribution:"unresolved"}}})).status,400);
+ const historicalSaved=await expectJSON(exchange,{cookies:owner,method:"POST",body:historicalNote});
+ assert.deepEqual(historicalSaved.item.history,historicalNote.history);
+ assert.equal((await expectJSON(exchange,{cookies:owner,method:"POST",body:historicalNote})).item.id,historicalSaved.item.id);
+ assert.equal((await req(exchange,{cookies:owner,method:"POST",body:{...historicalNote,nextStep:"Different"}})).status,409);
+ const sharedHistory=(await expectJSON(exchange,{cookies:newStudent})).items;
+ assert.equal(sharedHistory.length,3);assert.ok(sharedHistory.some(x=>x.id===historicalSaved.item.id&&x.kind==="history-feedback"));
+ check("teacher-reviewed historical feedback: original hash, bounded interval, speaker, consent, role, immutable replay and student recovery");
  await expectJSON("/api/practice/auth",{cookies:newStudent,method:"DELETE"});assert.equal((await req(audioPath,{cookies:newStudent})).status,401);
  await expectJSON("/api/auth/logout",{cookies:owner,method:"POST"});assert.equal((await req(audioPath,{cookies:owner})).status,401);check("both logouts revoke client access");
  console.log(JSON.stringify({status:"PASS_HTTP_SYNTHETIC",checks,scope:"actual compiled Next routes and synthetic Drive only; no real provider/device/production certification"}));

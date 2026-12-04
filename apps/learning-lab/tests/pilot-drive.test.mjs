@@ -131,3 +131,36 @@ test("an unrelated derivative cannot establish a historical session",async()=>{
  assert.equal((await listHistory(studentId)).length,3);
  await assert.rejects(beginHistoricalAsset({studentId,draftId:randomUUID(),sequence:3,slot:"playback",mimeType:"audio/mpeg",sizeBytes:formalPart1().length,sha256:sha(formalPart1()),authorizationReference:auth,recording:true,storage:true}),/no se reemplazan/);
 });
+
+
+test("historical feedback is manually reviewed, original-bound, private and immutable",async()=>{
+ const {appendExchange,listExchanges,listHistory}=await import("../src/lib/pilot-drive.ts");
+ const sessions=await listHistory(studentId),s=sessions[1],a=s.assets[0],derived=s.assets[2];
+ const note={kind:"history-feedback",requestId:randomUUID(),sampleId:a.id,history:{sessionId:s.id,sequence:s.sequence,sha256:a.sha256,startMs:0,endMs:Math.min(100,a.durationMs),speaker:"student",attribution:"teacher-listened"},reviewed:true,observation:"Synthetic review of an original.",nextStep:"Try another independent example.",action:"continue"};
+ const originalCount=(await listExchanges(studentId)).length;
+ await assert.rejects(appendExchange(studentId,"student",note),/rol/);
+ await assert.rejects(appendExchange(otherId,"owner",note),/no pertenece/);
+ await assert.rejects(appendExchange(studentId,"owner",{...note,reviewed:false}),/inválido/);
+ await assert.rejects(appendExchange(studentId,"owner",{...note,history:{...note.history,endMs:a.durationMs+1}}),/intervalo/);
+ await assert.rejects(appendExchange(studentId,"owner",{...note,sampleId:derived.id,history:{...note.history,sha256:derived.sha256}}),/original/);
+ await assert.rejects(appendExchange(studentId,"owner",{...note,history:{...note.history,sha256:"f".repeat(64)}}),/original/);
+ await assert.rejects(appendExchange(studentId,"owner",{...note,history:{...note.history,speaker:"unknown",attribution:"unresolved"}}),/desempeño/);
+ await assert.rejects(appendExchange(studentId,"owner",{...note,history:{...note.history,speaker:"teacher"}}),/desempeño/);
+ assert.equal((await listExchanges(studentId)).length,originalCount);
+ const saved=await appendExchange(studentId,"owner",note);
+ assert.equal(saved.kind,"history-feedback");assert.deepEqual(saved.history,note.history);assert.equal(saved.reviewed,true);
+ assert.equal(mock.objects.get(saved.id).meta.appProperties.abdfKind,"abdf-history-feedback-v1");
+ const legacyNote=(await listExchanges(studentId)).find(x=>x.kind==="feedback");
+ assert.equal(mock.objects.get(legacyNote.id).meta.appProperties.abdfKind,"abdf-exchange-v1");
+ await assert.rejects(appendExchange(studentId,"owner",{kind:"feedback",requestId:note.requestId,sampleId:legacyNote.sampleId,observation:"Different type",nextStep:"Do not overwrite.",action:"continue"}),/otro contenido/);
+ assert.deepEqual(await appendExchange(studentId,"owner",note),saved);
+ await assert.rejects(appendExchange(studentId,"owner",{...note,nextStep:"Different text"}),/otro contenido/);
+ const unresolved={...note,requestId:randomUUID(),history:{...note.history,speaker:"unknown",attribution:"unresolved"},action:"more-evidence"};
+ const inquiry=await appendExchange(studentId,"owner",unresolved);assert.equal(inquiry.action,"more-evidence");
+ const read=await listExchanges(studentId);assert.equal(read.length,originalCount+2);assert.ok(read.some(x=>x.id===saved.id));assert.ok(read.some(x=>x.kind==="word"));
+ assert.deepEqual(await listExchanges(otherId),[]);
+ mock.objects.get(a.id).meta.shared=true;
+ await assert.rejects(listExchanges(studentId),/privados|válido/);
+ mock.objects.get(a.id).meta.shared=false;
+ assert.ok((await listExchanges(studentId)).some(x=>x.id===saved.id));
+});

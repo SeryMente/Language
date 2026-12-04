@@ -196,10 +196,12 @@ export async function writePilotCredential(role:Role,value:unknown){
 
 
 // ABDF V1: immutable, explicitly shared pedagogical exchanges. No AI inference.
-const EXCHANGE_KIND="abdf-exchange-v1";
+const EXCHANGE_KIND="abdf-exchange-v1",HISTORICAL_EXCHANGE_KIND="abdf-history-feedback-v1";
+export type HistoricalFeedbackSource={sessionId:string;sequence:number;sha256:string;startMs:number;endMs:number;speaker:"student"|"teacher"|"unknown";attribution:"teacher-listened"|"unresolved"};
 export type ExchangeInput=
  |{kind:"word";requestId:string;sampleId:string|null;word:string;context:string}
- |{kind:"feedback";requestId:string;sampleId:string;observation:string;nextStep:string;action:"continue"|"more-evidence"};
+ |{kind:"feedback";requestId:string;sampleId:string;observation:string;nextStep:string;action:"continue"|"more-evidence"}
+ |{kind:"history-feedback";requestId:string;sampleId:string;history:HistoricalFeedbackSource;reviewed:true;observation:string;nextStep:string;action:"continue"|"more-evidence"};
 export type Exchange=ExchangeInput&{id:string;studentId:string;createdAt:string};
 export class ExchangeConflict extends Error{}
 export class ExchangeInvalid extends Error{}
@@ -216,27 +218,51 @@ function exchangeInput(v:unknown):ExchangeInput{
  if(sampleId!==null&&(typeof sampleId!=="string"||!idOK(sampleId)))throw new ExchangeInvalid("Muestra inválida.");
  if(p.kind==="word")return{kind:"word",requestId,sampleId,word:boundedText(p.word,1,120),context:boundedText(p.context??"",0,500)};
  if(p.kind==="feedback"&&sampleId&&(p.action==="continue"||p.action==="more-evidence"))return{kind:"feedback",requestId,sampleId,observation:boundedText(p.observation,1,1800),nextStep:boundedText(p.nextStep,1,600),action:p.action};
+ if(p.kind==="history-feedback"&&sampleId&&p.reviewed===true&&(p.action==="continue"||p.action==="more-evidence")&&p.history&&typeof p.history==="object"){
+  const h=p.history as Record<string,unknown>;
+  if(typeof h.sessionId!=="string"||!idOK(h.sessionId)||!historySequenceOK(h.sequence)||typeof h.sha256!=="string"||!hashOK(h.sha256)||typeof h.startMs!=="number"||!Number.isSafeInteger(h.startMs)||h.startMs<0||typeof h.endMs!=="number"||!Number.isSafeInteger(h.endMs)||h.endMs<=h.startMs)throw new ExchangeInvalid("Intervalo o fuente histórica inválidos.");
+  if(h.speaker!=="student"&&h.speaker!=="teacher"&&h.speaker!=="unknown")throw new ExchangeInvalid("Indica si el hablante está identificado.");
+  const attribution=h.speaker==="unknown"?"unresolved":"teacher-listened";
+  if(h.attribution!==attribution||(h.speaker!=="student"&&p.action!=="more-evidence"))throw new ExchangeInvalid("No atribuyas desempeño individual sin identificar al estudiante.");
+  return{kind:"history-feedback",requestId,sampleId,history:{sessionId:h.sessionId,sequence:h.sequence,sha256:h.sha256,startMs:h.startMs,endMs:h.endMs,speaker:h.speaker,attribution},reviewed:true,observation:boundedText(p.observation,1,1800),nextStep:boundedText(p.nextStep,1,600),action:p.action};
+ }
  throw new ExchangeInvalid("Intercambio inválido.");
 }
-const exchangeFilters=(studentId:string)=>[prop("abdfKind",EXCHANGE_KIND),prop("studentId",studentId)];
+const exchangeFilters=(studentId:string,storageKind:string=EXCHANGE_KIND)=>[prop("abdfKind",storageKind),prop("studentId",studentId)];
+const exchangeStorageKind=(kind:ExchangeInput["kind"])=>kind==="history-feedback"?HISTORICAL_EXCHANGE_KIND:EXCHANGE_KIND;
+async function exchangeRows(root:string,studentId:string,requestId?:string){
+ const filters=(kind:string)=>[...exchangeFilters(studentId,kind),...(requestId?[prop("requestId",requestId)]:[])];
+ const [older,historical]=await Promise.all([list(root,filters(EXCHANGE_KIND)),list(root,filters(HISTORICAL_EXCHANGE_KIND))]);
+ return [...older,...historical];
+}
 async function exchangeSample(root:string,studentId:string,sampleId:string){
  const m=await meta(sampleId);
  if(!m||!privateChild(m,root)||m.appProperties?.abdfKind!==KIND||m.appProperties.studentId!==studentId||m.appProperties.committed!=="1")throw new ExchangeInvalid("La muestra no pertenece al expediente asignado.");
  return receipt(m);
 }
+async function historyExchangeSource(root:string,studentId:string,input:Extract<ExchangeInput,{kind:"history-feedback"}>){
+ const h=input.history,m=await meta(h.sessionId);
+ if(!m||!privateChild(m,root)||m.appProperties?.abdfKind!==HISTORY_SESSION||m.appProperties.studentId!==studentId||m.appProperties.committed!=="1"||m.appProperties.sequence!==String(h.sequence))throw new ExchangeInvalid("La sesión no pertenece al expediente asignado.");
+ const rows=await list(root,historyManifestFilters(studentId,h.sequence));
+ if(rows.length!==1||rows[0].id!==h.sessionId)throw new ExchangeConflict("Sesión histórica no única.");
+ const {view}=await readHistoryManifest(m,root,studentId),a=view.assets.find(x=>x.id===input.sampleId);
+ if(!a||a.slot==="playback"||a.sha256!==h.sha256||h.endMs>a.durationMs)throw new ExchangeInvalid("Selecciona un intervalo válido de un original verificado, no el derivado.");
+ return a;
+}
 async function readExchange(m:Meta,root:string,studentId:string):Promise<Exchange>{
  const p=m.appProperties||{},size=Number(m.size);
- if(!privateChild(m,root)||p.abdfKind!==EXCHANGE_KIND||p.studentId!==studentId||m.mimeType!=="application/json"||!uuidOK(p.requestId||"")||!hashOK(p.sha256||"")||!Number.isSafeInteger(size)||size<1||size>16384||!m.createdTime||!Number.isFinite(Date.parse(m.createdTime)))throw new Error("Intercambio privado inválido.");
+ if(!privateChild(m,root)||(p.abdfKind!==EXCHANGE_KIND&&p.abdfKind!==HISTORICAL_EXCHANGE_KIND)||p.studentId!==studentId||m.mimeType!=="application/json"||!uuidOK(p.requestId||"")||!hashOK(p.sha256||"")||!Number.isSafeInteger(size)||size<1||size>16384||!m.createdTime||!Number.isFinite(Date.parse(m.createdTime)))throw new Error("Intercambio privado inválido.");
  const r=await request(API+"/files/"+encodeURIComponent(m.id)+"?alt=media");
  const bytes=Buffer.from(await r.arrayBuffer());
  if(bytes.length!==size||createHash("sha256").update(bytes).digest("hex")!==p.sha256||(m.sha256Checksum!==undefined&&m.sha256Checksum!==p.sha256))throw new Error("Integridad del intercambio no acreditada.");
  const data=exchangeInput(JSON.parse(bytes.toString("utf8")));
- if(data.requestId!==p.requestId||data.kind!==p.exchangeKind||JSON.stringify(data)!==bytes.toString("utf8"))throw new Error("Metadatos del intercambio no coinciden.");
+ if(data.requestId!==p.requestId||data.kind!==p.exchangeKind||p.abdfKind!==exchangeStorageKind(data.kind)||JSON.stringify(data)!==bytes.toString("utf8"))throw new Error("Metadatos del intercambio no coinciden.");
+ if(data.kind==="history-feedback")await historyExchangeSource(root,studentId,data);
  return{...data,id:m.id,studentId,createdAt:m.createdTime};
 }
 export async function listExchanges(studentId:string){
  if(!uuidOK(studentId))throw new ExchangeInvalid("Asignación inválida.");
- const root=await privateRoot(),rows=await list(root,exchangeFilters(studentId));
+ const root=await privateRoot(),rows=await exchangeRows(root,studentId);
  if(rows.length>200)throw new Error("El intercambio requiere paginación adicional; no se entrega una lista parcial.");
  const result:Exchange[]=[];
  for(const m of rows)result.push(await readExchange(m,root,studentId));
@@ -246,24 +272,23 @@ export async function listExchanges(studentId:string){
 export async function appendExchange(studentId:string,role:"owner"|"student",value:unknown):Promise<Exchange>{
  if(!uuidOK(studentId))throw new ExchangeInvalid("Asignación inválida.");
  const input=exchangeInput(value);
- if((role==="owner"&&input.kind!=="feedback")||(role==="student"&&input.kind!=="word"))throw new ExchangeInvalid("El rol no puede publicar este intercambio.");
+ if((role==="owner"&&input.kind!=="feedback"&&input.kind!=="history-feedback")||(role==="student"&&input.kind!=="word"))throw new ExchangeInvalid("El rol no puede publicar este intercambio.");
  const root=await privateRoot();
- if(input.sampleId)await exchangeSample(root,studentId,input.sampleId);
+ if(input.kind==="history-feedback")await historyExchangeSource(root,studentId,input);else if(input.sampleId)await exchangeSample(root,studentId,input.sampleId);
  const content=JSON.stringify(input),digest=createHash("sha256").update(content).digest("hex");
  if(Buffer.byteLength(content)>16384)throw new ExchangeInvalid("Intercambio demasiado grande.");
- const filters=[...exchangeFilters(studentId),prop("requestId",input.requestId)];
- const existing=await list(root,filters);
+ const existing=await exchangeRows(root,studentId,input.requestId);
  if(existing.length>1)throw new ExchangeConflict("Identificador duplicado; requiere revisión.");
  if(existing.length===1){
   if(existing[0].appProperties?.sha256!==digest)throw new ExchangeConflict("La solicitud ya existe con otro contenido.");
   return readExchange(existing[0],root,studentId);
  }
  const id=await newDriveId(),boundary="abdf"+randomBytes(18).toString("hex");
- const metadata={id,name:"abdf-exchange-"+input.requestId+".json",mimeType:"application/json",parents:[root],appProperties:{abdfKind:EXCHANGE_KIND,studentId,requestId:input.requestId,exchangeKind:input.kind,sha256:digest}};
+ const metadata={id,name:"abdf-exchange-"+input.requestId+".json",mimeType:"application/json",parents:[root],appProperties:{abdfKind:exchangeStorageKind(input.kind),studentId,requestId:input.requestId,exchangeKind:input.kind,sha256:digest}};
  const body="--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(metadata)+"\r\n--"+boundary+"\r\nContent-Type: application/json\r\n\r\n"+content+"\r\n--"+boundary+"--\r\n";
  const m=await(await request(UPLOAD+"/files?uploadType=multipart&fields="+encodeURIComponent(FIELDS),{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+boundary},body})).json() as Meta;
  if(m.id!==id||m.appProperties?.sha256!==digest)throw new Error("La publicación no está confirmada.");
- const confirmed=await list(root,filters);
+ const confirmed=await exchangeRows(root,studentId,input.requestId);
  if(confirmed.length!==1||confirmed[0].id!==id)throw new ExchangeConflict("No se acreditó una publicación única; consulta el expediente.");
  return readExchange(confirmed[0],root,studentId);
 }
