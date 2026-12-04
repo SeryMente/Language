@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { sameOrigin } from "@/lib/pilot-student";
 import { currentUser, cookieName, cookieOptions, getCredential, hashPassword, isAuthenticatedOwner, saveCredential, signToken, verifyPassword } from "@/lib/security";
-const schema = z.object({ newPassword: z.string().min(14).max(200) });
+const schema = z.object({ newPassword: z.string().min(8).max(200) });
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return NextResponse.json({ error: "Origen no autorizado." }, { status: 403 }); const user = await currentUser();
   if (!isAuthenticatedOwner(user)) return NextResponse.json({ error: "No autenticado." }, { status: 401 });
