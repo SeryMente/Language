@@ -26,3 +26,5 @@ jobs:
         with:
           node-version: '22'
       - run: node ci/obs-009-consumer/test-custodia.mjs
+      - name: Quality evaluator regressions and custody adversaries
+        run: node ci/obs-009-consumer/test-calidad.mjs
