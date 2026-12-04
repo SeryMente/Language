@@ -6,6 +6,7 @@ on:
       - feat/abdf-d02-integration-20261204
       - feat/abdf-d02-followup-20261204
       - feat/abdf-student-preview-20261204
+      - feat/abdf-d02-atomic-20261204
   workflow_dispatch:
 permissions:
   contents: read

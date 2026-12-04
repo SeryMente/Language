@@ -4,6 +4,7 @@ import {randomUUID} from "node:crypto";
 import {useMockDrive,studentId,otherId,wav,sha} from "./fixtures/mock-drive.mjs";
 import {beginPractice,practiceUploadChunk,practiceUploadStatus,listPractice,practiceAudio,readPilotCredential,writePilotCredential,privateRoot,normalizeAudioMime,supportedAudioHeader,PILOT_CHUNK,NOTICE} from "../src/lib/pilot-drive.ts";
 const mock=useMockDrive();
+delete process.env.ABDF_D02_ATOMIC_ANCHOR_JSON;
 const init=(b,draftId=randomUUID(),changes={})=>({draftId,studentId,mimeType:"audio/wav",sizeBytes:b.length,sha256:sha(b),noticeVersion:NOTICE,recording:true,storage:true,...changes});
 test("provider root must be private, and consent and MIME must be explicit",async()=>{
  assert.equal(await privateRoot(),mock.root.id);mock.root.shared=true;await assert.rejects(privateRoot(),/privada/);mock.root.shared=false;
@@ -214,8 +215,8 @@ test("learning goals retain original proposals, exact agreements and immutable p
 
 
 test("D02 private review binds published objectives and verified historical originals, records immutable corrections and reproducible runs",async()=>{
- const {appendD02,listD02,listGoals,listHistory}=await import("../src/lib/pilot-drive.ts");
- const {replayD02}=await import("../src/lib/d02-review.mjs");
+ const {appendD02,listD02,listGoals,listHistory,reserveD02Anchor}=await import("../src/lib/pilot-drive.ts");
+ const {replayD02,normalizeD02,prepareD02}=await import("../src/lib/d02-review.mjs");
  const goal=(await listGoals(studentId)).current;
  const sessions=await listHistory(studentId),original=sessions[0].assets[0],derivative=sessions[1].assets[2];
  let s=await listD02(studentId);
@@ -224,6 +225,23 @@ test("D02 private review binds published objectives and verified historical orig
  const base=(kind,patch={})=>({kind,goalId:s.goal.id,expectedHead:s.head,requestId:randomUUID(),confirm:true,...patch});
  const areas=[{id:"narrative-area",goalIndex:0,criterion:"Synthetic specific observable criterion",exercise:"Synthetic new story",relevance:2,practiceUtility:1}];
  const rubricReq=base("rubric",{baseId:null,areas});
+
+ assert.equal(s.writeMode,"anchor-required");
+ await assert.rejects(appendD02(studentId,rubricReq),/ancla/);
+ const legacyId="fixture_d02_legacy_0001",legacyReq=normalizeD02({...rubricReq,kind:"rubric-draft",requestId:randomUUID()});
+ const legacyPayload=prepareD02(legacyReq,s),legacyBytes=Buffer.from(JSON.stringify({actor:"owner",request:legacyReq,payload:legacyPayload})),legacyHash=sha(legacyBytes);
+ mock.objects.set(legacyId,{bytes:legacyBytes,meta:{id:legacyId,name:legacyId,mimeType:"application/json",size:String(legacyBytes.length),parents:[mock.root.id],shared:false,trashed:false,createdTime:"2026-12-01T00:00:00.000Z",sha256Checksum:legacyHash,permissions:[{type:"user",role:"owner"}],appProperties:{abdfKind:"abdf-d02-review-v1",studentId,requestId:legacyReq.requestId,actor:"owner",recordKind:legacyReq.kind,sha256:legacyHash}}});
+ s=await listD02(studentId);assert.equal(s.drafts[0].id,legacyId);
+ assert.equal(s.writeMode,"anchor-required");
+ await assert.rejects(reserveD02Anchor(studentId,rubricReq.expectedHead),/cambiado/);
+ const anchor=await reserveD02Anchor(studentId,s.head);
+ assert.equal(anchor.legacyHead,s.head);assert.equal(anchor.legacyDigest,sha(Buffer.from(JSON.stringify([[legacyId,legacyHash]]))));
+ assert.ok(!mock.objects.has(anchor.firstSlot));
+ process.env.ABDF_D02_ATOMIC_ANCHOR_JSON=JSON.stringify(anchor);
+ await assert.rejects(reserveD02Anchor(studentId,s.head),/existente/);
+ s=await listD02(studentId);assert.equal(s.writeMode,"atomic-v2");
+ rubricReq.expectedHead=s.head;
+
  await assert.rejects(appendD02(studentId,{...rubricReq,goalId:"unpublished-goal"}),/objetivo publicado/);
  await assert.rejects(appendD02(studentId,{...rubricReq,areas:[{...areas[0],goalIndex:5}]}),/objetivo aprobado/);
  await assert.rejects(appendD02(otherId,rubricReq),/expediente cambió|objetivo publicado/);
@@ -328,4 +346,44 @@ test("D02 private rubric draft, authenticated practice-source proof, interventio
  assert.equal((await listD02(otherId)).interventions.length,0);
  const actual=await listD02(studentId);assert.equal(actual.interventions[0].payload.effort,"Synthetic observed practice effort");assert.equal(actual.runs.at(-1).payload.resultSha256,reopened.payload.resultSha256);
  const bad=Buffer.from(bytes);bad.writeUInt32LE(123,4);assert.throws(()=>pcmWaveDuration(bad),/incompleto/);
+});
+
+test("D02 atomic slot: competing writers, identical replay, failures, stale index and historical prefix",async()=>{
+ const {appendD02,listD02,reserveD02Anchor}=await import("../src/lib/pilot-drive.ts");
+ const secondWorker=await import("../src/lib/pilot-drive.ts?second-worker");
+ const originalConfig=process.env.ABDF_D02_ATOMIC_ANCHOR_JSON;
+ const anchor=JSON.parse(originalConfig);
+ const ledger=()=>[...mock.objects.values()].filter(x=>x.meta.appProperties?.abdfKind==="abdf-d02-review-v1"&&x.meta.appProperties?.studentId===studentId);
+ const base=async()=>{const s=await listD02(studentId);return{kind:"rubric-draft",requestId:randomUUID(),expectedHead:s.head,goalId:s.goal.id,baseId:s.rubric.id,confirm:true,areas:s.rubric.payload.areas.map(({approvedCriterion,...a})=>a)};};
+ const gate=()=>{let arrived=0,release;const p=new Promise(r=>release=r);const timer=setTimeout(release,2000);mock.controls.beforeAtomicCreate=async()=>{arrived++;if(arrived===2){clearTimeout(timer);release();}await p;};return()=>{clearTimeout(timer);mock.controls.beforeAtomicCreate=null;assert.equal(arrived,2,"both requests reached provider create on the same old head");};};
+ let r=await base(),other={...r,requestId:randomUUID()},n=ledger().length,stop=gate();
+ let both=await Promise.allSettled([appendD02(studentId,r),secondWorker.appendD02(studentId,other)]);stop();
+ assert.equal(both.filter(x=>x.status==="fulfilled").length,1);
+ assert.match(String(both.find(x=>x.status==="rejected").reason),/ocupó|cambió/);
+ assert.equal(ledger().length,n+1);let s=await listD02(studentId);assert.equal(s.writeMode,"atomic-v2");
+ const win=both.find(x=>x.status==="fulfilled").value.event;assert.equal((await appendD02(studentId,win.request)).event.id,win.id);
+ r=await base();n=ledger().length;stop=gate();both=await Promise.allSettled([appendD02(studentId,r),secondWorker.appendD02(studentId,r)]);stop();
+ assert.ok(both.every(x=>x.status==="fulfilled"));assert.equal(both[0].value.event.id,both[1].value.event.id);assert.equal(ledger().length,n+1);
+ r=await base();n=ledger().length;mock.controls.failAtomicBefore=true;
+ await assert.rejects(appendD02(studentId,r),/Synthetic failure before commit/);assert.equal(ledger().length,n);assert.equal((await listD02(studentId)).head,r.expectedHead);
+ const retried=await appendD02(studentId,r);assert.equal(ledger().length,n+1);
+ r=await base();n=ledger().length;mock.controls.failAtomicAfter=true;
+ const lost=await appendD02(studentId,r);assert.equal(ledger().length,n+1);assert.equal((await appendD02(studentId,r)).event.id,lost.event.id);
+ mock.controls.hideAtomicFromList=true;
+ try{assert.equal((await listD02(studentId)).head,lost.state.head);assert.equal((await appendD02(studentId,r)).event.id,lost.event.id);}
+ finally{mock.controls.hideAtomicFromList=false;}
+ delete process.env.ABDF_D02_ATOMIC_ANCHOR_JSON;
+ try{await assert.rejects(listD02(studentId),/Falta el ancla/);}finally{process.env.ABDF_D02_ATOMIC_ANCHOR_JSON=originalConfig;}
+ const legacy=mock.objects.get("fixture_d02_legacy_0001"),oldBytes=legacy.bytes,oldHash=legacy.meta.appProperties.sha256;
+ const raw=JSON.parse(oldBytes.toString());raw.payload.areas[0].criterion="tampered legacy criterion";
+ legacy.bytes=Buffer.from(JSON.stringify(raw));legacy.meta.appProperties.sha256=sha(legacy.bytes);legacy.meta.sha256Checksum=sha(legacy.bytes);legacy.meta.size=String(legacy.bytes.length);
+ try{await assert.rejects(listD02(studentId),/prefijo histórico/);}finally{legacy.bytes=oldBytes;legacy.meta.appProperties.sha256=oldHash;legacy.meta.sha256Checksum=oldHash;legacy.meta.size=String(oldBytes.length);}
+ const first=mock.objects.get(anchor.firstSlot),firstBytes=first.bytes,firstHash=first.meta.appProperties.sha256;
+ const body=JSON.parse(firstBytes.toString());body.atomic.nextSlot=anchor.firstSlot;first.bytes=Buffer.from(JSON.stringify(body));first.meta.appProperties.sha256=sha(first.bytes);first.meta.sha256Checksum=sha(first.bytes);first.meta.size=String(first.bytes.length);
+ try{await assert.rejects(listD02(studentId),/Sucesor reservado/);}finally{first.bytes=firstBytes;first.meta.appProperties.sha256=firstHash;first.meta.sha256Checksum=firstHash;first.meta.size=String(firstBytes.length);}
+ const before=ledger().length;
+ const src=mock.objects.get(win.id);mock.objects.set("fixture_d02_unlinked_123",{bytes:src.bytes,meta:{...src.meta,id:"fixture_d02_unlinked_123"}});
+ try{await assert.rejects(listD02(studentId),/fuera de la cadena/);}finally{mock.objects.delete("fixture_d02_unlinked_123");}
+ assert.equal(ledger().length,before);assert.equal((await listD02(studentId)).head,lost.state.head);assert.ok(mock.objects.has(retried.event.id));
+ await assert.rejects(reserveD02Anchor(studentId,lost.state.head),/existente/);
 });
