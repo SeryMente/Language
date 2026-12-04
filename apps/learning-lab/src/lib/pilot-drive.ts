@@ -668,47 +668,99 @@ export async function appendGoal(studentId:string,actor:GoalActor,value:unknown)
 }
 
 
-// D02 private teacher-only append-only candidate records. Original goal and media
-// registries are resolved by the server; the browser cannot supply their hashes.
-const D02_KIND="abdf-d02-review-v1",D02_MAX=1024*1024;
+// D02: immutable legacy prefix plus one provider-reserved slot per successor.
+// Drive creates at a pre-generated ID once; a competing creation returns 409.
+// The initial anchor is provisioned exactly once by the deployment administrator.
+// Never infer a bootstrap slot from a list query or fall back to non-atomic writes.
+const D02_KIND="abdf-d02-review-v1",D02_MAX=1024*1024,D02_LIMIT=200;
 type D02Request=ReturnType<typeof normalizeD02>;
-type D02Record={id:string;createdAt:string;actor:"owner";request:D02Request;payload:ReturnType<typeof prepareD02>};
+type D02Record={id:string;createdAt:string;actor:"owner";request:D02Request;payload:ReturnType<typeof prepareD02>;recordSha256:string;atomic?:{version:2;nextSlot:string}};
+type D02Anchor={version:2;scopeSha256:string;legacyHead:string;legacyDigest:string;firstSlot:string};
+const d02Scope=(root:string,studentId:string)=>createHash("sha256").update(JSON.stringify(["abdf-d02-atomic-v2",root,studentId])).digest("hex");
 const d02Filters=(studentId:string)=>[prop("abdfKind",D02_KIND),prop("studentId",studentId)];
+const d02Head=(events:D02Record[])=>createHash("sha256").update(JSON.stringify(events.map(e=>e.id).sort())).digest("hex");
+const d02PrefixDigest=(events:D02Record[])=>createHash("sha256").update(JSON.stringify(events.map(e=>[e.id,e.recordSha256]).sort((a,b)=>a[0].localeCompare(b[0])))).digest("hex");
+function d02Anchor(root:string,studentId:string):D02Anchor|null{
+ const raw=process.env.ABDF_D02_ATOMIC_ANCHOR_JSON;
+ if(!raw)return null;
+ const a=JSON.parse(raw) as D02Anchor;
+ if(!a||a.version!==2||typeof a.scopeSha256!=="string"||!hashOK(a.scopeSha256)||typeof a.legacyHead!=="string"||!hashOK(a.legacyHead)||typeof a.legacyDigest!=="string"||!hashOK(a.legacyDigest)||typeof a.firstSlot!=="string"||!idOK(a.firstSlot)||a.firstSlot===root)throw new D02Conflict("Ancla D02 inválida; no se permite escribir.");
+ return a.scopeSha256===d02Scope(root,studentId)?a:null;
+}
 async function readD02Record(m:Meta,root:string,studentId:string):Promise<D02Record>{
  const p=m.appProperties||{},n=Number(m.size);
  if(!privateChild(m,root)||p.abdfKind!==D02_KIND||p.studentId!==studentId||p.actor!=="owner"||m.mimeType!=="application/json"||!uuidOK(p.requestId||"")||!hashOK(p.sha256||"")||!Number.isSafeInteger(n)||n<1||n>D02_MAX||!m.createdTime||!Number.isFinite(Date.parse(m.createdTime)))throw new Error("Registro privado D02 inválido.");
  const bytes=Buffer.from(await(await request(API+"/files/"+encodeURIComponent(m.id)+"?alt=media")).arrayBuffer());
  if(bytes.length!==n||createHash("sha256").update(bytes).digest("hex")!==p.sha256||(m.sha256Checksum!==undefined&&m.sha256Checksum!==p.sha256))throw new Error("Integridad D02 no acreditada.");
  const raw=JSON.parse(bytes.toString("utf8")),req=normalizeD02(raw.request);
- if(raw.actor!=="owner"||req.requestId!==p.requestId||req.kind!==p.recordKind||JSON.stringify({actor:"owner",request:req,payload:raw.payload})!==bytes.toString("utf8"))throw new Error("Procedencia D02 incoherente.");
+ const record={actor:"owner" as const,request:req,payload:raw.payload};
+ let atomic:D02Record["atomic"];
+ if(p.slotVersion==="2"){
+  if(!raw.atomic||raw.atomic.version!==2||typeof raw.atomic.nextSlot!=="string"||!idOK(raw.atomic.nextSlot)||raw.atomic.nextSlot===m.id||raw.atomic.nextSlot===root)throw new D02Conflict("Sucesor reservado D02 inválido.");
+  atomic={version:2,nextSlot:raw.atomic.nextSlot};
+ }else if(p.slotVersion!==undefined||raw.atomic!==undefined)throw new D02Conflict("Versión de almacenamiento D02 no reconocida.");
+ const canonical=atomic?{...record,atomic}:record;
+ if(raw.actor!=="owner"||req.requestId!==p.requestId||req.kind!==p.recordKind||JSON.stringify(canonical)!==bytes.toString("utf8"))throw new Error("Procedencia D02 incoherente.");
  if(req.kind==="run")replayD02(raw.payload);
- return{id:m.id,createdAt:m.createdTime,actor:"owner",request:req,payload:raw.payload};
+ return{id:m.id,createdAt:m.createdTime,...record,recordSha256:p.sha256,...(atomic?{atomic}:{})};
 }
 async function d02Records(root:string,studentId:string){
  const rows=await list(root,d02Filters(studentId));
- if(rows.length>200)throw new D02Conflict("Historial D02 supera el límite del piloto; no se entrega un estado parcial.");
- const events:D02Record[]=[];
- for(let i=0;i<rows.length;i+=8)events.push(...await Promise.all(rows.slice(i,i+8).map(m=>readD02Record(m,root,studentId))));
- return events;
+ if(rows.length>D02_LIMIT)throw new D02Conflict("Historial D02 supera el límite del piloto; no se entrega un estado parcial.");
+ const legacyRows=rows.filter(m=>m.appProperties?.slotVersion===undefined),legacy:D02Record[]=[];
+ for(let i=0;i<legacyRows.length;i+=8)legacy.push(...await Promise.all(legacyRows.slice(i,i+8).map(m=>readD02Record(m,root,studentId))));
+ const legacyHead=d02Head(legacy),legacyDigest=d02PrefixDigest(legacy),anchor=d02Anchor(root,studentId);
+ if(!anchor){
+  if(rows.length!==legacyRows.length)throw new D02Conflict("Falta el ancla del historial D02 atómico; no se devuelve un estado parcial.");
+  return{events:legacy,nextSlot:null,legacyHead,legacyDigest,writeMode:"anchor-required" as const};
+ }
+ if(anchor.legacyHead!==legacyHead||anchor.legacyDigest!==legacyDigest)throw new D02Conflict("El prefijo histórico D02 cambió después de reservar el ancla; requiere reconciliación sin borrar registros.");
+ const events=[...legacy],seen=new Set(legacy.map(e=>e.id)),requests=new Set(legacy.map(e=>e.request.requestId));
+ let slot=anchor.firstSlot;
+ // Point reads traverse the single committed chain even if list indexing lags.
+ for(;;){
+  if(seen.has(slot)||slot===root)throw new D02Conflict("Ciclo o colisión de posiciones D02.");
+  const m=await meta(slot);if(!m)break;
+  if(m.id!==slot||events.length>=D02_LIMIT)throw new D02Conflict("Límite o identidad de cadena D02 no acreditados.");
+  const rec=await readD02Record(m,root,studentId);
+  if(!rec.atomic||rec.request.expectedHead!==d02Head(events)||requests.has(rec.request.requestId))throw new D02Conflict("Cadena D02 incoherente; no se admite otro sucesor.");
+  events.push(rec);seen.add(rec.id);requests.add(rec.request.requestId);slot=rec.atomic.nextSlot;
+ }
+ if(rows.some(m=>!seen.has(m.id)))throw new D02Conflict("Se detectaron registros D02 fuera de la cadena acreditada; no se ocultan.");
+ return{events,nextSlot:slot,legacyHead,legacyDigest,writeMode:"atomic-v2" as const};
 }
 async function d02Snapshot(studentId:string,root:string){
- const [goals,history,events,practice]=await Promise.all([listGoals(studentId),listHistory(studentId),d02Records(root,studentId),listPractice(studentId)]);
+ const [goals,history,ledger,practice]=await Promise.all([listGoals(studentId),listHistory(studentId),d02Records(root,studentId),listPractice(studentId)]);
  const sources=history.flatMap(s=>s.assets.filter(a=>a.slot!=="playback").map(a=>({id:a.id,sessionId:s.id,kind:"formal-original",sha256:a.sha256,durationMs:a.durationMs,title:s.title+" · "+a.name,sequence:s.sequence,slot:a.slot,recordedDate:s.recordedAt})));
- return{events,state:resolveD02(events,goals.current,sources,practice)};
+ return{...ledger,state:{...resolveD02(ledger.events,goals.current,sources,practice),writeMode:ledger.writeMode}};
 }
 export async function listD02(studentId:string){
  if(!uuidOK(studentId))throw new D02Invalid("Asignación inválida.");
  return(await d02Snapshot(studentId,await privateRoot())).state;
 }
+// Reserve only an unused Drive ID: no rubric, observation, credential or media is written.
+export async function reserveD02Anchor(studentId:string,expectedHead:string){
+ if(!uuidOK(studentId)||!hashOK(expectedHead))throw new D02Invalid("Solicitud de ancla inválida.");
+ const root=await privateRoot(),before=await d02Snapshot(studentId,root);
+ if(before.nextSlot||before.state.head!==expectedHead)throw new D02Conflict("Ancla existente o expediente cambiado. Actualiza y no sustituyas el ancla.");
+ const firstSlot=await newDriveId();
+ if(firstSlot===root||await meta(firstSlot))throw new D02Conflict("Posición inicial no disponible.");
+ const after=await d02Snapshot(studentId,root);
+ if(after.nextSlot||after.state.head!==expectedHead||after.legacyDigest!==before.legacyDigest)throw new D02Conflict("El expediente cambió durante la reserva. No se activó el ancla.");
+ return{version:2 as const,scopeSha256:d02Scope(root,studentId),legacyHead:before.legacyHead,legacyDigest:before.legacyDigest,firstSlot};
+}
 export async function appendD02(studentId:string,value:unknown){
  if(!uuidOK(studentId))throw new D02Invalid("Asignación inválida.");
- const req=normalizeD02(value),root=await privateRoot(),{events,state}=await d02Snapshot(studentId,root);
+ const req=normalizeD02(value),root=await privateRoot(),{events,state,nextSlot}=await d02Snapshot(studentId,root);
  const replay=events.find(e=>e.request.requestId===req.requestId);
  if(replay){if(JSON.stringify(replay.request)!==JSON.stringify(req))throw new D02Conflict("La solicitud ya existe con otro contenido.");return{event:replay,state};}
+ if(req.expectedHead!==state.head)throw new D02Conflict("El expediente cambió. Actualiza y vuelve a revisar.");
+ if(!state.goal||state.goal.id!==req.goalId)throw new D02Invalid("Se requiere un objetivo publicado y acordado vigente.");
+ if(!nextSlot)throw new D02Conflict("Escritura D02 en pausa hasta configurar el ancla de almacenamiento atómico.");
+ if(events.length>=D02_LIMIT)throw new D02Conflict("Historial D02 completo; requiere partición explícita.");
  let verifiedPractice:{id:string;sha256:string;sizeBytes:number;mimeType:string;durationMs:number;durationMethod:string}|null=null;
  if(req.kind==="practice-source"){
   if(!("sampleId" in req))throw new D02Invalid("Referencia de práctica inválida.");
-  if(req.expectedHead!==state.head)throw new D02Conflict("El expediente cambió. Actualiza y vuelve a revisar.");
   const s=state.practiceSamples.find(x=>x.id===req.sampleId);
   if(!s||s.registered)throw new D02Invalid("La práctica no está disponible o ya está acreditada.");
   const m=await meta(s.id);
@@ -725,15 +777,30 @@ export async function appendD02(studentId:string,value:unknown){
   }catch{throw new D02Invalid("Duración estructural no acreditada para este formato. La práctica permanece disponible para escucha; no se puntúa ni se cambia el original.");}
   verifiedPractice={id:s.id,sha256:s.sha256,sizeBytes:s.sizeBytes,mimeType:s.mimeType,durationMs,durationMethod};
  }
- const payload=prepareD02(req,state,verifiedPractice),content=JSON.stringify({actor:"owner",request:req,payload});
+ const payload=prepareD02(req,state,verifiedPractice);
+ const following=await newDriveId();
+ if(following===nextSlot||following===root||events.some(e=>e.id===following)||await meta(following))throw new D02Conflict("Posición sucesora no disponible.");
+ const atomic={version:2 as const,nextSlot:following},content=JSON.stringify({actor:"owner",request:req,payload,atomic});
  if(Buffer.byteLength(content)>D02_MAX)throw new D02Invalid("Registro D02 demasiado grande; requiere partición explícita.");
- const id=await newDriveId(),digest=createHash("sha256").update(content).digest("hex"),boundary="abdf"+randomBytes(18).toString("hex");
- const metadata={id,name:"abdf-d02-"+req.requestId+".json",mimeType:"application/json",parents:[root],appProperties:{abdfKind:D02_KIND,studentId,requestId:req.requestId,actor:"owner",recordKind:req.kind,sha256:digest}};
+ const digest=createHash("sha256").update(content).digest("hex"),boundary="abdf"+randomBytes(18).toString("hex");
+ const metadata={id:nextSlot,name:"abdf-d02-"+req.requestId+".json",mimeType:"application/json",parents:[root],appProperties:{abdfKind:D02_KIND,studentId,requestId:req.requestId,actor:"owner",recordKind:req.kind,sha256:digest,slotVersion:"2"}};
  const body="--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(metadata)+"\r\n--"+boundary+"\r\nContent-Type: application/json\r\n\r\n"+content+"\r\n--"+boundary+"--\r\n";
- const m=await(await request(UPLOAD+"/files?uploadType=multipart&fields="+encodeURIComponent(FIELDS),{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+boundary},body})).json() as Meta;
- if(m.id!==id||m.appProperties?.sha256!==digest)throw new Error("Registro D02 no confirmado.");
- const fresh=await d02Snapshot(studentId,root),confirmed=fresh.events.find(e=>e.id===id);
- if(!confirmed||JSON.stringify(confirmed.request)!==JSON.stringify(req))throw new Error("Registro D02 no recuperado.");
+ // Check current goal again before commit; goal publication is a separate stream.
+ if((await listGoals(studentId)).current?.publication.id!==req.goalId)throw new D02Conflict("El objetivo vigente cambió; actualiza.");
+ // The sole commit point is provider create at the already pinned ID.
+ // A timeout may occur after commit. Read the exact slot, never generate a new one.
+ let failure:unknown;
+ try{
+  const res=await request(UPLOAD+"/files?uploadType=multipart&fields="+encodeURIComponent(FIELDS),{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+boundary},body},[409]);
+  if(res.status!==409){const m=await res.json() as Meta;if(m.id!==nextSlot||m.appProperties?.sha256!==digest)throw new Error("Registro D02 no confirmado.");}
+ }catch(e){failure=e;}
+ const m=await meta(nextSlot);
+ if(!m)throw failure||new Error("La posición D02 aún no se puede confirmar; reintenta la misma solicitud.");
+ const committed=await readD02Record(m,root,studentId);
+ if(!committed.atomic||JSON.stringify(committed.request)!==JSON.stringify(req))throw new D02Conflict("Otro registro ocupó la versión esperada. Conserva el borrador y vuelve a revisar.");
+ if(JSON.stringify(committed.payload)!==JSON.stringify(payload))throw new D02Conflict("El registro recuperado no coincide con el contenido calculado.");
+ const fresh=await d02Snapshot(studentId,root),confirmed=fresh.events.find(e=>e.id===nextSlot);
+ if(!confirmed||confirmed.recordSha256!==committed.recordSha256||JSON.stringify(confirmed.request)!==JSON.stringify(req))throw new Error("Registro D02 no recuperado.");
  return{event:confirmed,state:fresh.state};
 }
 

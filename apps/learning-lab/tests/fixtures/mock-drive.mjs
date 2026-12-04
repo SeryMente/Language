@@ -11,7 +11,7 @@ export function wav(samples=12000){
  return data;
 }
 export function createMockDrive(){
- let counter=0;const objects=new Map(),uploads=new Map();
+ let counter=0;const objects=new Map(),uploads=new Map();const controls={beforeAtomicCreate:null,failAtomicBefore:false,failAtomicAfter:false,hideAtomicFromList:false};
  const root={id:rootId,name:"ABDF fixture",mimeType:"application/vnd.google-apps.folder",shared:false,trashed:false,permissions:[{type:"user",role:"owner"}]};
  const createId=()=> "fixture_file_"+String(++counter).padStart(6,"0");
  const metadata=(m,bytes)=>({...m,id:m.id||createId(),parents:m.parents||[rootId],shared:false,trashed:false,createdTime:new Date().toISOString(),size:String(bytes.length),sha256Checksum:sha(bytes),permissions:[{type:"user",role:"owner"}]});
@@ -41,7 +41,7 @@ export function createMockDrive(){
    const q=u.searchParams.get("q")||"";
    const parent=/'([^']+)' in parents/.exec(q)?.[1];
    const filters=[...q.matchAll(/appProperties has \{ key='([^']+)' and value='([^']+)' \}/g)];
-   const result=[...objects.values()].map(x=>x.meta).filter(m=>m.parents.includes(parent)&&!m.trashed&&filters.every(f=>m.appProperties?.[f[1]]===f[2]));
+   const result=[...objects.values()].map(x=>x.meta).filter(m=>m.parents.includes(parent)&&!m.trashed&&(!controls.hideAtomicFromList||m.appProperties?.slotVersion!=="2")&&filters.every(f=>m.appProperties?.[f[1]]===f[2]));
    return response({files:result});
   }
   if(u.pathname.startsWith("/upload/drive/v3/files")&&u.searchParams.get("uploadType")==="resumable"){
@@ -57,12 +57,19 @@ export function createMockDrive(){
    const m=JSON.parse(parse(parts[1])),bytes=Buffer.from(parse(parts[2]));
    const oldId=u.pathname.split("/")[5],old=objects.get(oldId);
    if(method==="PATCH"&&!old)return empty(404);
-   return response(putObject(old?{...old.meta,...m,id:oldId}:m,bytes));
+   const atomic=method==="POST"&&m.appProperties?.slotVersion==="2";
+   if(atomic&&controls.beforeAtomicCreate)await controls.beforeAtomicCreate(m);
+   if(atomic&&controls.failAtomicBefore){controls.failAtomicBefore=false;throw new Error("Synthetic failure before commit");}
+   if(method==="POST"&&m.id&&objects.has(m.id))return empty(409);
+   const saved=putObject(old?{...old.meta,...m,id:oldId}:m,bytes);
+   if(atomic&&controls.failAtomicAfter){controls.failAtomicAfter=false;throw new Error("Synthetic timeout after commit");}
+   return response(saved);
   }
   if(u.pathname.startsWith("/drive/v3/files/")){
    const id=decodeURIComponent(u.pathname.slice("/drive/v3/files/".length));
    if(id===rootId)return response(root);
    const f=objects.get(id);if(!f)return empty(404);
+   if(method==="DELETE"){if(f.meta.appProperties?.abdfKind!=="abdf-infra-atomic-probe-v1")return empty(403);objects.delete(id);return empty(204);}
    if(method==="PATCH"){const p=JSON.parse(init.body);f.meta={...f.meta,...p};return response(f.meta);}
    if(u.searchParams.get("alt")==="media"){
     const range=h.get("range");if(range){
@@ -77,7 +84,7 @@ export function createMockDrive(){
   }
   throw new Error("Unhandled fixture operation "+method+" "+u.pathname);
  };
- return {fetch,root,objects,uploads};
+ return {fetch,root,objects,uploads,controls};
 }
 export function useMockDrive(){
  const mock=createMockDrive();

@@ -204,6 +204,24 @@ try{
  check("D02 draft not active, server-proven practice duration, role-safe intervention and two independent transfer observations");
 
 
+ assert.equal(ds.writeMode,"atomic-v2");
+ const reservePath="/api/d02/anchor",anchorBody={expectedHead:ds.head,confirm:true};
+ assert.equal((await req(reservePath,{method:"POST",headers:{Origin:base},body:anchorBody})).status,401);
+ assert.equal((await req(reservePath,{cookies:newStudent,method:"POST",headers:{Origin:base},body:anchorBody})).status,403);
+ assert.equal((await req(reservePath,{cookies:owner,method:"POST",headers:{Origin:"https://unrelated.invalid"},body:anchorBody})).status,403);
+ assert.equal((await req(reservePath,{cookies:owner,method:"POST",headers:{Origin:base},body:anchorBody})).status,409);
+ const concurrentDraft=dReq("rubric-draft",{baseId:ds.rubric.id,areas:ds.rubric.payload.areas.map(({approvedCriterion,...a})=>a)});
+ const conflicting={...concurrentDraft,requestId:randomUUID()};
+ const race=await Promise.all([req(d02,{cookies:owner,method:"POST",body:concurrentDraft}),req(d02,{cookies:owner,method:"POST",body:conflicting})]);
+ assert.deepEqual(race.map(r=>r.status).sort(),[200,409]);
+ const winner=await race.find(r=>r.status===200).json();ds=winner.state;
+ assert.equal((await expectJSON(d02,{cookies:owner,method:"POST",body:winner.event.request})).event.id,winner.event.id);
+ const sameDraft=dReq("rubric-draft",{baseId:ds.rubric.id,areas:ds.rubric.payload.areas.map(({approvedCriterion,...a})=>a)});
+ const replays=await Promise.all([expectJSON(d02,{cookies:owner,method:"POST",body:sameDraft}),expectJSON(d02,{cookies:owner,method:"POST",body:sameDraft})]);
+ assert.equal(replays[0].event.id,replays[1].event.id);ds=replays[0].state;
+ assert.equal((await expectJSON(d02,{cookies:owner})).state.head,ds.head);
+ check("D02 atomic competing HTTP writes, identical idempotent retries, role-protected anchor reservation and readable previous history");
+
 
  const previewPath="/api/preview",fixtureB=jar(),fixtureC=jar(),idB="be03f73d-c52e-44b9-a42e-d49e247e3d81",idC="af20564a-36eb-45c5-97a1-c46d62f9c120";
  const registerFixture=async(cookies,username,pw)=>{await expectJSON("/api/practice/auth",{cookies,method:"POST",body:{username,password:pw}});const b=await expectJSON("/api/practice/auth",{cookies});assert.equal(b.forcePasswordChange,true);assert.equal((await req("/api/practice/samples",{cookies})).status,401);await expectJSON("/api/practice/auth/change",{cookies,method:"POST",body:{newPassword:pw+"-rotated"}});return await expectJSON("/api/practice/auth",{cookies});};

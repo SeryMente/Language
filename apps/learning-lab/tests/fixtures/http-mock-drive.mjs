@@ -23,6 +23,7 @@ const hash=(password,salt)=>"scrypt$"+salt+"$"+scryptSync(password,salt,64).toSt
 Object.assign(process.env,{
  VERCEL:"1",GOOGLE_DRIVE_CLIENT_ID:"fixture-client",GOOGLE_DRIVE_CLIENT_SECRET:"fixture-secret",GOOGLE_DRIVE_REFRESH_TOKEN:"fixture-refresh",GOOGLE_DRIVE_FOLDER_ID:rootId,
  APP_SESSION_SECRET:"fixture-only-not-a-real-secret-01234567890123456789",
+ ABDF_D02_ATOMIC_ANCHOR_JSON:JSON.stringify({version:2,scopeSha256:sha(Buffer.from(JSON.stringify(["abdf-d02-atomic-v2",rootId,studentId]))),legacyHead:sha(Buffer.from("[]")),legacyDigest:sha(Buffer.from("[]")),firstSlot:"fixture_d02_atomic_first_0001"}),
  AUTH_USERNAME:"fixture-owner",AUTH_PASSWORD_HASH:hash("synthetic-owner-initial-42","1".repeat(32)),AUTH_FORCE_PASSWORD_CHANGE:"1",
  ABDF_ADDITIONAL_STUDENTS_JSON:JSON.stringify([{id:"be03f73d-c52e-44b9-a42e-d49e247e3d81",username:"fixture-student-b",name:"Fixture Student B",teacherAssigned:true,passwordHash:hash("synthetic-student-b-42","3".repeat(32))},{id:"af20564a-36eb-45c5-97a1-c46d62f9c120",username:"fixture-student-c",name:"Fixture Unassigned C",teacherAssigned:false,passwordHash:hash("synthetic-student-c-42","4".repeat(32))}]),
  ABDF_STUDENT_ID:studentId,ABDF_STUDENT_USERNAME:"fixture-student",ABDF_STUDENT_PASSWORD_HASH:hash("synthetic-student-initial-42","2".repeat(32)),ABDF_STUDENT_FORCE_PASSWORD_CHANGE:"1",
