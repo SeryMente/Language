@@ -1,6 +1,7 @@
 "use client";
 import {useState} from "react";
 import {compareD02Experiment} from "@/lib/d02-experiment.mjs";
+import {exportD02Experiment,verifyD02Experiment,D02_EXPORT_MAX_BYTES} from "@/lib/d02-experiment-export.mjs";
 type Params={corroborate:number;transfer:number;priority:"impact"|"frequency"};
 const defaults:Params={corroborate:2,transfer:2,priority:"impact"};
 const stateLabel:Record<string,string>={"insufficient-evidence":"Evidencia insuficiente","observed-success":"Logro observado","corroborated":"Dificultad corroborada","observation":"Observación","provisional-resolution":"Resolución provisional","retention-observed":"Retención observada","reopened":"Reapertura"};
@@ -8,6 +9,10 @@ const actionLabel:Record<string,string>={"propose-practice":"Proponer práctica"
 const rankLabel=(r:{kind:string;position:number}|null)=>r?(r.kind==="intervention"?"Intervención":"Investigación")+" "+r.position:"Sin rango";
 export function PilotD02Experiment({payload}:{payload:unknown}){
  const [p,setP]=useState<Params>({...defaults}),[result,setResult]=useState<ReturnType<typeof compareD02Experiment>|null>(null),[error,setError]=useState("");
+
+ const [fileBusy,setFileBusy]=useState(false),[fileMessage,setFileMessage]=useState(""),[fileError,setFileError]=useState("");
+ const download=async()=>{if(fileBusy||!result)return;setFileBusy(true);setFileMessage("");setFileError("");try{const raw=await exportD02Experiment(payload,result.parameters);const url=URL.createObjectURL(new Blob([raw],{type:"application/json"}));try{const a=document.createElement("a");a.href=url;a.download="abdf-d02-ensayo-"+result.referenceResultSha256.slice(0,12)+".json";a.click();setFileMessage("Archivo preparado para descarga local. No se publicó ni modificó el expediente.");}finally{setTimeout(()=>URL.revokeObjectURL(url),1000);}}catch(e){setFileError(e instanceof Error?e.message:"No se pudo exportar.");}finally{setFileBusy(false);}};
+ const verifyFile=async(file:File|undefined)=>{if(!file||fileBusy)return;setFileBusy(true);setFileMessage("");setFileError("");try{if(file.size>D02_EXPORT_MAX_BYTES)throw Error("Archivo superior a 1 MiB.");const v=await verifyD02Experiment(await file.text());setFileMessage("Reproducción local verificada: "+v.groups+" grupos, "+v.changedGroups+" cambios; referencia "+v.referenceResultSha256.slice(0,12)+". No se importó al expediente ni se adoptó ninguna regla.");}catch(e){setFileError(e instanceof Error?e.message:"No se pudo verificar.");}finally{setFileBusy(false);}};
  const change=(v:Partial<Params>)=>{setP(q=>({...q,...v}));setResult(null);setError("");};
  const compare=(v:Params)=>{try{setResult(compareD02Experiment(payload,v));setError("");}catch(e){setResult(null);setError(e instanceof Error?e.message:"Ensayo no acreditado.");}};
  return <div className="pilot-exchange-form" aria-labelledby="d02-experiment-heading">
@@ -19,6 +24,11 @@ export function PilotD02Experiment({payload}:{payload:unknown}){
   <div className="field"><label>Prioridad variante<select value={p.priority} onChange={e=>change({priority:e.target.value==="frequency"?"frequency":"impact"})}><option value="impact">Impacto y relevancia</option><option value="frequency">Frecuencia (experimental)</option></select></label></div>
   <button type="button" className="button-primary" onClick={()=>compare(p)}>Comparar variante con referencia</button>{" "}
   <button type="button" className="button-secondary" onClick={()=>{const v={...defaults};setP(v);compare(v);}}>Restaurar referencia</button>
+
+  <div className="notice"><p><strong>Archivo privado.</strong> Incluye las observaciones revisadas, intervalos, criterios y resultados de esta corrida; no incluye audio ni credenciales. Conserva el archivo únicamente en un entorno docente autorizado. No lo envíes a terceros.</p>
+  <button type="button" className="button-secondary" disabled={!result||fileBusy} onClick={()=>void download()}>Descargar ensayo privado reproducible (.json)</button>
+  <label>Verificar localmente un archivo de ensayo <input type="file" accept=".json,application/json" disabled={fileBusy} onChange={e=>{const f=e.currentTarget.files?.[0];e.currentTarget.value="";void verifyFile(f);}}/></label>
+  {fileMessage?<p role="status">{fileMessage}</p>:null}{fileError?<p role="alert" className="notice error">{fileError}</p>:null}</div>
   {error?<p role="alert" className="notice error">{error}</p>:null}
   {result?<div role="status"><p><strong>Evidencia y denominadores sin cambios.</strong> {result.rows.filter(r=>r.changed).length} grupos con cambio de decisión de {result.rows.length} grupos comparados. Una evidencia insuficiente sigue siendo insuficiente.</p>
    <p>Parámetros modificados: {result.changedParameters.length?result.changedParameters.map(x=>x.label+": "+x.reference+" → "+x.variant).join("; "):"ninguno; se restauró la referencia."}</p>
