@@ -15,7 +15,7 @@ export async function POST(request: Request) {
     if (await verifyPassword(body.newPassword, credential.passwordHash)) {
       return NextResponse.json({ error: "La nueva contraseña debe ser distinta de la temporal." }, { status: 400 });
     }
-    const nextCredential = { ...credential, passwordHash: await hashPassword(body.newPassword), forcePasswordChange: false }; await saveCredential(nextCredential);
+    const nextCredential = { ...credential, passwordHash: await hashPassword(body.newPassword), forcePasswordChange: false }; await saveCredential(nextCredential,credential);
     const response = NextResponse.json({ ok: true, message: "Contraseña actualizada y comprobada." });
     response.cookies.set(cookieName(), signToken(nextCredential), cookieOptions);
     return response;
