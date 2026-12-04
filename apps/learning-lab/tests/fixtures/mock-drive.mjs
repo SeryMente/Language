@@ -69,6 +69,7 @@ export function createMockDrive(){
    const id=decodeURIComponent(u.pathname.slice("/drive/v3/files/".length));
    if(id===rootId)return response(root);
    const f=objects.get(id);if(!f)return empty(404);
+   if(method==="DELETE"){if(f.meta.appProperties?.abdfKind!=="abdf-infra-atomic-probe-v1")return empty(403);objects.delete(id);return empty(204);}
    if(method==="PATCH"){const p=JSON.parse(init.body);f.meta={...f.meta,...p};return response(f.meta);}
    if(u.searchParams.get("alt")==="media"){
     const range=h.get("range");if(range){

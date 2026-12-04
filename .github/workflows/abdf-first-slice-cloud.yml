@@ -42,7 +42,7 @@ jobs:
       - name: TypeScript
         run: npx --no-install tsc --noEmit --incremental false
       - name: Unit tests - synthetic only
-        run: node --test tests/auth-core.test.mjs tests/criteria-core.test.mjs tests/student-auth-core.test.mjs tests/pilot-drive.test.mjs tests/d02-kernel.test.mjs
+        run: node --test tests/auth-core.test.mjs tests/criteria-core.test.mjs tests/student-auth-core.test.mjs tests/pilot-drive.test.mjs tests/d02-kernel.test.mjs tests/d02-atomic-bootstrap.test.mjs
       - name: Production build
         run: node node_modules/next/dist/bin/next build --webpack
       - name: HTTP tests - isolated synthetic provider

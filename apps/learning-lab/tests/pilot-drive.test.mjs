@@ -236,6 +236,7 @@ test("D02 private review binds published objectives and verified historical orig
  await assert.rejects(reserveD02Anchor(studentId,rubricReq.expectedHead),/cambiado/);
  const anchor=await reserveD02Anchor(studentId,s.head);
  assert.equal(anchor.legacyHead,s.head);assert.equal(anchor.legacyDigest,sha(Buffer.from(JSON.stringify([[legacyId,legacyHash]]))));
+ assert.equal(anchor.scopeSha256,sha(Buffer.from(JSON.stringify(["abdf-d02-atomic-v2",mock.root.id,studentId]))));assert.ok(!("rootId" in anchor)&&!("studentId" in anchor));
  assert.ok(!mock.objects.has(anchor.firstSlot));
  process.env.ABDF_D02_ATOMIC_ANCHOR_JSON=JSON.stringify(anchor);
  await assert.rejects(reserveD02Anchor(studentId,s.head),/existente/);

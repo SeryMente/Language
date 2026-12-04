@@ -675,7 +675,8 @@ export async function appendGoal(studentId:string,actor:GoalActor,value:unknown)
 const D02_KIND="abdf-d02-review-v1",D02_MAX=1024*1024,D02_LIMIT=200;
 type D02Request=ReturnType<typeof normalizeD02>;
 type D02Record={id:string;createdAt:string;actor:"owner";request:D02Request;payload:ReturnType<typeof prepareD02>;recordSha256:string;atomic?:{version:2;nextSlot:string}};
-type D02Anchor={version:2;rootId:string;studentId:string;legacyHead:string;legacyDigest:string;firstSlot:string};
+type D02Anchor={version:2;scopeSha256:string;legacyHead:string;legacyDigest:string;firstSlot:string};
+const d02Scope=(root:string,studentId:string)=>createHash("sha256").update(JSON.stringify(["abdf-d02-atomic-v2",root,studentId])).digest("hex");
 const d02Filters=(studentId:string)=>[prop("abdfKind",D02_KIND),prop("studentId",studentId)];
 const d02Head=(events:D02Record[])=>createHash("sha256").update(JSON.stringify(events.map(e=>e.id).sort())).digest("hex");
 const d02PrefixDigest=(events:D02Record[])=>createHash("sha256").update(JSON.stringify(events.map(e=>[e.id,e.recordSha256]).sort((a,b)=>a[0].localeCompare(b[0])))).digest("hex");
@@ -683,8 +684,8 @@ function d02Anchor(root:string,studentId:string):D02Anchor|null{
  const raw=process.env.ABDF_D02_ATOMIC_ANCHOR_JSON;
  if(!raw)return null;
  const a=JSON.parse(raw) as D02Anchor;
- if(!a||a.version!==2||typeof a.rootId!=="string"||!idOK(a.rootId)||a.rootId!==root||typeof a.studentId!=="string"||!uuidOK(a.studentId)||typeof a.legacyHead!=="string"||!hashOK(a.legacyHead)||typeof a.legacyDigest!=="string"||!hashOK(a.legacyDigest)||typeof a.firstSlot!=="string"||!idOK(a.firstSlot)||a.firstSlot===root)throw new D02Conflict("Ancla D02 inválida; no se permite escribir.");
- return a.studentId===studentId?a:null;
+ if(!a||a.version!==2||typeof a.scopeSha256!=="string"||!hashOK(a.scopeSha256)||typeof a.legacyHead!=="string"||!hashOK(a.legacyHead)||typeof a.legacyDigest!=="string"||!hashOK(a.legacyDigest)||typeof a.firstSlot!=="string"||!idOK(a.firstSlot)||a.firstSlot===root)throw new D02Conflict("Ancla D02 inválida; no se permite escribir.");
+ return a.scopeSha256===d02Scope(root,studentId)?a:null;
 }
 async function readD02Record(m:Meta,root:string,studentId:string):Promise<D02Record>{
  const p=m.appProperties||{},n=Number(m.size);
@@ -746,7 +747,7 @@ export async function reserveD02Anchor(studentId:string,expectedHead:string){
  if(firstSlot===root||await meta(firstSlot))throw new D02Conflict("Posición inicial no disponible.");
  const after=await d02Snapshot(studentId,root);
  if(after.nextSlot||after.state.head!==expectedHead||after.legacyDigest!==before.legacyDigest)throw new D02Conflict("El expediente cambió durante la reserva. No se activó el ancla.");
- return{version:2 as const,rootId:root,studentId,legacyHead:before.legacyHead,legacyDigest:before.legacyDigest,firstSlot};
+ return{version:2 as const,scopeSha256:d02Scope(root,studentId),legacyHead:before.legacyHead,legacyDigest:before.legacyDigest,firstSlot};
 }
 export async function appendD02(studentId:string,value:unknown){
  if(!uuidOK(studentId))throw new D02Invalid("Asignación inválida.");
