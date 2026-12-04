@@ -19,3 +19,17 @@
 @media(max-width:900px){.app-shell{grid-template-columns:1fr}.sidebar{position:static;height:auto;padding:12px 16px;gap:12px}.sidebar .nav-label,.sidebar-bottom{display:none}.sidebar .nav-list{display:flex;overflow-x:auto;padding-bottom:3px}.nav-button{width:auto;flex:0 0 auto;padding:10px 12px}.nav-button.active{box-shadow:inset 0 -2px var(--gold)}.main-area{padding:22px 18px 46px}}
 @media(max-width:640px){.topbar{align-items:flex-start}.topbar .user-chip{font-size:0;padding-right:7px}.topbar .user-chip span{display:none}.grid-2,.grid-3,.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.card{padding:18px;border-radius:15px}.segment-row{grid-template-columns:54px minmax(0,1fr)}.segment-row select{grid-column:2;width:100%}.section-heading{align-items:flex-start}}
 @media print{body{background:#fff}.sidebar,.topbar,.no-print,button{display:none!important}.app-shell{display:block}.main-area{padding:0}.card{box-shadow:none;break-inside:avoid}.only-print{display:block}}
+
+/* Identidad V1 de Astra: superficies mates y controles accesibles. */
+:root{--ink:#18202D;--muted:#4B596A;--paper:#F8F7F2;--card:#fff;--line:#D5D9E0;--teal:#2449B4;--teal-dark:#18358C;--gold:#8CA9FA;--shadow:0 2px 8px rgba(24,32,45,.06)}
+html{font-size:16px}body{font-family:"Segoe UI",system-ui,sans-serif;font-size:16px}
+.abdf-brand-art{display:block;width:min(100%,235px);height:64px;background:url("/abdf/logo.svg") left center/contain no-repeat}
+.sidebar .abdf-brand-art{background-image:url("/abdf/logo-inverso.svg")}
+.sidebar{background:#18202D}.nav-button:hover,.nav-button.active{background:#2449B4}
+.login-screen{background:var(--paper)}.card,.login-card{border-radius:8px;box-shadow:var(--shadow)}
+button,.field input,.field select{min-height:44px}.button-primary,.button-secondary,.button-danger,.nav-button{border-radius:6px;font-size:14px}
+.field input,.field select,.field textarea{font-size:16px}
+.field label,.page-description,.card-copy,.list-subtitle,.small-muted{font-size:14px}
+:where(button,input,select,textarea,a):focus-visible{outline:3px solid #2449B4;outline-offset:3px}
+.sidebar :where(button,a):focus-visible{outline-color:#fff}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

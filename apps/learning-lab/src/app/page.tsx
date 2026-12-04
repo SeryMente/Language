@@ -8,7 +8,7 @@ const nav:Array<{id:Tab;label:string;icon:typeof Home}>=[
  {id:"overview",label:"Resumen",icon:Home},{id:"student",label:"Estudiante",icon:UserRound},
  {id:"sessions",label:"Sesiones",icon:AudioLines},{id:"analysis",label:"Revisión docente",icon:Activity},{id:"report",label:"Informe",icon:FileBarChart2},
 ];
-function Brand(){return <div className="brand"><div className="brand-mark">L</div><div><div className="brand-title">LEARNING LAB</div><div className="brand-subtitle">Aprendizaje basado en evidencia</div></div></div>;}
+function Brand(){return <div className="brand"><span className="abdf-brand-art" role="img" aria-label="ABDF — ABDF Language Lab"/></div>;}
 function Pill({ok,label}:{ok:boolean;label:string}){return <span className={"status-pill "+(ok?"ok":"warn")}>{ok?"●":"○"} {label}</span>;}
 async function post(path:string,body:unknown){const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),cache:"no-store"});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"No se pudo completar la operación.");return d;}
 export default function HomePage(){
