@@ -8,7 +8,7 @@ export async function POST(request:Request){
  const user=await currentStudent();
  if(!user)return NextResponse.json({error:"No autenticado."},{status:401,headers});
  try{
-  const body=z.object({newPassword:z.string().min(14).max(200)}).parse(await request.json());
+  const body=z.object({newPassword:z.string().min(8).max(200)}).parse(await request.json());
   const c=await getStudentCredential(user.studentId);
   if(!c||c.studentId!==user.studentId)return NextResponse.json({error:"Identidad inválida."},{status:409,headers});
   if(await verifyPassword(body.newPassword,c.passwordHash))return NextResponse.json({error:"La contraseña nueva debe ser diferente."},{status:400,headers});
