@@ -314,6 +314,14 @@ test("D02 private rubric draft, authenticated practice-source proof, interventio
  s=await listD02(studentId);
  await assert.rejects(appendD02(studentId,base("practice-source",{sampleId:thirdPractice.id,recordedDate:null,sessionReason:"Synthetic unsupported fixture",reviewedSession:true})),/Duración estructural/);
  assert.ok(!(await listD02(studentId)).sources.some(x=>x.id===thirdPractice.id));
+ const {ogg,chrome}=await import("./fixtures/opus-duration.mjs");
+ for(const [data,mime,duration,method] of [[ogg,"audio/ogg",137,"ogg-opus-granule-packets-v1"],[chrome,"audio/webm",240,"webm-opus-packets-delay-v1"]]){
+  const t=await beginPractice(init(data,randomUUID(),{mimeType:mime})),sample=(await practiceUploadChunk(t.token,studentId,0,data)).sample;
+  s=await listD02(studentId);
+  const e=await persist("practice-source",{sampleId:sample.id,recordedDate:"2026-12-02",sessionReason:"Synthetic encoded Opus reference",reviewedSession:true,durationMs:900000});
+  assert.equal(e.payload.durationMs,duration);assert.equal(e.payload.durationMethod,method);assert.equal(e.payload.sha256,sample.sha256);
+ }
+
  const ob=(patch={})=>({rubricId:rb.id,logicalId:randomUUID(),baseId:null,sourceId:original.id,areaId:areas[0].id,productionId:"base-production-1",order:1,startMs:0,endMs:10,taskClass:"narrative",context:"comparable",modality:"oral",comparisonKey:"transfer-fixture",language:s.goal.targetLanguage,help:"none",speaker:"student",attribution:"teacher-reviewed",quality:"adequate",coverage:"complete",opportunity:"eligible",outcome:"difficulty",independent:true,impact:2,reason:"Synthetic reviewed test",listened:true,phase:"base",interventionId:null,...patch});
  const b1=await persist("observation",ob());
  const one=await persist("run",{rubricId:rb.id});
