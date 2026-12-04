@@ -5,6 +5,7 @@ import { homedir } from "node:os";
 import { promisify } from "node:util";
 import { cookies } from "next/headers";
 import { pilotDriveConfigured, readPilotCredential, writePilotCredential } from "./pilot-drive";
+import { activeAuthCredential, persistAuthRotation } from "./auth-ledger";
 const scrypt = promisify(callback);
 const COOKIE = "learning_lab_session";
 import { createSessionToken, verifySessionToken, SESSION_TTL, type OwnerCredential } from "./auth-core"; export type { User, OwnerCredential } from "./auth-core"; export { isOwner, isAuthenticatedOwner } from "./auth-core"; const TTL = SESSION_TTL;
@@ -27,7 +28,7 @@ async function readLocalCredential(): Promise<OwnerCredential | null> {
     return { username: value.username, email: value.email || "", passwordHash: value.passwordHash, forcePasswordChange: Boolean(value.forcePasswordChange) };
   } catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return null; throw error; }
 }
-export async function getCredential(): Promise<OwnerCredential | null> {
+export async function getBaseCredential(): Promise<OwnerCredential | null> {
   if (pilotDriveConfigured()) {
     const stored = await readPilotCredential("owner") as OwnerCredential | null;
     if (stored) {
@@ -44,7 +45,8 @@ export async function getCredential(): Promise<OwnerCredential | null> {
   if (!username || !/^scrypt\$[0-9a-f]{32}\$[0-9a-f]{128}$/i.test(passwordHash)) return null;
   return { username, email: (process.env.AUTH_EMAIL || "").toLowerCase(), passwordHash, forcePasswordChange: process.env.AUTH_FORCE_PASSWORD_CHANGE !== "0" };
 }
-export async function saveCredential(value: OwnerCredential) { if (pilotDriveConfigured()) { await writePilotCredential("owner", value); return; } if (process.env.VERCEL === "1") throw new Error("El cambio de contraseña requiere almacenamiento persistente de credenciales.");
+export async function getCredential(): Promise<OwnerCredential|null> { const c=await getBaseCredential();return c?activeAuthCredential("owner",c):null; }
+export async function saveCredential(value: OwnerCredential, expected?:OwnerCredential) { if(await persistAuthRotation("owner",await getBaseCredential(),expected,value))return; if (pilotDriveConfigured()) { await writePilotCredential("owner", value); return; } if (process.env.VERCEL === "1") throw new Error("El cambio de contraseña requiere almacenamiento persistente de credenciales.");
   const folder = dirname(AUTH_FILE);
   await fs.mkdir(folder, { recursive: true });
   const temporary = AUTH_FILE + "." + randomBytes(8).toString("hex") + ".tmp";
