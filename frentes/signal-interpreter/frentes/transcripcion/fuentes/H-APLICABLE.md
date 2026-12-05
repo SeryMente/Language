@@ -19,3 +19,6 @@ e5d8a06c71e48f284b85947200d85056c6117ad333a242d1f744f18b79212e35  metodologia/fr
 
 ## Adenda TRN-05
 Mandato expreso de Interprete: «No usaras CI LAB, solo github nube». Aplica a la ejecución de Transcripción, sin sustituir derechos ni reglas de otros frentes. Las referencias históricas a CI-LAB en este H describen el flujo anterior/general, no un requisito operativo de este frente bajo TRN-05. Conserva sus garantías mediante controles de GitHub aplicables; si no son equivalentes, registra la brecha y no declares certificación completa.
+
+## Adenda de retoma INT-61/63, 2026-12-05
+INT-61/62/63 y flujo N45: URL real y continuidad verificadas mediante UIA; anterior historica, F preservada. CDD Integridad SHA-256 d66198aaf952e04569085ed5b68ae33d752cf35dea0a7e2d9b6e3706dee8c7e5; flujo manual SHA-256 3ddb17c4a33f43f2252c52dd88475fa66600fc9fa6d25af9285107318a71ee47. Madre local 24c2d8c77cd51ddb924a326300a06af4a55e42d63ac4f2bcb6f2ef40a452aebf, distinta de revision remota previa; no publicar cambios ajenos. H parcial, no certificado universal.

@@ -1,0 +1,51 @@
+{
+    "ocp_id":  "local:signal-interpreter/transcripcion",
+    "status":  "UIA_CONTINUITY_EVIDENCE",
+    "recorded_at":  "2026-12-05T09:35:14.4044581-06:00",
+    "conversation":  {
+                         "new_url":  "https://chatgpt.com/c/6b142d8c-c1c8-83e8-9977-95729c4a513d",
+                         "native_id":  "6b142d8c-c1c8-83e8-9977-95729c4a513d",
+                         "previous_url":  "https://chatgpt.com/c/6b13631a-cd98-83e8-910e-b291ef94f4e1",
+                         "previous_id":  "6b13631a-cd98-83e8-910e-b291ef94f4e1",
+                         "title":  "TRA",
+                         "method":  "RDC UIAutomation Chrome; unique TRA tab selected; address ValuePattern; Document TextPattern and matching text nodes; selection confirmed before and after",
+                         "literal_matches":  [
+                                                 "Reinstancia el frente de trabajo",
+                                                 "TRANSCRIPCIN",
+                                                 "Identidad canonica acreditada",
+                                                 "Reinstanciacion condicionada",
+                                                 "REsuelvelo",
+                                                 "TRN-WHISPER-01"
+                                             ],
+                         "device":  "PC10RCIF4EI4",
+                         "account":  "CENTRAL\\fila4",
+                         "previous_tab_closure":  "NOT_EXECUTED_NO_POSITIVE_OLD_TAB_OBSERVATION"
+                     },
+    "authority":  {
+                      "mode":  "F",
+                      "same_owner":  true,
+                      "no_transfer":  true,
+                      "codex_reference":  "6b142d18-4ae4-83ea-ab6f-497b1bb130da",
+                      "contract":  "0.1.0",
+                      "task":  "TRN-WHISPER-01",
+                      "execution":  "GITHUB_CLOUD_ONLY"
+                  },
+    "sources":  {
+                    "export_name":  "ChatGPT-TRA-20261205-0929.md",
+                    "export_sha256":  "00c1fd5ea68939e2d10239edb5e26e75c40a91e62f342e3a3c21c9f3f1872e2a",
+                    "export_coverage":  "KNOWN_SOURCES_NOT_ALL_HISTORY",
+                    "literal_sha256":  "398713d0e1189190b8f9afbbb742a4db02b2dcfbb0a8a5aa471f77748c5cdda4",
+                    "ocp_before":  "7f933aab74b1e25841eee05afa343108714514fe4fed31df9e18a68e96af5cd2",
+                    "sam_before":  "6a709ff4850263c0dba4a8e19a709c2de1b38ad04d01c9d50e65ca51f510a22c",
+                    "cdd_unchanged":  "0b7752366aa049e49f0dea5395cfe63ea6a08f7b14352e3d642aa68e378230e6",
+                    "H_before":  "3a2febb9d3d00e019e684427b6299f4fd82d8c7bdb15842c8ad51ea4d1126075",
+                    "mother_local":  "24c2d8c77cd51ddb924a326300a06af4a55e42d63ac4f2bcb6f2ef40a452aebf",
+                    "mother_previous":  "0ae6e61f1a8a13e7e916b81baf6f52529c3de0520a8007d60b4124b39e6ac255",
+                    "integridad_cdd":  "d66198aaf952e04569085ed5b68ae33d752cf35dea0a7e2d9b6e3706dee8c7e5",
+                    "flow":  "3ddb17c4a33f43f2252c52dd88475fa66600fc9fa6d25af9285107318a71ee47",
+                    "product_main":  "82f2286deaa6f2f025db0da0f6273069cfdb3f26",
+                    "historical_pr94_head":  "6f4504268225ca6e959f7f22d9918979ab1d94d5",
+                    "product_changes":  "NONE"
+                },
+    "scope":  "Refresh only; no new F, merge or product activation; remote publication separately verified"
+}
