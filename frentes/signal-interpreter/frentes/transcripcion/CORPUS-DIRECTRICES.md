@@ -52,8 +52,8 @@ Las especificaciones de métricas, modos de fallo y fronteras del OCP son concre
 - Verificación: revisión y hashes, vínculos con expediente, cotejo remoto, estado de pruebas y criterios de cierre.
 - Fuente: Interprete, [literal](fuentes/20261204-whisper-prioridad.txt) «necesito ya habiltiar la transcripcion via whisper que tienes sobre ello? siempre manten bien actualziado tu ocp, este frente es improtante».
 
-### TRN-07 - Servicio ASR común con Khora y diseño previo
-- Estado: vigente. Tipo: obligación de arquitectura y secuencia del encargo TRN-WHISPER-01.
-- Conducta: misma transcripción y servicio de Khora; desarrollo conjunto, contrato común versionado y reutilización del motor y pruebas existentes. Antes de implementar, recuperar inventario y diseñar convergencia, sin duplicar infraestructura ni trasladar custodia o titulares. Autenticación y privacidad propias de cada cliente. No inferir permiso de captura, fusión, despliegue ni cambios en Khora. Preservar TRN-01/02/05/06.
-- Verificación: inventario con revisiones y componentes, diseño previo, pruebas de compatibilidad para ambos clientes y evidencia de no interferencia; distinguir candidato, despliegue y aceptación.
-- Fuente: Interprete, [literal](fuentes/20261205-servicio-comun-khora.txt); [diseño](tareas-externas/TRN-WHISPER-01/DISENO-SERVICIO-COMUN.md).
+### TRN-07 - Equivalencia inicial del motor ASR de MSI y diseño previo
+- Estado: vigente, corregida por mandato posterior del 05/12/2026. Tipo: obligación de arquitectura y secuencia inicial de TRN-WHISPER-01.
+- Conducta: tomar el motor o comportamiento de transcripción de Khora como referencia inicial para MSI, con igualdad funcional de los motores en la primera implementación. Proyectos independientes: sin dependencia, servicio interproyecto, contrato conjunto, sesiones, custodia, secretos ni evolución sincronizada obligatoria. Pueden divergir posteriormente; decisión futura no adoptada. Inventario y diseño antes de implementar. Eliminar benchmarking del alcance activo; conservar pruebas funcionales proporcionales y controles obligatorios. Preservar TRN-01/02/05/06; no inferir captura, fusión ni despliegue.
+- Verificación: inventario de componentes y revisiones, paridad inicial de parámetros y comportamiento, ausencia de dependencias Khora, pruebas de funcionamiento, privacidad y no interferencia; distinguir diseño, candidato y activación.
+- Fuentes: [mandato inicial](fuentes/20261205-servicio-comun-khora.txt), [corrección prevalente](fuentes/20261205-trn07-correccion-independencia.txt), [diseño vigente](tareas-externas/TRN-WHISPER-01/DISENO-SERVICIO-COMUN.md).
