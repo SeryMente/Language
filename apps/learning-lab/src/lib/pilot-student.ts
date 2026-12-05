@@ -1,8 +1,9 @@
 import {cookies} from "next/headers";
 import {createStudentSession,verifyStudentSession,studentMayAccess,type StudentCredential} from "./student-auth-core";
 import {pilotDriveConfigured,readPilotCredential,writePilotCredential} from "./pilot-drive";
+import {activeAuthCredential,persistAuthRotation} from "./auth-ledger";
 const COOKIE="abdf_student_session";
-const hashOK=(v:unknown):v is string=>typeof v==="string"&&/^scrypt\$[0-9a-f]{32}\$[0-9a-f]{128}$/i.test(v);
+import {validPasswordHash as hashOK} from "./password-hash";
 const uuidOK=(v:unknown):v is string=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 export function configuredStudentId(){const v=process.env.ABDF_STUDENT_ID||"";return uuidOK(v)?v:null;}
 type Assignment={id:string;username:string;name:string;legacy:boolean;teacherAssigned:boolean;bootstrapHash?:string};
@@ -28,7 +29,7 @@ function validate(c:unknown,a:Assignment):StudentCredential{
  if(!v||v.role!=="student"||v.studentId!==a.id||typeof v.username!=="string"||v.username.length<2||v.username.length>254||!hashOK(v.passwordHash)||typeof v.forcePasswordChange!=="boolean"||(!a.legacy&&normalized(v.username)!==a.username)||ownerNames().includes(normalized(v.username)))throw new Error("Credencial estudiantil inválida.");
  return v;
 }
-export async function getStudentCredential(studentId=configuredStudentId()):Promise<StudentCredential|null>{
+export async function getBaseStudentCredential(studentId=configuredStudentId()):Promise<StudentCredential|null>{
  const a=assignments().find(a=>a.id===studentId);if(!a)return null;
  if(pilotDriveConfigured()){
   const stored=await readPilotCredential(credentialKey(a));if(stored!==null)return validate(stored,a);
@@ -37,13 +38,14 @@ export async function getStudentCredential(studentId=configuredStudentId()):Prom
  if(!a.username||!passwordHash)return null;
  return validate({role:"student",username:a.username,studentId:a.id,passwordHash,forcePasswordChange:a.legacy?process.env.ABDF_STUDENT_FORCE_PASSWORD_CHANGE!=="0":true},a);
 }
+export async function getStudentCredential(studentId=configuredStudentId()):Promise<StudentCredential|null>{const c=await getBaseStudentCredential(studentId);return c?activeAuthCredential("student-"+c.studentId,c):null;}
 export async function getStudentCredentialForLogin(username:string){
  const candidates=assignments(),named=candidates.find(a=>a.username===normalized(username)&&!a.legacy);
  if(named)return getStudentCredential(named.id);
  // Preserve the existing pilot credential (including previously persisted username).
  return getStudentCredential();
 }
-export async function saveStudentCredential(c:StudentCredential){const a=assignments().find(a=>a.id===c.studentId);if(!a)throw new Error("Asignación inválida.");await writePilotCredential(credentialKey(a),validate(c,a));}
+export async function saveStudentCredential(c:StudentCredential,expected?:StudentCredential){if(await persistAuthRotation("student-"+c.studentId,await getBaseStudentCredential(c.studentId),expected,c))return;const a=assignments().find(a=>a.id===c.studentId);if(!a)throw new Error("Asignación inválida.");await writePilotCredential(credentialKey(a),validate(c,a));}
 export const studentCookie=()=>COOKIE;
 export const studentCookieOptions={httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax" as const,path:"/",maxAge:43200};
 export function signStudent(c:StudentCredential){return createStudentSession(c,process.env.APP_SESSION_SECRET||"");}

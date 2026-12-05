@@ -34,3 +34,6 @@ export function verifyStudentSession(token:string,c:StudentCredential,secret:str
 export function studentMayAccess(session:StudentSession|null, resourceStudentId:string):boolean {
   return Boolean(session && session.role==="student" && !session.forcePasswordChange && session.studentId===resourceStudentId);
 }
+export function studentSessionMatchesCredential(user:StudentSession,credential:StudentCredential,secret:string,now=Math.floor(Date.now()/1000)):boolean{
+ return secret.length>=32&&user.role==="student"&&user.username===credential.username&&user.studentId===credential.studentId&&user.forcePasswordChange===credential.forcePasswordChange&&Number.isSafeInteger(user.exp)&&user.exp>now&&typeof user.credentialTag==="string"&&equal(user.credentialTag,tag(credential,secret));
+}

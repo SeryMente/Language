@@ -10,6 +10,9 @@ on:
       - feat/abdf-d02-opus-20261204
       - feat/abdf-d02-lab-20261204
       - feat/abdf-private-message-20261204
+      - feat/abdf-password-min8-20261204
+      - feat/abdf-email-recovery-20261204
+      - feat/abdf-email-recovery-integration-20261205
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,12 +23,27 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    services:
+      auth-postgres:
+        image: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+        env:
+          POSTGRES_USER: abdf_fixture
+          POSTGRES_PASSWORD: synthetic_fixture_only
+          POSTGRES_DB: abdf_auth_fixture
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U abdf_fixture -d abdf_auth_fixture"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
     defaults:
       run:
         working-directory: apps/learning-lab
     env:
       NEXT_TELEMETRY_DISABLED: "1"
       CI: "true"
+      ABDF_AUTH_TEST_DATABASE_URL: postgres://abdf_fixture:synthetic_fixture_only@127.0.0.1:5432/abdf_auth_fixture
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -41,11 +59,13 @@ jobs:
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
       - name: Lint changed application sources
-        run: npx --no-install eslint src/lib/pilot-drive.ts src/lib/pilot-student.ts src/lib/security.ts src/app/api/practice src/app/api/auth src/app/api/setup/status/route.ts src/app/components/PilotWorkspace.tsx src/app/components/PilotExchangePanel.tsx src/app/components/PilotHistoryPanel.tsx src/app/components/PilotGoalsPanel.tsx src/app/components/PilotD02Panel.tsx src/lib/d02-review.mjs src/lib/pilot-student.ts src/lib/pilot-preview.ts src/app/api/preview src/app/components/PilotStudentPreview.tsx src/lib/d02-practice-duration.mjs src/lib/d02-opus-duration.mjs src/lib/d02-experiment.mjs src/app/components/PilotD02Experiment.tsx src/lib/motor-d02.mjs src/app/api/d02 src/app/api/goals src/app/api/history src/app/page.tsx src/app/expediente/page.tsx src/app/practica/page.tsx src/app/entrega src/app/mensaje src/app/api/secure-delivery src/app/api/private-note src/app/components/SecureDelivery.tsx src/lib/secure-delivery-api.ts src/lib/private-note-browser.ts
+        run: npx --no-install eslint src/lib/password-hash.ts src/lib/auth-state.ts src/lib/auth-db.ts src/lib/password-policy.ts src/lib/recovery-http.ts src/lib/auth-core.ts src/lib/student-auth-core.ts src/lib/email-recovery-core.ts src/lib/auth-ledger.ts src/lib/email-recovery-mail.ts src/lib/email-recovery-service.ts src/app/components/PilotEmailRecovery.tsx src/app/recuperar src/app/restablecer src/lib/pilot-drive.ts src/lib/pilot-student.ts src/lib/security.ts src/app/api/practice src/app/api/auth src/app/api/setup/status/route.ts src/app/components/PilotWorkspace.tsx src/app/components/PilotExchangePanel.tsx src/app/components/PilotHistoryPanel.tsx src/app/components/PilotGoalsPanel.tsx src/app/components/PilotD02Panel.tsx src/lib/d02-review.mjs src/lib/pilot-student.ts src/lib/pilot-preview.ts src/app/api/preview src/app/components/PilotStudentPreview.tsx src/lib/d02-practice-duration.mjs src/lib/d02-opus-duration.mjs src/lib/d02-experiment.mjs src/app/components/PilotD02Experiment.tsx src/lib/motor-d02.mjs src/app/api/d02 src/app/api/goals src/app/api/history src/app/page.tsx src/app/expediente/page.tsx src/app/practica/page.tsx src/app/entrega src/app/mensaje src/app/api/secure-delivery src/app/api/private-note src/app/components/SecureDelivery.tsx src/lib/secure-delivery-api.ts src/lib/private-note-browser.ts
       - name: TypeScript
         run: npx --no-install tsc --noEmit --incremental false
       - name: Unit tests - synthetic only
-        run: node --test tests/auth-core.test.mjs tests/criteria-core.test.mjs tests/student-auth-core.test.mjs tests/pilot-drive.test.mjs tests/d02-kernel.test.mjs tests/d02-atomic-bootstrap.test.mjs tests/d02-opus-duration.test.mjs tests/private-note.test.mjs
+        run: node --test tests/password-hash.test.mjs tests/password-policy.test.mjs tests/recovery-http.test.mjs tests/email-recovery-core.test.mjs tests/auth-core.test.mjs tests/criteria-core.test.mjs tests/student-auth-core.test.mjs tests/pilot-drive.test.mjs tests/d02-kernel.test.mjs tests/d02-atomic-bootstrap.test.mjs tests/d02-opus-duration.test.mjs tests/private-note.test.mjs
+      - name: Real PostgreSQL auth state - isolated synthetic accounts
+        run: node --test tests/auth-state-postgres.test.mjs
       - name: Production build
         run: node node_modules/next/dist/bin/next build --webpack
       - name: HTTP tests - isolated synthetic provider
@@ -53,3 +73,17 @@ jobs:
 
       - name: Chromium secure delivery - isolated synthetic provider
         run: node tests/secure-delivery-browser.mjs
+
+      - name: Email recovery - compiled routes and isolated mailbox
+        run: node tests/email-recovery-http.mjs
+
+      - name: Desktop recovery UX - Chromium, real isolated PostgreSQL and synthetic mailbox
+        run: node tests/recovery-browser.mjs
+      - name: Retain synthetic recovery UX screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: abdf-recovery-ux
+          path: apps/learning-lab/tests/.artifacts/recovery/*.png
+          retention-days: 2
+          if-no-files-found: ignore

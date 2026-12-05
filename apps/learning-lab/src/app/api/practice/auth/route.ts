@@ -1,5 +1,7 @@
 import {NextResponse} from "next/server";
 import {z} from "zod";
+import {loginAttemptAllowed} from "@/lib/auth-ledger";
+import {readRecoveryJson,RecoveryBodyError} from "@/lib/recovery-http";
 import {cookieName,verifyPassword} from "@/lib/security";
 import {currentStudent,getStudentCredentialForLogin,sameOrigin,signStudent,studentCookie,studentCookieOptions} from "@/lib/pilot-student";
 const headers={"Cache-Control":"private, no-store"};
@@ -11,7 +13,8 @@ export async function GET(){
 export async function POST(request:Request){
  if(!sameOrigin(request))return NextResponse.json({error:"Origen no autorizado."},{status:403,headers});
  try{
-  const data=z.object({username:z.string().min(1).max(254),password:z.string().min(1).max(200)}).parse(await request.json());
+  const data=z.object({username:z.string().min(1).max(254),password:z.string().min(1).max(200)}).parse(await readRecoveryJson(request,2048));
+  if(!await loginAttemptAllowed(request,"student",data.username))return NextResponse.json({error:"Demasiados intentos. Inténtalo más tarde."},{status:429,headers:{...headers,"Retry-After":"300"}});
   const c=await getStudentCredentialForLogin(data.username);
   if(!c)return NextResponse.json({error:"El acceso estudiantil aún no está configurado."},{status:503,headers});
   const match=data.username.trim().toLowerCase()===c.username.toLowerCase();
@@ -21,7 +24,7 @@ export async function POST(request:Request){
   r.cookies.set(studentCookie(),signStudent(c),studentCookieOptions);
   r.cookies.set(cookieName(),"",{...studentCookieOptions,maxAge:0});
   return r;
- }catch{return NextResponse.json({error:"No se pudo iniciar sesión. Comprueba los datos o consulta al docente."},{status:400,headers});}
+ }catch(e){if(e instanceof RecoveryBodyError)return NextResponse.json({error:"Solicitud inválida."},{status:e.status,headers});return NextResponse.json({error:"No se pudo iniciar sesión. Comprueba los datos o consulta al docente."},{status:400,headers});}
 }
 export async function DELETE(request:Request){
  if(!sameOrigin(request))return NextResponse.json({error:"Origen no autorizado."},{status:403,headers});
