@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import {ArrowLeft,ArrowRight,CheckCircle,Eye,EyeOff,Lock,Mail,ShieldCheck} from "lucide-react";
+import {ArrowLeft,ArrowRight,CheckCircle,Circle,Eye,EyeOff,Lock,Mail,ShieldCheck} from "lucide-react";
 import {useEffect,useRef,useState,type ReactNode} from "react";
 
 type Role="owner"|"student";
@@ -99,7 +99,7 @@ export function RecoveryComplete(){
     {linked?<Status kind="success"><CheckCircle size={20} aria-hidden="true"/><div><strong>{t.linkReady}</strong><p>{t.linkHint}</p><button type="button" className="recovery-text-button" disabled={busy} onClick={()=>{setLinked(false);setToken("");}}>{t.otherCode}</button></div></Status>:<div className="recovery-field"><label htmlFor="recovery-code">{t.code}</label><input id="recovery-code" type="password" value={token} onChange={e=>setToken(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={43} required disabled={busy} aria-describedby="recovery-code-hint"/><small id="recovery-code-hint">{t.codeHint}</small></div>}
     <PasswordField id="recovery-password" label={t.password} value={pw} onChange={setPw} disabled={busy} lang={lang}/>
     <PasswordField id="recovery-confirm" label={t.confirm} value={confirm} onChange={setConfirm} disabled={busy} lang={lang}/>
-    <div className="recovery-checklist" aria-live="polite"><span className={pw.length>=8?"met":""}><CheckCircle size={15} aria-hidden="true"/>{t.min}</span><span className={!!pw&&pw===confirm?"met":""}><CheckCircle size={15} aria-hidden="true"/>{t.match}</span></div>
+    <div className="recovery-checklist" aria-live="polite"><span className={pw.length>=8?"met":""}>{pw.length>=8?<CheckCircle size={15} aria-hidden="true"/>:<Circle size={15} aria-hidden="true"/>}{t.min}</span><span className={!!pw&&pw===confirm?"met":""}>{!!pw&&pw===confirm?<CheckCircle size={15} aria-hidden="true"/>:<Circle size={15} aria-hidden="true"/>}{t.match}</span></div>
     <p className="recovery-tip">{t.tip}</p>
     <button className="recovery-primary" disabled={busy||!ready}>{busy?t.submitting:t.submit}<ArrowRight size={17} aria-hidden="true"/></button>
    </form>}
