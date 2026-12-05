@@ -63,3 +63,7 @@ Las especificaciones de métricas, modos de fallo y fronteras del OCP son concre
 - Conducta: distinguir LEP, Cliente e Intérprete como roles de una conversación cronológica, independientemente de idioma y fuentes físicas. No atribuir LEP/Cliente sin evidencia; usar estado de identificación pendiente y preservar texto. Si audio remoto mezclado, resolver identificación de hablantes y asignación verificable; no interferir con llamada ni introducir persistencia por inferencia. Mantener TRN-01/02/05/06/07.
 - Verificación: tres roles, atribución verificable, corrección de incertidumbres, orden y preservación de turnos, pruebas funcionales sintéticas y no interferencia. No certificar tres roles por dos fuentes o mera detección de idioma.
 - Fuente: Interprete, [literal](fuentes/20261205-trn08-tres-participantes-opi.txt); [diseño](tareas-externas/TRN-WHISPER-01/DISENO-SERVICIO-COMUN.md).
+
+### TRN-09 - Suficiencia y alcance minimo de TRN-WHISPER-01
+- Estado: vigente para la primera implementacion. Retirar todo accesorio; reutilizar motor, captura, dialogo e interfaz existentes y conservar los tres roles OPI. No ampliar el alcance por inferencia. Excluir almacenamiento, benchmarking, coordinacion permanente con Khora y nueva infraestructura innecesaria. Mantener pruebas funcionales y seguridad, privacidad, Scope Lock y no interferencia.
+- Fuente: Interprete, [literal](fuentes/20261205-trn09-alcance-minimo.txt); [diseno](tareas-externas/TRN-WHISPER-01/DISENO-SERVICIO-COMUN.md).

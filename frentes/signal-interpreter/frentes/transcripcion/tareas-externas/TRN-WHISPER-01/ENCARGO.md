@@ -28,3 +28,6 @@ Diagnóstico de código y antecedentes completado; implementación operativa, cr
 
 ## TRN-08 - Tres participantes OPI
 Primera implementación: CLIENTE, LEP e INTÉRPRETE; fuente física independiente de rol. Mantener texto/tiempo de hablante remoto por identificar. Acreditar pistas/metadatos o diseñar diarización y asignación verificable; pruebas sintéticas de tres roles, ambigüedad y corrección. No benchmarking. [Diseño](DISENO-SERVICIO-COMUN.md). P0-B puede avanzar con motor aislado; no aceptar tres roles hasta validar atribución.
+
+## TRN-09 - Alcance minimo prevalente
+Aplicar [diseno](DISENO-SERVICIO-COMUN.md): motor, captura, dialogo de tres roles y una UI existente; no almacenamiento, benchmarking, nueva infraestructura innecesaria ni dependencia Khora. Resolver atribucion remota y captura exacta; pruebas funcionales proporcionadas, privacidad y Scope Lock. Main mantiene autorizacion OBS INC-006, no TRA. Puede avanzarse en modulos aislados sin cambiar rutas criticas. No se acredita candidato funcional ni activacion.
