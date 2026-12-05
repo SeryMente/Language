@@ -28,3 +28,7 @@ export function verifySessionToken(token: string, credential: OwnerCredential, s
 }
 export const isAuthenticatedOwner = (user: User | null): user is User => Boolean(user && user.role === "owner");
 export const isOwner = (user: User | null): user is User => isAuthenticatedOwner(user) && user.forcePasswordChange === false;
+
+export function ownerSessionMatchesCredential(user:User,credential:OwnerCredential,secret:string,now=Math.floor(Date.now()/1000)):boolean{
+ return secret.length>=32&&user.role==="owner"&&user.username===credential.username&&user.forcePasswordChange===credential.forcePasswordChange&&Number.isSafeInteger(user.exp)&&user.exp>now&&typeof user.credentialTag==="string"&&equal(user.credentialTag,tag(credential,secret));
+}

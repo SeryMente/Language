@@ -938,3 +938,28 @@ export async function cleanupPrivateNotes(now=Date.now()){
  }
  return {deleted,retained,failed,more:notes.more||claims.more};
 }
+
+// Auth recovery ledger: each event is committed at a provider-reserved ID.
+// No credential is written through this adapter until the explicit anchor is enabled.
+export async function recoveryJournalStore(){
+ const root=await privateRoot(),kind="abdf-auth-journal-v1";
+ async function read(id:string):Promise<string|null>{
+  if(!idOK(id)||id===root)throw Error("Posición de seguridad inválida.");
+  const m=await meta(id);if(!m)return null;
+  const digest=m.appProperties?.sha256||"",size=Number(m.size);
+  if(m.id!==id||!privateChild(m,root)||m.mimeType!=="application/json"||m.appProperties?.abdfKind!==kind||!hashOK(digest)||!Number.isSafeInteger(size)||size<1||size>8192||(m.sha256Checksum!==undefined&&m.sha256Checksum!==digest))throw Error("Registro de seguridad no acreditado.");
+  const bytes=Buffer.from(await(await request(API+"/files/"+encodeURIComponent(id)+"?alt=media")).arrayBuffer());
+  if(bytes.length!==size||createHash("sha256").update(bytes).digest("hex")!==digest)throw Error("Integridad del registro de seguridad no acreditada.");
+  return bytes.toString("utf8");
+ }
+ async function reserve(){const id=await newDriveId();if(id===root||await meta(id))throw Error("Reserva de seguridad inválida.");return id;}
+ async function create(id:string,content:string){
+  if(!idOK(id)||id===root||Buffer.byteLength(content)>8192||await privateRoot()!==root)throw Error("Escritura de seguridad no autorizada.");
+  const digest=createHash("sha256").update(content).digest("hex"),boundary="abdf-auth-"+randomBytes(18).toString("hex");
+  const metadata={id,name:"abdf-auth-journal-"+id+".json",mimeType:"application/json",parents:[root],appProperties:{abdfKind:kind,sha256:digest}};
+  const body="--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(metadata)+"\r\n--"+boundary+"\r\nContent-Type: application/json\r\n\r\n"+content+"\r\n--"+boundary+"--\r\n";
+  const res=await request(UPLOAD+"/files?uploadType=multipart&fields="+encodeURIComponent(FIELDS),{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+boundary},body},[409]);
+  return res.status!==409;
+ }
+ return {read,reserve,create};
+}

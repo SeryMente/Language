@@ -36,10 +36,11 @@ try{
  assert.equal((await req("/api/practice/samples",{cookies:student})).status,401);
  assert.equal((await req("/api/students",{cookies:student})).status,401);
  const oldStudent=new Map(student);
- await expectJSON("/api/practice/auth/change",{cookies:student,method:"POST",body:{newPassword:"synthetic-student-rotated-42"}});
+ assert.notEqual((await req("/api/practice/auth/change",{cookies:student,method:"POST",body:{newPassword:"short07"}})).status,200);
+ await expectJSON("/api/practice/auth/change",{cookies:student,method:"POST",body:{newPassword:"s8Test!2"}});
  assert.equal((await req("/api/practice/auth",{cookies:oldStudent})).status,401);
  assert.equal((await expectJSON("/api/practice/auth",{cookies:student})).forcePasswordChange,false);
- check("student bootstrap, persistent rotation, stale session denial and teacher API denial");
+ check("student minimum eight, rejects seven, persistent rotation, stale session denial and teacher API denial");
  assert.equal((await expectJSON("/api/practice/samples",{cookies:student})).samples.length,0);check("empty real fixture list without fictitious samples");
  const b=wav(650000),digest=sha(b),draftId=randomUUID(),init={draftId,mimeType:"audio/wav",sizeBytes:b.length,sha256:digest,noticeVersion:"abdf-pilot-audio-v1",recording:true,storage:true};
  assert.equal((await req("/api/practice/samples",{cookies:student,method:"POST",body:{...init,storage:false}})).status,503);
@@ -50,7 +51,7 @@ try{
  const done=await expectJSON("/api/practice/upload",{cookies:student,method:"POST",headers:{"x-abdf-upload":start.token,"x-abdf-offset":"1048576","Content-Type":"application/octet-stream"},body:b.subarray(1048576)});assert.equal(done.done,true);assert.equal(done.sample.sha256,digest);
  const repeat=await expectJSON("/api/practice/samples",{cookies:student,method:"POST",body:init});assert.equal(repeat.sample.id,done.sample.id);
  check("two-chunk upload, interruption/resume, receipt and replay deduplication");
- const newStudent=jar();await expectJSON("/api/practice/auth",{cookies:newStudent,method:"POST",body:{username:"fixture-student",password:"synthetic-student-rotated-42"}});
+ const newStudent=jar();await expectJSON("/api/practice/auth",{cookies:newStudent,method:"POST",body:{username:"fixture-student",password:"s8Test!2"}});
  const list=(await expectJSON("/api/practice/samples",{cookies:newStudent})).samples;assert.equal(list.length,1);assert.equal(list[0].sha256,digest);
  const audioPath="/api/practice/audio/"+done.sample.id;
  const read=await req(audioPath,{cookies:newStudent});assert.equal(read.status,200);assert.equal(sha(Buffer.from(await read.arrayBuffer())),digest);
@@ -60,13 +61,14 @@ try{
  assert.equal((await expectJSON("/api/auth/me",{cookies:owner})).forcePasswordChange,true);
  assert.equal((await req("/api/practice/samples",{cookies:owner})).status,401);
  const oldOwner=new Map(owner);
- await expectJSON("/api/auth/change-password",{cookies:owner,method:"POST",body:{newPassword:"synthetic-owner-rotated-42"}});
+ assert.notEqual((await req("/api/auth/change-password",{cookies:owner,method:"POST",body:{newPassword:"short07"}})).status,200);
+ await expectJSON("/api/auth/change-password",{cookies:owner,method:"POST",body:{newPassword:"o8Test!2"}});
  assert.equal((await req("/api/auth/me",{cookies:oldOwner})).status,401);
  assert.equal((await expectJSON("/api/auth/me",{cookies:owner})).role,"owner");
  const got=await expectJSON("/api/practice/samples",{cookies:owner});assert.equal(got.role,"owner");assert.equal(got.samples.length,1);assert.equal(got.samples[0].id,done.sample.id);
  const teacherAudio=await req(audioPath,{cookies:owner});assert.equal(teacherAudio.status,200);assert.equal(sha(Buffer.from(await teacherAudio.arrayBuffer())),digest);
  assert.equal((await req("/api/practice/upload",{cookies:owner,method:"POST",headers:{"x-abdf-upload":start.token,"x-abdf-status":"1"}})).status,401);
- check("teacher rotation, assigned expediente and byte-identical playback, no student write with teacher cookie");
+ check("teacher minimum eight, rejects seven, persistent rotation, assigned expediente and byte-identical playback, no student write with teacher cookie");
 
  const exchange="/api/practice/exchange";
  assert.equal((await req(exchange)).status,401);
@@ -228,7 +230,7 @@ try{
  assert.equal((await registerFixture(fixtureB,"fixture-student-b","synthetic-student-b-42")).studentId,idB);
  assert.equal((await registerFixture(fixtureC,"fixture-student-c","synthetic-student-c-42")).studentId,idC);
  const freshB=jar();await expectJSON("/api/practice/auth",{cookies:freshB,method:"POST",body:{username:"fixture-student-b",password:"synthetic-student-b-42-rotated"}});
- assert.equal((await req("/api/practice/auth",{cookies:jar(),method:"POST",body:{username:"fixture-student-b",password:"synthetic-student-rotated-42"}})).status,401);
+ assert.equal((await req("/api/practice/auth",{cookies:jar(),method:"POST",body:{username:"fixture-student-b",password:"s8Test!2"}})).status,401);
  assert.equal((await req("/api/practice/auth",{cookies:jar(),method:"POST",body:{username:"fixture-student",password:"synthetic-student-b-42-rotated"}})).status,401);
  const fixtureSample=async(cookies,size)=>{const bytes=wav(size),hash=sha(bytes);const d=await expectJSON("/api/practice/samples",{cookies,method:"POST",body:{...init,draftId:randomUUID(),sizeBytes:bytes.length,sha256:hash}});const v=await expectJSON("/api/practice/upload",{cookies,method:"POST",headers:{"x-abdf-upload":d.token,"x-abdf-offset":"0","Content-Type":"application/octet-stream"},body:bytes});return v.sample;};
  const bSample=await fixtureSample(freshB,1700),cSample=await fixtureSample(fixtureC,1900);

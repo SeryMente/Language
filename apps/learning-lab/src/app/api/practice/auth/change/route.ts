@@ -1,6 +1,7 @@
 import {NextResponse} from "next/server";
 import {z} from "zod";
 import {hashPassword,verifyPassword} from "@/lib/security";
+import {studentSessionMatchesCredential} from "@/lib/student-auth-core";
 import {currentStudent,getStudentCredential,sameOrigin,saveStudentCredential,signStudent,studentCookie,studentCookieOptions} from "@/lib/pilot-student";
 const headers={"Cache-Control":"private, no-store"};
 export async function POST(request:Request){
@@ -8,12 +9,12 @@ export async function POST(request:Request){
  const user=await currentStudent();
  if(!user)return NextResponse.json({error:"No autenticado."},{status:401,headers});
  try{
-  const body=z.object({newPassword:z.string().min(14).max(200)}).parse(await request.json());
+  const body=z.object({newPassword:z.string().min(8).max(200)}).parse(await request.json());
   const c=await getStudentCredential(user.studentId);
-  if(!c||c.studentId!==user.studentId)return NextResponse.json({error:"Identidad inválida."},{status:409,headers});
+  if(!c||!studentSessionMatchesCredential(user,c,process.env.APP_SESSION_SECRET||""))return NextResponse.json({error:"Identidad inválida."},{status:409,headers});
   if(await verifyPassword(body.newPassword,c.passwordHash))return NextResponse.json({error:"La contraseña nueva debe ser diferente."},{status:400,headers});
   const next={...c,passwordHash:await hashPassword(body.newPassword),forcePasswordChange:false};
-  await saveStudentCredential(next);
+  await saveStudentCredential(next,c);
   const r=NextResponse.json({ok:true},{headers});r.cookies.set(studentCookie(),signStudent(next),studentCookieOptions);return r;
  }catch{return NextResponse.json({error:"No se pudo guardar y comprobar la contraseña nueva. El acceso protegido permanece limitado."},{status:503,headers});}
 }
