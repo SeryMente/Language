@@ -830,3 +830,52 @@ export async function recordPreviewConsultation(studentId:string,actor:string,re
  const fresh=await list(root,filters);if(fresh.length!==1||fresh[0].id!==id)throw new Error("Consulta no recuperada.");
  return verify(fresh[0]);
 }
+
+/* ABDF private onboarding messages: opaque browser-encrypted payloads only.
+ * A provider-generated, immutable claim ID is the one-time disclosure gate.
+ * No authentication state or learner records are modified. */
+const NOTE_KIND="abdf-private-note-v1", CLAIM_KIND="abdf-private-note-claim-v1";
+const NOTE_TTL=48*60*60*1000, NOTE_MAX=8192;
+function canonicalB64(v:unknown,min:number,max:number):v is string{
+ if(typeof v!=="string"||v.length>Math.ceil(max*4/3)||!/^[-_A-Za-z0-9]+$/.test(v))return false;
+ const b=Buffer.from(v,"base64url");return b.length>=min&&b.length<=max&&b.toString("base64url")===v;
+}
+type PrivateEnvelope={nonce:string;body:string;proof:string};
+function checkEnvelope(value:unknown):PrivateEnvelope{
+ const v=value as PrivateEnvelope;
+ if(!v||!canonicalB64(v.nonce,12,12)||!canonicalB64(v.body,17,NOTE_MAX)||!canonicalB64(v.proof,32,32))throw new Error("Invalid private message envelope.");
+ return {nonce:v.nonce,body:v.body,proof:v.proof};
+}
+const noteDigest=(value:string)=>createHash("sha256").update(value).digest("hex");
+async function writePrivateNoteObject(root:string,id:string,kind:string,content:string,extra:Props={}){
+ const boundary="abdfnote"+randomBytes(18).toString("hex"),digest=noteDigest(content);
+ const metadata={id,name:kind+"-"+id+".json",mimeType:"application/json",parents:[root],appProperties:{abdfKind:kind,sha256:digest,...extra}};
+ const body="--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(metadata)+"\r\n--"+boundary+"\r\nContent-Type: application/json\r\n\r\n"+content+"\r\n--"+boundary+"--\r\n";
+ const r=await request(UPLOAD+"/files?uploadType=multipart&fields="+encodeURIComponent(FIELDS),{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+boundary},body},[409]);
+ if(r.status===409)return false;
+ const m=await r.json() as Meta;
+ if(m.id!==id||!privateChild(m,root)||m.appProperties?.abdfKind!==kind||m.appProperties?.sha256!==digest||m.sha256Checksum!==digest)throw new Error("Private message write not confirmed.");
+ return true;
+}
+export async function createPrivateNote(value:unknown,now=Date.now()){
+ const v=checkEnvelope(value),root=await privateRoot(),id=await newDriveId(),claim=await newDriveId();
+ if(id===claim||id===root||claim===root||await meta(id)||await meta(claim))throw new Error("Private message slots not available.");
+ const expires=now+NOTE_TTL;
+ const content=JSON.stringify({v:1,nonce:v.nonce,body:v.body,proofHash:noteDigest(v.proof),claim,expires});
+ if(!await writePrivateNoteObject(root,id,NOTE_KIND,content))throw new Error("Private message already exists.");
+ return {id,expires};
+}
+export async function revealPrivateNote(id:string,proof:string,now=Date.now()){
+ if(!idOK(id)||!canonicalB64(proof,32,32))return null;
+ const root=await privateRoot(),m=await meta(id);
+ if(!m||!privateChild(m,root)||m.appProperties?.abdfKind!==NOTE_KIND||m.mimeType!=="application/json")return null;
+ if(!Number.isSafeInteger(Number(m.size))||Number(m.size)<=0||Number(m.size)>12000||!hashOK(m.appProperties.sha256||""))throw new Error("Invalid private message.");
+ const raw=await(await request(API+"/files/"+encodeURIComponent(id)+"?alt=media")).text();
+ if(Buffer.byteLength(raw)!==Number(m.size)||noteDigest(raw)!==m.appProperties.sha256||m.sha256Checksum!==m.appProperties.sha256)throw new Error("Private message integrity failure.");
+ const n=JSON.parse(raw);
+ if(n.v!==1||!canonicalB64(n.nonce,12,12)||!canonicalB64(n.body,17,NOTE_MAX)||!hashOK(n.proofHash)||!idOK(n.claim)||n.claim===id||n.claim===root||!Number.isSafeInteger(n.expires))throw new Error("Invalid stored private message.");
+ if(n.expires<=now||n.proofHash!==noteDigest(proof)||await meta(n.claim))return null;
+ // No recovery/retry of a successful claim after an ambiguous provider response.
+ if(!await writePrivateNoteObject(root,n.claim,CLAIM_KIND,JSON.stringify({v:1,note:id,claimedAt:now}),{slotVersion:"2"}))return null;
+ return {nonce:n.nonce as string,body:n.body as string};
+}

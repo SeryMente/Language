@@ -272,6 +272,29 @@ try{
  assert.deepEqual([...owner],ownerBefore);assert.equal((await expectJSON("/api/auth/me",{cookies:owner})).role,"owner");
  check("Multi-student read-only teacher preview: exact A/B parity, unaffiliated C denied, byte/range isolation, idempotent audit and no student data or identity changes");
 
+ const {encryptNote,revealProof,decryptNote}=await import("../src/lib/private-note-browser.ts");
+ const sampleNote="Fixture: Welcome to your learning space.\nUse your assigned credentials.\nTexto de prueba: español.";
+ const encrypted=await encryptNote(sampleNote),notePath="/api/private-note",noteRequest={action:"create",envelope:encrypted.envelope};
+ assert.ok(!JSON.stringify(noteRequest).includes(sampleNote));
+ assert.ok(!JSON.stringify(noteRequest).includes(encrypted.fragmentKey));
+ assert.equal((await req("/mensaje")).status,200);assert.equal((await req("/mensaje/crear")).status,200);
+ assert.equal((await req(notePath,{method:"POST",body:noteRequest})).status,403);
+ assert.equal((await req(notePath,{method:"POST",headers:{Origin:base},body:noteRequest})).status,401);
+ assert.equal((await req(notePath,{method:"POST",headers:{Origin:base},cookies:newStudent,body:noteRequest})).status,401);
+ const issued=await req(notePath,{method:"POST",headers:{Origin:base},cookies:owner,body:noteRequest});
+ assert.equal(issued.status,201);assert.match(issued.headers.get("cache-control"),/no-store/);
+ const {locator,expires}=await issued.json();assert.ok(expires>Date.now());
+ const proof=await revealProof(encrypted.fragmentKey),reveal={action:"reveal",locator,proof};
+ const notePost=body=>req(notePath,{method:"POST",headers:{Origin:base},body});
+ assert.equal((await notePost({...reveal,locator:locator+"X"})).status,404);
+ assert.equal((await notePost({...reveal,proof:Buffer.alloc(32,4).toString("base64url")})).status,404);
+ const results=await Promise.all([notePost(reveal),notePost(reveal)]);
+ assert.deepEqual(results.map(r=>r.status).sort(),[200,404]);
+ const disclosed=results.find(r=>r.status===200);assert.match(disclosed.headers.get("cache-control"),/no-store/);
+ assert.equal(await decryptNote(encrypted.fragmentKey,await disclosed.json()),sampleNote);
+ assert.equal((await notePost(reveal)).status,404);
+ check("ABDF private message: browser encryption, teacher-only creation, signed locator, anonymous single-use disclosure, no-cache and complete round trip");
+
  await expectJSON("/api/practice/auth",{cookies:newStudent,method:"DELETE"});assert.equal((await req(audioPath,{cookies:newStudent})).status,401);
  await expectJSON("/api/auth/logout",{cookies:owner,method:"POST"});assert.equal((await req(audioPath,{cookies:owner})).status,401);check("both logouts revoke client access");
  console.log(JSON.stringify({status:"PASS_HTTP_SYNTHETIC",checks,scope:"actual compiled Next routes and synthetic Drive only; no real provider/device/production certification"}));
