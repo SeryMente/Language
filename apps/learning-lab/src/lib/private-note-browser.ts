@@ -21,3 +21,15 @@ export async function decryptNote(fragmentKey:string,note:{nonce:string;body:str
  if(iv.length!==12||data.length<17||data.length>8192)throw Error("Invalid message.");
  return new TextDecoder("utf-8",{fatal:true}).decode(await crypto.subtle.decrypt({name:"AES-GCM",iv},key,data));
 }
+
+// Both legacy and current URL formats are accepted. The full key stays in the browser.
+export function parseDeliveryFragment(fragment:string){
+ const parts=fragment.replace(/^#/,"").split(".");
+ if(parts.length!==2||!/^(?:v2~)?[A-Za-z0-9_-]{5,200}~[0-9]{13}~[A-Za-z0-9_-]{43}$/.test(parts[0])||!/^[A-Za-z0-9_-]{43}$/.test(parts[1])||decodeBytes(parts[1]).length!==32)throw Error("Invalid delivery link.");
+ return {locator:parts[0],key:parts[1]};
+}
+export function parseDeliveryUrl(value:string,origin:string){
+ const u=new URL(value.trim());
+ if(u.origin!==origin||!["/entrega","/mensaje"].includes(u.pathname)||u.search||u.username||u.password)throw Error("Use a valid ABDF delivery link.");
+ return parseDeliveryFragment(u.hash);
+}

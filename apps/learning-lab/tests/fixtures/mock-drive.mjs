@@ -42,6 +42,8 @@ export function createMockDrive(){
    const parent=/'([^']+)' in parents/.exec(q)?.[1];
    const filters=[...q.matchAll(/appProperties has \{ key='([^']+)' and value='([^']+)' \}/g)];
    const result=[...objects.values()].map(x=>x.meta).filter(m=>m.parents.includes(parent)&&!m.trashed&&(!controls.hideAtomicFromList||m.appProperties?.slotVersion!=="2")&&filters.every(f=>m.appProperties?.[f[1]]===f[2]));
+   const cutoff=/createdTime <= '([^']+)'/.exec(q)?.[1];
+   if(cutoff){const eligible=result.filter(m=>Date.parse(m.createdTime)<=Date.parse(cutoff)),size=Number(u.searchParams.get("pageSize")||100);return response({files:eligible.slice(0,size),...(eligible.length>size?{nextPageToken:"fixture-next"}:{})});}
    return response({files:result});
   }
   if(u.pathname.startsWith("/upload/drive/v3/files")&&u.searchParams.get("uploadType")==="resumable"){
@@ -69,7 +71,7 @@ export function createMockDrive(){
    const id=decodeURIComponent(u.pathname.slice("/drive/v3/files/".length));
    if(id===rootId)return response(root);
    const f=objects.get(id);if(!f)return empty(404);
-   if(method==="DELETE"){if(f.meta.appProperties?.abdfKind!=="abdf-infra-atomic-probe-v1")return empty(403);objects.delete(id);return empty(204);}
+   if(method==="DELETE"){const kind=f.meta.appProperties?.abdfKind;if(!["abdf-infra-atomic-probe-v1","abdf-private-note-v1","abdf-private-note-claim-v1"].includes(kind))return empty(403);if(kind==="abdf-private-note-v1"&&controls.failNoteDelete)return empty(503);objects.delete(id);return empty(204);}
    if(method==="PATCH"){const p=JSON.parse(init.body);f.meta={...f.meta,...p};return response(f.meta);}
    if(u.searchParams.get("alt")==="media"){
     const range=h.get("range");if(range){
