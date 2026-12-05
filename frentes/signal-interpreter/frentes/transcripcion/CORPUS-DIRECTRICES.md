@@ -43,3 +43,11 @@ Las especificaciones de métricas, modos de fallo y fronteras del OCP son concre
 - Si falta requisito: bloquear solo la acción dependiente y registrar el saldo; no regresar automáticamente a CI-LAB.
 - Verificación: rama y commit aislados, relectura remota, controles aplicables de GitHub, evidencia y estado de revisión.
 - Fuente: Interprete, [literal](fuentes/20261204-github-nube.txt) «No usaras CI LAB, solo github nube».
+
+### TRN-06 — Actualización del OCP y prioridad Whisper
+- Estado: vigente. Tipo: obligación operativa permanente de continuidad documental; mandato P0 de habilitación Whisper hasta aceptación o cambio explícito.
+- Aplica: cada ciclo de Transcripción, en F y tareas delimitadas.
+- Conducta: leer identidad, revisión, CDD, SAM y estado vivo antes de trabajar; mantener OCP al día con hechos, decisiones, literales, evidencia, prioridad, bloqueantes y siguiente acción. Persistir y releer cualquier delta material del OCP/CDD/SAM en el mismo ciclo; no refrescar timestamps sin cambio real. Priorizar Whisper bilingüe simultáneo sin degradar interpretación, privacidad ni controles de otros frentes. Usar exclusivamente GitHub nube (TRN-05).
+- Si falta requisito: ejecutar acciones independientes y conservar saldo exacto; no simular activación ni cierre. No inferir autorización de tratamiento clínico o merge de producto.
+- Verificación: revisión y hashes, vínculos con expediente, cotejo remoto, estado de pruebas y criterios de cierre.
+- Fuente: Interprete, [literal](fuentes/20261204-whisper-prioridad.txt) «necesito ya habiltiar la transcripcion via whisper que tienes sobre ello? siempre manten bien actualziado tu ocp, este frente es improtante».
