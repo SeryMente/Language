@@ -1,4 +1,4 @@
-const CACHE = "abdf-public-assets-v1";
+const CACHE = "abdf-public-assets-v2";
 const PUBLIC = new Set(["/manifest.webmanifest","/abdf/logo.svg","/abdf/logo-inverso.svg","/abdf/favicon.svg","/abdf/icon-192.png","/abdf/icon-512.png","/abdf/maskable-512.png","/abdf/apple-touch-icon.png"]);
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll([...PUBLIC])));
