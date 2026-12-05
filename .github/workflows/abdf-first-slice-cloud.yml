@@ -10,6 +10,7 @@ on:
       - feat/abdf-d02-opus-20261204
       - feat/abdf-d02-lab-20261204
       - feat/abdf-password-min8-20261204
+      - feat/abdf-phase1-navy-20261204
   workflow_dispatch:
 permissions:
   contents: read
@@ -45,7 +46,7 @@ jobs:
       - name: TypeScript
         run: npx --no-install tsc --noEmit --incremental false
       - name: Unit tests - synthetic only
-        run: node --test tests/auth-core.test.mjs tests/criteria-core.test.mjs tests/student-auth-core.test.mjs tests/pilot-drive.test.mjs tests/d02-kernel.test.mjs tests/d02-atomic-bootstrap.test.mjs tests/d02-opus-duration.test.mjs
+        run: node --test tests/brand-palette.test.mjs tests/auth-core.test.mjs tests/criteria-core.test.mjs tests/student-auth-core.test.mjs tests/pilot-drive.test.mjs tests/d02-kernel.test.mjs tests/d02-atomic-bootstrap.test.mjs tests/d02-opus-duration.test.mjs
       - name: Production build
         run: node node_modules/next/dist/bin/next build --webpack
       - name: HTTP tests - isolated synthetic provider
