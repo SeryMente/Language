@@ -51,3 +51,9 @@ Las especificaciones de métricas, modos de fallo y fronteras del OCP son concre
 - Si falta requisito: ejecutar acciones independientes y conservar saldo exacto; no simular activación ni cierre. No inferir autorización de tratamiento clínico o merge de producto.
 - Verificación: revisión y hashes, vínculos con expediente, cotejo remoto, estado de pruebas y criterios de cierre.
 - Fuente: Interprete, [literal](fuentes/20261204-whisper-prioridad.txt) «necesito ya habiltiar la transcripcion via whisper que tienes sobre ello? siempre manten bien actualziado tu ocp, este frente es improtante».
+
+### TRN-07 - Servicio ASR común con Khora y diseño previo
+- Estado: vigente. Tipo: obligación de arquitectura y secuencia del encargo TRN-WHISPER-01.
+- Conducta: misma transcripción y servicio de Khora; desarrollo conjunto, contrato común versionado y reutilización del motor y pruebas existentes. Antes de implementar, recuperar inventario y diseñar convergencia, sin duplicar infraestructura ni trasladar custodia o titulares. Autenticación y privacidad propias de cada cliente. No inferir permiso de captura, fusión, despliegue ni cambios en Khora. Preservar TRN-01/02/05/06.
+- Verificación: inventario con revisiones y componentes, diseño previo, pruebas de compatibilidad para ambos clientes y evidencia de no interferencia; distinguir candidato, despliegue y aceptación.
+- Fuente: Interprete, [literal](fuentes/20261205-servicio-comun-khora.txt); [diseño](tareas-externas/TRN-WHISPER-01/DISENO-SERVICIO-COMUN.md).

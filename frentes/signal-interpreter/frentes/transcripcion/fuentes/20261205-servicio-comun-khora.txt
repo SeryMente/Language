@@ -1,0 +1,3 @@
+Necesito que la transcripcion  sea la misma que en Khora,  usaran  el mismo servicio,  las desarrollaremos a la par. OBten de Khora lo que necesitas para la implementacion.
+
+Tambien añade al diseño antes de empezar, lo que ya tenga,s quiero ver todo lo que ya se haya construido antes par la transcripcion.
