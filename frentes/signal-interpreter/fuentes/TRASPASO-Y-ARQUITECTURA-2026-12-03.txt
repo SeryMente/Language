@@ -1,0 +1,3 @@
+Traspaso de Tareas se queda canonico. &#x20;
+
+Endurecelo.  Asegúrate de que en estas carpetas, tanto la carpeta raíz del repositorio Language como las carpetas de ABDF y Signal Interpreter, están construidas de acuerdo a la arquitectura fractal. Todas tienen lo mismo. Entonces ABDF y Signal Interpreter deben de tener un documento, a lo mejor agents.md, no lo sé, tú dímelo, que le indique a los modelos que lleguen a estas carpetas cómo trabajar, cómo llegar al laboratorio de integración continua, cómo manejarse en términos del directorio de trabajo, etcétera. Dime, ¿hay elementos para eso o hace falta más arquitectura?

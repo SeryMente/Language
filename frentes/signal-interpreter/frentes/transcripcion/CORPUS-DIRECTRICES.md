@@ -1,0 +1,53 @@
+# CDD · Transcripción
+
+Contrato documental v0.1.0; identidad local:signal-interpreter/transcripcion. Fuente: [entrada literal](fuentes/entrada-20261204.txt). Herencia: aplicar SIG-01–08 cuando correspondan y las normas de Metodología/IPZ/OCP/Integridad con su procedencia y alcance; no se activa contrato candidato.
+
+### TRN-01 — Propósito y no interferencia
+- Estado: vigente. Tipo: obligación. Ámbito: reconocimiento bilingüe y sus interfaces.
+- Aplica: diseño, desarrollo, prueba y operación autorizados.
+- Conducta: maximizar precisión y minimizar latencia sin interferir en llamada; ante fallo desactivar o degradar solo transcripción, no audio ni llamada.
+- Si falta requisito: suspender la operación dependiente, continuar lectura o prueba sintética.
+- Verificación: corpus bilingüe, latencia extremo a extremo, comparación A/B y pruebas de aislamiento; criterios cuantitativos pendientes de evidencia.
+- Fuente: Interprete, [literal](fuentes/entrada-20261204.txt) «garantizar una transcripción bilingüe simultánea de las llamadas de interpretación, con máxima precisión, mínima latencia y absoluta no interferencia con la operación.»
+
+### TRN-02 — Confidencialidad y fronteras
+- Estado: vigente. Tipo: obligación. Ámbito: datos y relación con frentes.
+- Aplica: captura, procesamiento, diagnóstico, almacenamiento, presentación y entrega.
+- Conducta: no usar llamadas reales sin autorización específica; no persistir ni compartir audio/texto identificable sin base y controles; pruebas sintéticas o desidentificadas autorizadas; métricas agregadas y señales saneadas; coordinar interfaces sin modificar otras unidades. Proteger credenciales y no registrar secretos.
+- Si falta requisito: bloquear solo captura, persistencia o transferencia afectada.
+- Verificación: inventario de flujos/retención, revisión de logs y permisos, prueba de fuga con datos sintéticos, contrato de interfaz.
+- Fuente: Interprete, [literal](fuentes/entrada-20261204.txt) «Preserva la confidencialidad y delimita tu responsabilidad frente a los demás frentes.»
+
+### TRN-03 — F y continuidad
+- Estado: mandato temporal vigente. Tipo: autorización contextual. Ámbito: este frente.
+- Aplica: sesión externa adjudicada.
+- Conducta: custodiar estado y avanzar dentro de alcance; no transferir otros frentes, titularidad ni grants. O/T no reemplazan F. Usar identidad conversacional única cotejada según INT-63.
+- Si falta requisito: mantener F y bloquear solo lo dependiente.
+- Verificación: OCP, Barril, evidencia de identidad y autorización.
+- Fuente: Interprete, [literal](fuentes/entrada-20261204.txt) «Abre Traspaso Externo con responsabilidad temporal completa (F).»
+
+### TRN-04 — Alta y persistencia
+- Estado: obligación del encargo. Ámbito: documentación y sincronización.
+- Aplica: alta y cambios autorizados.
+- Conducta: materializar OCP/CDD/SAM/roles, inscribir en registros aprobados, verificar local/remoto, usar infraestructura y clon existentes, conservar cambios ajenos y aplicar la vía de ejecución vigente TRN-05.
+- Si falta requisito: delta y recibo, sin fingir publicación.
+- Verificación: hashes, lectura de registros, base y pruebas; publicación condicionada a autorización técnica.
+- Fuente: Interprete, [literal](fuentes/entrada-20261204.txt) «Verifica persistencia local y remota. No dupliques infraestructura ni clones.»
+
+Las especificaciones de métricas, modos de fallo y fronteras del OCP son concreciones operativas iniciales del mandato, no aprobación de proveedor, umbral o cambio productivo.
+
+### TRN-05 — Ejecución exclusivamente en GitHub nube
+- Estado: vigente por mandato expreso de Interprete, 2026-12-04. Tipo: obligación operativa particular de Transcripción.
+- Aplica: desarrollo, pruebas, certificación documental y publicación de este frente, mientras no se revoque.
+- Conducta: usar exclusivamente GitHub y GitHub Actions en nube; no invocar CI-LAB local, su runtime ni solicitar su inscripción como requisito de ejecución. Reutilizar el workflow existente de GitHub cuando sea suficiente. Preservar verificación, permisos efectivos, scope, evidencia por SHA, revisión y protecciones del repositorio; no simular equivalencia ni conceder nuevos grants. No extender esta excepción a otros frentes ni inferir autorización de merge, despliegue o datos reales.
+- Si falta requisito: bloquear solo la acción dependiente y registrar el saldo; no regresar automáticamente a CI-LAB.
+- Verificación: rama y commit aislados, relectura remota, controles aplicables de GitHub, evidencia y estado de revisión.
+- Fuente: Interprete, [literal](fuentes/20261204-github-nube.txt) «No usaras CI LAB, solo github nube».
+
+### TRN-06 — Actualización del OCP y prioridad Whisper
+- Estado: vigente. Tipo: obligación operativa permanente de continuidad documental; mandato P0 de habilitación Whisper hasta aceptación o cambio explícito.
+- Aplica: cada ciclo de Transcripción, en F y tareas delimitadas.
+- Conducta: leer identidad, revisión, CDD, SAM y estado vivo antes de trabajar; mantener OCP al día con hechos, decisiones, literales, evidencia, prioridad, bloqueantes y siguiente acción. Persistir y releer cualquier delta material del OCP/CDD/SAM en el mismo ciclo; no refrescar timestamps sin cambio real. Priorizar Whisper bilingüe simultáneo sin degradar interpretación, privacidad ni controles de otros frentes. Usar exclusivamente GitHub nube (TRN-05).
+- Si falta requisito: ejecutar acciones independientes y conservar saldo exacto; no simular activación ni cierre. No inferir autorización de tratamiento clínico o merge de producto.
+- Verificación: revisión y hashes, vínculos con expediente, cotejo remoto, estado de pruebas y criterios de cierre.
+- Fuente: Interprete, [literal](fuentes/20261204-whisper-prioridad.txt) «necesito ya habiltiar la transcripcion via whisper que tienes sobre ello? siempre manten bien actualziado tu ocp, este frente es improtante».
