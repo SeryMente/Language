@@ -25,3 +25,6 @@ Diagnóstico de código y antecedentes completado; implementación operativa, cr
 
 ## Corrección vigente TRN-07
 [Diseño e inventario](DISENO-SERVICIO-COMUN.md). Khora es fuente de referencia de código/comportamiento inicial; MSI independiente. No consumir endpoints, secretos, sesiones ni almacenamiento de Khora. No crear servicio interproyecto. Posible divergencia futura. La referencia a benchmarking en antecedentes es histórica y no autoriza ejecutarlo.
+
+## TRN-08 - Tres participantes OPI
+Primera implementación: CLIENTE, LEP e INTÉRPRETE; fuente física independiente de rol. Mantener texto/tiempo de hablante remoto por identificar. Acreditar pistas/metadatos o diseñar diarización y asignación verificable; pruebas sintéticas de tres roles, ambigüedad y corrección. No benchmarking. [Diseño](DISENO-SERVICIO-COMUN.md). P0-B puede avanzar con motor aislado; no aceptar tres roles hasta validar atribución.
