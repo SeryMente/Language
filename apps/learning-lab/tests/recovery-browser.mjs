@@ -89,8 +89,10 @@ try{
  assert.equal(await evaluate("location.hash===''&&location.search===''&&document.querySelector('#recovery-code')===null"),true);
  assert.equal(await evaluate("document.querySelector('.recovery-primary').disabled"),true);
  assert.equal(await evaluate("document.querySelector('#recovery-password').type"),"password");
- assert.equal(await evaluate("document.documentElement.scrollHeight<=innerHeight+2"),true,"reset form, primary action and footer should fit desktop viewport");
  await capture("03-new-password");
+ const dimensions=await evaluate("({viewportHeight:innerHeight,documentHeight:document.documentElement.scrollHeight,cardHeight:Math.round(document.querySelector('.recovery-card').getBoundingClientRect().height),footerBottom:Math.round(document.querySelector('.recovery-footer').getBoundingClientRect().bottom)})");
+ console.log(JSON.stringify({recoveryLayout:dimensions}));
+ assert.equal(await evaluate("document.documentElement.scrollHeight<=innerHeight+2"),true,"reset form, primary action and footer should fit desktop viewport");
  await setField("#recovery-password","new8Stu1");
  await evaluate("document.querySelector('.recovery-eye').click()");
  assert.equal(await evaluate("document.querySelector('#recovery-password').type"),"text");

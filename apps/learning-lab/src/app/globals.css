@@ -107,3 +107,10 @@ button,.field input,.field select{min-height:44px}.button-primary,.button-second
 .recovery-footer>span{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11px}
 @media(max-width:390px){.recovery-card{padding:20px;gap:16px}.recovery-logo .abdf-brand-art{width:145px}.recovery-steps{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.recovery-field input{transition:none}}
+/* A wider second step uses desktop space without shrinking the inputs. */
+@media(min-width:760px){
+ .recovery-card[data-step="2"]{width:min(100%,760px)}
+ .recovery-card[data-step="2"] .recovery-form{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
+ .recovery-card[data-step="2"] .recovery-form>:not(.recovery-field),.recovery-card[data-step="2"] .recovery-form>.recovery-field:has(#recovery-code){grid-column:1/-1}
+ .recovery-card[data-step="2"] .recovery-checklist{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

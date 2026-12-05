@@ -28,7 +28,7 @@ function errorText(e:unknown,lang:Lang){
 }
 function Shell({lang,setLang,step,children,back}:{lang:Lang;setLang:(v:Lang)=>void;step:1|2;children:ReactNode;back:string}){
  const t=text[lang];
- return <main className="recovery-shell" lang={lang}><section className="recovery-card" aria-labelledby="recovery-title">
+ return <main className="recovery-shell" lang={lang}><section className="recovery-card" data-step={step} aria-labelledby="recovery-title">
   <header className="recovery-header"><Link href="/" className="recovery-logo" aria-label="ABDF Language Lab"><span className="abdf-brand-art" aria-hidden="true"/></Link><div className="recovery-languages" aria-label={lang==="es"?"Idioma":"Language"}><button type="button" aria-pressed={lang==="es"} onClick={()=>setLang("es")}>ES</button><button type="button" aria-pressed={lang==="en"} onClick={()=>setLang("en")}>EN</button></div></header>
   <div className="recovery-kicker"><ShieldCheck size={16} aria-hidden="true"/><span>{t.security}</span></div>
   <div className="recovery-steps" aria-label={lang==="es"?"Progreso de recuperación":"Recovery progress"}><span className={step===1?"current":"complete"} aria-current={step===1?"step":undefined}>{t.step1}</span><span className={step===2?"current":""} aria-current={step===2?"step":undefined}>{t.step2}</span></div>
