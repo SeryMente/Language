@@ -272,6 +272,58 @@ try{
  assert.deepEqual([...owner],ownerBefore);assert.equal((await expectJSON("/api/auth/me",{cookies:owner})).role,"owner");
  check("Multi-student read-only teacher preview: exact A/B parity, unaffiliated C denied, byte/range isolation, idempotent audit and no student data or identity changes");
 
+
+ const {encryptNote,revealProof,decryptNote,parseDeliveryFragment,parseDeliveryUrl}=await import("../src/lib/private-note-browser.ts");
+ const sampleNote="Fixture: Welcome to your learning space.\nUse your assigned access details.\nTexto de prueba: español.";
+ const encrypted=await encryptNote(sampleNote),notePath="/api/secure-delivery",legacyPath="/api/private-note",noteRequest={action:"create",envelope:encrypted.envelope};
+ assert.ok(!JSON.stringify(noteRequest).includes(sampleNote));assert.ok(!JSON.stringify(noteRequest).includes(encrypted.fragmentKey));
+ for(const path of ["/entrega","/entrega/crear","/mensaje","/mensaje/crear"]){
+  const page=await req(path);assert.equal(page.status,200);assert.match(page.headers.get("x-robots-tag"),/noindex/);assert.equal(page.headers.get("referrer-policy"),"no-referrer");assert.equal(page.headers.get("x-frame-options"),"DENY");assert.match(await page.text(),/Secure Delivery/);
+ }
+ assert.deepEqual(await expectJSON(notePath,{}),{authorized:false});
+ assert.deepEqual(await expectJSON(notePath,{cookies:newStudent}),{authorized:false});
+ assert.deepEqual(await expectJSON(notePath,{cookies:owner}),{authorized:true});
+ assert.equal((await req(notePath,{method:"POST",body:noteRequest})).status,403);
+ assert.equal((await req(notePath,{method:"POST",headers:{Origin:"https://unrelated.invalid"},cookies:owner,body:noteRequest})).status,403);
+ assert.equal((await req(notePath,{method:"POST",headers:{Origin:base},body:noteRequest})).status,401);
+ assert.equal((await req(notePath,{method:"POST",headers:{Origin:base},cookies:newStudent,body:noteRequest})).status,401);
+ assert.equal((await req(notePath,{method:"POST",headers:{Origin:base},cookies:owner,body:{...noteRequest,padding:"x".repeat(13000)}})).status,413);
+ const issue=async(path=notePath)=>{
+  const issued=await req(path,{method:"POST",headers:{Origin:base},cookies:owner,body:noteRequest});
+  assert.equal(issued.status,201);assert.match(issued.headers.get("cache-control"),/no-store/);
+  const v=await issued.json();assert.ok(v.expires>Date.now());return v;
+ };
+ const {locator,expires}=await issue();assert.match(locator,/^v2~/);assert.ok(expires>Date.now());
+ const fullLink=base+"/entrega#"+locator+"."+encrypted.fragmentKey;
+ assert.deepEqual(parseDeliveryUrl(fullLink,base),{locator,key:encrypted.fragmentKey});
+ assert.deepEqual(parseDeliveryFragment(new URL(fullLink).hash),{locator,key:encrypted.fragmentKey});
+ assert.throws(()=>parseDeliveryUrl("https://unrelated.invalid/entrega#"+locator+"."+encrypted.fragmentKey,base));
+ const proof=await revealProof(encrypted.fragmentKey),reveal={action:"reveal",locator,proof};
+ const notePost=(body,path=notePath,cookies=jar())=>req(path,{method:"POST",headers:{Origin:base},cookies,body});
+ assert.equal((await notePost({...reveal,locator:locator+"X"})).status,404);
+ assert.equal((await notePost({...reveal,proof:Buffer.alloc(32,4).toString("base64url")})).status,404);
+ assert.equal((await notePost({...reveal,action:"revoke"})).status,401);
+ assert.equal((await notePost({action:"cleanup"},notePath,newStudent)).status,401);
+ const results=await Promise.all([notePost(reveal),notePost(reveal)]);
+ assert.deepEqual(results.map(r=>r.status).sort(),[200,404]);
+ const disclosed=results.find(r=>r.status===200);assert.match(disclosed.headers.get("cache-control"),/no-store/);
+ assert.equal(await decryptNote(encrypted.fragmentKey,await disclosed.json()),sampleNote);
+ assert.equal((await notePost(reveal)).status,404);
+ // Previously loaded clients can still issue V1 and use the legacy route.
+ const legacy=await issue(legacyPath);assert.doesNotMatch(legacy.locator,/^v2~/);
+ assert.deepEqual(parseDeliveryUrl(base+"/mensaje#"+legacy.locator+"."+encrypted.fragmentKey,base),{locator:legacy.locator,key:encrypted.fragmentKey});
+ const oldOpened=await notePost({action:"reveal",locator:legacy.locator,proof},legacyPath);
+ assert.equal(oldOpened.status,200);assert.equal(await decryptNote(encrypted.fragmentKey,await oldOpened.json()),sampleNote);
+ assert.equal((await notePost({action:"reveal",locator:legacy.locator,proof},legacyPath)).status,404);
+ const cancelled=await issue();
+ assert.equal((await notePost({action:"revoke",locator:cancelled.locator,proof},notePath,owner)).status,200);
+ assert.equal((await notePost({action:"reveal",locator:cancelled.locator,proof})).status,404);
+ const deliveryRace=await issue(),deliveryRaceResults=await Promise.all([notePost({action:"reveal",locator:deliveryRace.locator,proof}),notePost({action:"revoke",locator:deliveryRace.locator,proof},notePath,owner)]);
+ assert.deepEqual(deliveryRaceResults.map(r=>r.status).sort(),[200,404]);
+ assert.equal((await notePost({action:"reveal",locator:deliveryRace.locator,proof})).status,404);
+ const clean=await notePost({action:"cleanup"},notePath,owner);assert.equal(clean.status,200);assert.equal(typeof(await clean.json()).deleted,"number");
+ check("Secure Delivery: canonical and legacy routes, browser encryption, teacher-only issuance/revocation/cleanup, origin and size gates, V1/V2 links, atomic open/revoke, no-cache and complete round trip");
+
  await expectJSON("/api/practice/auth",{cookies:newStudent,method:"DELETE"});assert.equal((await req(audioPath,{cookies:newStudent})).status,401);
  await expectJSON("/api/auth/logout",{cookies:owner,method:"POST"});assert.equal((await req(audioPath,{cookies:owner})).status,401);check("both logouts revoke client access");
  console.log(JSON.stringify({status:"PASS_HTTP_SYNTHETIC",checks,scope:"actual compiled Next routes and synthetic Drive only; no real provider/device/production certification"}));

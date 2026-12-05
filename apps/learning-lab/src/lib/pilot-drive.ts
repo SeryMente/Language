@@ -1,4 +1,4 @@
-import {createHash,createHmac,randomBytes,createCipheriv,createDecipheriv} from "node:crypto";
+import {createHash,createHmac,randomBytes,createCipheriv,createDecipheriv,timingSafeEqual} from "node:crypto";
 import {normalizeD02,prepareD02,resolveD02,replayD02,D02Invalid,D02Conflict} from "./d02-review.mjs";
 import {pcmWaveDuration} from "./d02-practice-duration.mjs";
 import {oggOpusDuration,webmOpusDuration} from "./d02-opus-duration.mjs";
@@ -829,4 +829,112 @@ export async function recordPreviewConsultation(studentId:string,actor:string,re
  if(m.id!==id)throw new Error("Consulta no confirmada.");
  const fresh=await list(root,filters);if(fresh.length!==1||fresh[0].id!==id)throw new Error("Consulta no recuperada.");
  return verify(fresh[0]);
+}
+
+
+/* Secure Delivery v2. Browser-encrypted envelopes, private Drive objects,
+ * a single immutable claim for reveal/revoke, and scoped lifecycle cleanup.
+ * Retain the original record kind and crypto domain for existing links. */
+const NOTE_KIND="abdf-private-note-v1", CLAIM_KIND="abdf-private-note-claim-v1";
+const NOTE_TTL=48*60*60*1000, CLAIM_RETENTION=7*24*60*60*1000, NOTE_MAX=8192, SWEEP_BATCH=8;
+function canonicalB64(v:unknown,min:number,max:number):v is string{
+ if(typeof v!=="string"||v.length>Math.ceil(max*4/3)||!/^[-_A-Za-z0-9]+$/.test(v))return false;
+ const b=Buffer.from(v,"base64url");return b.length>=min&&b.length<=max&&b.toString("base64url")===v;
+}
+type PrivateEnvelope={nonce:string;body:string;proof:string};
+type StoredNote={v:1;nonce:string;body:string;proofHash:string;claim:string;expires:number};
+function checkEnvelope(value:unknown):PrivateEnvelope{
+ const v=value as PrivateEnvelope;
+ if(!v||!canonicalB64(v.nonce,12,12)||!canonicalB64(v.body,17,NOTE_MAX)||!canonicalB64(v.proof,32,32))throw new Error("Invalid delivery envelope.");
+ return {nonce:v.nonce,body:v.body,proof:v.proof};
+}
+const noteDigest=(value:string)=>createHash("sha256").update(value).digest("hex");
+function deliveryMetadata(m:Meta,root:string,kind:string){
+ return privateChild(m,root)&&m.mimeType==="application/json"&&m.appProperties?.abdfKind===kind&&hashOK(m.appProperties.sha256||"")&&(m.sha256Checksum===undefined||m.sha256Checksum===m.appProperties.sha256);
+}
+async function writePrivateNoteObject(root:string,id:string,kind:string,content:string,extra:Props={}){
+ const boundary="abdfnote"+randomBytes(18).toString("hex"),digest=noteDigest(content);
+ const metadata={id,name:kind+"-"+id+".json",mimeType:"application/json",parents:[root],appProperties:{abdfKind:kind,sha256:digest,...extra}};
+ const body="--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(metadata)+"\r\n--"+boundary+"\r\nContent-Type: application/json\r\n\r\n"+content+"\r\n--"+boundary+"--\r\n";
+ const r=await request(UPLOAD+"/files?uploadType=multipart&fields="+encodeURIComponent(FIELDS),{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+boundary},body},[409]);
+ if(r.status===409)return false;
+ const m=await r.json() as Meta;
+ if(m.id!==id||!deliveryMetadata(m,root,kind)||m.appProperties?.sha256!==digest)throw new Error("Delivery write not confirmed.");
+ const fresh=await meta(id);
+ if(!fresh||fresh.id!==id||!deliveryMetadata(fresh,root,kind)||fresh.appProperties?.sha256!==digest||Number(fresh.size)!==Buffer.byteLength(content))throw new Error("Delivery read-back not confirmed.");
+ const checked=await readDeliveryObject(root,id,kind);if(!checked||checked.m.appProperties?.sha256!==digest)throw new Error("Delivery bytes not confirmed.");
+ return true;
+}
+async function readDeliveryObject(root:string,id:string,kind:string){
+ const m=await meta(id);
+ if(!m||m.id!==id||!deliveryMetadata(m,root,kind))return null;
+ if(!Number.isSafeInteger(Number(m.size))||Number(m.size)<=0||Number(m.size)>12000)throw new Error("Invalid delivery object.");
+ const media=await request(API+"/files/"+encodeURIComponent(id)+"?alt=media",{},[404]); if(media.status===404)return null; const raw=await media.text();
+ if(Buffer.byteLength(raw)!==Number(m.size)||noteDigest(raw)!==m.appProperties?.sha256)throw new Error("Delivery integrity failure.");
+ return {m,data:JSON.parse(raw)};
+}
+async function readPrivateNote(root:string,id:string):Promise<{m:Meta;data:StoredNote}|null>{
+ const record=await readDeliveryObject(root,id,NOTE_KIND);
+ if(!record)return null;
+ const n=record.data;
+ if(!n||n.v!==1||!canonicalB64(n.nonce,12,12)||!canonicalB64(n.body,17,NOTE_MAX)||!hashOK(n.proofHash)||!idOK(n.claim)||n.claim===id||n.claim===root||!Number.isSafeInteger(n.expires))throw new Error("Invalid stored delivery.");
+ return {m:record.m,data:n};
+}
+// Only delete a freshly revalidated, exact managed object; never unrelated Drive data.
+async function deleteDeliveryObject(root:string,m:Meta,kind:string){
+ const fresh=await meta(m.id);
+ if(!fresh)return true;
+ if(fresh.id!==m.id||!deliveryMetadata(fresh,root,kind)||fresh.appProperties?.sha256!==m.appProperties?.sha256)return false;
+ await request(API+"/files/"+encodeURIComponent(m.id),{method:"DELETE"},[404]);
+ return await meta(m.id)===null;
+}
+export async function createPrivateNote(value:unknown,now=Date.now()){
+ const v=checkEnvelope(value),root=await privateRoot(),id=await newDriveId(),claim=await newDriveId();
+ if(id===claim||id===root||claim===root||await meta(id)||await meta(claim))throw new Error("Delivery slots not available.");
+ const expires=now+NOTE_TTL;
+ const content=JSON.stringify({v:1,nonce:v.nonce,body:v.body,proofHash:noteDigest(v.proof),claim,expires});
+ if(!await writePrivateNoteObject(root,id,NOTE_KIND,content,{expires:String(expires)}))throw new Error("Delivery already exists.");
+ return {id,expires};
+}
+async function claimPrivateNote(id:string,proof:string,outcome:"opened"|"revoked",now?:number){
+ const clock=()=>now??Date.now();
+ if(!idOK(id)||!canonicalB64(proof,32,32))return null;
+ const root=await privateRoot(),record=await readPrivateNote(root,id);
+ if(!record)return null;
+ const n=record.data;
+ if(n.expires<=clock()||!timingSafeEqual(Buffer.from(n.proofHash,"hex"),Buffer.from(noteDigest(proof),"hex"))||await meta(n.claim))return null;
+ if(n.expires<=clock())return null;
+ // A timeout or ambiguous read-back never authorizes another disclosure.
+ // Reveal and revoke compete on exactly the same provider-generated ID.
+ if(!await writePrivateNoteObject(root,n.claim,CLAIM_KIND,JSON.stringify({v:1,note:id,claimedAt:clock(),outcome,expires:n.expires}),{slotVersion:"2",note:id,expires:String(n.expires)}))return null;
+ // The claim remains even when erasure fails; a later sweep can remove ciphertext.
+ try{await deleteDeliveryObject(root,record.m,NOTE_KIND);}catch{/* bounded later cleanup */}
+ return outcome==="opened"&&n.expires<=clock()?null:{nonce:n.nonce,body:n.body};
+}
+export async function revealPrivateNote(id:string,proof:string,now?:number){return claimPrivateNote(id,proof,"opened",now);}
+export async function revokePrivateNote(id:string,proof:string,now?:number){return Boolean(await claimPrivateNote(id,proof,"revoked",now));}
+async function deliverySweepPage(root:string,kind:string,cutoff:number){
+ const qs=new URLSearchParams({q:["'"+root+"' in parents","trashed=false",prop("abdfKind",kind),"createdTime <= '"+new Date(cutoff).toISOString()+"'"].join(" and "),pageSize:String(SWEEP_BATCH),fields:"nextPageToken,files("+FIELDS+")"});
+ const page=await(await request(API+"/files?"+qs)).json() as {files?:Meta[];nextPageToken?:string};
+ return {files:(page.files||[]).slice(0,SWEEP_BATCH),more:Boolean(page.nextPageToken)||(page.files||[]).length>SWEEP_BATCH};
+}
+export async function cleanupPrivateNotes(now=Date.now()){
+ const root=await privateRoot();
+ const [notes,claims]=await Promise.all([deliverySweepPage(root,NOTE_KIND,now-NOTE_TTL),deliverySweepPage(root,CLAIM_KIND,now-CLAIM_RETENTION)]);
+ let deleted=0,retained=0,failed=0;
+ for(const m of notes.files){
+  try{if(!deliveryMetadata(m,root,NOTE_KIND)||!m.createdTime||!Number.isFinite(Date.parse(m.createdTime))||Date.parse(m.createdTime)>now-NOTE_TTL){retained++;continue;}
+   const fresh=await readPrivateNote(root,m.id);if(!fresh||fresh.data.expires>now){retained++;continue;}
+   if(await deleteDeliveryObject(root,fresh.m,NOTE_KIND))deleted++;else failed++;
+  }catch{failed++;}
+ }
+ for(const m of claims.files){
+  try{if(!deliveryMetadata(m,root,CLAIM_KIND)||!m.createdTime||!Number.isFinite(Date.parse(m.createdTime))||Date.parse(m.createdTime)>now-CLAIM_RETENTION){retained++;continue;}
+   const fresh=await readDeliveryObject(root,m.id,CLAIM_KIND),n=fresh?.data;
+   // Keep the tombstone while the payload exists, and for at least seven days.
+   if(!fresh||!n||n.v!==1||!idOK(n.note)||n.note===m.id||n.note===root||!Number.isSafeInteger(n.claimedAt)||n.claimedAt>now-CLAIM_RETENTION||(n.expires!==undefined&&(!Number.isSafeInteger(n.expires)||n.expires>now))||await meta(n.note)){retained++;continue;}
+   if(await deleteDeliveryObject(root,fresh.m,CLAIM_KIND))deleted++;else failed++;
+  }catch{failed++;}
+ }
+ return {deleted,retained,failed,more:notes.more||claims.more};
 }
