@@ -2,7 +2,7 @@
 import {createMockDrive,rootId,studentId,sha,wav} from "./mock-drive.mjs";
 import {scryptSync} from "node:crypto";
 import {appendFileSync} from "node:fs";
-import {credentialTag} from "../../src/lib/email-recovery-core.ts";
+import {runtimeFixtureEnv} from "./auth-db-fixture.mjs";
 const realFetch=globalThis.fetch;
 const mock=createMockDrive();
 
@@ -32,12 +32,9 @@ Object.assign(process.env,{
 });
 const recoveryMailbox=process.env.ABDF_RECOVERY_TEST_MAILBOX;
 if(recoveryMailbox){
- const owner={username:process.env.AUTH_USERNAME,passwordHash:process.env.AUTH_PASSWORD_HASH,forcePasswordChange:true};
- const student={username:process.env.ABDF_STUDENT_USERNAME,passwordHash:process.env.ABDF_STUDENT_PASSWORD_HASH,forcePasswordChange:true};
- const key="student-"+studentId,secret=process.env.APP_SESSION_SECRET;
  Object.assign(process.env,{
   AUTH_EMAIL:"owner@example.test",
-  ABDF_EMAIL_RECOVERY_CONFIG_JSON:JSON.stringify({version:1,firstSlot:"fixture_auth_recovery_first_0001",origin:"https://abdf-recovery-fixture.test",accounts:[{key:"owner",username:owner.username,email:"owner@example.test",baselineTag:credentialTag("owner",owner,secret)},{key,username:student.username,email:"student@example.test",baselineTag:credentialTag(key,student,secret)}]}),
+  ...runtimeFixtureEnv(),
   ABDF_RECOVERY_MAIL_ENABLED:"1",ABDF_RECOVERY_MAIL_CLIENT_ID:"fixture-recovery-mail",ABDF_RECOVERY_MAIL_CLIENT_SECRET:"fixture-mail-only",ABDF_RECOVERY_MAIL_REFRESH_TOKEN:"fixture-mail-only",ABDF_RECOVERY_MAIL_FROM:"sender@example.test"
  });
 }

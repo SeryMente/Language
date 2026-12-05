@@ -6,6 +6,8 @@ import {fileURLToPath} from "node:url";
 import {mkdtemp,readFile,rm} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
+import {initializeFixture} from "./fixtures/auth-db-fixture.mjs";
+const db=await initializeFixture();
 const dir=await mkdtemp(join(tmpdir(),"abdf-email-recovery-fixture-")),mailbox=join(dir,"mail.jsonl");
 const port=await new Promise((resolve,reject)=>{const s=createServer();s.once("error",reject);s.listen(0,"127.0.0.1",()=>{const p=s.address().port;s.close(()=>resolve(p));});});
 const base="http://127.0.0.1:"+port,origin="https://abdf-recovery-fixture.test";
@@ -14,7 +16,7 @@ const server=spawn(process.execPath,["--import",preload,next,"start","--hostname
 let logs="",checks=0;server.stdout.on("data",b=>logs+=b.toString());server.stderr.on("data",b=>logs+=b.toString());
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),check=s=>{checks++;console.log("PASS "+s)},jar=()=>new Map();
 async function req(path,{cookies=jar(),method="GET",body,headers={}}={}){
- const h=new Headers(headers);if(cookies.size)h.set("Cookie",[...cookies].map(([k,v])=>k+"="+v).join("; "));
+ const h=new Headers({"x-vercel-forwarded-for":"192.0.2.10",...headers});if(cookies.size)h.set("Cookie",[...cookies].map(([k,v])=>k+"="+v).join("; "));
  if(body!==undefined){h.set("Content-Type","application/json");body=JSON.stringify(body);}
  const r=await fetch(base+path,{method,body,headers:h,redirect:"manual"});
  for(const sc of r.headers.getSetCookie()){const part=sc.split(";")[0],pos=part.indexOf("=");if(pos>0){const k=part.slice(0,pos),v=part.slice(pos+1);if(v)cookies.set(k,v);else cookies.delete(k);}}
@@ -23,7 +25,7 @@ async function req(path,{cookies=jar(),method="GET",body,headers={}}={}){
 async function expect(path,options,status=200){const r=await req(path,options);assert.equal(r.status,status,path+" response "+r.status);return r.json();}
 async function mails(){try{return (await readFile(mailbox,"utf8")).trim().split("\n").filter(Boolean).map(s=>JSON.parse(s));}catch(e){if(e.code==="ENOENT")return [];throw e;}}
 async function mailAt(n,address){
- for(let i=0;i<100;i++){const m=await mails();if(m.length>=n){const mime=m[n-1].mime;assert.ok(mime.includes("To: "+address+"\r\n"));const text=Buffer.from(mime.split("\r\n\r\n")[1].replace(/\s/g,""),"base64").toString("utf8");const token=text.match(/\/restablecer#([A-Za-z0-9_-]{43})/)?.[1];assert.ok(token);return token;}await wait(150);}
+ for(let i=0;i<100;i++){const m=await mails();if(m.length>=n){const mime=m[n-1].mime;assert.ok(mime.includes("To: "+address+"\r\n"));assert.ok(mime.includes("Content-Type: text/html; charset=UTF-8"));const part=mime.match(/Content-Type: text\/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n([\s\S]+?)\r\n--abdf-recovery-/)?.[1];assert.ok(part);const text=Buffer.from(part.replace(/\s/g,""),"base64").toString("utf8");const token=text.match(/\/restablecer\?lang=(?:es|en)&role=(?:owner|student)#([A-Za-z0-9_-]{43})/)?.[1];assert.ok(token);return token;}await wait(150);}
  throw Error("Synthetic mail not received");
 }
 const headers={Origin:origin,"Sec-Fetch-Site":"same-origin","x-vercel-forwarded-for":"192.0.2.1"};
@@ -54,6 +56,7 @@ try{
  const t=await mailAt(1,"owner@example.test");assert.equal((await mails()).length,1);
  check("same public response for unknown and known; verified destination only; foreign origin rejected");
  assert.equal((await finish(t,"short07")).status,400);
+ assert.equal((await finish(t,"password")).status,422);
  const a=jar(),b=jar(),out=await Promise.all([finish(t,"new8Own1",a),finish(t,"new8Own2",b)]);
  assert.equal(out.filter(r=>r.status===200).length,1);
  const password=out[0].status===200?"new8Own1":"new8Own2";
@@ -75,4 +78,4 @@ try{
  check("student recovery: verified mailbox, new login, role separation and old sessions revoked");
  console.log(JSON.stringify({status:"PASS_EMAIL_RECOVERY_HTTP_SYNTHETIC",checks,scope:"compiled application with isolated Drive and Gmail fixtures; no real delivery or production"}));
 }catch(e){console.error(String(e));console.error(logs.slice(-6000));process.exitCode=1;}
-finally{server.kill();await new Promise(resolve=>{if(server.exitCode!==null)resolve();else server.once("exit",resolve)});await rm(dir,{recursive:true,force:true});}
+finally{server.kill();await new Promise(resolve=>{if(server.exitCode!==null)resolve();else server.once("exit",resolve)});await rm(dir,{recursive:true,force:true});await db.end();}

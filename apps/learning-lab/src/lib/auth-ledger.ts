@@ -1,9 +1,24 @@
-import {makeRecoveryJournal,parseRecoveryConfig,type Credential} from "./email-recovery-core";
-import {recoveryJournalStore} from "./pilot-drive";
-export const recoveryConfiguration=()=>parseRecoveryConfig(process.env.ABDF_EMAIL_RECOVERY_CONFIG_JSON);
+import {isIP} from "node:net";
+import {makeAuthState,parseAuthStateConfig} from "./auth-state";
+import {authPool} from "./auth-db";
+import type {Credential} from "./email-recovery-core";
+export function recoveryConfiguration(){
+ if(process.env.ABDF_EMAIL_RECOVERY_CONFIG_JSON)throw Error("Legacy recovery ledger is not supported for activation");
+ const c=parseAuthStateConfig(process.env.ABDF_AUTH_STATE_CONFIG_JSON);
+ if(Boolean(c)!==Boolean(process.env.ABDF_AUTH_DATABASE_URL))throw Error("Incomplete auth state configuration");
+ return c;
+}
 export async function openAuthLedger(){
  const config=recoveryConfiguration();if(!config)return null;
- return makeRecoveryJournal(config,process.env.APP_SESSION_SECRET||"",await recoveryJournalStore());
+ return makeAuthState(authPool(),config,process.env.APP_SESSION_SECRET||"");
+}
+export function trustedAuthIp(r:Request){
+ const ip=r.headers.get("x-vercel-forwarded-for")||"";
+ return process.env.VERCEL==="1"&&isIP(ip)?ip:null;
+}
+export async function loginAttemptAllowed(r:Request,role:"owner"|"student",identity:string){
+ const ledger=await openAuthLedger();if(!ledger)return true;
+ const ip=trustedAuthIp(r);return !!ip&&await ledger.allow("login",ip,identity,role);
 }
 export async function activeAuthCredential<T extends Credential>(key:string,base:T):Promise<T>{
  const config=recoveryConfiguration();if(!config||!config.accounts.some(a=>a.key===key))return base;
