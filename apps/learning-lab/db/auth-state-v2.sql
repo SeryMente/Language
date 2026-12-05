@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS abdf_auth_v2.credential (
  account_key text NOT NULL CHECK(account_key='owner' OR account_key ~ '^student-[a-f0-9-]{36}$'),
  baseline_tag text NOT NULL CHECK(baseline_tag ~ '^[a-f0-9]{64}$'),
  active_tag text NOT NULL CHECK(active_tag ~ '^[a-f0-9]{64}$'),
- rotated_hash text CHECK(rotated_hash IS NULL OR rotated_hash ~ '^scrypt[$][a-f0-9]{32}[$][a-f0-9]{128}$'),
+ rotated_hash text CHECK(rotated_hash IS NULL OR rotated_hash ~ '^scrypt2[$][a-f0-9]{32}[$][a-f0-9]{128}$'),
  reset_digest text UNIQUE CHECK(reset_digest IS NULL OR reset_digest ~ '^[a-f0-9]{64}$'),
  reset_expires timestamptz,
  updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),

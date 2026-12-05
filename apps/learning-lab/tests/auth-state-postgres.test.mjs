@@ -4,7 +4,7 @@ import {createHash} from "node:crypto";
 import {makeAuthState,seedAuthState,parseAuthStateConfig} from "../src/lib/auth-state.ts";
 import {createAuthPool} from "../src/lib/auth-db.ts";
 import {initializeFixture,secret,owner,student,studentKey,config,scope,fixtureRuntimePool} from "./fixtures/auth-db-fixture.mjs";
-const hash=n=>"scrypt$"+"1".repeat(32)+"$"+String(n).repeat(128);
+const hash=n=>"scrypt2$"+"1".repeat(32)+"$"+String(n).repeat(128);
 let pool,runtime,other;
 before(async()=>{pool=await initializeFixture();runtime=fixtureRuntimePool();other=fixtureRuntimePool();});
 after(async()=>{await other?.end();await runtime?.end();await pool?.end();});

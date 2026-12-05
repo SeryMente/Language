@@ -8,7 +8,7 @@ type Purpose="login-global"|"login-ip"|"login-pair"|"login-account"|"recover-glo
 const TTL=15*60;
 const digest=(value:string)=>createHash("sha256").update(value).digest("hex");
 const hex=(v:unknown):v is string=>typeof v==="string"&&/^[a-f0-9]{64}$/.test(v);
-const hashOK=(v:string)=>/^scrypt\$[a-f0-9]{32}\$[a-f0-9]{128}$/.test(v);
+import {validNewPasswordHash as hashOK} from "./password-hash.ts";
 const tokenOK=(v:string)=>/^[A-Za-z0-9_-]{43}$/.test(v)&&Buffer.from(v,"base64url").length===32&&Buffer.from(v,"base64url").toString("base64url")===v;
 const equal=(a:string,b:string)=>a.length===b.length&&timingSafeEqual(Buffer.from(a),Buffer.from(b));
 const denied=()=>new RecoveryDenied("Restablecimiento no válido o vencido.");

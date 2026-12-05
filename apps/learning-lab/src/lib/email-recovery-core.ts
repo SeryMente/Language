@@ -4,7 +4,7 @@ export type RecoveryAccount={key:string;username:string;email:string;baselineTag
 export type RecoveryConfig={version:1;firstSlot:string;origin:string;accounts:RecoveryAccount[]};
 const hex=(v:unknown):v is string=>typeof v==="string"&&/^[a-f0-9]{64}$/.test(v);
 const slot=(v:unknown):v is string=>typeof v==="string"&&/^[A-Za-z0-9_-]{5,200}$/.test(v);
-const passwordHash=(v:unknown):v is string=>typeof v==="string"&&/^scrypt\$[a-f0-9]{32}\$[a-f0-9]{128}$/i.test(v);
+import {validPasswordHash as passwordHash} from "./password-hash.ts";
 export const normalized=(s:string)=>s.trim().toLowerCase();
 const accountKey=(s:string)=>s==="owner"||/^student-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
 export const validEmail=(v:unknown):v is string=>typeof v==="string"&&v.length<=254&&/^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?\.[A-Za-z]{2,63}$/.test(v);

@@ -3,7 +3,7 @@ import {createStudentSession,verifyStudentSession,studentMayAccess,type StudentC
 import {pilotDriveConfigured,readPilotCredential,writePilotCredential} from "./pilot-drive";
 import {activeAuthCredential,persistAuthRotation} from "./auth-ledger";
 const COOKIE="abdf_student_session";
-const hashOK=(v:unknown):v is string=>typeof v==="string"&&/^scrypt\$[0-9a-f]{32}\$[0-9a-f]{128}$/i.test(v);
+import {validPasswordHash as hashOK} from "./password-hash";
 const uuidOK=(v:unknown):v is string=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 export function configuredStudentId(){const v=process.env.ABDF_STUDENT_ID||"";return uuidOK(v)?v:null;}
 type Assignment={id:string;username:string;name:string;legacy:boolean;teacherAssigned:boolean;bootstrapHash?:string};
