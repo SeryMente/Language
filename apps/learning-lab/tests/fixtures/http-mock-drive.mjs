@@ -30,6 +30,8 @@ Object.assign(process.env,{
  ABDF_ADDITIONAL_STUDENTS_JSON:JSON.stringify([{id:"be03f73d-c52e-44b9-a42e-d49e247e3d81",username:"fixture-student-b",name:"Fixture Student B",teacherAssigned:true,passwordHash:hash("synthetic-student-b-42","3".repeat(32))},{id:"af20564a-36eb-45c5-97a1-c46d62f9c120",username:"fixture-student-c",name:"Fixture Unassigned C",teacherAssigned:false,passwordHash:hash("synthetic-student-c-42","4".repeat(32))}]),
  ABDF_STUDENT_ID:studentId,ABDF_STUDENT_USERNAME:"fixture-student",ABDF_STUDENT_PASSWORD_HASH:hash("synthetic-student-initial-42","2".repeat(32)),ABDF_STUDENT_FORCE_PASSWORD_CHANGE:"1",
 });
+Object.assign(process.env,{ABDF_PILOT_LANGUAGE_ENABLED:"1",GROQ_API_KEY:"synthetic-groq-only"});
+const speechCalls=new Set();
 const recoveryMailbox=process.env.ABDF_RECOVERY_TEST_MAILBOX;
 if(recoveryMailbox){
  Object.assign(process.env,{
@@ -46,6 +48,22 @@ globalThis.fetch=(input,init)=>{
   const mime=Buffer.from(JSON.parse(init.body).raw,"base64url").toString("utf8");
   appendFileSync(recoveryMailbox,JSON.stringify({mime})+"\n",{mode:0o600});
   return Promise.resolve(Response.json({id:"fixture-synthetic-mail"}));
+ }
+ if(url.hostname==="api.groq.com"){
+  if(new Headers(init?.headers).get("Authorization")!=="Bearer synthetic-groq-only")throw Error("Nonfixture Groq authorization");
+  if(url.pathname==="/openai/v1/audio/transcriptions"){
+   return (async()=>{const file=init.body.get("file"),bytes=Buffer.from(await file.arrayBuffer()),hash=sha(bytes);
+    if(init.body.get("model")!=="whisper-large-v3"||!Array.from(mock.objects.values()).some(x=>x.meta.appProperties?.sha256===hash&&x.meta.appProperties?.studentId===studentId)||speechCalls.has(hash))throw Error("Unverified or repeated synthetic audio send");
+    speechCalls.add(hash);
+    return Response.json({text:"Synthetic learner phrase. Synthetic teacher phrase.",language:"es",segments:[{start:0,end:.005,text:"Synthetic learner phrase."},{start:.005,end:.01,text:"Synthetic teacher phrase."}]});
+   })();
+  }
+  if(url.pathname==="/openai/v1/chat/completions"){
+   const body=JSON.parse(init.body),p=JSON.parse(body.messages[1].content);
+   if(body.model!=="openai/gpt-oss-120b"||p.utterances.length!==1||p.utterances[0].text!=="Synthetic learner phrase."||p.criteria[0].id!=="narrative-area")throw Error("Unexpected synthetic linguistic projection");
+   return Promise.resolve(Response.json({choices:[{message:{content:JSON.stringify({summary:"Synthetic private interpretation",findings:[{criterion_id:p.criteria[0].id,segment_id:p.utterances[0].segment_id,observed:"learner phrase",suggested:"Synthetic suggestion",explanation:"Synthetic literal explanation",timestamp:0}],lesson_recommendations:[]})}}]}));
+  }
+  throw Error("Unapproved Groq path in isolated test");
  }
  if(["oauth2.googleapis.com","www.googleapis.com"].includes(url.hostname))return mock.fetch(input instanceof URL?input.href:input,init);
  if(["127.0.0.1","localhost"].includes(url.hostname))return realFetch(input,init);

@@ -3,15 +3,16 @@ import type { Criterion, Segment } from "./domain"; import { snapshotCriteria } 
 export const WHISPER_MODEL = "whisper-large-v3";
 export const ANALYSIS_MODEL = "openai/gpt-oss-120b";
 function secret() { const value = process.env.GROQ_API_KEY; if (!value) throw new Error("GROQ_API_KEY no está configurada"); return value; }
-export async function transcribe(audio: Buffer, filename: string, mimeType: string) {
+export async function transcribe(audio: Buffer, filename: string, mimeType: string, languageOverride?:string|null) {
   const limit = Number(process.env.GROQ_MAX_AUDIO_BYTES || 25 * 1024 * 1024);
   if (audio.length > limit) throw new Error("Audio supera el límite configurado de " + Math.round(limit / 1024 / 1024) + " MB; no se envió a Groq");
   const form = new FormData();
   form.append("file", new File([new Uint8Array(audio)], filename, { type: mimeType }));
   form.append("model", WHISPER_MODEL); form.append("response_format", "verbose_json"); form.append("timestamp_granularities[]", "segment");
-  if (process.env.GROQ_TRANSCRIPTION_LANGUAGE) form.append("language", process.env.GROQ_TRANSCRIPTION_LANGUAGE);
-  const res = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", { method: "POST", headers: { Authorization: "Bearer " + secret() }, body: form, cache: "no-store" });
-  if (!res.ok) throw new Error("Groq Whisper (" + res.status + "): " + (await res.text()).slice(0, 220));
+  const language=languageOverride===undefined?process.env.GROQ_TRANSCRIPTION_LANGUAGE:languageOverride;
+  if (language) form.append("language",language);
+  const res = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", { method: "POST", headers: { Authorization: "Bearer " + secret() }, body: form, cache: "no-store", redirect:"error",signal:AbortSignal.timeout(65000) });
+  if (!res.ok) throw new Error("Groq Whisper (" + res.status + ")");
   return await res.json() as { text?: string; language?: string; segments?: Array<{ start?: number; end?: number; text?: string }> };
 }
 const schema = {
@@ -29,22 +30,23 @@ const schema = {
   },
   required: ["summary", "findings", "lesson_recommendations"], additionalProperties: false,
 };
-export async function analyze(input: { objectives: string[]; interests: string[]; criteria: Criterion[]; segments: Segment[]; task: string }) {
+export async function analyze(input: { objectives: string[]; interests: string[]; criteria: Criterion[]; segments: Segment[]; contextSegments?:Segment[]; task: string }) {
   const student = input.segments.filter((s) => s.speaker === "student");
   if (!student.length) throw new Error("No hay intervenciones atribuidas al estudiante");
-  const system = "Trabaja únicamente con los objetivos, intereses, criterios y segmentos entregados para este caso. No inventes frases, errores, observaciones, oportunidades, marcas de tiempo ni IDs. Cada observación debe citar un segmento y un fragmento literal contenido en él. No asignes etiquetas o categorías diagnósticas, niveles, puntuaciones, prioridades nuevas, pesos, unidades, denominadores ni umbrales. No conviertas una interpretación tentativa en regla del método. No evalúes pronunciación o acento a partir de texto. No infieras MCER ni progreso longitudinal desde una sesión. Las posibles actividades de próxima lección son borradores para que el docente las revise, edite y apruebe; no establezcas secuencias didácticas ni criterios nuevos. Si falta evidencia, declara la limitación y no fuerces observaciones. Devuelve únicamente JSON válido.";
+  const system = "Trabaja únicamente con los objetivos, intereses, criterios y segmentos entregados para este caso. No inventes frases, errores, observaciones, oportunidades, marcas de tiempo ni IDs. Cada observación debe citar un segmento y un fragmento literal contenido en él. No asignes etiquetas o categorías diagnósticas, niveles, puntuaciones, prioridades nuevas, pesos, unidades, denominadores ni umbrales. No conviertas una interpretación tentativa en regla del método. No evalúes pronunciación o acento a partir de texto. El contexto anterior marcado context_only sirve únicamente para comprender la continuidad; nunca cites sus segmentos como hallazgos del bloque ni los cuentes. No infieras MCER ni progreso longitudinal desde una sesión. Las posibles actividades de próxima lección son borradores para que el docente las revise, edite y apruebe; no establezcas secuencias didácticas ni criterios nuevos. Si falta evidencia, declara la limitación y no fuerces observaciones. Devuelve únicamente JSON válido.";
   const prompt = {
     objectives: input.objectives, interests: input.interests, task: input.task, criteria: input.criteria,
     utterances: student.map((s) => ({ segment_id: s.id, start: s.start, end: s.end, text: s.text })),
+    ...(input.contextSegments?{context_only:input.contextSegments.filter(s=>s.speaker==="student").map(s=>({segment_id:s.id,start:s.start,end:s.end,text:s.text}))}:{}),
   };
   const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
     method: "POST", headers: { Authorization: "Bearer " + secret(), "Content-Type": "application/json" },
     body: JSON.stringify({
       model: ANALYSIS_MODEL, messages: [{ role: "system", content: system }, { role: "user", content: JSON.stringify(prompt) }],
       response_format: { type: "json_schema", json_schema: { name: "learning_lab_analysis", strict: true, schema } },
-    }), cache: "no-store",
+    }), cache: "no-store",redirect:"error",signal:AbortSignal.timeout(65000),
   });
-  if (!res.ok) throw new Error("Groq análisis (" + res.status + "): " + (await res.text()).slice(0, 220));
+  if (!res.ok) throw new Error("Groq análisis (" + res.status + ")");
   const payload = await res.json() as { choices?: Array<{ message?: { content?: string } }> };
   const value = payload.choices?.[0]?.message?.content; if (!value) throw new Error("Respuesta Groq vacía");
   return JSON.parse(value) as {

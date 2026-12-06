@@ -156,3 +156,84 @@ test("teacher report is a selected immutable projection and rejects unmeasured g
  assert.throws(()=>projectD02Publication({...r,cohorts:[result.measurements.find(m=>m.areaId==="verb").cohort]},run),/oportunidades/);
  assert.deepEqual(studentD02Report({publication:{request:{kind:"withdraw-publication"}}}),{status:"empty"});
 });
+test("longitudinal report preserves reviewed counts, separates phases and publishes only selected fields",async()=>{
+ const {createHash}=await import("node:crypto"),{normalizeD02,projectD02Publication,studentD02Report}=await import("../src/lib/d02-review.mjs");
+ const input={goal,rubric,sources,observations:[b1,b2,n3,n4,f5],interventions:[intervention],cut:99,parameters:{...REFERENCE}};
+ const hash=x=>createHash("sha256").update(JSON.stringify(x)).digest("hex"),result=evaluate(input);
+ const run={id:"run-reviewed",request:{goalId:goal.id,rubricId:rubric.id},payload:{status:"candidate-teacher-review-required",engine:VERSION,input,inputSha256:hash(input),result,resultSha256:hash(result)}};
+ const r=normalizeD02({kind:"publication",goalId:goal.id,rubricId:rubric.id,baseId:null,runId:run.id,requestId:"11111111-1111-4111-8111-111111111111",expectedHead:"a".repeat(64),confirm:true,reviewed:true,cohorts:[participant(result).cohort],teacherNote:"Reviewed synthetic note",nextStep:"Synthetic next step",reportFormat:"longitudinal-v1",exercise:"Specific synthetic exercise",successMeasure:"Same reviewed criterion"});
+ const p=projectD02Publication(r,run),student=studentD02Report({publication:{request:r,payload:p,createdAt:"2026-12-06T00:00:00Z"}});
+ assert.deepEqual(student.items[0].series.map(x=>[x.order,x.phase,x.successes,x.difficulties,x.denominator]),[[1,"base",0,1,1],[2,"base",0,1,1],[3,"new",1,0,1],[4,"new",1,0,1],[5,"followup",1,0,1]]);
+ assert.equal(student.exercise,r.exercise);assert.equal(student.successMeasure,r.successMeasure);
+ assert.ok(student.items[0].series.every(x=>Object.keys(x).sort().join(",")==="denominator,difficulties,order,phase,successes"));
+ const legacy=normalizeD02({...r,reportFormat:undefined});assert.ok(!("reportFormat" in legacy));
+ assert.ok(!("series" in projectD02Publication(legacy,run).items[0]));
+});
+test("longitudinal evidence excludes ambiguous chronological follow-ups and reports no invented progress",async()=>{
+ const {longitudinalEvidence}=await import("../src/lib/d02-longitudinal.mjs");
+ const extra=obs("ambiguous",5,{order:4,phase:"new",interventionId:intervention.id,outcome:"difficulty"});
+ const input={goal,rubric,sources,observations:[b1,b2,n3,n4,extra],interventions:[intervention],cut:99,parameters:{...REFERENCE}};
+ const result=evaluate(input),series=longitudinalEvidence(input,result,participant(result).cohort);
+ assert.deepEqual(series.map(x=>x.order),[1,2,3]);assert.equal(series.filter(x=>x.phase==="base").reduce((n,x)=>n+x.denominator,0),measure(result).denominator);
+});
+test("private language flow reserves explicit authorization, verifies time and speaker, and rejects fabricated model findings",async()=>{
+ const {normalizeD02,prepareD02}=await import("../src/lib/d02-review.mjs"),{buildLanguageResult,resolveLanguageEvents}=await import("../src/lib/pilot-language-core.mjs");
+ const source={...sources[0],id:"original-fixture",sessionId:"session-fixture",mimeType:"audio/wav",sizeBytes:4000},head="a".repeat(64),core={goalId:goal.id,expectedHead:head,requestId:"11111111-1111-4111-8111-111111111111",confirm:true};
+ const state={head,goal:{...goal,objectives:[{original:"Synthetic objective"}]},rubric:{id:rubric.id,payload:{areas:rubric.areas}},sources:[source],language:[]};
+ const rawReq={...core,kind:"language-request",operation:"transcribe",sourceId:source.id,authorizationReference:"Synthetic explicit permission",externalProcessing:true,reviewId:null,rubricId:null};
+ assert.throws(()=>normalizeD02({...rawReq,externalProcessing:false}),/autorización/);
+ assert.throws(()=>prepareD02(rawReq,state),/reserva/);
+ const claim="22222222-2222-4222-8222-222222222222";
+ const reserved=prepareD02(rawReq,state,null,{claim});
+ const a={id:"attempt-1",request:normalizeD02(rawReq),payload:reserved};
+ state.language.push(a);
+ assert.throws(()=>prepareD02(rawReq,state,null,{claim}),/cambió/);
+ const resultReq={...core,kind:"language-result",attemptId:a.id};
+ const provider={text:"A synthetic phrase. Teacher phrase.",language:"es",segments:[{start:0,end:1,text:"A synthetic phrase."},{start:1,end:2,text:"Teacher phrase."}]};
+ assert.throws(()=>buildLanguageResult(a,{...provider,segments:[{start:0,end:31,text:"too long"}]},state.language),/fuera/);
+ const result={id:"result-1",request:normalizeD02(resultReq),payload:prepareD02(resultReq,state,null,{claim,raw:provider})};state.language.push(result);
+ assert.ok(result.payload.segments.every(s=>s.speaker==="unknown"));
+ assert.throws(()=>prepareD02(resultReq,state,null,{claim,raw:provider}),/completado/);
+ const review={...core,kind:"language-review",operation:"transcribe",resultId:result.id,baseId:null,reviewed:true,assignments:[{segmentId:"segment-1",speaker:"student",text:"A synthetic phrase."},{segmentId:"segment-2",speaker:"teacher",text:"Teacher phrase."}]};
+ assert.throws(()=>prepareD02({...review,assignments:review.assignments.slice(0,1)},state),/todos/);
+ const reviewed={id:"review-1",request:normalizeD02(review),payload:prepareD02(review,state)};state.language.push(reviewed);
+ const analyzeReq={...rawReq,operation:"analyze",reviewId:reviewed.id,rubricId:rubric.id,blockIndex:0};
+ const a2={id:"attempt-2",request:normalizeD02(analyzeReq),payload:prepareD02(analyzeReq,state,null,{claim})};state.language.push(a2);
+ const draft={summary:"Synthetic review",findings:[{criterion_id:"participants",segment_id:"segment-1",observed:"synthetic phrase",suggested:"synthetic suggestion",explanation:"synthetic reason",timestamp:.5}],lesson_recommendations:[]};
+ assert.throws(()=>buildLanguageResult(a2,{...draft,findings:[{...draft.findings[0],segment_id:"segment-2",observed:"Teacher"}]},state.language),/hablante/);
+ assert.throws(()=>buildLanguageResult(a2,{...draft,findings:[{...draft.findings[0],observed:"invented"}]},state.language),/literalmente/);
+ const result2={id:"result-2",request:normalizeD02({...resultReq,attemptId:a2.id}),payload:prepareD02({...resultReq,attemptId:a2.id},state,null,{claim,raw:draft})};state.language.push(result2);
+ const rev2={...core,kind:"language-review",operation:"analyze",resultId:result2.id,baseId:null,reviewed:true,acceptedFindings:["finding-1"],acceptedLessons:[],teacherNote:"Synthetic reviewed interpretation"};
+ state.language.push({id:"review-2",request:normalizeD02(rev2),payload:prepareD02(rev2,state)});
+ assert.equal(resolveLanguageEvents(state.language,goal.id).length,6);
+ assert.deepEqual(resolveLanguageEvents(state.language,"other-goal"),[]);
+});
+
+test("reviewed transcript partitions every eligible segment exactly once and context never becomes scored evidence",async()=>{
+ const {partitionReviewedSegments}=await import("../src/lib/pilot-language-blocks.mjs");
+ const input=Array.from({length:205},(_,i)=>({id:"seg-"+i,startMs:i*100,endMs:i*100+90,text:"synthetic phrase",speaker:i===2?"teacher":"student"}));
+ const blocks=partitionReviewedSegments(input,16000,100);
+ assert.equal(blocks.length,3);
+ assert.deepEqual(blocks.flatMap(b=>b.segmentIds),input.filter(s=>s.speaker==="student").map(s=>s.id));
+ assert.deepEqual(blocks[1].contextIds,blocks[0].segmentIds.slice(-2));
+ assert.equal(blocks[0].startMs,0);assert.equal(blocks[2].endMs,input.at(-1).endMs);
+ assert.ok(blocks.every(b=>!b.segmentIds.includes("seg-2")&&b.contextIds.every(id=>!b.segmentIds.includes(id))));
+ assert.throws(()=>partitionReviewedSegments(input,1,100),/excede/);
+});
+test("taxonomy and co-reviewed evidence preserve context without making causal or diagnostic claims",async()=>{
+ const {TAXONOMY,coReviewedEvidence}=await import("../src/lib/d02-taxonomy.mjs");
+ assert.equal(Object.keys(TAXONOMY).length,7);
+ const v=obs("verb-other",1,{areaId:"verb",outcome:"success",startMs:100,endMs:900});
+ const input={goal,rubric,sources,observations:[b1,b2,v],interventions:[],cut:99,parameters:{...REFERENCE}};
+ const result=evaluate(input),pairs=coReviewedEvidence(input,result);
+ assert.equal(pairs.length,1);assert.deepEqual(pairs[0].areaIds,["participants","verb"]);assert.equal(pairs[0].overlaps[0].startMs,100);assert.equal(pairs[0].overlaps[0].endMs,900);
+ assert.deepEqual(coReviewedEvidence({...input,observations:[b1,b2,{...v,speaker:"unknown"}]},evaluate({...input,observations:[b1,b2,{...v,speaker:"unknown"}]})),[]);
+});
+test("conversation read receipts and strategy decisions require exact peer and predecessor",async()=>{
+ const {conversationState,currentPlanDecision}=await import("../src/lib/pilot-conversation.mjs");
+ const items=[{kind:"message",id:"message-1",sender:"student",text:"A",createdAt:"2026-12-06T01:00:00Z"},{kind:"message",id:"message-2",sender:"owner",text:"B",createdAt:"2026-12-06T01:01:00Z"},{kind:"read-receipt",reader:"owner",messageIds:["message-1"]}];
+ assert.deepEqual(conversationState(items,"student").unread,["message-2"]);assert.deepEqual(conversationState(items,"owner").unread,[]);
+ assert.throws(()=>conversationState([...items,{kind:"read-receipt",reader:"student",messageIds:["message-1"]}],"student"),/ajeno/);
+ const a={id:"decision-1",kind:"plan-decision",planId:"plan-1",baseDecisionId:null,decision:"agree"},b={id:"decision-2",kind:"plan-decision",planId:"plan-1",baseDecisionId:a.id,decision:"request-change"};
+ assert.equal(currentPlanDecision([b,a],"plan-1").id,b.id);assert.throws(()=>currentPlanDecision([a,{...b,baseDecisionId:null}],"plan-1"),/reconciliación/);
+});

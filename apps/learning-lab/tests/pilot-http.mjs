@@ -204,19 +204,35 @@ try{
  assert.equal(tr.event.payload.result.candidates.find(c=>c.cohort===cohort).state,"provisional-resolution");
  const fresh=(await expectJSON(d02,{cookies:owner})).state;assert.equal(fresh.interventions[0].id,iv.event.id);assert.equal(fresh.runs.at(-1).payload.resultSha256,tr.event.payload.resultSha256);assert.equal(fresh.rubric.id,dr.event.id);
  check("D02 draft not active, server-proven practice duration, role-safe intervention and two independent transfer observations");
+ const languagePath="/api/d02/language",lReq=(kind,extra={})=>dReq(kind,extra);
+ const trans=lReq("language-request",{operation:"transcribe",sourceId:original.id,reviewId:null,rubricId:null,authorizationReference:"Synthetic authorized participants only",externalProcessing:true,supersedes:null,retryConfirmed:false});
+ const lng=(body,cookies=owner)=>req(languagePath,{cookies,method:"POST",headers:{Origin:base},body});
+ const lngOK=async body=>{const r=await lng(body);assert.equal(r.status,200,await r.clone().text());return r.json();};
+ assert.equal((await lng(trans,newStudent)).status,403);assert.equal((await lng({...trans,externalProcessing:false})).status,400);
+ assert.equal((await req(d02,{cookies:owner,method:"POST",body:trans})).status,400);
+ const tx=await lngOK(trans);ds=tx.state;assert.equal(tx.event.payload.status,"completed");assert.equal(tx.event.payload.source.sha256,original.sha256);assert.ok(tx.event.payload.segments.every(s=>s.speaker==="unknown"));
+ const txReplay=await lngOK(trans);assert.equal(txReplay.execution,"existing");assert.equal(txReplay.event.request.requestId,trans.requestId);
+ const trReview=lReq("language-review",{operation:"transcribe",resultId:tx.event.id,baseId:null,reviewed:true,assignments:tx.event.payload.segments.map((s,i)=>({segmentId:s.id,speaker:i===0?"student":"teacher",text:s.text}))});
+ assert.equal((await lng({...trReview,assignments:trReview.assignments.slice(0,1)})).status,400);
+ const reviewed=await lngOK(trReview);ds=reviewed.state;
+ const ana=lReq("language-request",{operation:"analyze",sourceId:original.id,reviewId:reviewed.event.id,rubricId:dr.event.id,blockIndex:0,authorizationReference:"Synthetic authorized text processing",externalProcessing:true,supersedes:null,retryConfirmed:false});
+ const an=await lngOK(ana);ds=an.state;assert.equal(an.event.payload.status,"completed");assert.equal(an.event.payload.findings.length,1);assert.equal(an.event.payload.block.index,0);assert.equal(an.event.payload.block.total,1);assert.deepEqual(an.event.payload.block.segmentIds,[reviewed.event.payload.segments[0].id]);
+ const accepted=await lngOK(lReq("language-review",{operation:"analyze",resultId:an.event.id,baseId:null,reviewed:true,acceptedFindings:[an.event.payload.findings[0].id],acceptedLessons:[],teacherNote:"Synthetic reviewed qualitative result"}));ds=accepted.state;
+ assert.equal(accepted.event.payload.status,"teacher-reviewed");assert.equal((await req(d02,{cookies:newStudent})).status,403);
+ check("Whisper original verification, external consent, single attempt, teacher speaker review, literal-evidence AI and private review");
 
  const reportPath="/api/practice/report";
  assert.equal((await req(reportPath)).status,401);
  assert.equal((await req(reportPath,{cookies:owner})).status,403);
  assert.deepEqual((await expectJSON(reportPath,{cookies:newStudent})).report,{status:"empty"});
- const publish=dReq("publication",{rubricId:dr.event.id,baseId:null,runId:tr.event.id,cohorts:[cohort],teacherNote:"Synthetic reviewed explanation",nextStep:"Synthetic agreed-next-step proposal",reviewed:true});
+ const publish=dReq("publication",{rubricId:dr.event.id,baseId:null,runId:tr.event.id,cohorts:[cohort],teacherNote:"Synthetic reviewed explanation",nextStep:"Synthetic agreed-next-step proposal",reportFormat:"longitudinal-v1",exercise:"Synthetic targeted practice",successMeasure:"Same reviewed observable criterion",reviewed:true});
  assert.equal((await req(d02,{cookies:newStudent,method:"POST",body:publish})).status,403);
  assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...publish,reviewed:false}})).status,400);
  assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...publish,runId:rr2.event.id}})).status,400);
  assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...publish,cohorts:["unknown group"]}})).status,400);
  const published=await expectJSON(d02,{cookies:owner,method:"POST",body:publish});ds=published.state;
  const shared=(await expectJSON(reportPath,{cookies:newStudent})).report;
- assert.equal(shared.status,"published");assert.equal(shared.items.length,1);assert.equal(shared.items[0].denominator,2);assert.equal(shared.teacherNote,publish.teacherNote);assert.equal(shared.nextStep,publish.nextStep);
+ assert.equal(shared.status,"published");assert.equal(shared.items.length,1);assert.equal(shared.items[0].denominator,2);assert.equal(shared.teacherNote,publish.teacherNote);assert.equal(shared.nextStep,publish.nextStep);assert.equal(shared.exercise,publish.exercise);assert.equal(shared.successMeasure,publish.successMeasure);assert.equal(shared.items[0].series.length,4);assert.equal(shared.items[0].series.filter(x=>x.phase==="base").reduce((n,x)=>n+x.denominator,0),2);
  assert.ok(!("runId" in shared)&&!("resultSha256" in shared)&&!("trace" in shared)&&!("input" in shared)&&!("cohort" in shared.items[0]));
  assert.equal((await expectJSON(d02,{cookies:owner,method:"POST",body:publish})).event.id,published.event.id);
  assert.equal((await req(d02,{cookies:newStudent})).status,403);
@@ -242,6 +258,20 @@ try{
  check("D02 atomic competing HTTP writes, identical idempotent retries, role-protected anchor reservation and readable previous history");
 
 
+ const studentMessage={kind:"message",requestId:randomUUID(),text:"Synthetic learner message",share:true};
+ const msg=await expectJSON(exchange,{cookies:newStudent,method:"POST",body:studentMessage});assert.equal(msg.item.sender,"student");
+ assert.equal((await expectJSON(exchange,{cookies:newStudent,method:"POST",body:studentMessage})).item.id,msg.item.id);
+ assert.equal((await req(exchange,{cookies:newStudent,method:"POST",body:{...studentMessage,requestId:randomUUID(),sender:"owner"}})).status,400);
+ const readMsg={kind:"read-receipt",requestId:randomUUID(),messageIds:[msg.item.id],share:true};
+ assert.equal((await req(exchange,{cookies:newStudent,method:"POST",body:readMsg})).status,400);
+ assert.equal((await expectJSON(exchange,{cookies:owner,method:"POST",body:readMsg})).item.reader,"owner");
+ const reply=await expectJSON(exchange,{cookies:owner,method:"POST",body:{kind:"message",requestId:randomUUID(),text:"Synthetic teacher reply",share:true}});assert.equal(reply.item.sender,"owner");
+ await expectJSON(exchange,{cookies:newStudent,method:"POST",body:{kind:"read-receipt",requestId:randomUUID(),messageIds:[reply.item.id],share:true}});
+ const agreement={kind:"plan-decision",requestId:randomUUID(),planId:shared.planId,baseDecisionId:null,decision:"agree",note:"Synthetic agreement",share:true};
+ assert.equal((await req(exchange,{cookies:owner,method:"POST",body:agreement})).status,403);
+ const agreed=await expectJSON(exchange,{cookies:newStudent,method:"POST",body:agreement});assert.equal(agreed.item.decision,"agree");assert.equal((await expectJSON(d02,{cookies:owner})).state.planDecision.id,agreed.item.id);
+ assert.equal((await req(exchange,{cookies:newStudent,method:"POST",body:{...agreement,requestId:randomUUID(),baseDecisionId:null}})).status,409);
+ check("Private two-way message, authenticated sender, read receipt and explicit plan agreement");
  const previewPath="/api/preview",fixtureB=jar(),fixtureC=jar(),idB="be03f73d-c52e-44b9-a42e-d49e247e3d81",idC="af20564a-36eb-45c5-97a1-c46d62f9c120";
  const registerFixture=async(cookies,username,pw)=>{await expectJSON("/api/practice/auth",{cookies,method:"POST",body:{username,password:pw}});const b=await expectJSON("/api/practice/auth",{cookies});assert.equal(b.forcePasswordChange,true);assert.equal((await req("/api/practice/samples",{cookies})).status,401);await expectJSON("/api/practice/auth/change",{cookies,method:"POST",body:{newPassword:pw+"-rotated"}});return await expectJSON("/api/practice/auth",{cookies});};
  assert.equal((await registerFixture(fixtureB,"fixture-student-b","synthetic-student-b-42")).studentId,idB);
@@ -265,7 +295,7 @@ try{
  const aView=await reqPreview(idA,requestId);assert.equal(aView.actor,"owner");assert.equal(aView.mode,"read-only-preview");assert.equal(aView.studentId,idA);
  const bView=await reqPreview(idB);
  for(const k of ["samples","goals","items","sessions"]){assert.deepEqual(aView[k],aBefore[k]);assert.deepEqual(bView[k],bBefore[k]);}
- assert.deepEqual(aView.report,shared);assert.deepEqual((await expectJSON(reportPath,{cookies:freshB})).report,{status:"empty"});assert.deepEqual((await expectJSON(reportPath,{cookies:fixtureC})).report,{status:"empty"});assert.deepEqual(bView.report,{status:"empty"});
+ assert.deepEqual(aView.report,shared);assert.deepEqual((await expectJSON(reportPath,{cookies:freshB})).report,{status:"empty"});assert.deepEqual((await expectJSON(reportPath,{cookies:fixtureC})).report,{status:"empty"});assert.deepEqual(bView.report,{status:"empty"});assert.equal((await req(exchange,{cookies:freshB,method:"POST",body:{kind:"read-receipt",requestId:randomUUID(),messageIds:[reply.item.id],share:true}})).status,400);assert.equal((await req(exchange,{cookies:freshB,method:"POST",body:{...agreement,requestId:randomUUID()}})).status,409);
  assert.equal((await reqPreview(idA,requestId)).auditId,aView.auditId);
  assert.equal((await req(previewPath,{cookies:owner,method:"POST",headers:{Origin:base},body:{studentId:idB,requestId}})).status,503);
  assert.equal((await req(previewPath,{cookies:owner,method:"POST",headers:{Origin:base},body:{studentId:idC,requestId:randomUUID()}})).status,404);

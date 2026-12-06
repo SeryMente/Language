@@ -2,6 +2,7 @@ import {createHash,createHmac,randomBytes,createCipheriv,createDecipheriv,timing
 import {normalizeD02,prepareD02,resolveD02,replayD02,studentD02Report,D02Invalid,D02Conflict} from "./d02-review.mjs";
 import {pcmWaveDuration} from "./d02-practice-duration.mjs";
 import {oggOpusDuration,webmOpusDuration} from "./d02-opus-duration.mjs";
+import {currentPlanDecision,conversationState} from "./pilot-conversation.mjs";
 
 const API="https://www.googleapis.com/drive/v3";
 const UPLOAD="https://www.googleapis.com/upload/drive/v3";
@@ -204,7 +205,10 @@ export type HistoricalFeedbackSource={sessionId:string;sequence:number;sha256:st
 export type ExchangeInput=
  |{kind:"word";requestId:string;sampleId:string|null;word:string;context:string}
  |{kind:"feedback";requestId:string;sampleId:string;observation:string;nextStep:string;action:"continue"|"more-evidence"}
- |{kind:"history-feedback";requestId:string;sampleId:string;history:HistoricalFeedbackSource;reviewed:true;observation:string;nextStep:string;action:"continue"|"more-evidence"};
+ |{kind:"history-feedback";requestId:string;sampleId:string;history:HistoricalFeedbackSource;reviewed:true;observation:string;nextStep:string;action:"continue"|"more-evidence"}
+ |{kind:"message";requestId:string;sampleId:null;sender:"owner"|"student";text:string}
+ |{kind:"read-receipt";requestId:string;sampleId:null;reader:"owner"|"student";messageIds:string[]}
+ |{kind:"plan-decision";requestId:string;sampleId:null;planId:string;baseDecisionId:string|null;decision:"agree"|"request-change";note:string};
 export type Exchange=ExchangeInput&{id:string;studentId:string;createdAt:string};
 export class ExchangeConflict extends Error{}
 export class ExchangeInvalid extends Error{}
@@ -219,6 +223,9 @@ function exchangeInput(v:unknown):ExchangeInput{
  if(!uuidOK(requestId))throw new ExchangeInvalid("Identificador de solicitud inválido.");
  const sampleId=p.sampleId===null||p.sampleId===undefined||p.sampleId===""?null:p.sampleId;
  if(sampleId!==null&&(typeof sampleId!=="string"||!idOK(sampleId)))throw new ExchangeInvalid("Muestra inválida.");
+ if(p.kind==="message"&&sampleId===null&&(p.sender==="owner"||p.sender==="student"))return{kind:"message",requestId,sampleId:null,sender:p.sender,text:boundedText(p.text,1,2000)};
+ if(p.kind==="read-receipt"&&sampleId===null&&(p.reader==="owner"||p.reader==="student")&&Array.isArray(p.messageIds)&&p.messageIds.length>=1&&p.messageIds.length<=50&&p.messageIds.every(x=>typeof x==="string"&&idOK(x))&&new Set(p.messageIds).size===p.messageIds.length)return{kind:"read-receipt",requestId,sampleId:null,reader:p.reader,messageIds:[...p.messageIds].sort()};
+ if(p.kind==="plan-decision"&&sampleId===null&&typeof p.planId==="string"&&idOK(p.planId)&&(p.baseDecisionId===null||typeof p.baseDecisionId==="string"&&idOK(p.baseDecisionId))&&(p.decision==="agree"||p.decision==="request-change"))return{kind:"plan-decision",requestId,sampleId:null,planId:p.planId,baseDecisionId:p.baseDecisionId,decision:p.decision,note:boundedText(p.note??"",p.decision==="agree"?0:3,1200)};
  if(p.kind==="word")return{kind:"word",requestId,sampleId,word:boundedText(p.word,1,120),context:boundedText(p.context??"",0,500)};
  if(p.kind==="feedback"&&sampleId&&(p.action==="continue"||p.action==="more-evidence"))return{kind:"feedback",requestId,sampleId,observation:boundedText(p.observation,1,1800),nextStep:boundedText(p.nextStep,1,600),action:p.action};
  if(p.kind==="history-feedback"&&sampleId&&p.reviewed===true&&(p.action==="continue"||p.action==="more-evidence")&&p.history&&typeof p.history==="object"){
@@ -270,12 +277,16 @@ export async function listExchanges(studentId:string){
  const result:Exchange[]=[];
  for(const m of rows)result.push(await readExchange(m,root,studentId));
  if(new Set(result.map(x=>x.requestId)).size!==result.length)throw new Error("Intercambios duplicados; requieren revisión.");
+ conversationState(result,"student");
+ for(const plan of new Set(result.filter(x=>x.kind==="plan-decision").map(x=>x.planId)))currentPlanDecision(result,plan);
  return result.sort((a,b)=>b.createdAt.localeCompare(a.createdAt)||b.id.localeCompare(a.id));
 }
 export async function appendExchange(studentId:string,role:"owner"|"student",value:unknown):Promise<Exchange>{
  if(!uuidOK(studentId))throw new ExchangeInvalid("Asignación inválida.");
- const input=exchangeInput(value);
- if((role==="owner"&&input.kind!=="feedback"&&input.kind!=="history-feedback")||(role==="student"&&input.kind!=="word"))throw new ExchangeInvalid("El rol no puede publicar este intercambio.");
+ const raw=value as Record<string,unknown>|null;
+ if(raw?.kind==="message"&&raw.sender!==undefined&&raw.sender!==role||raw?.kind==="read-receipt"&&raw.reader!==undefined&&raw.reader!==role)throw new ExchangeInvalid("No se puede suplantar al otro participante.");
+ const input=exchangeInput(raw?.kind==="message"?{...raw,sender:role}:raw?.kind==="read-receipt"?{...raw,reader:role}:value);
+ if((role==="owner"&&!["feedback","history-feedback","message","read-receipt"].includes(input.kind))||(role==="student"&&!["word","message","read-receipt","plan-decision"].includes(input.kind)))throw new ExchangeInvalid("El rol no puede publicar este intercambio.");
  const root=await privateRoot();
  if(input.kind==="history-feedback")await historyExchangeSource(root,studentId,input);else if(input.sampleId)await exchangeSample(root,studentId,input.sampleId);
  const content=JSON.stringify(input),digest=createHash("sha256").update(content).digest("hex");
@@ -285,6 +296,20 @@ export async function appendExchange(studentId:string,role:"owner"|"student",val
  if(existing.length===1){
   if(existing[0].appProperties?.sha256!==digest)throw new ExchangeConflict("La solicitud ya existe con otro contenido.");
   return readExchange(existing[0],root,studentId);
+ }
+ if(input.kind==="read-receipt"){
+  for(const messageId of input.messageIds){
+   const m=await meta(messageId);
+   if(!m||!privateChild(m,root)||m.appProperties?.studentId!==studentId||m.appProperties.exchangeKind!=="message")throw new ExchangeInvalid("Mensaje ajeno a esta conversación.");
+   const message=await readExchange(m,root,studentId);
+   if(message.kind!=="message"||message.sender===role)throw new ExchangeInvalid("Solo marca mensajes recibidos.");
+  }
+ }
+ if(input.kind==="plan-decision"){
+  const report=await listPublishedD02(studentId);
+  if(report.status!=="published"||!("planId" in report)||report.planId!==input.planId)throw new ExchangeConflict("El plan publicado cambió; actualiza antes de decidir.");
+  const previous=currentPlanDecision(await listExchanges(studentId),input.planId);
+  if(input.baseDecisionId!==(previous?.id??null))throw new ExchangeConflict("La decisión anterior cambió; actualiza.");
  }
  const id=await newDriveId(),boundary="abdf"+randomBytes(18).toString("hex");
  const metadata={id,name:"abdf-exchange-"+input.requestId+".json",mimeType:"application/json",parents:[root],appProperties:{abdfKind:exchangeStorageKind(input.kind),studentId,requestId:input.requestId,exchangeKind:input.kind,sha256:digest}};
@@ -732,12 +757,27 @@ async function d02Records(root:string,studentId:string){
 }
 async function d02Snapshot(studentId:string,root:string){
  const [goals,history,ledger,practice]=await Promise.all([listGoals(studentId),listHistory(studentId),d02Records(root,studentId),listPractice(studentId)]);
- const sources=history.flatMap(s=>s.assets.filter(a=>a.slot!=="playback").map(a=>({id:a.id,sessionId:s.id,kind:"formal-original",sha256:a.sha256,durationMs:a.durationMs,title:s.title+" · "+a.name,sequence:s.sequence,slot:a.slot,recordedDate:s.recordedAt})));
- return{...ledger,state:{...resolveD02(ledger.events,goals.current,sources,practice),writeMode:ledger.writeMode}};
+ const sources=history.flatMap(s=>s.assets.filter(a=>a.slot!=="playback").map(a=>({id:a.id,sessionId:s.id,kind:"formal-original",sha256:a.sha256,durationMs:a.durationMs,sizeBytes:a.sizeBytes,mimeType:a.mimeType,title:s.title+" · "+a.name,sequence:s.sequence,slot:a.slot,recordedDate:s.recordedAt})));
+ const resolved=resolveD02(ledger.events,goals.current,sources,practice);
+ const plan=resolved.publication?.request.kind==="publication"&&resolved.publication.request.reportFormat==="longitudinal-v1"?resolved.publication:null;
+ const planDecision=plan?currentPlanDecision(await listExchanges(studentId),plan.id):null;
+ return{...ledger,state:{...resolved,planDecision,writeMode:ledger.writeMode,languageEnabled:process.env.ABDF_PILOT_LANGUAGE_ENABLED==="1"&&Boolean(process.env.GROQ_API_KEY)}};
 }
 export async function listD02(studentId:string){
  if(!uuidOK(studentId))throw new D02Invalid("Asignación inválida.");
  return(await d02Snapshot(studentId,await privateRoot())).state;
+}
+// Read the actual committed original again before external processing. Never trust a client file ID.
+type PilotLanguageSource={id:string;sessionId:string;sha256:string;durationMs:number;sizeBytes:number;mimeType:string;kind:string};
+export async function readPilotLanguageOriginal(studentId:string,expected:PilotLanguageSource){
+ const root=await privateRoot(),state=(await d02Snapshot(studentId,root)).state;
+ const s=state.sources.find((x:PilotLanguageSource)=>x.id===expected.id);
+ if(!s||["id","sessionId","sha256","durationMs","sizeBytes","mimeType","kind"].some(k=>s[k]!==expected[k as keyof PilotLanguageSource]))throw new D02Conflict("Original lingüístico cambió.");
+ const m=await meta(expected.id);
+ if(!m||!privateChild(m,root)||m.appProperties?.studentId!==studentId||m.appProperties?.committed!=="1"||m.appProperties?.sha256!==expected.sha256||Number(m.size)!==expected.sizeBytes||m.mimeType!==expected.mimeType||m.appProperties?.abdfKind!==(expected.kind==="formal-original"?HISTORY_MEDIA:KIND))throw new D02Conflict("Original lingüístico no autorizado.");
+ const bytes=Buffer.from(await(await request(API+"/files/"+encodeURIComponent(expected.id)+"?alt=media")).arrayBuffer());
+ if(bytes.length!==expected.sizeBytes||createHash("sha256").update(bytes).digest("hex")!==expected.sha256)throw new D02Conflict("Integridad de original lingüístico no acreditada.");
+ return bytes;
 }
 // Student projection only; never return the private D02 snapshot to this caller.
 export async function listPublishedD02(studentId:string){
@@ -755,9 +795,11 @@ export async function reserveD02Anchor(studentId:string,expectedHead:string){
  if(after.nextSlot||after.state.head!==expectedHead||after.legacyDigest!==before.legacyDigest)throw new D02Conflict("El expediente cambió durante la reserva. No se activó el ancla.");
  return{version:2 as const,scopeSha256:d02Scope(root,studentId),legacyHead:before.legacyHead,legacyDigest:before.legacyDigest,firstSlot};
 }
-export async function appendD02(studentId:string,value:unknown){
+export async function appendD02(studentId:string,value:unknown,languageContext:{claim?:string;raw?:unknown;error?:string}|null=null){
  if(!uuidOK(studentId))throw new D02Invalid("Asignación inválida.");
- const req=normalizeD02(value),root=await privateRoot(),{events,state,nextSlot}=await d02Snapshot(studentId,root);
+ const req=normalizeD02(value);
+ if(["language-request","language-result"].includes(req.kind)&&!languageContext?.claim)throw new D02Invalid("Reserva o resultado externo solo a través del servicio autorizado.");
+ const root=await privateRoot(),{events,state,nextSlot}=await d02Snapshot(studentId,root);
  const replay=events.find(e=>e.request.requestId===req.requestId);
  if(replay){if(JSON.stringify(replay.request)!==JSON.stringify(req))throw new D02Conflict("La solicitud ya existe con otro contenido.");return{event:replay,state};}
  if(req.expectedHead!==state.head)throw new D02Conflict("El expediente cambió. Actualiza y vuelve a revisar.");
@@ -785,7 +827,7 @@ export async function appendD02(studentId:string,value:unknown){
   }catch{throw new D02Invalid("Duración estructural no acreditada para este formato. La práctica permanece disponible para escucha; no se puntúa ni se cambia el original.");}
   verifiedPractice={id:s.id,sha256:s.sha256,sizeBytes:s.sizeBytes,mimeType:s.mimeType,durationMs,durationMethod};
  }
- const payload=prepareD02(req,state,verifiedPractice);
+ const payload=prepareD02(req,state,verifiedPractice,languageContext);
  const following=await newDriveId();
  if(following===nextSlot||following===root||events.some(e=>e.id===following)||await meta(following))throw new D02Conflict("Posición sucesora no disponible.");
  const atomic={version:2 as const,nextSlot:following},content=JSON.stringify({actor:"owner",request:req,payload,atomic});
