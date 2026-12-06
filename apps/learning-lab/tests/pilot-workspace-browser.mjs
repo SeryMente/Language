@@ -143,6 +143,7 @@ try{
   console.log("STAGE_BROWSER_MEASUREMENT: run and reviewed publication");
   await click("Calcular y conservar corrida privada");
   await until(async()=>await evaluate("document.querySelectorAll('input[name=cohort]').length===2&&Boolean(document.querySelector('input[name=relationship]'))"),"two comparable cohorts and relationship");
+  await until(async()=>await evaluate("document.querySelector('#goals-heading').closest('section').innerText.includes('Criterios y evidencia · Evidencia calculada para el corte vigente')"),"objective coverage visible at start of expediente");
   await evaluate("(()=>{const x=document.querySelector('input[name=relationship]');x.closest('details').querySelector('summary').click();for(const c of document.querySelectorAll('input[name=cohort]'))c.click();x.click();return true;})()");
   await until(async()=>await evaluate("Boolean(document.querySelector('[name=relationship-note-0]'))"),"reviewed interpretation fields");
   await setFields("[name=teacherNote]",{"relationship-note-0":"Synthetic teacher relation only","relationship-limits-0":"Synthetic coobservation is not causality.",teacherNote:"Synthetic reviewed report",nextStep:"Synthetic next action",exercise:"Synthetic exercise",successMeasure:"Synthetic comparable task",objective:"Synthetic objective",rationale:"Synthetic evidence rationale",steps:"Synthetic first step",materials:"None",planEvidence:"Synthetic original",planComparison:"Same task and context"});
@@ -159,6 +160,7 @@ try{
   assert.equal(report.relationships[0].scope,"reviewed-coobservation-not-causality");
   assert.ok(!JSON.stringify(report).includes("fluencyEvidence")&&!JSON.stringify(report).includes("sourceSha256")&&!JSON.stringify(report).includes("narrativeCohort"));
   assert.equal(await evaluate("document.body.innerText.includes('Medición manual:')"),false);
+  assert.equal(await evaluate("document.body.innerText.includes('Criterios y evidencia · Evidencia calculada')"),false);
   await viewport(390,844);await fit("student relation mobile");await viewport(1440,900);await fit("student relation desktop");
   console.log("PASS_BROWSER_REVIEWED_MEASUREMENT: actual observation and publication forms, exact manual calculation, narrative relationship and student-only projection; synthetic evidence only.");
 

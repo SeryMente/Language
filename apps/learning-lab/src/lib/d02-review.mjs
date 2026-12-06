@@ -2,6 +2,7 @@ import {createHash} from "node:crypto";
 import {evaluate,REFERENCE,VERSION} from "./motor-d02.mjs";
 import {evaluate as evaluateV1,VERSION as VERSION_V1} from "./motor-d02-v1.mjs";
 import {longitudinalEvidence} from "./d02-longitudinal.mjs";
+import {objectiveCoverage} from "./pilot-objective-coverage.mjs";
 import {TAXONOMY} from "./d02-taxonomy.mjs";
 import {normalizeRelationships,projectRelationships,RelationshipInvalid} from "./pilot-narrative-relationships.mjs";
 import {normalizeFluencyEvidence,projectFluencyEvidence,FluencyInvalid} from "./pilot-fluency.mjs";
@@ -201,7 +202,9 @@ export function resolveD02(events,currentGoal,sources,practiceSamples=[]){
  const findings=reviewedFindings({language,sources:allSources,rubric:currentRubric});
  const staleFindings=staleFindingObservations([...latest.values()],findings);
  const publicationIssues=publicationEvidenceIssues(publication,chain.find(e=>e.id===publication?.request.runId&&e.request.kind==="run"),histories,[...latest.values()],allSources,findings);
- return{head,goal:goals,rubric:currentRubric,rubrics,drafts,publication,publicationIssues,language,reviewedFindings:findings,staleFindingObservations:staleFindings,sourceNotes:notes.sourceNotes,sourceNoteHistory:notes.sourceNoteHistory,observations:[...latest.values()].sort((a,b)=>a.id.localeCompare(b.id)),history:histories,interventions,runs:chain.filter(e=>e.request.kind==="run").map(e=>({id:e.id,request:e.request,createdAt:e.createdAt,payload:e.payload})),sources:allSources,practiceSamples:practiceSamples.map(s=>({id:s.id,createdAt:s.createdAt,mimeType:s.mimeType,sizeBytes:s.sizeBytes,sha256:s.sha256,task:s.task,...(s.planAgreementId?{planAgreementId:s.planAgreementId}:{}),registered:registered.some(e=>e.request.sampleId===s.id)})),practiceIssues};
+ const runs=chain.filter(e=>e.request.kind==="run").map(e=>({id:e.id,request:e.request,createdAt:e.createdAt,payload:e.payload}));
+ const coverage=objectiveCoverage({goal:goals,rubric:currentRubric,observations:[...latest.values()],interventions,runs,sources:allSources,reviewedFindings:findings,staleFindingObservations:staleFindings});
+ return{head,objectiveCoverage:coverage,goal:goals,rubric:currentRubric,rubrics,drafts,publication,publicationIssues,language,reviewedFindings:findings,staleFindingObservations:staleFindings,sourceNotes:notes.sourceNotes,sourceNoteHistory:notes.sourceNoteHistory,observations:[...latest.values()].sort((a,b)=>a.id.localeCompare(b.id)),history:histories,interventions,runs,sources:allSources,practiceSamples:practiceSamples.map(s=>({id:s.id,createdAt:s.createdAt,mimeType:s.mimeType,sizeBytes:s.sizeBytes,sha256:s.sha256,task:s.task,...(s.planAgreementId?{planAgreementId:s.planAgreementId}:{}),registered:registered.some(e=>e.request.sampleId===s.id)})),practiceIssues};
 }
 /** @param {any} request @param {any} state @param {{id:string,sha256:string,sizeBytes:number,mimeType:string,durationMs:number,durationMethod:string,task?:string,planAgreementId?:string}|null} [verifiedPractice] @param {{claim?:string,raw?:unknown,error?:string}|null} [languageContext] */
 export function prepareD02(request,state,verifiedPractice=null,languageContext=null){

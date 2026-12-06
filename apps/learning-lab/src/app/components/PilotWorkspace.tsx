@@ -3,7 +3,7 @@ import {useCallback,useEffect,useRef,useState} from "react";
 import Link from "next/link";
 import {PilotExchangePanel} from "./PilotExchangePanel";
 import {PilotHistoryPanel} from "./PilotHistoryPanel";
-import {PilotGoalsPanel} from "./PilotGoalsPanel";
+import {PilotGoalsPanel,type ObjectiveCoverage} from "./PilotGoalsPanel";
 import {PilotD02Panel} from "./PilotD02Panel";
 import {PilotReportPanel,type Report} from "./PilotReportPanel";
 import type {Exchange} from "@/lib/pilot-drive";
@@ -150,7 +150,7 @@ export function PilotWorkspace({role}:{role:Role}){
  const [me,setMe]=useState<Me|null>(null),[checking,setChecking]=useState(true),[busy,setBusy]=useState(false);
  const [username,setUsername]=useState(""),[password,setPassword]=useState(""),[next,setNext]=useState(""),[confirm,setConfirm]=useState("");
  const [error,setError]=useState(""),[samples,setSamples]=useState<Sample[]|null>(null),[sampleError,setSampleError]=useState(""),[loading,setLoading]=useState(false);
- const generation=useRef(0);const [previewOpen,setPreviewOpen]=useState(false);
+ const generation=useRef(0);const [previewOpen,setPreviewOpen]=useState(false),[coverage,setCoverage]=useState<ObjectiveCoverage|null>(null);
  const load=useCallback(async()=>{
   const epoch=generation.current;setLoading(true);setSampleError("");
   try{const d=await json<{samples:Sample[];role:Role}>("/api/practice/samples");if(d.role!==role)throw new Error("La sesión activa corresponde a otro rol.");if(generation.current===epoch)setSamples(d.samples);}
@@ -165,7 +165,7 @@ export function PilotWorkspace({role}:{role:Role}){
   setBusy(true);setError("");try{if(next.length<8||next!==confirm)throw new Error("Usa al menos 8 caracteres y confirma la contraseña.");await post(isStudent?"/api/practice/auth/change":"/api/auth/change-password",{newPassword:next});setNext("");setConfirm("");const d=await json<Me>(authPath);if(d.role!==role||d.forcePasswordChange)throw new Error("El cambio no está confirmado.");setMe(d);void load();}catch(e){setError(e instanceof Error?e.message:"No se confirmó el cambio.");}finally{setBusy(false);}
  };
  const logout=async()=>{
-  setBusy(true);setError("");try{await json(isStudent?"/api/practice/auth":"/api/auth/logout",{method:isStudent?"DELETE":"POST"});generation.current++;setPreviewOpen(false);setMe(null);setSamples(null);setSampleError("");setLoading(false);setUsername("");}catch{setError("No se pudo cerrar la sesión.");}finally{setBusy(false);}
+  setBusy(true);setError("");try{await json(isStudent?"/api/practice/auth":"/api/auth/logout",{method:isStudent?"DELETE":"POST"});generation.current++;setPreviewOpen(false);setCoverage(null);setMe(null);setSamples(null);setSampleError("");setLoading(false);setUsername("");}catch{setError("No se pudo cerrar la sesión.");}finally{setBusy(false);}
  };
  if(checking)return <main className="login-screen"><section className="login-card"><Brand/><p role="status">Comprobando acceso…</p></section></main>;
  if(!me||me.forcePasswordChange)return <main className="login-screen"><section className="login-card">
@@ -180,13 +180,13 @@ export function PilotWorkspace({role}:{role:Role}){
   {!isStudent&&previewOpen?<PilotStudentPreview onExit={()=>setPreviewOpen(false)}/>:<>
   <h1 className="pilot-workspace-title">{isStudent?"Tu laboratorio personal":"Expediente de aprendizaje"}</h1>
   <nav aria-label="Secciones de aprendizaje" className="pilot-section-nav"><a href="#goals-heading">Objetivos</a><a href="#practice-evidence">Prácticas y grabaciones</a><a href="#exchange-heading">Conversación</a><a href="#history-heading">Sesiones</a><a href={isStudent?"#report-heading":"#d02-heading"}>{isStudent?"Informe":"Evaluación"}</a></nav>
-  <PilotGoalsPanel key={"goals:"+role+":"+me.username} role={role}/>
+  <PilotGoalsPanel key={"goals:"+role+":"+me.username} role={role} coverage={isStudent?null:coverage}/>
   <div id="practice-evidence">{isStudent?<Capture onSaved={load}/>:<section className="pilot-panel"><div className="eyebrow">Docente · Expediente</div><h2>Grabaciones y evidencia</h2><button className="button-secondary" onClick={()=>setPreviewOpen(true)}>Ver como estudiante</button><p>La evidencia oral compartida por el alumno asignado. Las muestras se pueden escuchar sin fabricar puntuaciones o comparaciones.</p><div className="pilot-consent"><FileAudio size={20}/><div><strong>Evidencia de aprendizaje</strong><p>El expediente recibe las tomas compartidas. El laboratorio D02 permite revisar evidencia, rúbricas y resultados privados; no se generan diagnósticos sin revisión.</p></div></div></section>}
   <SampleList samples={samples} loading={loading} error={sampleError} onRefresh={()=>void load()}/></div>
   
   <PilotExchangePanel key={role+":"+me.username} role={role} samples={samples}/>
   <PilotHistoryPanel key={"history:"+role+":"+me.username} role={role}/>
-  {isStudent?<PilotReportPanel key={"report:"+me.username}/>:<PilotD02Panel key={"d02:"+me.username}/> }
+  {isStudent?<PilotReportPanel key={"report:"+me.username}/>:<PilotD02Panel key={"d02:"+me.username} onCoverage={setCoverage}/> }
   <PilotContactPanel key={"contact:"+role+":"+me.username}/>
   </>}
   <footer className="pilot-muted">ABDF Language Lab · Evidencia antes de medición · Acceso privado</footer>

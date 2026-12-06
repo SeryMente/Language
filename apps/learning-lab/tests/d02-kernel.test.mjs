@@ -412,3 +412,19 @@ test("linguistic contract versions and exact input fingerprints preserve legacy 
  assert.equal(attemptFor([old],old.request).id,old.id);
  assert.equal(prepareD02({...core,kind:"language-result",attemptId:a.id},{...state,language:[a]},null,{claim,error:"source-changed"}).algorithmVersion,a.payload.algorithmVersion);
 });
+
+test("objective coverage connects active agreed goals to reviewed evidence without pooling cohorts or exposing an old run as current",async()=>{
+ const {objectiveCoverage}=await import("../src/lib/pilot-objective-coverage.mjs");
+ const g={...goal,objectives:[{original:"Synthetic objective"}]},rb={id:rubric.id,payload:{version:1,areas:rubric.areas.map(a=>({...a,goalIndex:0}))}};
+ const alternate={...b2,id:"alternate-comparable",comparisonKey:"another-context",context:"Different reviewed context"};
+ const input={goal,rubric,sources,observations:[b1,alternate],interventions:[],cut:99,parameters:{...REFERENCE}},result=evaluate(input);
+ const observations=input.observations.map(o=>({id:o.id,payload:o}));
+ const state={goal:g,rubric:rb,sources,observations,runs:[{id:"current-run",request:{goalId:g.id,rubricId:rb.id},payload:{input,result,engine:VERSION}}],reviewedFindings:[{criterionId:b1.areaId}],staleFindingObservations:[]};
+ const view=objectiveCoverage(state);assert.equal(view.status,"ready");assert.equal(view.goalId,g.id);assert.equal(view.items[0].areas.find(a=>a.criterion===rubric.areas[0].criterion).findings,1);
+ const groups=view.items[0].areas.flatMap(a=>a.groups);assert.equal(groups.length,2);assert.ok(groups.every(m=>m.denominator===1));
+ const updated=objectiveCoverage({...state,observations:[...observations,{id:"new-observation",payload:b1}]});assert.equal(updated.status,"needs-run");assert.ok(updated.items.every(x=>x.areas.every(a=>a.groups.length===0)));
+ const missing=objectiveCoverage({...state,sources:[]});assert.equal(missing.status,"blocked");assert.equal(missing.canCalculate,false);
+ assert.equal(objectiveCoverage({...state,staleFindingObservations:[b1.id]}).status,"blocked");
+ assert.equal(objectiveCoverage({...state,goal:null}),null);
+ assert.equal(objectiveCoverage({...state,rubric:null}).status,"no-rubric");
+});
