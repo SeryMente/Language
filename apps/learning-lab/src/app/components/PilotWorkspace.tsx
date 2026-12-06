@@ -111,7 +111,7 @@ export function Capture({onSaved,readOnly=false}:{onSaved:()=>Promise<void>;read
   finally{setBusy(false);lock.current=false;}
  };
  return <section className="pilot-panel">
-  <div className="pilot-panel-head"><div><span className="eyebrow">Práctica de hoy · Relato oral</span><h1>¿Cómo contarías la escena del pozo?</h1></div><span className="pilot-status"><AudioLines size={18}/> 1 minuto aprox.</span></div>
+  <div className="pilot-panel-head"><div><span className="eyebrow">Práctica de hoy · Relato oral</span><h2 className="pilot-task-title">¿Cómo contarías la escena del pozo?</h2></div><span className="pilot-status"><AudioLines size={18}/> 1 minuto aprox.</span></div>
   <p className="pilot-intro">Cuenta con tus propias palabras qué ocurrió en el encuentro de Jesús con la mujer en el pozo (Juan 4). ¿Qué la sorprendió y qué pasó después?</p>
   <p className="pilot-muted" lang="en">Tell the story in your own Spanish. Try a short retelling, listen to it, and share the take you want your teacher to hear.</p>
   <div className="pilot-consent"><ShieldCheck size={20}/><div><strong>Tú decides qué compartir.</strong><p>La grabación se guardará de forma privada y solo estará disponible para tu cuenta y tu docente. Esta práctica no envía audio a IA. Puedes escucharla antes de compartirla.</p></div></div>
@@ -163,9 +163,10 @@ export function PilotWorkspace({role}:{role:Role}){
  return <main className="pilot-shell"><header className="pilot-top"><Brand/><div className="pilot-actions"><span className="pilot-muted">{isStudent?"Estudiante":"Docente"} · {me.username}</span>{!isStudent&&<a className="button-secondary" href="/entrega/crear">Entrega segura</a>}<button className="button-secondary" disabled={busy} onClick={logout}><LogOut size={16}/> Salir</button></div></header>
   {error?<p className="notice error">{error}</p>:null}
   {!isStudent&&previewOpen?<PilotStudentPreview onExit={()=>setPreviewOpen(false)}/>:<>
+  <h1 className="pilot-workspace-title">{isStudent?"Tu laboratorio personal":"Expediente de aprendizaje"}</h1>
   <nav aria-label="Secciones de aprendizaje" className="pilot-section-nav"><a href="#goals-heading">Objetivos</a><a href="#practice-evidence">Prácticas y grabaciones</a><a href="#exchange-heading">Conversación</a><a href="#history-heading">Sesiones</a><a href={isStudent?"#report-heading":"#d02-heading"}>{isStudent?"Informe":"Evaluación"}</a></nav>
   <PilotGoalsPanel key={"goals:"+role+":"+me.username} role={role}/>
-  <div id="practice-evidence">{isStudent?<Capture onSaved={load}/>:<section className="pilot-panel"><div className="eyebrow">Docente · Expediente</div><h1>Expediente de aprendizaje</h1><button className="button-secondary" onClick={()=>setPreviewOpen(true)}>Ver como estudiante</button><p>La evidencia oral compartida por el alumno asignado. Las muestras se pueden escuchar sin fabricar puntuaciones o comparaciones.</p><div className="pilot-consent"><FileAudio size={20}/><div><strong>Evidencia de aprendizaje</strong><p>El expediente recibe las tomas compartidas. El laboratorio D02 permite revisar evidencia, rúbricas y resultados privados; no se generan diagnósticos sin revisión.</p></div></div></section>}
+  <div id="practice-evidence">{isStudent?<Capture onSaved={load}/>:<section className="pilot-panel"><div className="eyebrow">Docente · Expediente</div><h2>Grabaciones y evidencia</h2><button className="button-secondary" onClick={()=>setPreviewOpen(true)}>Ver como estudiante</button><p>La evidencia oral compartida por el alumno asignado. Las muestras se pueden escuchar sin fabricar puntuaciones o comparaciones.</p><div className="pilot-consent"><FileAudio size={20}/><div><strong>Evidencia de aprendizaje</strong><p>El expediente recibe las tomas compartidas. El laboratorio D02 permite revisar evidencia, rúbricas y resultados privados; no se generan diagnósticos sin revisión.</p></div></div></section>}
   <SampleList samples={samples} loading={loading} error={sampleError} onRefresh={()=>void load()}/></div>
   
   <PilotExchangePanel key={role+":"+me.username} role={role} samples={samples}/>

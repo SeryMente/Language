@@ -254,7 +254,9 @@ test("plan lifecycle distinguishes actual agreement, performed intervention and 
  s.planDecision={id:"decision",planId:"plan",decision:"request-change"};assert.equal(planLifecycle(s).status,"revision-requested");
  s.planDecision.decision="agree";assert.equal(planLifecycle(s).status,"agreed");
  s.interventions=[{id:"intervention",payload:{publicationId:"plan",planAgreementId:"decision",cohort:"c",performed:true}}];assert.equal(planLifecycle(s).status,"in-practice");
- s.runs=[{request:{goalId:"goal",rubricId:"rubric"},payload:{input:{interventions:[{id:"intervention"}],observations:[{id:"obs",interventionId:"intervention",phase:"new"}]},result:{trace:{observations:[{id:"obs",status:"eligible",outcome:"success"}],transitions:[{cohort:"c",status:"success"}]}}}}];
+ s.runs=[{request:{goalId:"goal",rubricId:"rubric"},payload:{input:{interventions:[{id:"intervention"}],observations:[{id:"obs",interventionId:"intervention",phase:"new"}]},result:{trace:{observations:[{id:"obs",status:"eligible",outcome:"success",cohort:"c",productionId:"own-production"}],transitions:[{cohort:"c",status:"success",productionId:"own-production"}]}}}}];
  assert.equal(planLifecycle(s).status,"evaluated");
+ s.runs[0].payload.result.trace.transitions[0].productionId="unrelated-production";assert.equal(planLifecycle(s).status,"in-practice");
+ s.runs[0].payload.result.trace.transitions[0].productionId="own-production";
  s.runs[0].payload.result.trace.observations[0].status="excluded";assert.equal(planLifecycle(s).status,"in-practice");
 });

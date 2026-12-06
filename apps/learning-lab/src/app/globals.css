@@ -44,7 +44,7 @@ button,.field input,.field select{min-height:44px}.button-primary,.button-second
 .pilot-panel-head>div{flex:1;min-width:0}.pilot-intro{font-size:18px}
 .pilot-muted,.pilot-panel-head p{color:var(--muted);font-size:14px}
 .pilot-status{display:inline-flex;gap:6px;align-items:center;color:#142B45;font-size:14px;font-weight:600}
-.pilot-consent,.pilot-draft,.pilot-sample{background:#F8F7F2;border:1px solid var(--line);border-radius:8px;padding:16px;display:grid;gap:12px}
+.pilot-consent,.pilot-draft,.pilot-sample{background:#F6F7F9;border:1px solid var(--line);border-radius:8px;padding:16px;display:grid;gap:12px}
 .pilot-consent{display:flex;align-items:flex-start;gap:12px}.pilot-consent>svg{flex:none}.pilot-consent p{font-size:14px}
 .pilot-check{display:flex;align-items:center;gap:10px;line-height:1.5;min-height:44px}.pilot-check input{width:20px;height:20px;flex:none;accent-color:#142B45}
 .pilot-actions{justify-content:flex-start}.pilot-import{position:relative;cursor:pointer;overflow:hidden;min-height:44px;display:inline-flex;align-items:center}.pilot-import input{opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
@@ -135,3 +135,8 @@ button,.field input,.field select{min-height:44px}.button-primary,.button-second
 #practice-evidence{display:grid;gap:16px}
 .pilot-shell :is([id$="-heading"],#practice-evidence){scroll-margin-top:16px}
 @media(max-width:580px){.pilot-form-grid{grid-template-columns:1fr}.pilot-section-nav{gap:2px 12px}.pilot-panel .pilot-sample{padding:12px}.pilot-panel :where(h3,h4){overflow-wrap:anywhere}}
+
+.pilot-workspace-title{font-size:clamp(25px,4vw,36px);line-height:1.2;margin:0;color:#142B45}
+.pilot-panel h2.pilot-task-title{font-size:clamp(24px,4vw,36px);line-height:1.22;color:var(--ink)}
+.pilot-panel fieldset{max-width:100%;margin-inline:0}
+.pilot-section-nav a:focus-visible{outline:3px solid #142B45;outline-offset:3px}

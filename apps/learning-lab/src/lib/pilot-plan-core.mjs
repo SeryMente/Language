@@ -13,7 +13,8 @@ export function planLifecycle(state){
   const input=run.payload.input,result=run.payload.result;
   if(!input.interventions.some(i=>i.id===e.id))return false;
   const reviewedIds=new Set(input.observations.filter(o=>o.interventionId===e.id&&o.phase!=="base").map(o=>o.id));
-  return result.trace.observations.some(o=>reviewedIds.has(o.id)&&o.status==="eligible"&&["success","difficulty"].includes(o.outcome))&&result.trace.transitions.some(t=>t.cohort===e.payload.cohort&&["success","failure"].includes(t.status));
+  const productions=new Set(result.trace.observations.filter(o=>reviewedIds.has(o.id)&&o.status==="eligible"&&o.cohort===e.payload.cohort&&["success","difficulty"].includes(o.outcome)).map(o=>o.productionId));
+  return result.trace.transitions.some(t=>t.cohort===e.payload.cohort&&productions.has(t.productionId)&&["success","failure"].includes(t.status));
  })).length;
  return{status:evaluated===interventions.length?"evaluated":"in-practice",performed:interventions.length,evaluated};
 }
