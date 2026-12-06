@@ -1,0 +1,185 @@
+{
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "revision": 20,
+  "task": "TRN-WHISPER-01",
+  "authority": "Continuación E2E y literal de R19, sin ampliación constitutiva",
+  "continuity": "R4, F conservada; vínculo central/local no cotejado",
+  "product": {
+    "repository": "SeryMente/signal-interpreter",
+    "pr": 114,
+    "head": "e87686ac0140db70e61b2ecf1776d677557bffad",
+    "base": "82f2286deaa6f2f025db0da0f6273069cfdb3f26",
+    "draft": true,
+    "merged": false,
+    "ci": {
+      "official": [
+        {
+          "id": 47709912343,
+          "name": "native-caption-host-build",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 47709912291,
+          "name": "Signal Interpreter extension package",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 47709912277,
+          "name": "signal-observability-audit",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 47709912288,
+          "name": "Package integrity",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "synthetic": [
+        {
+          "id": 146272916751,
+          "name": "Verify MSI credential provisioning (no call audio)",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Inspect dedicated MSI key availability and model access without revealing it",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 146272917005,
+          "name": "synthetic",
+          "status": "in_progress",
+          "conclusion": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run node --test tools/tra-opi/engine.test.mjs tools/tra-opi/relay.test.mjs tools/tra-opi/source-context.test.mjs tools/tra-opi/authority.test.mjs tools/tra-opi/live-broker.test.mjs tools/tra-opi/live-controller.test.mjs",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run node tools/tra-opi/lab-static-test.mjs",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run node tools/verify-release-package.mjs",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run node tools/microphone-preflight-test.mjs",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install pinned isolated Chromium test harness",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify actual Chromium lab (no live data or Groq)",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "pending",
+              "conclusion": null
+            }
+          ]
+        }
+      ]
+    },
+    "logMarkers": [],
+    "allPass": false
+  },
+  "evidence": [
+    {
+      "sha": "1bea0055573b22093a3ba6bff012fcb14f285f57",
+      "run": 47709309671,
+      "result": "43/43, 73/73, 4 workflows oficiales y Chromium PASS; guard productivo rechaza proveedor no provisionado"
+    },
+    {
+      "sha": "31d30c1e88a5ff8d3bae5aab56b532b8a86f9032",
+      "run": 47709608311,
+      "job": 146271961262,
+      "result": "43/43, TRA_PRODUCTION_CAPTURE_GRAPH=PASS: controlador productivo con AudioWorklet real en documento sintético interceptado, dos roles remotos y MIC pausado, revocación/purga y pistas originales intactas. Puerto CI inyectado; no configuración de worker real ni audio real"
+    },
+    {
+      "sha": "ea36df7028272113ccdc0b314610fa1a8cf4e882",
+      "run": 47709812983,
+      "result": "Preflight metadatos de ventana antes de cualquier carga de audio, revalidación local tras respuesta, servidor comprueba autoridad otra vez antes de Groq. Pruebas de cero cargas ante denegación"
+    },
+    {
+      "sha": "e87686ac0140db70e61b2ecf1776d677557bffad",
+      "run": 47709907824,
+      "result": "Pausa MIC local entre preflight y carga no debe invalidar canales remotos; prueba específica incluida, estado puntual en product.ci"
+    }
+  ],
+  "decisions": [
+    "Una comprobación HTTPS de metadatos adicional por ventana, no audio, motivada por revocación posterior al inicio; latencia real pendiente de medir",
+    "Conservar pausa MIC independiente; no alterar pistas reales",
+    "No generar ZIP de laboratorio adicional ni activar endpoint sin autoridad"
+  ],
+  "provider": {
+    "credential": "ausente en Actions; última comprobación job 146272916751 completada, lectura de ausencia previa R19",
+    "endpoint": null,
+    "realGroq": false,
+    "liveCall": false
+  },
+  "remaining": [
+    "Endpoint MSI, credencial dedicada, servicio de autoridad con verificación independiente, ZDR/cuota y permiso de tratamiento específicos",
+    "Identificación de pistas reales; tres roles sin inferencia (remoto mezclado sigue abierto)",
+    "Prueba autorizada con Groq real, calidad literal, latencia y no interferencia, aceptación y merge/liberación sólo al satisfacer controles",
+    "Cotejo INT-63/Barril/IPZ, sincronización local y central; publicar documental sólo según flujo autorizado"
+  ],
+  "cdd": "unchanged",
+  "status": "OPEN_P0"
+}
