@@ -370,3 +370,23 @@ test("narrative relationships require the same eligible physical production and 
  assert.throws(()=>normalizeD02({...raw,reportFormat:undefined}),/longitudinal/);
  const legacy=normalizeD02({...raw,relationships:undefined});assert.ok(!("relationships" in projectD02Publication(legacy,run)));
 });
+
+test("published report keeps its immutable cut but pauses on material corrections and unavailable provenance",async()=>{
+ const {publicationEvidenceIssues,studentD02Report}=await import("../src/lib/d02-review.mjs");
+ const o={...b1,id:"record-old"},history=[{id:o.id,request:{logicalId:"logical-first"},payload:o}],publication={id:"published-cut",request:{kind:"publication",runId:"run-cut"},payload:{}};
+ const run={id:"run-cut",payload:{input:{sources,observations:[o]}}};
+ assert.deepEqual(publicationEvidenceIssues(publication,run,history,history,sources,[]),[]);
+ const newObservation={id:"record-new",request:{logicalId:"logical-new"}};
+ assert.deepEqual(publicationEvidenceIssues(publication,run,[...history,newObservation],[...history,newObservation],sources,[]),[]);
+ const corrected={id:"record-corrected",request:{logicalId:"logical-first"}};
+ const issues=publicationEvidenceIssues(publication,run,[...history,corrected],[corrected],sources,[]);
+ assert.deepEqual(issues,[{observationId:o.id,reason:"observation-superseded"}]);
+ assert.deepEqual(studentD02Report({publication,publicationIssues:issues}),{status:"review-required"});
+ assert.deepEqual(publicationEvidenceIssues(publication,run,history,history,sources.filter(s=>s.id!==o.sourceId),[]),[{observationId:o.id,reason:"source-unavailable"}]);
+ const link={analysisReviewId:"review-1",findingId:"finding-1",observed:"Synthetic evidence"};
+ const linked={...run,payload:{input:{sources,observations:[{...o,languageEvidence:link}]}}};
+ assert.deepEqual(publicationEvidenceIssues(publication,linked,history,history,sources,[link]),[]);
+ assert.deepEqual(publicationEvidenceIssues(publication,linked,history,history,sources,[]),[{observationId:o.id,reason:"linguistic-review-superseded"}]);
+ assert.deepEqual(publicationEvidenceIssues({request:{kind:"withdraw-publication"}},run,history,history,[],[]),[]);
+ assert.deepEqual(studentD02Report({publication:{request:{kind:"withdraw-publication"}},publicationIssues:issues}),{status:"empty"});
+});

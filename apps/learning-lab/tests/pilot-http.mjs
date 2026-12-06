@@ -417,7 +417,19 @@ try{
  assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...relationPublication,cohorts:[narrativeCohort]}})).status,400);
  const rp=await expectJSON(d02,{cookies:owner,method:"POST",body:relationPublication});ds=rp.state;
  const rrpt=(await expectJSON(reportPath,{cookies:newStudent})).report;assert.equal(rrpt.relationships[0].productionCount,1);assert.equal(rrpt.relationships[0].interpretation,"Synthetic teacher relation only");assert.ok(!JSON.stringify(rrpt).includes("fluencyEvidence")&&!JSON.stringify(rrpt).includes("narrativeCohort")&&!JSON.stringify(rrpt).includes("sourceSha256"));
- const rwithdraw=await expectJSON(d02,{cookies:owner,method:"POST",body:dReq("withdraw-publication",{rubricId:fluencyRubric.event.id,baseId:rp.event.id})});ds=rwithdraw.state;assert.deepEqual((await expectJSON(reportPath,{cookies:newStudent})).report,{status:"empty"});
+ // A new independent observation leaves the historical cut visible; an actual
+ // correction to a relied-on row pauses it, without deleting publication or run.
+ const added=await expectJSON(d02,{cookies:owner,method:"POST",body:dReq("observation",{...fluency,requestId:randomUUID(),expectedHead:ds.head,logicalId:randomUUID(),areaId:"related-narrative",productionId:"fixture-other-production",order:2,startMs:12000,endMs:13000,fluencyEvidence:undefined})});ds=added.state;
+ assert.deepEqual((await expectJSON(reportPath,{cookies:newStudent})).report,rrpt);
+ const corrected=await expectJSON(d02,{cookies:owner,method:"POST",body:dReq("observation",{...fluency,requestId:randomUUID(),expectedHead:ds.head,logicalId:related.event.request.logicalId,baseId:related.event.id,areaId:"related-narrative",reason:"Synthetic corrected review",fluencyEvidence:undefined})});ds=corrected.state;
+ assert.deepEqual((await expectJSON(reportPath,{cookies:newStudent})).report,{status:"review-required"});
+ assert.deepEqual(ds.publicationIssues,[{observationId:related.event.id,reason:"observation-superseded"}]);
+ assert.equal(ds.publication.id,rp.event.id);assert.ok(ds.runs.some(r=>r.id===relationRun.event.id));assert.ok(ds.history.some(o=>o.id===related.event.id));
+ const repeated=await expectJSON(d02,{cookies:owner,method:"POST",body:dReq("run",{rubricId:fluencyRubric.event.id})});ds=repeated.state;
+ const publishedAgain=await expectJSON(d02,{cookies:owner,method:"POST",body:{...relationPublication,requestId:randomUUID(),expectedHead:ds.head,baseId:rp.event.id,runId:repeated.event.id}});ds=publishedAgain.state;
+ assert.deepEqual(ds.publicationIssues,[]);assert.equal((await expectJSON(reportPath,{cookies:newStudent})).report.status,"published");
+ check("Published cut remains readable after new evidence, pauses after correction and resumes only after explicit reviewed republication");
+ const rwithdraw=await expectJSON(d02,{cookies:owner,method:"POST",body:dReq("withdraw-publication",{rubricId:fluencyRubric.event.id,baseId:publishedAgain.event.id})});ds=rwithdraw.state;assert.deepEqual((await expectJSON(reportPath,{cookies:newStudent})).report,{status:"empty"});
  check("Explicitly reviewed narrative relationship between two eligible comparable cohorts, private source isolation and withdrawal");
 
 

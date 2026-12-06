@@ -127,9 +127,29 @@ function publicationHistory(chain){
  }
  return latest;
 }
+// A published report is an immutable cut. New evidence alone does not revoke
+// that cut. A correction of a relied-on observation, lost original identity,
+// or superseded linguistic provenance requires a fresh explicit teacher review.
+// Conservatively check the whole run: cross-cohort duplicate exclusions and
+// the teacher's interpretation may depend on more than the published groups.
+export function publicationEvidenceIssues(publication,run,history,observations,sources,findings){
+ if(publication?.request.kind!=="publication")return [];
+ if(!run||run.id!==publication.request.runId)return [{reason:"run-unavailable"}];
+ const prior=new Map(history.map(e=>[e.id,e])),current=new Map(observations.map(e=>[e.request.logicalId,e.id]));
+ const registry=new Map(sources.map(s=>[s.id,s])),recorded=new Map(run.payload.input.sources.map(s=>[s.id,s]));
+ const issues=[];
+ for(const o of run.payload.input.observations){
+  const old=prior.get(o.id),s=registry.get(o.sourceId),original=recorded.get(o.sourceId);
+  if(!old||current.get(old.request.logicalId)!==o.id)issues.push({observationId:o.id,reason:"observation-superseded"});
+  if(!s||!original||s.kind!==original.kind||s.sha256!==o.sourceSha256||s.sha256!==original.sha256||s.sessionId!==o.sessionId||s.sessionId!==original.sessionId||s.durationMs!==original.durationMs||o.endMs>s.durationMs)issues.push({observationId:o.id,reason:"source-unavailable"});
+  if(o.languageEvidence&&JSON.stringify(matchingFinding(findings,o.languageEvidence))!==JSON.stringify(o.languageEvidence))issues.push({observationId:o.id,reason:"linguistic-review-superseded"});
+ }
+ return issues;
+}
 export function studentD02Report(state){
  const event=state.publication;
  if(!event||event.request.kind!=="publication")return{status:"empty"};
+ if(state.publicationIssues?.length)return{status:"review-required"};
  const p=event.payload;
  // Deliberately enumerate only fields approved for the student's own report.
  return{status:"published",createdAt:event.createdAt,goalVersion:p.goalVersion,rubricVersion:p.rubricVersion,items:p.items.map(item=>({criterion:item.criterion,comparison:{taskClass:item.comparison.taskClass,context:item.comparison.context,modality:item.comparison.modality,language:item.comparison.language,help:item.comparison.help},successes:item.successes,difficulties:item.difficulties,denominator:item.denominator,insufficient:item.insufficient,excluded:item.excluded,state:item.state,recurrence:item.recurrence,transfers:item.transfers,...(p.reportFormat==="longitudinal-v1"?{series:item.series.map(s=>({order:s.order,phase:s.phase,successes:s.successes,difficulties:s.difficulties,denominator:s.denominator})),...(item.taxonomy?{taxonomy:item.taxonomy}:{})}:{})})),teacherNote:p.teacherNote,nextStep:p.nextStep,...(p.reportFormat==="longitudinal-v1"&&p.relationships?{relationships:p.relationships.map(r=>({narrativeItem:r.narrativeItem,supportItem:r.supportItem,supportTaxonomy:r.supportTaxonomy,productionCount:r.productionCount,interpretation:r.interpretation,limitations:r.limitations,scope:r.scope}))}:{}),...(p.reportFormat==="longitudinal-v1"?{exercise:p.exercise,successMeasure:p.successMeasure,planId:event.id,...(p.plan?{plan:{objective:p.plan.objective,rationale:p.plan.rationale,steps:[...p.plan.steps],materials:p.plan.materials,evidence:p.plan.evidence,comparison:p.plan.comparison}}:{})}:{})};
@@ -180,7 +200,8 @@ export function resolveD02(events,currentGoal,sources,practiceSamples=[]){
  const notes=noteGuard(()=>resolveSourceNotes(chain,allSources));
  const findings=reviewedFindings({language,sources:allSources,rubric:currentRubric});
  const staleFindings=staleFindingObservations([...latest.values()],findings);
- return{head,goal:goals,rubric:currentRubric,rubrics,drafts,publication,language,reviewedFindings:findings,staleFindingObservations:staleFindings,sourceNotes:notes.sourceNotes,sourceNoteHistory:notes.sourceNoteHistory,observations:[...latest.values()].sort((a,b)=>a.id.localeCompare(b.id)),history:histories,interventions,runs:chain.filter(e=>e.request.kind==="run").map(e=>({id:e.id,request:e.request,createdAt:e.createdAt,payload:e.payload})),sources:allSources,practiceSamples:practiceSamples.map(s=>({id:s.id,createdAt:s.createdAt,mimeType:s.mimeType,sizeBytes:s.sizeBytes,sha256:s.sha256,task:s.task,...(s.planAgreementId?{planAgreementId:s.planAgreementId}:{}),registered:registered.some(e=>e.request.sampleId===s.id)})),practiceIssues};
+ const publicationIssues=publicationEvidenceIssues(publication,chain.find(e=>e.id===publication?.request.runId&&e.request.kind==="run"),histories,[...latest.values()],allSources,findings);
+ return{head,goal:goals,rubric:currentRubric,rubrics,drafts,publication,publicationIssues,language,reviewedFindings:findings,staleFindingObservations:staleFindings,sourceNotes:notes.sourceNotes,sourceNoteHistory:notes.sourceNoteHistory,observations:[...latest.values()].sort((a,b)=>a.id.localeCompare(b.id)),history:histories,interventions,runs:chain.filter(e=>e.request.kind==="run").map(e=>({id:e.id,request:e.request,createdAt:e.createdAt,payload:e.payload})),sources:allSources,practiceSamples:practiceSamples.map(s=>({id:s.id,createdAt:s.createdAt,mimeType:s.mimeType,sizeBytes:s.sizeBytes,sha256:s.sha256,task:s.task,...(s.planAgreementId?{planAgreementId:s.planAgreementId}:{}),registered:registered.some(e=>e.request.sampleId===s.id)})),practiceIssues};
 }
 /** @param {any} request @param {any} state @param {{id:string,sha256:string,sizeBytes:number,mimeType:string,durationMs:number,durationMethod:string,task?:string,planAgreementId?:string}|null} [verifiedPractice] @param {{claim?:string,raw?:unknown,error?:string}|null} [languageContext] */
 export function prepareD02(request,state,verifiedPractice=null,languageContext=null){
@@ -234,6 +255,7 @@ export function prepareD02(request,state,verifiedPractice=null,languageContext=n
   const currentIds=state.observations.map(e=>e.id).sort(),previousIds=run.payload.input.observations.map(o=>o.id).sort();
   const currentInterventions=activeInterventions.map(e=>e.id).sort(),previousInterventions=run.payload.input.interventions.map(i=>i.id).sort();
   conflict(same(currentIds,previousIds)&&same(currentInterventions,previousInterventions),"La evidencia cambió; calcula una nueva corrida antes de intervenir.");
+  fail(run.payload.input.observations.every(o=>state.sources.some(s=>s.id===o.sourceId&&s.sha256===o.sourceSha256&&s.sessionId===o.sessionId&&o.endMs<=s.durationMs)),"Una fuente revisada ya no está acreditada.");
   const candidate=run.payload.result.candidates.find(c=>c.cohort===r.cohort);
   const measurement=run.payload.result.measurements.find(m=>m.cohort===r.cohort);
   fail(candidate&&["corroborated","reopened"].includes(candidate.state)&&measurement?.comparison&&measurement.comparison.help==="none","La intervención requiere dificultad corroborada y línea base comparable sin ayuda.");
@@ -245,7 +267,7 @@ export function prepareD02(request,state,verifiedPractice=null,languageContext=n
   let agreement={};
   if(r.planAgreementId!==undefined){
    const plan=state.publication,decision=state.planDecision;
-   fail(plan?.request.kind==="publication"&&plan.request.reportFormat==="longitudinal-v1"&&plan.request.cohorts.includes(r.cohort)&&decision?.id===r.planAgreementId&&decision.planId===plan.id&&decision.decision==="agree","El acuerdo no pertenece al plan vigente o criterio de la intervención.");
+   fail(!state.publicationIssues?.length&&plan?.request.kind==="publication"&&plan.request.reportFormat==="longitudinal-v1"&&plan.request.cohorts.includes(r.cohort)&&decision?.id===r.planAgreementId&&decision.planId===plan.id&&decision.decision==="agree","El acuerdo no pertenece al plan vigente o criterio de la intervención.");
    agreement={planAgreementId:decision.id,publicationId:plan.id};
   }
   return{areaId:candidate.areaId,goalId:g.id,goalVersion:g.version,rubricId:rb.id,rubricVersion:rb.payload.version,comparisonKey:c.key,taskClass:c.taskClass,context:c.context,modality:c.modality,language:c.language,help:c.help,order:r.order,performedDate:r.performedDate,reviewed:true,baselineRunId:run.id,baselineResultSha256:run.payload.resultSha256,cohort:r.cohort,strategy:r.strategy,exercise:r.exercise,newTask:r.newTask,effort:r.effort,performed:true,...agreement};
