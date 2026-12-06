@@ -58,6 +58,7 @@ globalThis.fetch=(input,init)=>{
    return (async()=>{const file=init.body.get("file"),bytes=Buffer.from(await file.arrayBuffer()),hash=sha(bytes);
     if(init.body.get("model")!=="whisper-large-v3"||!Array.from(mock.objects.values()).some(x=>x.meta.appProperties?.sha256===hash&&x.meta.appProperties?.studentId===studentId)||speechCalls.has(hash))throw Error("Unverified or repeated synthetic audio send");
     speechCalls.add(hash);
+    if(process.env.ABDF_TEST_TRANSCRIPT_SYNC==="1")return Response.json({text:"Synthetic first. Synthetic second. Synthetic overlap. Synthetic last.",language:"es",segments:[{start:.1,end:.6,text:"Synthetic first."},{start:.6,end:1.1,text:"Synthetic second."},{start:.9,end:1.3,text:"Synthetic overlap."},{start:1.5,end:1.8,text:"Synthetic last."}]});
     return Response.json({text:"Synthetic learner phrase. Synthetic teacher phrase.",language:"es",segments:[{start:0,end:.005,text:"Synthetic learner phrase."},{start:.005,end:.01,text:"Synthetic teacher phrase."}]});
    })();
   }

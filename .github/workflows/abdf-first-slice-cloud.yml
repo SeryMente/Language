@@ -27,6 +27,7 @@ on:
       - feat/abdf-evidence-provenance-20261206
       - feat/abdf-pedagogy-readiness-20261206
       - feat/abdf-transcript-sync-20261206
+      - feat/abdf-transcript-browser-20261206
   workflow_dispatch:
 permissions:
   contents: read
@@ -96,6 +97,7 @@ jobs:
         run: |
           node tests/pilot-workspace-browser.mjs
           ABDF_TEST_PEDAGOGY_PAUSED=1 node tests/pilot-workspace-browser.mjs
+          ABDF_TEST_TRANSCRIPT_SYNC=1 node tests/pilot-workspace-browser.mjs
 
       - name: Email recovery - compiled routes and isolated mailbox
         run: node tests/email-recovery-http.mjs

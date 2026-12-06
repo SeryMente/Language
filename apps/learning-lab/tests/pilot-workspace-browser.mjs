@@ -6,6 +6,7 @@ import {mkdtemp,readFile,rm} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {fileURLToPath} from "node:url";
+import {wav,sha} from "./fixtures/mock-drive.mjs";
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const until=async(fn,label)=>{for(let i=0;i<100;i++){try{const v=await fn();if(v)return v;}catch{}await wait(150);}throw Error("Timeout: "+label);};
 const port=await new Promise((resolve,reject)=>{const s=createServer();s.once("error",reject);s.listen(0,"127.0.0.1",()=>{const p=s.address().port;s.close(()=>resolve(p));});});
@@ -53,7 +54,39 @@ try{
  const viewport=async(width,height)=>{await call("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:false});await wait(150);};
  const fit=async label=>{const box=await evaluate("({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})");assert.ok(box.scroll<=box.client+1,label+" horizontal overflow: "+JSON.stringify(box));};
  const authAs=async(role)=>evaluate("(async()=>{const student="+JSON.stringify(role==="student")+";const h={'Content-Type':'application/json'};const a=await fetch(student?'/api/practice/auth':'/api/auth/login',{method:'POST',headers:h,body:JSON.stringify({username:student?'fixture-student':'fixture-owner',password:student?'synthetic-student-initial-42':'synthetic-owner-initial-42'})});if(!a.ok)return a.status;return (await fetch(student?'/api/practice/auth/change':'/api/auth/change-password',{method:'POST',headers:h,body:JSON.stringify({newPassword:student?'synthetic-student-rotated-42':'synthetic-owner-rotated-42'})})).status;})()");
- if(process.env.ABDF_TEST_PEDAGOGY_PAUSED==="1"){
+ if(process.env.ABDF_TEST_TRANSCRIPT_SYNC==="1"){
+  // The sound is a generated tone, not a recording of a person. Synthetic timestamp
+  // results test the actual playback/seek UI only, not ASR or learner performance.
+  await viewport(1440,900);await navigate(base+"/practica");
+  await until(async()=>await evaluate("Boolean(document.querySelector('#username'))"),"sync student sign-in");
+  assert.equal(await authAs("student"),200);
+  const bytes=wav(32000),encoded=bytes.toString("base64"),digest=sha(bytes);
+  const sample=await evaluate("(async()=>{const bytes=Uint8Array.from(atob("+JSON.stringify(encoded)+"),c=>c.charCodeAt(0));const j=async(p,body)=>{const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw Error(p+' '+r.status);return r.json()};const start=await j('/api/practice/samples',{draftId:crypto.randomUUID(),mimeType:'audio/wav',sizeBytes:bytes.length,sha256:"+JSON.stringify(digest)+",noticeVersion:'abdf-pilot-audio-v1',recording:true,storage:true});const r=await fetch('/api/practice/upload',{method:'POST',headers:{'x-abdf-upload':start.token,'x-abdf-offset':'0','Content-Type':'application/octet-stream'},body:bytes});if(!r.ok)throw Error('audio '+r.status);const d=await r.json();return d.sample})()");
+  assert.equal(sample.sha256,digest);
+  await call("Network.clearBrowserCookies");await navigate(base+"/expediente");assert.equal(await authAs("owner"),200);
+  const setup=await evaluate("(async()=>{const post=async(p,body)=>{const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw Error(p+' '+r.status+' '+(await r.text()).slice(0,200));return r.json()};const p=await post('/api/goals',{kind:'proposal',requestId:crypto.randomUUID(),baseId:null,derivedFrom:null,confirm:true,content:{targetLanguage:'Spanish',supportLanguage:'English',objectives:[{original:'Synthetic objective',task:'Synthetic task',behavior:'Synthetic observed action',context:'Synthetic independent context',evidence:'Synthetic reviewed audio',comparison:'Same task',criterion:'Synthetic criterion'}]}});await post('/api/goals',{kind:'publication',requestId:crypto.randomUUID(),proposalId:p.event.id,baseId:null,agreementId:null,agreementReference:'Synthetic offline agreement',confirm:true});const ds=(await(await fetch('/api/d02')).json()).state;const rec=await post('/api/d02',{kind:'practice-source',requestId:crypto.randomUUID(),expectedHead:ds.head,goalId:ds.goal.id,confirm:true,sampleId:"+JSON.stringify(sample.id)+",recordedDate:'2026-12-06',sessionReason:'Synthetic recorded date',reviewedSession:true});const tx=await post('/api/d02/language',{kind:'language-request',operation:'transcribe',requestId:crypto.randomUUID(),expectedHead:rec.state.head,goalId:ds.goal.id,confirm:true,sourceId:"+JSON.stringify(sample.id)+",reviewId:null,rubricId:null,authorizationReference:'Synthetic fixture consent',externalProcessing:true,supersedes:null,retryConfirmed:false});return {source:rec.event.payload,segments:tx.event.payload.segments}})()");
+  assert.equal(setup.source.durationMs,2000);assert.equal(setup.segments.length,4);assert.ok(setup.segments.every(s=>s.speaker==="unknown"));
+  await navigate(base+"/expediente");
+  await until(async()=>await evaluate("Array.from(document.querySelectorAll('summary')).some(s=>s.textContent.trim()==='Transcripción y análisis lingüístico')"),"language panel");
+  await evaluate("Array.from(document.querySelectorAll('summary')).find(s=>s.textContent.trim()==='Transcripción y análisis lingüístico').click()");
+  await evaluate("(()=>{const panel=Array.from(document.querySelectorAll('details')).find(d=>d.querySelector('summary')?.textContent.trim()==='Transcripción y análisis lingüístico');const s=panel.querySelector('select');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(s,"+JSON.stringify(sample.id)+");s.dispatchEvent(new Event('change',{bubbles:true}));})()");
+  const audioExpr="document.querySelector('audio[aria-label=\"Escuchar original seleccionado\"]')";
+  await until(async()=>await evaluate("Boolean("+audioExpr+"&&"+audioExpr+".readyState>=1)"),"real WAV metadata");
+  assert.equal(await evaluate(audioExpr+".duration"),2);
+  const current=()=>evaluate("Array.from(document.querySelectorAll('[data-audio-current=true]')).map(e=>e.id.replace('pilot-language-segment-',''))");
+  const seek=async(ms,expected)=>{await evaluate("(()=>{const a="+audioExpr+";a.pause();a.currentTime="+(ms/1000)+";})()");await until(async()=>JSON.stringify(await current())===JSON.stringify(expected),"current segment at "+ms+" ms");};
+  await seek(300,["segment-1"]);await seek(600,["segment-2"]);await seek(950,["segment-2","segment-3"]);await seek(1400,[]);await seek(1600,["segment-4"]);
+  await click("Ubicar segmento actual");
+  assert.equal(await evaluate("document.querySelector('#pilot-language-segment-segment-4').getAttribute('aria-current')"),"true");
+  await seek(300,["segment-1"]);await evaluate("(()=>{const a="+audioExpr+";a.muted=true;return a.play()})()");
+  await until(async()=>await evaluate(audioExpr+".currentTime>=0.65"),"actual progressing playback");
+  await evaluate(audioExpr+".pause()");await until(async()=>{const t=await evaluate(audioExpr+".currentTime");return t>=.6&&t<1.3?(await current()).includes("segment-2")||(await current()).includes("segment-3"):true;},"playback updates cue");
+  await seek(950,["segment-2","segment-3"]);
+  await viewport(390,844);await fit("active transcript mobile");
+  await evaluate("(()=>{const s="+audioExpr+".closest('details').querySelector('select');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(s,'');s.dispatchEvent(new Event('change',{bubbles:true}));})()");
+  await until(async()=>!(await evaluate("Boolean("+audioExpr+")"))&&(await current()).length===0,"source change clears cue");
+  console.log("PASS_BROWSER_TRANSCRIPT_SYNC: compiled app, real synthetic WAV playback, exact boundary/overlap/gap, explicit locate, mobile fit and source reset; no ASR or learner certification.");
+ }else if(process.env.ABDF_TEST_PEDAGOGY_PAUSED==="1"){
   await viewport(390,844);await navigate(base+"/practica");
   await until(async()=>await evaluate("Boolean(document.querySelector('#username'))"),"paused student sign-in");
   assert.equal(await authAs("student"),200);
