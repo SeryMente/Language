@@ -324,9 +324,9 @@ try{
  assert.equal(registeredPlan.event.payload.task,renewedInit.task);
  assert.equal(ds.sources.find(x=>x.id===renewedDone.sample.id).planAgreementId,renewed.item.id);
  const raceRequests=[{...agreement,requestId:randomUUID(),baseDecisionId:renewed.item.id,decision:"request-change",note:"Synthetic concurrent proposal"},{...agreement,requestId:randomUUID(),baseDecisionId:renewed.item.id}];
- const race=await Promise.all(raceRequests.map(body=>req(exchange,{cookies:newStudent,method:"POST",body})));
- assert.deepEqual(race.map(r=>r.status).sort(),[200,409]);
- const winning=(await race.find(r=>r.status===200).json()).item;
+ const agreementRace=await Promise.all(raceRequests.map(body=>req(exchange,{cookies:newStudent,method:"POST",body})));
+ assert.deepEqual(agreementRace.map(r=>r.status).sort(),[200,409]);
+ const winning=(await agreementRace.find(r=>r.status===200).json()).item;
  if(winning.decision==="request-change")await expectJSON(exchange,{cookies:newStudent,method:"POST",body:{...agreement,requestId:randomUUID(),baseDecisionId:winning.id}});
  const sameMessage={kind:"message",requestId:randomUUID(),text:"Synthetic concurrent identical message",share:true};
  const retries=await Promise.all([expectJSON(exchange,{cookies:newStudent,method:"POST",body:sameMessage}),expectJSON(exchange,{cookies:newStudent,method:"POST",body:sameMessage})]);
