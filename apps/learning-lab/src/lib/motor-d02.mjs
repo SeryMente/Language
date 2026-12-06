@@ -1,7 +1,7 @@
 // ABDF D02 experimental kernel. No network, clock, storage or model calls.
 // The input registry must be resolved from authorized, immutable published records by the caller.
 // Version is a candidate implementation identifier, not an OCP or product version.
-export const VERSION="D02-contract-candidate-1";
+export const VERSION="D02-contract-candidate-2";
 export const REFERENCE=Object.freeze({corroborate:2,transfer:2,priority:"impact"});
 const cmp=(a,b)=>a<b?-1:a>b?1:0;
 const text=x=>typeof x==="string"&&x.trim().length>0;
@@ -35,7 +35,7 @@ export function evaluate(input){
  for(const i of actionMap.values())must(areas.has(i.areaId)&&i.goalId===goal.id&&i.goalVersion===goal.version&&i.rubricId===rubric.id&&i.rubricVersion===rubric.version&&comparisonValid(i)&&integer(i.order)&&i.reviewed===true,"Invalid intervention");
  const obs=byId(observations,"Observations");
  const rows=[...obs.values()].sort((a,b)=>cmp(a.id,b.id));
- const groups=new Map(),productions=new Map(),spans=new Map(),decisions=new Map(),preGroupRejected=new Set();
+ const groups=new Map(),productions=new Map(),spans=new Map(),decisions=new Map(),preGroupRejected=new Set(),grouped=new Set(),identityVariants=new Map(),sourceOrders=new Map();
  const productionKey=o=>key(o.areaId,o.productionId);
  function reject(o,why){if(!decisions.has(o.id))decisions.set(o.id,{id:o.id,status:"excluded",reason:why});}
  for(const o of rows){
@@ -52,13 +52,19 @@ export function evaluate(input){
   const pkey=key(cohort,o.productionId);
   const p=productions.get(pkey)||{cohort,id:o.productionId,sessionId:o.sessionId,phase:o.phase,order:o.order,interventionId:o.interventionId??null,rows:[],invalid:false};
   if(p.sessionId!==o.sessionId||p.phase!==o.phase||p.order!==o.order||p.interventionId!==(o.interventionId??null))p.invalid=true;
-  p.rows.push(o);productions.set(pkey,p);
+  p.rows.push(o);productions.set(pkey,p);grouped.add(o.id);
+  const identity=productionKey(o),variants=identityVariants.get(identity)||new Set();variants.add(p);identityVariants.set(identity,variants);
+  const sourceOrder=key(o.areaId,s.sha256,o.order),sameOrder=sourceOrders.get(sourceOrder)||new Set();sameOrder.add(p);sourceOrders.set(sourceOrder,sameOrder);
   const g=groups.get(cohort)||{area:areas.get(o.areaId),comparison:{key:o.comparisonKey,taskClass:o.taskClass,context:o.context,modality:o.modality,language:o.language,help:o.help},cohort,productions:[]};
   groups.set(cohort,g);
   // Same original interval and criterion must never become two independent observations.
   const span=key(o.areaId,s.sha256,o.startMs,o.endMs);
   const seen=spans.get(span)||[];seen.push({o,p});spans.set(span,seen);
  }
+ // A reviewed production cannot be split into multiple comparison cohorts, nor can
+ // one original and one chronological position establish multiple independent productions.
+ // Exclude ambiguous identities rather than infer which label is authoritative.
+ for(const variants of [...identityVariants.values(),...sourceOrders.values()])if(variants.size>1)for(const p of variants)p.invalid=true;
  // Exact duplicate rows with the same semantic record count once; conflicting aliases invalidate
  // all involved productions. Different areas can legitimately inspect the same original interval.
  for(const matches of spans.values()){
@@ -118,25 +124,33 @@ export function evaluate(input){
   const p=g.productions.sort((a,b)=>a.order-b.order||cmp(a.id,b.id));
   const base=p.filter(x=>x.phase==="base");
   const successes=base.reduce((n,x)=>n+x.successes,0),difficulties=base.reduce((n,x)=>n+x.failures,0);
-  const denominator=successes+difficulties,insufficient=base.reduce((n,x)=>n+x.insufficient,0),excluded=base.reduce((n,x)=>n+x.excluded,0);
+  const denominator=successes+difficulties,insufficient=base.reduce((n,x)=>n+x.insufficient,0),excluded=p.reduce((n,x)=>n+x.excluded,0);
   const recurrence=base.filter(x=>x.failures>0).length,impact=Math.max(0,...base.map(x=>x.impact));
   const corroborated=recurrence>=rules.corroborate;
   let state=denominator===0?"insufficient-evidence":difficulties===0?"observed-success":corroborated?"corroborated":"observation";
   const baseOrder=Math.max(-1,...base.map(x=>x.order)),baseIds=new Set(base.map(x=>x.id));
   let streak=[],resolution=null,intervention=null;
   // Only new, comparable, unaided productions after an identified reviewed intervention count.
-  // If the reference baseline includes assistance, no unaided result is falsely called comparable.
-  for(const x of p.filter(x=>x.phase!=="base"&&x.order>baseOrder&&!baseIds.has(x.id))){
+  // Chronological ties are ambiguous, never resolved by identifiers or insertion order.
+  const followups=p.filter(x=>x.phase!=="base"),orderCounts=new Map();
+  for(const x of followups)orderCounts.set(x.order,(orderCounts.get(x.order)||0)+1);
+  const cohortActions=[...actionMap.values()].filter(a=>key(a.areaId,...comparisonFields(a))===cohort);
+  for(const x of followups){
+   if(x.order<=baseOrder||baseIds.has(x.id)){trace.transitions.push({cohort,productionId:x.id,status:"excluded",reason:"not-after-independent-baseline"});continue;}
+   if(orderCounts.get(x.order)>1){trace.transitions.push({cohort,productionId:x.id,status:"excluded",reason:"duplicate-or-ambiguous-order"});continue;}
    if(!corroborated){trace.transitions.push({cohort,productionId:x.id,status:"excluded",reason:"baseline-not-corroborated"});continue;}
    const a=actionMap.get(x.interventionId);
    const compatible=a&&key(a.areaId,...comparisonFields(a))===cohort;
    if(!compatible||a.order<baseOrder||x.order<=a.order||g.comparison.help!=="none"){trace.transitions.push({cohort,productionId:x.id,status:"excluded",reason:"no-matching-reviewed-intervention-or-comparability"});continue;}
+   const preceding=cohortActions.filter(v=>v.order<x.order),latestOrder=Math.max(-1,...preceding.map(v=>v.order));
+   const latest=preceding.filter(v=>v.order===latestOrder);
+   if(latest.length!==1||latest[0].id!==x.interventionId){trace.transitions.push({cohort,productionId:x.id,status:"excluded",reason:"ambiguous-or-superseded-intervention"});continue;}
    if(intervention!==a.id){intervention=a.id;streak=[];resolution=null;state="corroborated";}
    // Two differently named productions at exactly the same chronological order
    // cannot by themselves establish a later stage; the ordering must be explicit.
    if(x.failures>0){
     trace.transitions.push({cohort,productionId:x.id,status:"failure",reason:"documented-difficulty",previousState:state});
-    if(resolution)state="reopened";else state="corroborated";
+    if(resolution||state==="reopened")state="reopened";else state="corroborated";
     streak=[];resolution=null;continue;
    }
    if(!x.fullySuccessful){trace.transitions.push({cohort,productionId:x.id,status:"excluded",reason:"not-fully-successful-reviewed-production"});continue;}
@@ -157,9 +171,10 @@ export function evaluate(input){
  }
  // Explicit no-estimate row for each criterion without admissible group.
  for(const a of [...areas.values()].sort((a,b)=>cmp(a.id,b.id))){
-  if(measurements.some(m=>m.areaId===a.id))continue;
+  const unassigned=rows.filter(o=>o.areaId===a.id&&!grouped.has(o.id)&&decisions.get(o.id)?.status==="excluded").length;
+  if(measurements.some(m=>m.areaId===a.id)&&unassigned===0)continue;
   const cohort=key(a.id,"no-comparable-evidence");
-  measurements.push({cohort,areaId:a.id,comparison:null,successes:0,difficulties:0,denominator:0,insufficient:0,excluded:rows.filter(o=>o.areaId===a.id&&decisions.get(o.id)?.status==="excluded").length,difficultyRate:null,successRate:null,baselineProductions:[],baselineSessions:[],status:"no-estimate",sources:[]});
+  measurements.push({cohort,areaId:a.id,comparison:null,successes:0,difficulties:0,denominator:0,insufficient:0,excluded:unassigned,difficultyRate:null,successRate:null,baselineProductions:[],baselineSessions:[],status:"no-estimate",sources:[]});
   equivalences.push({cohort,criterion:a.criterion,logros:0,ocasionesEvaluables:0,proporcion:null,status:"no-estimate"});
   candidates.push({cohort,areaId:a.id,criterion:a.criterion,state:"insufficient-evidence",corroborated:false,recurrence:0,impact:0,relevance:a.relevance,practiceUtility:a.practiceUtility,difficultyRate:null,transfers:0,interventionId:null,resolution:null,evidence:[]});
   actions.push({cohort,type:"collect-evidence",text:"Obtain attributed, reviewed, comparable opportunities.",teacherPublicationRequired:true});
@@ -168,6 +183,8 @@ export function evaluate(input){
  const intervention=candidates.filter(c=>["corroborated","reopened"].includes(c.state)).sort(rank).map(c=>c.cohort);
  const research=candidates.filter(c=>["insufficient-evidence","observation"].includes(c.state)).sort(rank).map(c=>c.cohort);
  trace.observations=rows.map(o=>decisions.get(o.id)||{id:o.id,status:"excluded",reason:"not-evaluable"});
+ const exclusionReasons=new Map();for(const o of trace.observations)if(o.status==="excluded")exclusionReasons.set(o.reason,(exclusionReasons.get(o.reason)||0)+1);
+ trace.exclusionSummary={total:trace.observations.filter(o=>o.status==="excluded").length,unassigned:rows.filter(o=>!grouped.has(o.id)&&decisions.get(o.id)?.status==="excluded").length,byReason:[...exclusionReasons.entries()].sort((a,b)=>cmp(a[0],b[0])).map(([reason,count])=>({reason,count}))};
  return{status:"experimental-teacher-review-required",measurements,equivalences,candidates,priorities:{intervention,research},trace,actions};
 }
 export const evaluar=evaluate;
