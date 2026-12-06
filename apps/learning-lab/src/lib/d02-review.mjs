@@ -4,6 +4,7 @@ import {evaluate as evaluateV1,VERSION as VERSION_V1} from "./motor-d02-v1.mjs";
 import {longitudinalEvidence} from "./d02-longitudinal.mjs";
 import {TAXONOMY} from "./d02-taxonomy.mjs";
 import {normalizeSourceNote,prepareSourceNote,resolveSourceNotes,NoteInvalid,NoteConflict} from "./pilot-source-notes.mjs";
+import {reviewedFindings,matchingFinding,staleFindingObservations} from "./pilot-finding-link.mjs";
 import {normalizeLanguage,prepareLanguage,resolveLanguageEvents,LanguageInvalid,LanguageConflict} from "./pilot-language-core.mjs";
 
 export class D02Invalid extends Error {}
@@ -61,10 +62,11 @@ export function normalizeD02(v){
   const startMs=number(v.startMs,0,86400000),endMs=number(v.endMs,1,86400000);
   fail(endMs>startMs,"Intervalo inválido.");
   const legacy={...core,rubricId:ref(v.rubricId),logicalId:v.logicalId.toLowerCase(),baseId:ref(v.baseId,true),sourceId:ref(v.sourceId),areaId:ref(v.areaId),productionId:ref(v.productionId),order:number(v.order,0,1000000),startMs,endMs,taskClass:str(v.taskClass,150),context:str(v.context,250),modality:str(v.modality,80),comparisonKey:str(v.comparisonKey,150),language:str(v.language,60),help:choice(v.help,["none","documented","unknown"]),speaker:choice(v.speaker,["student","teacher","unknown"]),attribution:choice(v.attribution,["teacher-reviewed","unresolved"]),quality:choice(v.quality,["adequate","insufficient","unknown"]),coverage:choice(v.coverage,["complete","partial","unknown"]),opportunity:choice(v.opportunity,["eligible","not-eligible","unknown"]),outcome:choice(v.outcome,["success","difficulty","insufficient"]),independent:bool(v.independent),impact:number(v.impact,0,2),reason:str(v.reason,800),listened:true};
-  if(v.phase===undefined&&v.interventionId===undefined)return legacy;
+  const link=v.languageEvidence===undefined?{}:{languageEvidence:{analysisReviewId:ref(v.languageEvidence?.analysisReviewId),findingId:ref(v.languageEvidence?.findingId)}};
+  if(v.phase===undefined&&v.interventionId===undefined)return{...legacy,...link};
   const phase=choice(v.phase,["base","new","followup"]),interventionId=ref(v.interventionId,true);
   fail((phase==="base")===(interventionId===null),"Fase e intervención incoherentes.");
-  return{...legacy,phase,interventionId};
+  return{...legacy,phase,interventionId,...link};
  }
  if(v.kind==="publication"){
   fail(v.reviewed===true&&Array.isArray(v.cohorts)&&v.cohorts.length>=1&&v.cohorts.length<=12,"Selecciona evidencia y confirma la revisión docente.");
@@ -159,7 +161,9 @@ export function resolveD02(events,currentGoal,sources,practiceSamples=[]){
  const allSources=[...originals,...practiceSources];
  fail(new Set(allSources.map(s=>s.id)).size===allSources.length,"Registro de originales ambiguo.");
  const notes=noteGuard(()=>resolveSourceNotes(chain,allSources));
- return{head,goal:goals,rubric:currentRubric,rubrics,drafts,publication,language,sourceNotes:notes.sourceNotes,sourceNoteHistory:notes.sourceNoteHistory,observations:[...latest.values()].sort((a,b)=>a.id.localeCompare(b.id)),history:histories,interventions,runs:chain.filter(e=>e.request.kind==="run").map(e=>({id:e.id,request:e.request,createdAt:e.createdAt,payload:e.payload})),sources:allSources,practiceSamples:practiceSamples.map(s=>({id:s.id,createdAt:s.createdAt,mimeType:s.mimeType,sizeBytes:s.sizeBytes,sha256:s.sha256,task:s.task,...(s.planAgreementId?{planAgreementId:s.planAgreementId}:{}),registered:registered.some(e=>e.request.sampleId===s.id)})),practiceIssues};
+ const findings=reviewedFindings({language,sources:allSources,rubric:currentRubric});
+ const staleFindings=staleFindingObservations([...latest.values()],findings);
+ return{head,goal:goals,rubric:currentRubric,rubrics,drafts,publication,language,reviewedFindings:findings,staleFindingObservations:staleFindings,sourceNotes:notes.sourceNotes,sourceNoteHistory:notes.sourceNoteHistory,observations:[...latest.values()].sort((a,b)=>a.id.localeCompare(b.id)),history:histories,interventions,runs:chain.filter(e=>e.request.kind==="run").map(e=>({id:e.id,request:e.request,createdAt:e.createdAt,payload:e.payload})),sources:allSources,practiceSamples:practiceSamples.map(s=>({id:s.id,createdAt:s.createdAt,mimeType:s.mimeType,sizeBytes:s.sizeBytes,sha256:s.sha256,task:s.task,...(s.planAgreementId?{planAgreementId:s.planAgreementId}:{}),registered:registered.some(e=>e.request.sampleId===s.id)})),practiceIssues};
 }
 /** @param {any} request @param {any} state @param {{id:string,sha256:string,sizeBytes:number,mimeType:string,durationMs:number,durationMethod:string,task?:string,planAgreementId?:string}|null} [verifiedPractice] @param {{claim?:string,raw?:unknown,error?:string}|null} [languageContext] */
 export function prepareD02(request,state,verifiedPractice=null,languageContext=null){
@@ -188,6 +192,7 @@ export function prepareD02(request,state,verifiedPractice=null,languageContext=n
   return{id:s.id,sha256:s.sha256,sizeBytes:s.sizeBytes,mimeType:s.mimeType,durationMs:p.durationMs,durationMethod:p.durationMethod,kind:"practice-original",recordedDate:r.recordedDate,sessionId:"practice-day-"+(r.recordedDate??"undated"),sessionReason:r.sessionReason,...(s.task?{task:s.task}:{}),...(s.planAgreementId?{planAgreementId:s.planAgreementId}:{})};
  }
  const rb=state.rubric;fail(rb&&r.rubricId===rb.id,"Selecciona la rúbrica vigente.");
+ if(["run","publication","intervention"].includes(r.kind))fail(staleFindingObservations(state.observations,reviewedFindings(state)).length===0,"Una observación conserva una revisión lingüística sustituida. Revisa la evidencia antes de calcular, intervenir o publicar.");
  const activeInterventions=state.interventions??[];
  if(r.kind==="publication"||r.kind==="withdraw-publication"){
   const prior=state.publication;
@@ -251,7 +256,13 @@ export function prepareD02(request,state,verifiedPractice=null,languageContext=n
   }
   for(const e of state.observations){if(e.id===old?.id||cohortOf(e.payload)!==cohortOf(r))continue;const otherDate=state.sources.find(x=>x.id===e.payload.sourceId)?.recordedDate;if(typeof s.recordedDate==="string"&&typeof otherDate==="string")fail(s.recordedDate===otherDate||(s.recordedDate>otherDate?r.order>e.payload.order:r.order<e.payload.order),"Orden incompatible con fechas de grabación acreditadas.");}
   const p={order:r.order,productionId:r.productionId,sessionId:s.sessionId,sourceId:s.id,sourceSha256:s.sha256,startMs:r.startMs,endMs:r.endMs,areaId:r.areaId,goalId:g.id,goalVersion:g.version,rubricId:rb.id,rubricVersion:rb.payload.version,taskClass:r.taskClass,context:r.context,modality:r.modality,comparisonKey:r.comparisonKey,language:r.language,help:r.help,phase,speaker:r.speaker,attribution:r.attribution,quality:r.quality,coverage:r.coverage,opportunity:r.opportunity,outcome:r.outcome,independent:r.independent,impact:r.impact,reason:r.reason,reviewedBy:"owner"};
-  return phase==="base"?p:{...p,interventionId};
+  let link={};
+  if(r.languageEvidence!==undefined){
+   const proof=matchingFinding(reviewedFindings(state),r.languageEvidence);
+   fail(proof&&proof.sourceId===s.id&&proof.sourceSha256===s.sha256&&proof.criterionId===r.areaId&&r.speaker==="student"&&r.attribution==="teacher-reviewed"&&r.startMs>=proof.segmentStartMs&&r.endMs<=proof.segmentEndMs&&r.startMs<=proof.findingTimeMs&&r.endMs>=proof.findingTimeMs,"El vínculo no coincide con un hallazgo lingüístico vigente, su original, criterio e intervalo.");
+   link={languageEvidence:proof};
+  }
+  return phase==="base"?{...p,...link}:{...p,interventionId,...link};
  }
  fail(r.kind==="run","Operación inválida.");
  const observations=state.observations.map(e=>({id:e.id,...e.payload}));

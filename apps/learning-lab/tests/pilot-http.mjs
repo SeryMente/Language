@@ -247,13 +247,22 @@ try{
  const an=await lngOK(ana);ds=an.state;assert.equal(an.event.payload.status,"completed");assert.equal(an.event.payload.findings.length,1);assert.equal(an.event.payload.block.index,0);assert.equal(an.event.payload.block.total,1);assert.deepEqual(an.event.payload.block.segmentIds,[reviewed.event.payload.segments[0].id]);
  const accepted=await lngOK(lReq("language-review",{operation:"analyze",resultId:an.event.id,baseId:null,reviewed:true,acceptedFindings:[an.event.payload.findings[0].id],acceptedLessons:[],teacherNote:"Synthetic reviewed qualitative result"}));ds=accepted.state;
  assert.equal(accepted.event.payload.status,"teacher-reviewed");assert.equal((await req(d02,{cookies:newStudent})).status,403);
- check("Whisper original verification, external consent, single attempt, teacher speaker review, literal-evidence AI and private review");
+ assert.equal(ds.reviewedFindings.length,1);
+ const candidateLink=dReq("observation",{...ob,requestId:randomUUID(),logicalId:randomUUID(),expectedHead:ds.head,baseId:null,productionId:"fixture-linked-separate",comparisonKey:"separate-qualitative-review",startMs:0,endMs:5,outcome:"insufficient",languageEvidence:{analysisReviewId:accepted.event.id,findingId:an.event.payload.findings[0].id}});
+ assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...candidateLink,languageEvidence:{...candidateLink.languageEvidence,findingId:"unaccepted-finding"}}})).status,400);
+ const linkedObservation=await expectJSON(d02,{cookies:owner,method:"POST",body:candidateLink});ds=linkedObservation.state;
+ assert.equal(linkedObservation.event.payload.languageEvidence.segmentId,reviewed.event.payload.segments[0].id);
+ assert.equal(linkedObservation.event.payload.languageEvidence.transcriptionReviewId,reviewed.event.id);
+ assert.equal(linkedObservation.event.payload.outcome,"insufficient");
+ const linkedRun=await expectJSON(d02,{cookies:owner,method:"POST",body:dReq("run",{rubricId:dr.event.id})});ds=linkedRun.state;
+ assert.equal(linkedRun.event.payload.result.measurements.find(m=>m.cohort===cohort).denominator,tr.event.payload.result.measurements.find(m=>m.cohort===cohort).denominator);
+ check("Whisper, speaker review, accepted finding provenance and separate teacher-scored observation");
 
  const reportPath="/api/practice/report";
  assert.equal((await req(reportPath)).status,401);
  assert.equal((await req(reportPath,{cookies:owner})).status,403);
  assert.deepEqual((await expectJSON(reportPath,{cookies:newStudent})).report,{status:"empty"});
- const publish=dReq("publication",{rubricId:dr.event.id,baseId:null,runId:tr.event.id,cohorts:[cohort],teacherNote:"Synthetic reviewed explanation",nextStep:"Synthetic agreed-next-step proposal",reportFormat:"longitudinal-v1",exercise:"Synthetic targeted practice",successMeasure:"Same reviewed observable criterion",plan:{objective:"Synthetic narrative objective",rationale:"Reviewed selected evidence",steps:["Review the original","Retell a comparable story"],materials:"No additional materials",evidence:"New reviewed recording",comparison:"Same criterion, independent comparable task"},reviewed:true});
+ const publish=dReq("publication",{rubricId:dr.event.id,baseId:null,runId:linkedRun.event.id,cohorts:[cohort],teacherNote:"Synthetic reviewed explanation",nextStep:"Synthetic agreed-next-step proposal",reportFormat:"longitudinal-v1",exercise:"Synthetic targeted practice",successMeasure:"Same reviewed observable criterion",plan:{objective:"Synthetic narrative objective",rationale:"Reviewed selected evidence",steps:["Review the original","Retell a comparable story"],materials:"No additional materials",evidence:"New reviewed recording",comparison:"Same criterion, independent comparable task"},reviewed:true});
  assert.equal((await req(d02,{cookies:newStudent,method:"POST",body:publish})).status,403);
  assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...publish,reviewed:false}})).status,400);
  assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...publish,runId:rr2.event.id}})).status,400);
@@ -261,7 +270,7 @@ try{
  const published=await expectJSON(d02,{cookies:owner,method:"POST",body:publish});ds=published.state;
  const shared=(await expectJSON(reportPath,{cookies:newStudent})).report;
  assert.equal(shared.status,"published");assert.equal(shared.items.length,1);assert.equal(shared.items[0].denominator,2);assert.equal(shared.teacherNote,publish.teacherNote);assert.equal(shared.nextStep,publish.nextStep);assert.equal(shared.exercise,publish.exercise);assert.equal(shared.successMeasure,publish.successMeasure);assert.deepEqual(shared.plan,publish.plan);assert.equal(shared.items[0].series.length,4);assert.equal(shared.items[0].series.filter(x=>x.phase==="base").reduce((n,x)=>n+x.denominator,0),2);
- assert.ok(!("runId" in shared)&&!("resultSha256" in shared)&&!("trace" in shared)&&!("input" in shared)&&!("cohort" in shared.items[0]));
+ assert.ok(!("runId" in shared)&&!("resultSha256" in shared)&&!("trace" in shared)&&!("input" in shared)&&!("cohort" in shared.items[0])&&!JSON.stringify(shared).includes("transcriptionReviewId"));
  assert.equal((await expectJSON(d02,{cookies:owner,method:"POST",body:publish})).event.id,published.event.id);
  assert.equal((await req(d02,{cookies:newStudent})).status,403);
  check("Explicit reviewed report publication, private run isolation, exact retry and student-only projection");

@@ -206,6 +206,22 @@ test("private language flow reserves explicit authorization, verifies time and s
  const rev2={...core,kind:"language-review",operation:"analyze",resultId:result2.id,baseId:null,reviewed:true,acceptedFindings:["finding-1"],acceptedLessons:[],teacherNote:"Synthetic reviewed interpretation"};
  state.language.push({id:"review-2",request:normalizeD02(rev2),payload:prepareD02(rev2,state)});
  assert.equal(resolveLanguageEvents(state.language,goal.id).length,6);
+ const {reviewedFindings,staleFindingObservations}=await import("../src/lib/pilot-finding-link.mjs");
+ state.rubric.payload.version=1;state.rubric.payload.scale=rubric.scale;state.observations=[];state.interventions=[];state.runs=[];
+ const links=reviewedFindings(state);assert.equal(links.length,1);
+ const linkedReq={...b1,...core,kind:"observation",logicalId:core.requestId,baseId:null,sourceId:source.id,areaId:"participants",productionId:"linked-production",startMs:0,endMs:1000,listened:true,languageEvidence:{analysisReviewId:"review-2",findingId:"finding-1"}};
+ const linked=prepareD02(linkedReq,state);assert.deepEqual(linked.languageEvidence,links[0]);assert.equal(linked.outcome,b1.outcome);
+ assert.throws(()=>prepareD02({...linkedReq,endMs:400},state),/vínculo/);
+ assert.throws(()=>prepareD02({...linkedReq,areaId:"verb"},state),/vínculo/);
+ assert.throws(()=>prepareD02({...linkedReq,languageEvidence:{...linkedReq.languageEvidence,findingId:"invented"}},state),/vínculo/);
+ state.observations=[{id:"linked-observation",payload:linked}];
+ assert.deepEqual(staleFindingObservations(state.observations,links),[]);
+ const earlier=prepareD02({...core,kind:"run",rubricId:rubric.id},state);assert.equal(earlier.input.observations[0].languageEvidence.segmentId,"segment-1");
+ const correction={...review,baseId:reviewed.id,assignments:review.assignments.map(x=>x.segmentId==="segment-1"?{...x,text:"Revised synthetic phrase."}:x)};
+ state.language.push({id:"review-3",request:normalizeD02(correction),payload:prepareD02(correction,state)});
+ assert.equal(reviewedFindings(state).length,0);assert.deepEqual(staleFindingObservations(state.observations,[]),["linked-observation"]);
+ assert.throws(()=>prepareD02({...core,kind:"run",rubricId:rubric.id},state),/revisión lingüística/);
+ const {replayD02}=await import("../src/lib/d02-review.mjs");assert.deepEqual(replayD02(earlier),earlier.result);
  assert.deepEqual(resolveLanguageEvents(state.language,"other-goal"),[]);
 });
 
