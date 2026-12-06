@@ -3,6 +3,7 @@ import {evaluate,REFERENCE,VERSION} from "./motor-d02.mjs";
 import {evaluate as evaluateV1,VERSION as VERSION_V1} from "./motor-d02-v1.mjs";
 import {longitudinalEvidence} from "./d02-longitudinal.mjs";
 import {TAXONOMY} from "./d02-taxonomy.mjs";
+import {normalizeFluencyEvidence,projectFluencyEvidence,FluencyInvalid} from "./pilot-fluency.mjs";
 import {normalizeSourceNote,prepareSourceNote,resolveSourceNotes,NoteInvalid,NoteConflict} from "./pilot-source-notes.mjs";
 import {reviewedFindings,matchingFinding,staleFindingObservations} from "./pilot-finding-link.mjs";
 import {normalizeLanguage,prepareLanguage,resolveLanguageEvents,LanguageInvalid,LanguageConflict} from "./pilot-language-core.mjs";
@@ -13,6 +14,8 @@ const fail=(ok,msg)=>{if(!ok)throw new D02Invalid(msg);};
 const conflict=(ok,msg)=>{if(!ok)throw new D02Conflict(msg);};
 /** @template T @param {()=>T} fn @returns {T} */
 function noteGuard(fn){try{return fn();}catch(e){if(e instanceof NoteInvalid)throw new D02Invalid(e.message);if(e instanceof NoteConflict)throw new D02Conflict(e.message);throw e;}}
+/** @template T @param {()=>T} fn @returns {T} */
+function fluencyGuard(fn){try{return fn();}catch(e){if(e instanceof FluencyInvalid)throw new D02Invalid(e.message);throw e;}}
 function languageGuard(fn){try{return fn();}catch(e){if(e instanceof LanguageInvalid)throw new D02Invalid(e.message);if(e instanceof LanguageConflict)throw new D02Conflict(e.message);throw e;}}
 const obj=x=>x&&typeof x==="object"&&!Array.isArray(x);
 const id=x=>typeof x==="string"&&/^[A-Za-z0-9_-]{5,200}$/.test(x);
@@ -62,7 +65,7 @@ export function normalizeD02(v){
   const startMs=number(v.startMs,0,86400000),endMs=number(v.endMs,1,86400000);
   fail(endMs>startMs,"Intervalo inválido.");
   const legacy={...core,rubricId:ref(v.rubricId),logicalId:v.logicalId.toLowerCase(),baseId:ref(v.baseId,true),sourceId:ref(v.sourceId),areaId:ref(v.areaId),productionId:ref(v.productionId),order:number(v.order,0,1000000),startMs,endMs,taskClass:str(v.taskClass,150),context:str(v.context,250),modality:str(v.modality,80),comparisonKey:str(v.comparisonKey,150),language:str(v.language,60),help:choice(v.help,["none","documented","unknown"]),speaker:choice(v.speaker,["student","teacher","unknown"]),attribution:choice(v.attribution,["teacher-reviewed","unresolved"]),quality:choice(v.quality,["adequate","insufficient","unknown"]),coverage:choice(v.coverage,["complete","partial","unknown"]),opportunity:choice(v.opportunity,["eligible","not-eligible","unknown"]),outcome:choice(v.outcome,["success","difficulty","insufficient"]),independent:bool(v.independent),impact:number(v.impact,0,2),reason:str(v.reason,800),listened:true};
-  const link=v.languageEvidence===undefined?{}:{languageEvidence:{analysisReviewId:ref(v.languageEvidence?.analysisReviewId),findingId:ref(v.languageEvidence?.findingId)}};
+  const link={...(v.languageEvidence===undefined?{}:{languageEvidence:{analysisReviewId:ref(v.languageEvidence?.analysisReviewId),findingId:ref(v.languageEvidence?.findingId)}}),...(v.fluencyEvidence===undefined?{}:{fluencyEvidence:fluencyGuard(()=>normalizeFluencyEvidence(v.fluencyEvidence))})};
   if(v.phase===undefined&&v.interventionId===undefined)return{...legacy,...link};
   const phase=choice(v.phase,["base","new","followup"]),interventionId=ref(v.interventionId,true);
   fail((phase==="base")===(interventionId===null),"Fase e intervención incoherentes.");
@@ -143,6 +146,16 @@ export function resolveD02(events,currentGoal,sources,practiceSamples=[]){
  const rubrics=scoped.filter(e=>e.request.kind==="rubric"),currentRubric=rubrics.at(-1)||null;
  const publication=publicationHistory(chain).get(JSON.stringify([goals?.id,currentRubric?.id]))??null;
  const language=languageGuard(()=>resolveLanguageEvents(chain,goals?.id));
+ // Verify the new additive measurement projection, including historical revisions.
+ const recordedRubrics=new Map(chain.filter(e=>e.request.kind==="rubric").map(e=>[e.id,e]));
+ for(const e of chain){
+  if(e.request.kind!=="observation")continue;
+  const r=e.request,p=e.payload;
+  if(r.fluencyEvidence===undefined){fail(p.fluencyEvidence===undefined,"Medición de fluidez sin solicitud revisada.");continue;}
+  const area=recordedRubrics.get(r.rubricId)?.payload.areas.find(a=>a.id===r.areaId);
+  fail(["areaId","language","modality","speaker","attribution","quality","coverage","independent","help","startMs","endMs"].every(k=>r[k]===p[k]),"La medición no corresponde a la observación registrada.");
+  fail(same(p.fluencyEvidence,fluencyGuard(()=>projectFluencyEvidence(r.fluencyEvidence,p,area,r.language))),"La medición de fluidez conservada no coincide con su revisión.");
+ }
  const drafts=scoped.filter(e=>e.request.kind==="rubric-draft"&&e.request.baseId===(currentRubric?.id??null));
  const histories=scoped.filter(e=>e.request.kind==="observation"&&e.request.rubricId===currentRubric?.id);
  const latest=new Map();for(const e of histories)latest.set(e.request.logicalId,e);
@@ -262,7 +275,8 @@ export function prepareD02(request,state,verifiedPractice=null,languageContext=n
    fail(proof&&proof.sourceId===s.id&&proof.sourceSha256===s.sha256&&proof.criterionId===r.areaId&&r.speaker==="student"&&r.attribution==="teacher-reviewed"&&r.startMs>=proof.segmentStartMs&&r.endMs<=proof.segmentEndMs&&r.startMs<=proof.findingTimeMs&&r.endMs>=proof.findingTimeMs,"El vínculo no coincide con un hallazgo lingüístico vigente, su original, criterio e intervalo.");
    link={languageEvidence:proof};
   }
-  return phase==="base"?{...p,...link}:{...p,interventionId,...link};
+  const fluency=r.fluencyEvidence===undefined?{}:{fluencyEvidence:fluencyGuard(()=>projectFluencyEvidence(r.fluencyEvidence,p,rb.payload.areas.find(a=>a.id===r.areaId),g.targetLanguage))};
+  return phase==="base"?{...p,...link,...fluency}:{...p,interventionId,...link,...fluency};
  }
  fail(r.kind==="run","Operación inválida.");
  const observations=state.observations.map(e=>({id:e.id,...e.payload}));

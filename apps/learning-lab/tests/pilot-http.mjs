@@ -400,6 +400,16 @@ try{
  assert.equal(linkedObservation.event.payload.outcome,"insufficient");
  assert.deepEqual((await expectJSON(reportPath,{cookies:newStudent})).report,{status:"empty"});
  check("Accepted finding provenance, exact original and separate teacher-scored observation");
+ const fluencyRubric=await expectJSON(d02,{cookies:owner,method:"POST",body:dReq("rubric",{baseId:dr.event.id,areas:[{...rubricReq.areas[0],id:"fluency-area",taxonomy:"fluency"}]})});ds=fluencyRubric.state;
+ const fluency=dReq("observation",{...ob,requestId:randomUUID(),expectedHead:ds.head,logicalId:randomUUID(),rubricId:fluencyRubric.event.id,areaId:"fluency-area",productionId:"fixture-fluency-only",sourceId:done.sample.id,startMs:1000,endMs:11000,fluencyEvidence:{method:"reviewed-learner-turn-v1",wordConvention:"audible-lexical-tokens-v1",words:20,minimumPauseMs:250,pauses:[{startMs:3000,endMs:3500},{startMs:7000,endMs:7500}],reviewed:true,singleSpeakerTurn:true}});
+ assert.equal((await req(d02,{cookies:newStudent,method:"POST",body:fluency})).status,403);
+ assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...fluency,fluencyEvidence:{...fluency.fluencyEvidence,pauses:[{startMs:1000,endMs:1500}]}}})).status,400);
+ const fv=await expectJSON(d02,{cookies:owner,method:"POST",body:fluency});ds=fv.state;
+ assert.equal(fv.event.payload.fluencyEvidence.wordsPerMinute,120);assert.equal(fv.event.payload.fluencyEvidence.pauseShare,.1);assert.equal(fv.event.payload.outcome,fluency.outcome);
+ assert.equal((await expectJSON(d02,{cookies:owner,method:"POST",body:fluency})).event.id,fv.event.id);
+ const fr=(await expectJSON(d02,{cookies:owner})).state;assert.deepEqual(fr.observations[0].payload.fluencyEvidence,fv.event.payload.fluencyEvidence);
+ assert.deepEqual((await expectJSON(reportPath,{cookies:newStudent})).report,{status:"empty"});
+ check("Manually reviewed acoustic fluency: exact original, internal pause bounds, reproducible private measurements and role isolation");
 
 
  const {encryptNote,revealProof,decryptNote,parseDeliveryFragment,parseDeliveryUrl}=await import("../src/lib/private-note-browser.ts");

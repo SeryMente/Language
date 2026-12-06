@@ -322,3 +322,26 @@ test("audio position highlights exact timestamp intervals without inventing paus
  const original=JSON.stringify(segments);
  assert.deepEqual(activeTranscriptSegments(segments,99.9),[]);assert.deepEqual(activeTranscriptSegments(segments,100),["s1"]);assert.deepEqual(activeTranscriptSegments(segments,500),["s2"]);assert.deepEqual(activeTranscriptSegments(segments,900),["s2","s3"]);assert.deepEqual(activeTranscriptSegments(segments,1000),["s3"]);assert.deepEqual(activeTranscriptSegments(segments,1250),[]);assert.deepEqual(activeTranscriptSegments(segments,1700),[]);assert.deepEqual(activeTranscriptSegments(segments,NaN),[]);assert.deepEqual(activeTranscriptSegments(segments,-1),[]);assert.equal(JSON.stringify(segments),original);
 });
+
+test("fluency measurement requires a manually reviewed complete learner turn, exact original intervals and a declared method",async()=>{
+ const {normalizeFluencyEvidence,projectFluencyEvidence,comparableFluency,FLUENCY_METHOD,WORD_CONVENTION}=await import("../src/lib/pilot-fluency.mjs");
+ const {prepareD02,normalizeD02,replayD02}=await import("../src/lib/d02-review.mjs");
+ const g={...goal,objectives:[{criterion:"Reviewed oral fluency"}]},area={...rubric.areas[0],id:"fluency-area",taxonomy:"fluency"},rb={...rubric,areas:[area]},s={...sources[0],id:"fluency-original",sessionId:"fluency-session"};
+ const head="a".repeat(64),rid="11111111-1111-4111-8111-111111111111",r={...b1,kind:"observation",goalId:g.id,rubricId:rb.id,requestId:rid,expectedHead:head,confirm:true,logicalId:rid,baseId:null,sourceId:s.id,productionId:"fluency-production",areaId:area.id,startMs:1000,endMs:11000,phase:"base",interventionId:null,listened:true,fluencyEvidence:{method:FLUENCY_METHOD,wordConvention:WORD_CONVENTION,words:20,minimumPauseMs:250,pauses:[{startMs:7000,endMs:7500},{startMs:3000,endMs:3500}],reviewed:true,singleSpeakerTurn:true}};
+ const state={head,goal:g,rubric:{id:rb.id,payload:{version:1,scale:rb.scale,areas:rb.areas}},sources:[s],observations:[],interventions:[],runs:[]};
+ const normalized=normalizeD02(r);assert.deepEqual(normalized.fluencyEvidence.pauses.map(p=>p.startMs),[3000,7000]);
+ const p=prepareD02(r,state),f=p.fluencyEvidence;assert.equal(f.windowMs,10000);assert.equal(f.wordsPerMinute,120);assert.equal(f.pauseCount,2);assert.equal(f.pauseTimeMs,1000);assert.equal(f.pauseShare,.1);assert.equal(p.outcome,b1.outcome);assert.equal(p.sourceSha256,s.sha256);
+ assert.equal(projectFluencyEvidence({...r.fluencyEvidence,pauses:[]},p,area,g.targetLanguage).pauseCount,0);
+ for(const patch of [{reviewed:false},{singleSpeakerTurn:false},{words:0},{words:1.5},{minimumPauseMs:0},{minimumPauseMs:20000},{pauses:[{startMs:1000,endMs:1500}]},{pauses:[{startMs:3000,endMs:3100}]},{pauses:[{startMs:3000,endMs:3500},{startMs:3400,endMs:3900}]},{pauses:[{startMs:3000,endMs:3500},{startMs:3500,endMs:4000}]}])assert.throws(()=>projectFluencyEvidence({...r.fluencyEvidence,...patch},p,area,g.targetLanguage));
+ for(const patch of [{speaker:"unknown"},{quality:"insufficient"},{coverage:"partial"},{language:"unknown"},{modality:"written"},{independent:false},{attribution:"unresolved"},{help:"unknown"}])assert.throws(()=>prepareD02({...r,...patch,outcome:"insufficient"},state),/medición requiere/);
+ assert.throws(()=>projectFluencyEvidence(r.fluencyEvidence,p,{...area,taxonomy:"narrative"},g.targetLanguage),/fluidez/);
+ assert.deepEqual(normalizeFluencyEvidence(r.fluencyEvidence),normalized.fluencyEvidence);
+ const {fluencyEvidence:ignored,...without}=r;void ignored;
+ const ordinary=prepareD02(without,state);assert.ok(!("fluencyEvidence" in ordinary));
+ state.observations=[{id:"reviewed-fluency",request:normalized,payload:p}];
+ const runPayload=prepareD02({kind:"run",goalId:g.id,rubricId:rb.id,requestId:rid,expectedHead:head,confirm:true},state);
+ assert.deepEqual(replayD02(runPayload),runPayload.result);
+ const groups=comparableFluency(runPayload.input,runPayload.result);assert.equal(groups.length,1);assert.equal(groups[0].points[0].wordsPerMinute,120);
+ assert.equal(runPayload.result.measurements[0].denominator,1);
+ assert.deepEqual(comparableFluency(runPayload.input,{trace:{observations:[]}}),[]);
+});
