@@ -141,10 +141,10 @@ export function evaluate(input){
    if(!corroborated){trace.transitions.push({cohort,productionId:x.id,status:"excluded",reason:"baseline-not-corroborated"});continue;}
    const a=actionMap.get(x.interventionId);
    const compatible=a&&key(a.areaId,...comparisonFields(a))===cohort;
+   if(!compatible||a.order<baseOrder||x.order<=a.order||g.comparison.help!=="none"){trace.transitions.push({cohort,productionId:x.id,status:"excluded",reason:"no-matching-reviewed-intervention-or-comparability"});continue;}
    const preceding=cohortActions.filter(v=>v.order<x.order),latestOrder=Math.max(-1,...preceding.map(v=>v.order));
    const latest=preceding.filter(v=>v.order===latestOrder);
    if(latest.length!==1||latest[0].id!==x.interventionId){trace.transitions.push({cohort,productionId:x.id,status:"excluded",reason:"ambiguous-or-superseded-intervention"});continue;}
-   if(!compatible||a.order<baseOrder||x.order<=a.order||g.comparison.help!=="none"){trace.transitions.push({cohort,productionId:x.id,status:"excluded",reason:"no-matching-reviewed-intervention-or-comparability"});continue;}
    if(intervention!==a.id){intervention=a.id;streak=[];resolution=null;state="corroborated";}
    // Two differently named productions at exactly the same chronological order
    // cannot by themselves establish a later stage; the ordering must be explicit.
