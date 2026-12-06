@@ -220,3 +220,20 @@ test("reviewed transcript partitions every eligible segment exactly once and con
  assert.ok(blocks.every(b=>!b.segmentIds.includes("seg-2")&&b.contextIds.every(id=>!b.segmentIds.includes(id))));
  assert.throws(()=>partitionReviewedSegments(input,1,100),/excede/);
 });
+test("taxonomy and co-reviewed evidence preserve context without making causal or diagnostic claims",async()=>{
+ const {TAXONOMY,coReviewedEvidence}=await import("../src/lib/d02-taxonomy.mjs");
+ assert.equal(Object.keys(TAXONOMY).length,7);
+ const v=obs("verb-other",1,{areaId:"verb",outcome:"success",startMs:100,endMs:900});
+ const input={goal,rubric,sources,observations:[b1,b2,v],interventions:[],cut:99,parameters:{...REFERENCE}};
+ const result=evaluate(input),pairs=coReviewedEvidence(input,result);
+ assert.equal(pairs.length,1);assert.deepEqual(pairs[0].areaIds,["participants","verb"]);assert.equal(pairs[0].overlaps[0].startMs,100);assert.equal(pairs[0].overlaps[0].endMs,900);
+ assert.deepEqual(coReviewedEvidence({...input,observations:[b1,b2,{...v,speaker:"unknown"}]},evaluate({...input,observations:[b1,b2,{...v,speaker:"unknown"}]})),[]);
+});
+test("conversation read receipts and strategy decisions require exact peer and predecessor",async()=>{
+ const {conversationState,currentPlanDecision}=await import("../src/lib/pilot-conversation.mjs");
+ const items=[{kind:"message",id:"message-1",sender:"student",text:"A",createdAt:"2026-12-06T01:00:00Z"},{kind:"message",id:"message-2",sender:"owner",text:"B",createdAt:"2026-12-06T01:01:00Z"},{kind:"read-receipt",reader:"owner",messageIds:["message-1"]}];
+ assert.deepEqual(conversationState(items,"student").unread,["message-2"]);assert.deepEqual(conversationState(items,"owner").unread,[]);
+ assert.throws(()=>conversationState([...items,{kind:"read-receipt",reader:"student",messageIds:["message-1"]}],"student"),/ajeno/);
+ const a={id:"decision-1",kind:"plan-decision",planId:"plan-1",baseDecisionId:null,decision:"agree"},b={id:"decision-2",kind:"plan-decision",planId:"plan-1",baseDecisionId:a.id,decision:"request-change"};
+ assert.equal(currentPlanDecision([b,a],"plan-1").id,b.id);assert.throws(()=>currentPlanDecision([a,{...b,baseDecisionId:null}],"plan-1"),/reconciliación/);
+});

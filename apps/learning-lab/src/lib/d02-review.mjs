@@ -2,6 +2,7 @@ import {createHash} from "node:crypto";
 import {evaluate,REFERENCE,VERSION} from "./motor-d02.mjs";
 import {evaluate as evaluateV1,VERSION as VERSION_V1} from "./motor-d02-v1.mjs";
 import {longitudinalEvidence} from "./d02-longitudinal.mjs";
+import {TAXONOMY} from "./d02-taxonomy.mjs";
 import {normalizeLanguage,prepareLanguage,resolveLanguageEvents,LanguageInvalid,LanguageConflict} from "./pilot-language-core.mjs";
 
 export class D02Invalid extends Error {}
@@ -29,7 +30,7 @@ const phaseOf=x=>x.phase??"base";
 const dateOrNull=x=>{if(x===null)return null;fail(typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x,"Fecha de grabación no acreditada.");return x;};
 function areasOf(v){
  fail(Array.isArray(v)&&v.length>=1&&v.length<=12,"La rúbrica requiere 1 a 12 criterios.");
- const areas=v.map(a=>{fail(obj(a)&&id(a.id),"Identificador de área inválido.");return{id:a.id,goalIndex:number(a.goalIndex,0,5),criterion:str(a.criterion,400),exercise:str(a.exercise,500),relevance:number(a.relevance,0,2),practiceUtility:number(a.practiceUtility,0,2)};});
+ const areas=v.map(a=>{fail(obj(a)&&id(a.id),"Identificador de área inválido.");const legacy={id:a.id,goalIndex:number(a.goalIndex,0,5),criterion:str(a.criterion,400),exercise:str(a.exercise,500),relevance:number(a.relevance,0,2),practiceUtility:number(a.practiceUtility,0,2)};return a.taxonomy===undefined?legacy:{...legacy,taxonomy:choice(a.taxonomy,Object.keys(TAXONOMY))};});
  fail(new Set(areas.map(a=>a.id)).size===areas.length,"Áreas duplicadas.");
  return areas;
 }
@@ -49,7 +50,7 @@ export function normalizeD02(v){
  }
  if(v.kind==="intervention"){
   fail(v.performed===true,"Registra una intervención efectivamente realizada, no una intención.");
-  return{...core,rubricId:ref(v.rubricId),runId:ref(v.runId),cohort:str(v.cohort,1000),order:number(v.order,0,1000000),performedDate:dateOrNull(v.performedDate),strategy:str(v.strategy,800),exercise:str(v.exercise,800),newTask:str(v.newTask,800),effort:str(v.effort,800),performed:true};
+  const intervention={...core,rubricId:ref(v.rubricId),runId:ref(v.runId),cohort:str(v.cohort,1000),order:number(v.order,0,1000000),performedDate:dateOrNull(v.performedDate),strategy:str(v.strategy,800),exercise:str(v.exercise,800),newTask:str(v.newTask,800),effort:str(v.effort,800),performed:true};return v.planAgreementId===undefined?intervention:{...intervention,planAgreementId:ref(v.planAgreementId)};
  }
  if(v.kind==="observation"){
   fail(uuid(v.logicalId)&&v.listened===true,"Confirma escucha del original y revisión.");
@@ -86,7 +87,7 @@ export function projectD02Publication(request,run){
   fail(m&&c&&area&&m.comparison&&m.denominator>0,"Publica solo grupos con oportunidades observadas y revisadas.");
   const {taskClass,context,modality,language,help}=m.comparison;
   const item={criterion:area.criterion,comparison:{taskClass,context,modality,language,help},successes:m.successes,difficulties:m.difficulties,denominator:m.denominator,insufficient:m.insufficient,excluded:m.excluded,state:c.state,recurrence:c.recurrence,transfers:c.transfers};
-  return request.reportFormat==="longitudinal-v1"?{...item,series:longitudinalEvidence(input,result,cohort)}:item;
+  return request.reportFormat==="longitudinal-v1"?{...item,series:longitudinalEvidence(input,result,cohort),...(area.taxonomy?{taxonomy:area.taxonomy}:{})}:item;
  });
  const published={status:"published-teacher-reviewed",runId:run.id,resultSha256:run.payload.resultSha256,goalVersion:input.goal.version,rubricVersion:input.rubric.version,engine:run.payload.engine,items,teacherNote:request.teacherNote,nextStep:request.nextStep};
  return request.reportFormat==="longitudinal-v1"?{...published,reportFormat:request.reportFormat,exercise:request.exercise,successMeasure:request.successMeasure}:published;
@@ -113,7 +114,7 @@ export function studentD02Report(state){
  if(!event||event.request.kind!=="publication")return{status:"empty"};
  const p=event.payload;
  // Deliberately enumerate only fields approved for the student's own report.
- return{status:"published",createdAt:event.createdAt,goalVersion:p.goalVersion,rubricVersion:p.rubricVersion,items:p.items.map(item=>({criterion:item.criterion,comparison:{taskClass:item.comparison.taskClass,context:item.comparison.context,modality:item.comparison.modality,language:item.comparison.language,help:item.comparison.help},successes:item.successes,difficulties:item.difficulties,denominator:item.denominator,insufficient:item.insufficient,excluded:item.excluded,state:item.state,recurrence:item.recurrence,transfers:item.transfers,...(p.reportFormat==="longitudinal-v1"?{series:item.series.map(s=>({order:s.order,phase:s.phase,successes:s.successes,difficulties:s.difficulties,denominator:s.denominator}))}:{})})),teacherNote:p.teacherNote,nextStep:p.nextStep,...(p.reportFormat==="longitudinal-v1"?{exercise:p.exercise,successMeasure:p.successMeasure}:{})};
+ return{status:"published",createdAt:event.createdAt,goalVersion:p.goalVersion,rubricVersion:p.rubricVersion,items:p.items.map(item=>({criterion:item.criterion,comparison:{taskClass:item.comparison.taskClass,context:item.comparison.context,modality:item.comparison.modality,language:item.comparison.language,help:item.comparison.help},successes:item.successes,difficulties:item.difficulties,denominator:item.denominator,insufficient:item.insufficient,excluded:item.excluded,state:item.state,recurrence:item.recurrence,transfers:item.transfers,...(p.reportFormat==="longitudinal-v1"?{series:item.series.map(s=>({order:s.order,phase:s.phase,successes:s.successes,difficulties:s.difficulties,denominator:s.denominator})),...(item.taxonomy?{taxonomy:item.taxonomy}:{})}:{})})),teacherNote:p.teacherNote,nextStep:p.nextStep,...(p.reportFormat==="longitudinal-v1"?{exercise:p.exercise,successMeasure:p.successMeasure,planId:event.id}:{})};
 }
 export function resolveD02(events,currentGoal,sources,practiceSamples=[]){
  fail(Array.isArray(events)&&Array.isArray(sources)&&Array.isArray(practiceSamples),"Expediente D02 inválido.");
@@ -206,7 +207,13 @@ export function prepareD02(request,state,verifiedPractice=null,languageContext=n
   fail(!previous||(candidate.state==="reopened"&&candidate.interventionId===previous.id&&r.performedDate>=previous.payload.performedDate),"La intervención previa requiere seguimiento y recaída acreditada antes de repetirla.");
   fail(!state.observations.some(e=>cohortOf(e.payload)===r.cohort&&state.sources.find(s=>s.id===e.payload.sourceId)?.recordedDate>r.performedDate),"La fecha de intervención precede evidencia ya revisada.");
   const c=measurement.comparison;
-  return{areaId:candidate.areaId,goalId:g.id,goalVersion:g.version,rubricId:rb.id,rubricVersion:rb.payload.version,comparisonKey:c.key,taskClass:c.taskClass,context:c.context,modality:c.modality,language:c.language,help:c.help,order:r.order,performedDate:r.performedDate,reviewed:true,baselineRunId:run.id,baselineResultSha256:run.payload.resultSha256,cohort:r.cohort,strategy:r.strategy,exercise:r.exercise,newTask:r.newTask,effort:r.effort,performed:true};
+  let agreement={};
+  if(r.planAgreementId!==undefined){
+   const plan=state.publication,decision=state.planDecision;
+   fail(plan?.request.kind==="publication"&&plan.request.reportFormat==="longitudinal-v1"&&plan.request.cohorts.includes(r.cohort)&&decision?.id===r.planAgreementId&&decision.planId===plan.id&&decision.decision==="agree","El acuerdo no pertenece al plan vigente o criterio de la intervención.");
+   agreement={planAgreementId:decision.id,publicationId:plan.id};
+  }
+  return{areaId:candidate.areaId,goalId:g.id,goalVersion:g.version,rubricId:rb.id,rubricVersion:rb.payload.version,comparisonKey:c.key,taskClass:c.taskClass,context:c.context,modality:c.modality,language:c.language,help:c.help,order:r.order,performedDate:r.performedDate,reviewed:true,baselineRunId:run.id,baselineResultSha256:run.payload.resultSha256,cohort:r.cohort,strategy:r.strategy,exercise:r.exercise,newTask:r.newTask,effort:r.effort,performed:true,...agreement};
  }
  if(r.kind==="observation"){
   const old=state.observations.find(e=>e.request.logicalId===r.logicalId);

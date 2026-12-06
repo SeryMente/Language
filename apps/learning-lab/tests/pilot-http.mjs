@@ -258,6 +258,20 @@ try{
  check("D02 atomic competing HTTP writes, identical idempotent retries, role-protected anchor reservation and readable previous history");
 
 
+ const studentMessage={kind:"message",requestId:randomUUID(),text:"Synthetic learner message",share:true};
+ const msg=await expectJSON(exchange,{cookies:newStudent,method:"POST",body:studentMessage});assert.equal(msg.item.sender,"student");
+ assert.equal((await expectJSON(exchange,{cookies:newStudent,method:"POST",body:studentMessage})).item.id,msg.item.id);
+ assert.equal((await req(exchange,{cookies:newStudent,method:"POST",body:{...studentMessage,requestId:randomUUID(),sender:"owner"}})).status,400);
+ const readMsg={kind:"read-receipt",requestId:randomUUID(),messageIds:[msg.item.id],share:true};
+ assert.equal((await req(exchange,{cookies:newStudent,method:"POST",body:readMsg})).status,400);
+ assert.equal((await expectJSON(exchange,{cookies:owner,method:"POST",body:readMsg})).item.reader,"owner");
+ const reply=await expectJSON(exchange,{cookies:owner,method:"POST",body:{kind:"message",requestId:randomUUID(),text:"Synthetic teacher reply",share:true}});assert.equal(reply.item.sender,"owner");
+ await expectJSON(exchange,{cookies:newStudent,method:"POST",body:{kind:"read-receipt",requestId:randomUUID(),messageIds:[reply.item.id],share:true}});
+ const agreement={kind:"plan-decision",requestId:randomUUID(),planId:shared.planId,baseDecisionId:null,decision:"agree",note:"Synthetic agreement",share:true};
+ assert.equal((await req(exchange,{cookies:owner,method:"POST",body:agreement})).status,403);
+ const agreed=await expectJSON(exchange,{cookies:newStudent,method:"POST",body:agreement});assert.equal(agreed.item.decision,"agree");assert.equal((await expectJSON(d02,{cookies:owner})).state.planDecision.id,agreed.item.id);
+ assert.equal((await req(exchange,{cookies:newStudent,method:"POST",body:{...agreement,requestId:randomUUID(),baseDecisionId:null}})).status,409);
+ check("Private two-way message, authenticated sender, read receipt and explicit plan agreement");
  const previewPath="/api/preview",fixtureB=jar(),fixtureC=jar(),idB="be03f73d-c52e-44b9-a42e-d49e247e3d81",idC="af20564a-36eb-45c5-97a1-c46d62f9c120";
  const registerFixture=async(cookies,username,pw)=>{await expectJSON("/api/practice/auth",{cookies,method:"POST",body:{username,password:pw}});const b=await expectJSON("/api/practice/auth",{cookies});assert.equal(b.forcePasswordChange,true);assert.equal((await req("/api/practice/samples",{cookies})).status,401);await expectJSON("/api/practice/auth/change",{cookies,method:"POST",body:{newPassword:pw+"-rotated"}});return await expectJSON("/api/practice/auth",{cookies});};
  assert.equal((await registerFixture(fixtureB,"fixture-student-b","synthetic-student-b-42")).studentId,idB);
@@ -281,7 +295,7 @@ try{
  const aView=await reqPreview(idA,requestId);assert.equal(aView.actor,"owner");assert.equal(aView.mode,"read-only-preview");assert.equal(aView.studentId,idA);
  const bView=await reqPreview(idB);
  for(const k of ["samples","goals","items","sessions"]){assert.deepEqual(aView[k],aBefore[k]);assert.deepEqual(bView[k],bBefore[k]);}
- assert.deepEqual(aView.report,shared);assert.deepEqual((await expectJSON(reportPath,{cookies:freshB})).report,{status:"empty"});assert.deepEqual((await expectJSON(reportPath,{cookies:fixtureC})).report,{status:"empty"});assert.deepEqual(bView.report,{status:"empty"});
+ assert.deepEqual(aView.report,shared);assert.deepEqual((await expectJSON(reportPath,{cookies:freshB})).report,{status:"empty"});assert.deepEqual((await expectJSON(reportPath,{cookies:fixtureC})).report,{status:"empty"});assert.deepEqual(bView.report,{status:"empty"});assert.equal((await req(exchange,{cookies:freshB,method:"POST",body:{kind:"read-receipt",requestId:randomUUID(),messageIds:[reply.item.id],share:true}})).status,400);assert.equal((await req(exchange,{cookies:freshB,method:"POST",body:{...agreement,requestId:randomUUID()}})).status,409);
  assert.equal((await reqPreview(idA,requestId)).auditId,aView.auditId);
  assert.equal((await req(previewPath,{cookies:owner,method:"POST",headers:{Origin:base},body:{studentId:idB,requestId}})).status,503);
  assert.equal((await req(previewPath,{cookies:owner,method:"POST",headers:{Origin:base},body:{studentId:idC,requestId:randomUUID()}})).status,404);

@@ -23,7 +23,7 @@ export function PilotStudentPreview({onExit}:{onExit:()=>void}){
  <PilotGoalsPanel role="student" previewState={snapshot.goals}/>
  <PilotExchangePanel role="student" samples={snapshot.samples} previewItems={snapshot.items} historyAudioURL={id=>audio("history",id)}/>
  <PilotHistoryPanel role="student" previewSessions={snapshot.sessions} historyAudioURL={id=>audio("history",id)}/>
- <PilotReportPanel previewReport={snapshot.report}/>
+ <PilotReportPanel previewReport={snapshot.report} previewItems={snapshot.items}/>
  </div>:null}
  </div>;
 }
