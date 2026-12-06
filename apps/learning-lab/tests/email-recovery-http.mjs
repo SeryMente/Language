@@ -76,6 +76,26 @@ try{
  assert.equal((await expect("/api/practice/auth",{cookies:newStudent})).role,"student");
  assert.equal((await expect("/api/auth/me",{cookies:fresh})).role,"owner");
  check("student recovery: verified mailbox, new login, role separation and old sessions revoked");
+ const contactPath="/api/auth/contact",contactHeaders={...headers,"x-vercel-forwarded-for":"192.0.2.40"};
+ assert.equal((await req(contactPath)).status,401);
+ assert.deepEqual(await expect(contactPath,{cookies:newStudent}),{enabled:true,email:"student@example.test"});
+ const cReq={action:"request",newEmail:"student-updated@example.test",password:"new8Stu1",confirm:true};
+ assert.equal((await req(contactPath,{method:"POST",headers:{...contactHeaders,Origin:"https://foreign.example.test"},cookies:newStudent,body:cReq})).status,403);
+ assert.equal((await req(contactPath,{method:"POST",headers:contactHeaders,cookies:newStudent,body:{...cReq,password:"incorrect"}})).status,403);
+ await db.query("DELETE FROM abdf_auth_v2.budget");
+ assert.equal((await expect(contactPath,{method:"POST",headers:contactHeaders,cookies:newStudent,body:cReq})).status,"proofs-requested");
+ const contactMail=async(n,address)=>{for(let i=0;i<100;i++){const m=await mails();if(m.length>=n){const mime=m[n-1].mime;assert.ok(mime.includes("To: "+address+"\r\n"));const part=mime.match(/Content-Type: text\/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n([\s\S]+?)\r\n--abdf-contact-/)?.[1];assert.ok(part);const text=Buffer.from(part.replace(/\s/g,""),"base64").toString("utf8");const token=text.match(/(?:^|\r?\n)([A-Za-z0-9_-]{43})(?:\r?\n|$)/)?.[1];assert.ok(token);return token;}await wait(150);}throw Error("Synthetic contact proof absent");};
+ const oldCode=await contactMail(3,"student@example.test"),newCode=await contactMail(4,"student-updated@example.test");
+ assert.equal((await expect(contactPath,{cookies:newStudent})).email,"student@example.test");
+ const cConfirm={action:"confirm",password:"new8Stu1",oldCode,newCode,confirm:true};
+ assert.equal((await req(contactPath,{method:"POST",headers:contactHeaders,cookies:newStudent,body:{...cConfirm,newCode:oldCode}})).status,403);
+ const prior=new Map(newStudent);assert.equal((await expect(contactPath,{method:"POST",headers:contactHeaders,cookies:newStudent,body:cConfirm})).status,"changed");
+ assert.equal((await req("/api/practice/auth",{cookies:prior})).status,401);assert.equal(newStudent.size,0);
+ const newAlias=jar();await expect("/api/practice/auth",{method:"POST",cookies:newAlias,body:{username:"student-updated@example.test",password:"new8Stu1"}});
+ assert.equal((await expect(contactPath,{cookies:newAlias})).email,"student-updated@example.test");
+ assert.equal((await req("/api/practice/auth",{method:"POST",body:{username:"student@example.test",password:"new8Stu1"}})).status,401);
+ assert.equal((await expect("/api/auth/me",{cookies:fresh})).role,"owner");
+ check("authenticated contact change: two independent mailbox proofs, single use, old sessions and old alias revoked, new alias works, other role untouched");
  console.log(JSON.stringify({status:"PASS_EMAIL_RECOVERY_HTTP_SYNTHETIC",checks,scope:"compiled application with isolated Drive and Gmail fixtures; no real delivery or production"}));
 }catch(e){console.error(String(e));console.error(logs.slice(-6000));process.exitCode=1;}
 finally{server.kill();await new Promise(resolve=>{if(server.exitCode!==null)resolve();else server.once("exit",resolve)});await rm(dir,{recursive:true,force:true});await db.end();}

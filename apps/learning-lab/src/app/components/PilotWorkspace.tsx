@@ -6,6 +6,7 @@ import {PilotHistoryPanel} from "./PilotHistoryPanel";
 import {PilotGoalsPanel} from "./PilotGoalsPanel";
 import {PilotD02Panel} from "./PilotD02Panel";
 import {PilotReportPanel} from "./PilotReportPanel";
+import {PilotContactPanel} from "./PilotContactPanel";
 import {PilotStudentPreview} from "./PilotStudentPreview";
 import {AudioLines,CheckCircle2,FileAudio,LogOut,Mic,Square,Upload,RefreshCw,ArrowLeft,ShieldCheck} from "lucide-react";
 type Role="owner"|"student";
@@ -170,6 +171,7 @@ export function PilotWorkspace({role}:{role:Role}){
   <PilotExchangePanel key={role+":"+me.username} role={role} samples={samples}/>
   <PilotHistoryPanel key={"history:"+role+":"+me.username} role={role}/>
   {isStudent?<PilotReportPanel key={"report:"+me.username}/>:<PilotD02Panel key={"d02:"+me.username}/> }
+  <PilotContactPanel key={"contact:"+role+":"+me.username}/>
   </>}
   <footer className="pilot-muted">ABDF Language Lab · Evidencia antes de medición · Acceso privado</footer>
  </main>;

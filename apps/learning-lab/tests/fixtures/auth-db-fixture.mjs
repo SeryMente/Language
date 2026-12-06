@@ -24,10 +24,13 @@ export async function initializeFixture(){
   // Only the named loopback fixture can be reset. No production connection is accepted.
   await pool.query("DROP SCHEMA IF EXISTS abdf_auth_v2 CASCADE");
   await pool.query(await readFile(new URL("../../db/auth-state-v2.sql",import.meta.url),"utf8"));
+  await pool.query(await readFile(new URL("../../db/auth-contact-v1.sql",import.meta.url),"utf8"));
   await seedAuthState(pool,config,secret);
   await pool.query("DO $$ BEGIN IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='abdf_fixture_runtime') THEN CREATE ROLE abdf_fixture_runtime LOGIN PASSWORD 'synthetic_runtime_only'; END IF; END $$");
   const grants=await readFile(new URL("../../db/auth-state-runtime-grants.sql",import.meta.url),"utf8");
   await pool.query(grants.replaceAll(':"runtime_role"','abdf_fixture_runtime'));
+  const contactGrants=await readFile(new URL("../../db/auth-contact-runtime-grants.sql",import.meta.url),"utf8");
+  await pool.query(contactGrants.replaceAll(':"runtime_role"','abdf_fixture_runtime'));
   return pool;
  }catch(e){await pool.end();throw e;}
 }

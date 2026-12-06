@@ -25,7 +25,9 @@ export function recoveryMime(from:string,to:string,origin:string,token:string,ro
 }
 // Separate, explicitly authorized Gmail send-only OAuth grant; no connector credential reuse.
 export async function sendRecoveryEmail(mail:MailConfig,to:string,origin:string,token:string,role:Role,fetcher:typeof fetch=fetch){
- const mime=recoveryMime(mail.from,to,origin,token,role);
+ return sendAuthorizedMime(mail,recoveryMime(mail.from,to,origin,token,role),fetcher);
+}
+async function sendAuthorizedMime(mail:MailConfig,mime:string,fetcher:typeof fetch){
  const oauth=await fetcher("https://oauth2.googleapis.com/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:mail.clientId,client_secret:mail.clientSecret,refresh_token:mail.refreshToken,grant_type:"refresh_token"}),redirect:"error",cache:"no-store",signal:AbortSignal.timeout(12000)});
  if(!oauth.ok)throw Error("No se autorizó el correo de recuperación.");
  const access=await oauth.json() as {access_token?:string;scope?:string};
@@ -33,4 +35,17 @@ export async function sendRecoveryEmail(mail:MailConfig,to:string,origin:string,
  const r=await fetcher("https://gmail.googleapis.com/gmail/v1/users/me/messages/send",{method:"POST",headers:{"Authorization":"Bearer "+access.access_token,"Content-Type":"application/json"},body:JSON.stringify({raw:Buffer.from(mime,"utf8").toString("base64url")}),redirect:"error",cache:"no-store",signal:AbortSignal.timeout(15000)});
  if(!r.ok)throw Error("El proveedor no confirmó el envío de recuperación.");
  const receipt=await r.json() as {id?:string};if(!receipt.id)throw Error("El proveedor no devolvió comprobante de envío.");
+}
+
+export function contactProofMime(from:string,to:string,token:string,side:"old"|"new"){
+ if(!validEmail(from)||!validEmail(to)||!/^[A-Za-z0-9_-]{43}$/.test(token))throw Error("Contact proof not authorized");
+ const label=side==="old"?"correo actual / current email":"correo nuevo / new email";
+ const subject="ABDF | Verify email change";
+ const plain=["ABDF Language Lab","Verifica el cambio de correo / Verify email change","Código del "+label+":",token,"Caduca en 15 minutos. Introduce el código únicamente en la sesión ABDF donde solicitaste el cambio. Si no lo solicitaste, ignora este mensaje. / Expires in 15 minutes. Enter the code only in the ABDF session where you requested this change. If you did not request it, ignore this message."].join("\r\n\r\n");
+ const html='<!doctype html><html lang="es"><body style="margin:0;padding:24px;background:#f6f7f9;color:#1f2933;font-family:Arial,sans-serif"><div style="max-width:560px;margin:auto;background:white;border:1px solid #d9e0e7;border-top:5px solid #142B45;padding:24px"><p style="font-weight:bold;color:#142B45">ABDF LANGUAGE LAB</p><h1 style="font-size:22px">Verifica el cambio de correo / Verify email change</h1><p>'+escape(label)+'</p><p style="overflow-wrap:anywhere;background:#f6f7f9;padding:12px;font-family:monospace">'+escape(token)+'</p><p>Caduca en 15 minutos. Introduce este código únicamente en tu sesión ABDF. Si no lo solicitaste, ignora este correo.</p><p>Expires in 15 minutes. Use this code only in your ABDF session. If you did not request it, ignore this email.</p></div></body></html>';
+ const boundary="abdf-contact-"+randomBytes(18).toString("hex");
+ return ["From: ABDF Language Lab <"+from+">","To: "+to,"Subject: =?UTF-8?B?"+Buffer.from(subject).toString("base64")+"?=","MIME-Version: 1.0",'Content-Type: multipart/alternative; boundary="'+boundary+'"',"","--"+boundary,"Content-Type: text/plain; charset=UTF-8","Content-Transfer-Encoding: base64","",base64(plain),"--"+boundary,"Content-Type: text/html; charset=UTF-8","Content-Transfer-Encoding: base64","",base64(html),"--"+boundary+"--",""].join("\r\n");
+}
+export function sendContactProof(mail:MailConfig,to:string,token:string,side:"old"|"new",fetcher:typeof fetch=fetch){
+ return sendAuthorizedMime(mail,contactProofMime(mail.from,to,token,side),fetcher);
 }

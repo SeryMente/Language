@@ -70,6 +70,26 @@ test("unknown or high-cardinality attempts cannot create credential rows or exha
  await pool.query("UPDATE abdf_auth_v2.budget SET window_start=clock_timestamp()-interval '16 minutes' WHERE scope_tag=$1",[scope]);
  const t=await state().issue("owner",owner);assert.ok(t?.token);
 });
+test("verified contact change is atomic, requires both proofs, preserves username and invalidates reset",async()=>{
+ await resetBudgets();
+ const current=await state().active("owner",owner);
+ const reset=await state().issue("owner",owner);assert.ok(reset);
+ await assert.rejects(state().issueContact("owner",owner,current,"student@example.test"));
+ const proof=await state().issueContact("owner",owner,current,"new-owner@example.test");
+ assert.equal(proof.oldEmail,owner.email);assert.equal(await state().contact("owner"),owner.email);
+ assert.equal(await state().resolveEffective("owner",proof.newEmail),null);
+ await assert.rejects(state().confirmContact("owner",owner,current,proof.oldToken,proof.oldToken,hash(7)));
+ const out=await Promise.allSettled([state().confirmContact("owner",owner,current,proof.oldToken,proof.newToken,hash(7)),secondary().confirmContact("owner",owner,current,proof.oldToken,proof.newToken,hash(8))]);
+ assert.equal(out.filter(x=>x.status==="fulfilled").length,1);
+ assert.equal(await state().find(reset.token),null);
+ assert.equal(await state().contact("owner"),proof.newEmail);
+ assert.equal(await state().resolveEffective("owner",owner.email),null);
+ assert.equal((await state().resolveEffective("owner",proof.newEmail)).key,"owner");
+ assert.equal((await state().active("owner",owner)).email,proof.newEmail);
+ assert.equal((await state().active("owner",owner)).username,owner.username);
+ await resetBudgets();const next=await state().issue("owner",owner);assert.equal(next.email,proof.newEmail);
+ assert.equal((await state().resolveEffective("student","student@example.test")).key,studentKey);
+});
 test("seed idempotence preserves current credentials; wrong installation or missing row fails closed",async()=>{
  const c=await state().active("owner",owner);await seedAuthState(pool,config,secret);assert.deepEqual(await state().active("owner",owner),c);
  const altered=parseAuthStateConfig(JSON.stringify({...config,origin:"https://wrong.example.test"}));

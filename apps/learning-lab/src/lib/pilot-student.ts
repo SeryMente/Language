@@ -1,7 +1,7 @@
 import {cookies} from "next/headers";
 import {createStudentSession,verifyStudentSession,studentMayAccess,type StudentCredential} from "./student-auth-core";
 import {pilotDriveConfigured,readPilotCredential,writePilotCredential} from "./pilot-drive";
-import {activeAuthCredential,persistAuthRotation} from "./auth-ledger";
+import {activeAuthCredential,persistAuthRotation,openAuthLedger} from "./auth-ledger";
 const COOKIE="abdf_student_session";
 import {validPasswordHash as hashOK} from "./password-hash";
 const uuidOK=(v:unknown):v is string=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
@@ -40,6 +40,8 @@ export async function getBaseStudentCredential(studentId=configuredStudentId()):
 }
 export async function getStudentCredential(studentId=configuredStudentId()):Promise<StudentCredential|null>{const c=await getBaseStudentCredential(studentId);return c?activeAuthCredential("student-"+c.studentId,c):null;}
 export async function getStudentCredentialForLogin(username:string){
+ const ledger=await openAuthLedger(),binding=ledger?await ledger.resolveEffective("student",username):null;
+ if(binding){const c=await getStudentCredential(binding.key.slice("student-".length));return c?{...c,email:binding.email}:null;}
  const candidates=assignments(),named=candidates.find(a=>a.username===normalized(username)&&!a.legacy);
  if(named)return getStudentCredential(named.id);
  // Preserve the existing pilot credential (including previously persisted username).

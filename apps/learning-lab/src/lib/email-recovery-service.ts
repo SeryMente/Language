@@ -14,7 +14,8 @@ export const trustedRecoveryIp=trustedAuthIp;
 async function baseCredential(a:RecoveryAccount){
  if(a.key==="owner"){
   const c=await getBaseCredential();
-  if(!c||normalized(c.username)!==a.username||(c.email&&normalized(c.email)!==a.email))return null;
+  const original=recoveryConfiguration()?.accounts.find(x=>x.key===a.key);
+  if(!c||!original||normalized(c.username)!==original.username||(c.email&&normalized(c.email)!==original.email))return null;
   return c;
  }
  const c=await getBaseStudentCredential(a.key.slice("student-".length));
@@ -24,7 +25,7 @@ export async function requestRecovery(role:"owner"|"student",identifier:string,i
  if(!recoveryEnabled()||!isIP(ip))return;
  const config=recoveryConfiguration(),mail=recoveryMailConfig(),ledger=await openAuthLedger();
  if(!config||!mail||!ledger||!await ledger.allow("recover",ip))return;
- const a=ledger.resolve(role,identifier);
+ const a=await ledger.resolveEffective(role,identifier);
  if(!a)return;
  const base=await baseCredential(a);if(!base)return;
  const grant=await ledger.issue(a.key,base);
