@@ -2,11 +2,13 @@ import {createHash} from "node:crypto";
 import {evaluate,REFERENCE,VERSION} from "./motor-d02.mjs";
 import {evaluate as evaluateV1,VERSION as VERSION_V1} from "./motor-d02-v1.mjs";
 import {longitudinalEvidence} from "./d02-longitudinal.mjs";
+import {normalizeLanguage,prepareLanguage,resolveLanguageEvents,LanguageInvalid,LanguageConflict} from "./pilot-language-core.mjs";
 
 export class D02Invalid extends Error {}
 export class D02Conflict extends Error {}
 const fail=(ok,msg)=>{if(!ok)throw new D02Invalid(msg);};
 const conflict=(ok,msg)=>{if(!ok)throw new D02Conflict(msg);};
+function languageGuard(fn){try{return fn();}catch(e){if(e instanceof LanguageInvalid)throw new D02Invalid(e.message);if(e instanceof LanguageConflict)throw new D02Conflict(e.message);throw e;}}
 const obj=x=>x&&typeof x==="object"&&!Array.isArray(x);
 const id=x=>typeof x==="string"&&/^[A-Za-z0-9_-]{5,200}$/.test(x);
 const uuid=x=>typeof x==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
@@ -34,6 +36,7 @@ function areasOf(v){
 export function normalizeD02(v){
  fail(obj(v)&&uuid(v.requestId)&&hex(v.expectedHead)&&id(v.goalId)&&v.confirm===true,"Solicitud D02 inválida o sin confirmación docente.");
  const core={kind:v.kind,requestId:v.requestId.toLowerCase(),expectedHead:v.expectedHead,goalId:v.goalId,confirm:true};
+ if(["language-request","language-result","language-review"].includes(v.kind))return languageGuard(()=>normalizeLanguage(v,core));
  if(v.kind==="rubric"||v.kind==="rubric-draft"){
   const request={...core,baseId:ref(v.baseId,true),areas:areasOf(v.areas)};
   // Existing rubric records must retain their original serialized shape.
@@ -127,6 +130,7 @@ export function resolveD02(events,currentGoal,sources,practiceSamples=[]){
  const scoped=chain.filter(e=>e.request.goalId===goals?.id);
  const rubrics=scoped.filter(e=>e.request.kind==="rubric"),currentRubric=rubrics.at(-1)||null;
  const publication=publicationHistory(chain).get(JSON.stringify([goals?.id,currentRubric?.id]))??null;
+ const language=languageGuard(()=>resolveLanguageEvents(chain,goals?.id));
  const drafts=scoped.filter(e=>e.request.kind==="rubric-draft"&&e.request.baseId===(currentRubric?.id??null));
  const histories=scoped.filter(e=>e.request.kind==="observation"&&e.request.rubricId===currentRubric?.id);
  const latest=new Map();for(const e of histories)latest.set(e.request.logicalId,e);
@@ -144,13 +148,14 @@ export function resolveD02(events,currentGoal,sources,practiceSamples=[]){
  }
  const allSources=[...originals,...practiceSources];
  fail(new Set(allSources.map(s=>s.id)).size===allSources.length,"Registro de originales ambiguo.");
- return{head,goal:goals,rubric:currentRubric,rubrics,drafts,publication,observations:[...latest.values()].sort((a,b)=>a.id.localeCompare(b.id)),history:histories,interventions,runs:chain.filter(e=>e.request.kind==="run").map(e=>({id:e.id,request:e.request,createdAt:e.createdAt,payload:e.payload})),sources:allSources,practiceSamples:practiceSamples.map(s=>({id:s.id,createdAt:s.createdAt,mimeType:s.mimeType,sizeBytes:s.sizeBytes,sha256:s.sha256,task:s.task,registered:registered.some(e=>e.request.sampleId===s.id)})),practiceIssues};
+ return{head,goal:goals,rubric:currentRubric,rubrics,drafts,publication,language,observations:[...latest.values()].sort((a,b)=>a.id.localeCompare(b.id)),history:histories,interventions,runs:chain.filter(e=>e.request.kind==="run").map(e=>({id:e.id,request:e.request,createdAt:e.createdAt,payload:e.payload})),sources:allSources,practiceSamples:practiceSamples.map(s=>({id:s.id,createdAt:s.createdAt,mimeType:s.mimeType,sizeBytes:s.sizeBytes,sha256:s.sha256,task:s.task,registered:registered.some(e=>e.request.sampleId===s.id)})),practiceIssues};
 }
-/** @param {any} request @param {any} state @param {{id:string,sha256:string,sizeBytes:number,mimeType:string,durationMs:number,durationMethod:string}|null} [verifiedPractice] */
-export function prepareD02(request,state,verifiedPractice=null){
+/** @param {any} request @param {any} state @param {{id:string,sha256:string,sizeBytes:number,mimeType:string,durationMs:number,durationMethod:string}|null} [verifiedPractice] @param {{claim?:string,raw?:unknown,error?:string}|null} [languageContext] */
+export function prepareD02(request,state,verifiedPractice=null,languageContext=null){
  const r=normalizeD02(request);
  conflict(r.expectedHead===state.head,"El expediente cambió. Actualiza y vuelve a revisar.");
  const g=state.goal;fail(g&&g.id===r.goalId,"Se requiere un objetivo publicado y acordado vigente.");
+ if(["language-request","language-result","language-review"].includes(r.kind))return languageGuard(()=>prepareLanguage(r,state,languageContext));
  if(r.kind==="rubric"||r.kind==="rubric-draft"){
   conflict(r.baseId===(state.rubric?.id??null),"La versión de rúbrica cambió.");
   fail(r.areas.every(a=>a.goalIndex<g.objectives.length),"El área no pertenece al objetivo aprobado.");

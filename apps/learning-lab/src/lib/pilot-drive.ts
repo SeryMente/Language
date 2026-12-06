@@ -732,12 +732,24 @@ async function d02Records(root:string,studentId:string){
 }
 async function d02Snapshot(studentId:string,root:string){
  const [goals,history,ledger,practice]=await Promise.all([listGoals(studentId),listHistory(studentId),d02Records(root,studentId),listPractice(studentId)]);
- const sources=history.flatMap(s=>s.assets.filter(a=>a.slot!=="playback").map(a=>({id:a.id,sessionId:s.id,kind:"formal-original",sha256:a.sha256,durationMs:a.durationMs,title:s.title+" · "+a.name,sequence:s.sequence,slot:a.slot,recordedDate:s.recordedAt})));
- return{...ledger,state:{...resolveD02(ledger.events,goals.current,sources,practice),writeMode:ledger.writeMode}};
+ const sources=history.flatMap(s=>s.assets.filter(a=>a.slot!=="playback").map(a=>({id:a.id,sessionId:s.id,kind:"formal-original",sha256:a.sha256,durationMs:a.durationMs,sizeBytes:a.sizeBytes,mimeType:a.mimeType,title:s.title+" · "+a.name,sequence:s.sequence,slot:a.slot,recordedDate:s.recordedAt})));
+ return{...ledger,state:{...resolveD02(ledger.events,goals.current,sources,practice),writeMode:ledger.writeMode,languageEnabled:process.env.ABDF_PILOT_LANGUAGE_ENABLED==="1"&&Boolean(process.env.GROQ_API_KEY)}};
 }
 export async function listD02(studentId:string){
  if(!uuidOK(studentId))throw new D02Invalid("Asignación inválida.");
  return(await d02Snapshot(studentId,await privateRoot())).state;
+}
+// Read the actual committed original again before external processing. Never trust a client file ID.
+type PilotLanguageSource={id:string;sessionId:string;sha256:string;durationMs:number;sizeBytes:number;mimeType:string;kind:string};
+export async function readPilotLanguageOriginal(studentId:string,expected:PilotLanguageSource){
+ const root=await privateRoot(),state=(await d02Snapshot(studentId,root)).state;
+ const s=state.sources.find((x:PilotLanguageSource)=>x.id===expected.id);
+ if(!s||["id","sessionId","sha256","durationMs","sizeBytes","mimeType","kind"].some(k=>s[k]!==expected[k as keyof PilotLanguageSource]))throw new D02Conflict("Original lingüístico cambió.");
+ const m=await meta(expected.id);
+ if(!m||!privateChild(m,root)||m.appProperties?.studentId!==studentId||m.appProperties?.committed!=="1"||m.appProperties?.sha256!==expected.sha256||Number(m.size)!==expected.sizeBytes||m.mimeType!==expected.mimeType||m.appProperties?.abdfKind!==(expected.kind==="formal-original"?HISTORY_MEDIA:KIND))throw new D02Conflict("Original lingüístico no autorizado.");
+ const bytes=Buffer.from(await(await request(API+"/files/"+encodeURIComponent(expected.id)+"?alt=media")).arrayBuffer());
+ if(bytes.length!==expected.sizeBytes||createHash("sha256").update(bytes).digest("hex")!==expected.sha256)throw new D02Conflict("Integridad de original lingüístico no acreditada.");
+ return bytes;
 }
 // Student projection only; never return the private D02 snapshot to this caller.
 export async function listPublishedD02(studentId:string){
@@ -755,9 +767,11 @@ export async function reserveD02Anchor(studentId:string,expectedHead:string){
  if(after.nextSlot||after.state.head!==expectedHead||after.legacyDigest!==before.legacyDigest)throw new D02Conflict("El expediente cambió durante la reserva. No se activó el ancla.");
  return{version:2 as const,scopeSha256:d02Scope(root,studentId),legacyHead:before.legacyHead,legacyDigest:before.legacyDigest,firstSlot};
 }
-export async function appendD02(studentId:string,value:unknown){
+export async function appendD02(studentId:string,value:unknown,languageContext:{claim?:string;raw?:unknown;error?:string}|null=null){
  if(!uuidOK(studentId))throw new D02Invalid("Asignación inválida.");
- const req=normalizeD02(value),root=await privateRoot(),{events,state,nextSlot}=await d02Snapshot(studentId,root);
+ const req=normalizeD02(value);
+ if(["language-request","language-result"].includes(req.kind)&&!languageContext?.claim)throw new D02Invalid("Reserva o resultado externo solo a través del servicio autorizado.");
+ const root=await privateRoot(),{events,state,nextSlot}=await d02Snapshot(studentId,root);
  const replay=events.find(e=>e.request.requestId===req.requestId);
  if(replay){if(JSON.stringify(replay.request)!==JSON.stringify(req))throw new D02Conflict("La solicitud ya existe con otro contenido.");return{event:replay,state};}
  if(req.expectedHead!==state.head)throw new D02Conflict("El expediente cambió. Actualiza y vuelve a revisar.");
@@ -785,7 +799,7 @@ export async function appendD02(studentId:string,value:unknown){
   }catch{throw new D02Invalid("Duración estructural no acreditada para este formato. La práctica permanece disponible para escucha; no se puntúa ni se cambia el original.");}
   verifiedPractice={id:s.id,sha256:s.sha256,sizeBytes:s.sizeBytes,mimeType:s.mimeType,durationMs,durationMethod};
  }
- const payload=prepareD02(req,state,verifiedPractice);
+ const payload=prepareD02(req,state,verifiedPractice,languageContext);
  const following=await newDriveId();
  if(following===nextSlot||following===root||events.some(e=>e.id===following)||await meta(following))throw new D02Conflict("Posición sucesora no disponible.");
  const atomic={version:2 as const,nextSlot:following},content=JSON.stringify({actor:"owner",request:req,payload,atomic});

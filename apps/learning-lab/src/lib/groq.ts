@@ -3,15 +3,16 @@ import type { Criterion, Segment } from "./domain"; import { snapshotCriteria } 
 export const WHISPER_MODEL = "whisper-large-v3";
 export const ANALYSIS_MODEL = "openai/gpt-oss-120b";
 function secret() { const value = process.env.GROQ_API_KEY; if (!value) throw new Error("GROQ_API_KEY no está configurada"); return value; }
-export async function transcribe(audio: Buffer, filename: string, mimeType: string) {
+export async function transcribe(audio: Buffer, filename: string, mimeType: string, languageOverride?:string|null) {
   const limit = Number(process.env.GROQ_MAX_AUDIO_BYTES || 25 * 1024 * 1024);
   if (audio.length > limit) throw new Error("Audio supera el límite configurado de " + Math.round(limit / 1024 / 1024) + " MB; no se envió a Groq");
   const form = new FormData();
   form.append("file", new File([new Uint8Array(audio)], filename, { type: mimeType }));
   form.append("model", WHISPER_MODEL); form.append("response_format", "verbose_json"); form.append("timestamp_granularities[]", "segment");
-  if (process.env.GROQ_TRANSCRIPTION_LANGUAGE) form.append("language", process.env.GROQ_TRANSCRIPTION_LANGUAGE);
-  const res = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", { method: "POST", headers: { Authorization: "Bearer " + secret() }, body: form, cache: "no-store" });
-  if (!res.ok) throw new Error("Groq Whisper (" + res.status + "): " + (await res.text()).slice(0, 220));
+  const language=languageOverride===undefined?process.env.GROQ_TRANSCRIPTION_LANGUAGE:languageOverride;
+  if (language) form.append("language",language);
+  const res = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", { method: "POST", headers: { Authorization: "Bearer " + secret() }, body: form, cache: "no-store", redirect:"error",signal:AbortSignal.timeout(65000) });
+  if (!res.ok) throw new Error("Groq Whisper (" + res.status + ")");
   return await res.json() as { text?: string; language?: string; segments?: Array<{ start?: number; end?: number; text?: string }> };
 }
 const schema = {
@@ -42,9 +43,9 @@ export async function analyze(input: { objectives: string[]; interests: string[]
     body: JSON.stringify({
       model: ANALYSIS_MODEL, messages: [{ role: "system", content: system }, { role: "user", content: JSON.stringify(prompt) }],
       response_format: { type: "json_schema", json_schema: { name: "learning_lab_analysis", strict: true, schema } },
-    }), cache: "no-store",
+    }), cache: "no-store",redirect:"error",signal:AbortSignal.timeout(65000),
   });
-  if (!res.ok) throw new Error("Groq análisis (" + res.status + "): " + (await res.text()).slice(0, 220));
+  if (!res.ok) throw new Error("Groq análisis (" + res.status + ")");
   const payload = await res.json() as { choices?: Array<{ message?: { content?: string } }> };
   const value = payload.choices?.[0]?.message?.content; if (!value) throw new Error("Respuesta Groq vacía");
   return JSON.parse(value) as {
