@@ -739,6 +739,12 @@ async function pedagogyLedger(root:string,studentId:string):Promise<PedagogyLedg
  if(events.length>200||items.length>200)throw new ExchangeConflict("Historial pedagógico completo; requiere partición explícita.");
  return{records,events,goals:goalState(events),items:projectExchanges(items),head,legacyDigest,nextSlot,writeMode:nextSlot?"atomic-v2":"anchor-required"};
 }
+// Assignment-scoped view: no anchors, hashes, slots or internal records.
+export async function pedagogyView(studentId:string){
+ if(!uuidOK(studentId))throw new ExchangeInvalid("Asignación inválida.");
+ const l=await pedagogyLedger(await privateRoot(),studentId);
+ return{goals:l.goals,items:l.items,writeMode:l.writeMode};
+}
 export async function inspectPedagogy(studentId:string){
  if(!uuidOK(studentId))throw new ExchangeInvalid("Asignación inválida.");
  const l=await pedagogyLedger(await privateRoot(),studentId);

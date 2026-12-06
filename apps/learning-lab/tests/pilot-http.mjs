@@ -72,7 +72,7 @@ try{
 
  const exchange="/api/practice/exchange";
  assert.equal((await req(exchange)).status,401);
- assert.deepEqual((await expectJSON(exchange,{cookies:newStudent})).items,[]);
+ const initialExchange=await expectJSON(exchange,{cookies:newStudent});assert.deepEqual(initialExchange.items,[]);assert.equal(initialExchange.writeMode,"atomic-v2");assert.deepEqual(Object.keys(initialExchange).sort(),["items","role","writeMode"]);
  const word={kind:"word",requestId:randomUUID(),sampleId:done.sample.id,word:"well",context:"the place",share:true};
  assert.equal((await req(exchange,{cookies:newStudent,method:"POST",body:{...word,share:false}})).status,400);
  assert.equal((await req(exchange,{cookies:owner,method:"POST",body:word})).status,403);
@@ -155,7 +155,7 @@ try{
  check("Private free source notes before goals, exact original, revision, stale rejection, withdrawal and student isolation");
  const goals="/api/goals";
  assert.equal((await req(goals)).status,401);
- const g0=await expectJSON(goals,{cookies:newStudent});assert.equal(g0.state.current,null);
+ const g0=await expectJSON(goals,{cookies:newStudent});assert.equal(g0.state.current,null);assert.equal(g0.writeMode,"atomic-v2");assert.deepEqual(Object.keys(g0).sort(),["role","state","writeMode"]);
  const goalContent={targetLanguage:"Spanish",supportLanguage:"English",objectives:[{original:"Synthetic goal",task:"Tell a new story",behavior:"Listener identifies participants",context:"Independent speech",evidence:"Reviewed original audio",comparison:"Comparable task and help",criterion:"Identify who asked for what"}]};
  const gProposal={kind:"proposal",requestId:randomUUID(),baseId:null,derivedFrom:null,content:goalContent,confirm:true};
  assert.equal((await req(goals,{cookies:owner,method:"POST",body:{...gProposal,confirm:false}})).status,400);

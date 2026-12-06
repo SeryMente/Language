@@ -1,7 +1,7 @@
 import {NextResponse} from "next/server";
 import {currentUser,isOwner} from "@/lib/security";
 import {configuredStudentId,practiceStudent,sameOrigin} from "@/lib/pilot-student";
-import {appendExchange,listExchanges,ExchangeConflict,ExchangeInvalid} from "@/lib/pilot-drive";
+import {appendExchange,pedagogyView,ExchangeConflict,ExchangeInvalid} from "@/lib/pilot-drive";
 const headers={"Cache-Control":"private, no-store"};
 async function actor(){
  const [owner,student]=await Promise.all([currentUser(),practiceStudent()]);
@@ -12,7 +12,7 @@ async function actor(){
 export async function GET(){
  try{
   const a=await actor();if(!a)return NextResponse.json({error:"Acceso no autorizado."},{status:401,headers});
-  return NextResponse.json({role:a.role,items:await listExchanges(a.id)},{headers});
+  const v=await pedagogyView(a.id);return NextResponse.json({role:a.role,items:v.items,writeMode:v.writeMode},{headers});
  }catch{return NextResponse.json({error:"No se pudo consultar el intercambio privado."},{status:503,headers});}
 }
 export async function POST(request:Request){

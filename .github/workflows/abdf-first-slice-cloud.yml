@@ -25,6 +25,7 @@ on:
       - feat/abdf-atomic-pedagogy-20261206
       - feat/abdf-private-annotations-20261206
       - feat/abdf-evidence-provenance-20261206
+      - feat/abdf-pedagogy-readiness-20261206
   workflow_dispatch:
 permissions:
   contents: read

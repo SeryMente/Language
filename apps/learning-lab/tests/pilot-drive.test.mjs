@@ -401,7 +401,7 @@ test("D02 atomic slot: competing writers, identical replay, failures, stale inde
 });
 
 test("pedagogical ledger: two writers, immutable prefix, exact retry and response loss",async()=>{
- const {appendGoal,listGoals,appendExchange,listExchanges,inspectPedagogy,reservePedagogyAnchor}=await import("../src/lib/pilot-drive.ts");
+ const {appendGoal,listGoals,appendExchange,listExchanges,pedagogyView,inspectPedagogy,reservePedagogyAnchor}=await import("../src/lib/pilot-drive.ts");
  const worker=await import("../src/lib/pilot-drive.ts?pedagogy-second-worker");
  const oldConfig=process.env.ABDF_PEDAGOGY_ATOMIC_ANCHORS_JSON;
  const ids=()=>[...mock.objects.values()].filter(x=>["abdf-goals-v1","abdf-exchange-v1","abdf-history-feedback-v1"].includes(x.meta.appProperties?.abdfKind)&&x.meta.appProperties?.studentId===studentId);
@@ -433,7 +433,7 @@ test("pedagogical ledger: two writers, immutable prefix, exact retry and respons
  assert.equal((await inspectPedagogy(studentId)).head,projection.head);
  // A new unanchored assignment is readable, but never silently writes a legacy record.
  const extra="d6e5d8c6-1e13-422a-b196-21893ab76378";
- assert.equal((await inspectPedagogy(extra)).writeMode,"anchor-required");
+ assert.equal((await inspectPedagogy(extra)).writeMode,"anchor-required");const view=await pedagogyView(extra);assert.equal(view.writeMode,"anchor-required");assert.deepEqual(Object.keys(view).sort(),["goals","items","writeMode"]);assert.deepEqual(view.items,[]);assert.equal(view.goals.current,null);assert.equal((await pedagogyView(studentId)).writeMode,"atomic-v2");
  await assert.rejects(appendGoal(extra,"owner",{kind:"proposal",requestId:randomUUID(),baseId:null,derivedFrom:null,content}),/falta ancla/);
  const empty=await inspectPedagogy(extra),anchor=await reservePedagogyAnchor(extra,empty.legacyDigest);
  process.env.ABDF_PEDAGOGY_ATOMIC_ANCHORS_JSON=JSON.stringify([...JSON.parse(oldConfig),anchor]);
