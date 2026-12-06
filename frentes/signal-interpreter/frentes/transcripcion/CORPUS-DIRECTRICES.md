@@ -67,3 +67,7 @@ Las especificaciones de métricas, modos de fallo y fronteras del OCP son concre
 ### TRN-09 - Suficiencia y alcance minimo de TRN-WHISPER-01
 - Estado: vigente para la primera implementacion. Retirar todo accesorio; reutilizar motor, captura, dialogo e interfaz existentes y conservar los tres roles OPI. No ampliar el alcance por inferencia. Excluir almacenamiento, benchmarking, coordinacion permanente con Khora y nueva infraestructura innecesaria. Mantener pruebas funcionales y seguridad, privacidad, Scope Lock y no interferencia.
 - Fuente: Interprete, [literal](fuentes/20261205-trn09-alcance-minimo.txt); [diseno](tareas-externas/TRN-WHISPER-01/DISENO-SERVICIO-COMUN.md).
+
+### TRN-10 - Primera entrega ratificada: máxima calidad sin bloating
+- Estado: vigente para TRN-WHISPER-01 por aprobación expresa 06/12/2026. Se ratifican atribución por pistas/metadatos o diarización con confirmación necesaria, conversación cronológica con tres roles en UI existente y activación explícita con cierre automático. Congelar alcance TRN-09, endurecer fidelidad, integridad, latencia funcional, aislamiento y privacidad. No benchmarking ni funcionalidades accesorias. Aplicar matriz funcional del diseño; respetar TRN-01/02/05/06/07/08/09. No inferir autorización de captura real, merge o despliegue.
+- Fuente: Interprete, [literal](fuentes/20261206-trn10-ratificacion-calidad.txt); [diseño y aceptación](tareas-externas/TRN-WHISPER-01/DISENO-SERVICIO-COMUN.md).

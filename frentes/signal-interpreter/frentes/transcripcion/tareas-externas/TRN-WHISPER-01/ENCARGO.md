@@ -31,3 +31,6 @@ Primera implementación: CLIENTE, LEP e INTÉRPRETE; fuente física independient
 
 ## TRN-09 - Alcance minimo prevalente
 Aplicar [diseno](DISENO-SERVICIO-COMUN.md): motor, captura, dialogo de tres roles y una UI existente; no almacenamiento, benchmarking, nueva infraestructura innecesaria ni dependencia Khora. Resolver atribucion remota y captura exacta; pruebas funcionales proporcionadas, privacidad y Scope Lock. Main mantiene autorizacion OBS INC-006, no TRA. Puede avanzarse en modulos aislados sin cambiar rutas criticas. No se acredita candidato funcional ni activacion.
+
+## TRN-10 - Ratificación y calidad sin bloating
+Diseño funcional cerrado por aprobación expresa del operador. Ejecutar exclusivamente alcance TRN-09 y matriz funcional de [diseño](DISENO-SERVICIO-COMUN.md), incluidas las tres decisiones aprobadas; no añadir funciones, almacenamiento ni benchmarking. Desarrollo aislado, integración y activación sujetos a precondiciones. Persistencia de esta revisión en candidato GitHub; sincronización central y clon local pendientes por indisponibilidad de fila4. Literal: [fuente](../../fuentes/20261206-trn10-ratificacion-calidad.txt).

@@ -1,6 +1,6 @@
 # TRN-WHISPER-01 - Motor ASR de MSI basado inicialmente en Khora
 
-Estado: DISEÑO PREVIO CORREGIDO, no implementación. F TRA; TRN-05 GitHub nube. Khora es referencia de código y comportamiento inicial, no servicio de MSI. Los proyectos son independientes; no hay contrato, infraestructura, sesiones, custodia ni evolución obligatoria compartidos. Esta corrección sustituye la interpretación anterior. Se conserva el nombre histórico del archivo para mantener enlaces.
+Estado: DISEÑO FUNCIONAL RATIFICADO Y ENDURECIDO (2026-12-06), no implementación. F TRA; TRN-05 GitHub nube. Khora es referencia de código y comportamiento inicial, no servicio de MSI. Los proyectos son independientes; no hay contrato, infraestructura, sesiones, custodia ni evolución obligatoria compartidos. Esta corrección sustituye la interpretación anterior. Se conserva el nombre histórico del archivo para mantener enlaces.
 
 ## Fuentes verificadas
 - Khora main 02278ef1402555295a685ada173a166023db58cd; OCP local:khora/default, Dictado local:khora/dictado; sus CDD cotejados con el Barril (f93204ccb12b10f8cd2aa08643699a4c95865472f5fdc7d880d99a1e7b509be5 y f070f020382951b44ce9c3a4c9be13feA88f4f6acd15c4960a8b60e373fb6939).
@@ -58,5 +58,32 @@ Suficiencia: los modulos y pruebas recuperados permiten comenzar un candidato ai
 - Evidencia de restriccion de producto: main 82f2286deaa6f2f025db0da0f6273069cfdb3f26, .github/sprint-scope.json blob 7d68f5dbf7f3166f6112d7fe3646762ebfab0855 autoriza solo el alcance INC-006 de Observabilidad. No extender esa aprobacion a TRA; candidato puro aislado puede avanzar; antes de modificar rutas criticas obtener alcance propio y mantener Scope Lock.
 - Pendientes materiales: integracion y captura ligada a la llamada; atribucion LEP/Cliente; mecanismo seguro de Groq, ZDR, cuota y permiso; regresiones funcionales y autoridad de integracion. No son motivos para dilatar el puerto puro independiente. No captura real ni merge/despliegue por este mandato de simplificacion.
 
+## TRN-10 - Diseño ratificado y aceptación de primera entrega (prevalente, 2026-12-06)
+
+Interprete aprueba las tres decisiones propuestas y exige máxima calidad sin bloating. Alcance funcional cerrado; no se amplía por esta directriz. Referencia: [literal](../../fuentes/20261206-trn10-ratificacion-calidad.txt).
+
+**Decisiones ratificadas**
+1. Tres roles OPI: pistas/metadatos verificables por participante cuando existan; si llegan mezclados, diarización efímera por sesión y confirmación manual cuando haga falta. No asignar identidad por idioma ni convertir incertidumbre en certeza.
+2. Una conversación cronológica, con los tres roles visualmente distinguibles, reutilizando una interfaz de MSI ya existente. Corrección mínima de atribución; no nueva UI paralela.
+3. Activación explícita, captura limitada a la llamada activa y detención automática al finalizar. Ante revocación, pérdida de identidad, cambio de llamada o error no recuperable, detener solo la transcripción. No alterar mute, WebRTC, autocontestador ni reproducción.
+
+**Calidad sin expansión**
+- Mantener el perfil ASR inicial de TRN-07 y el alcance mínimo TRN-09. No traducir, resumir, pulir ni completar palabras inventadas; preservar cambio de idioma, negaciones, nombres, números, dosis y unidades. Conservar texto original reconocido cuando una atribución cambie.
+- Preservar un reloj de sesión y secuencia por fuente. Corregir duplicados únicamente de la misma evidencia temporal; no eliminar repeticiones legítimas, aunque coincidan entre interlocutores. Marcar pérdidas o interrupciones en lugar de inventar texto.
+- Colas acotadas y concurrentes; reintentos finitos, cancelación y descarte de respuestas tardías de otra sesión. No acumular audio sin límite ni bloquear la interfaz. Medir latencia funcional desde el audio hasta texto visible, distinguir la espera inherente a la ventana y el tiempo de proveedor; optimizar sin sacrificar fidelidad. No introducir umbrales estadísticos o benchmarking.
+- Credencial segura propia de MSI, autorización de captura y tratamiento, ZDR y cuota acreditados antes de audio real. Audio y texto efímeros; no registrar contenido, secretos o biometría persistente. No llamadas de prueba reales por inferencia.
+
+**Matriz mínima de aceptación funcional (una sola suite, reutilizar las pruebas existentes)**
+| Caso | Resultado requerido |
+|---|---|
+| Tres voces EN/ES, mismo idioma en Cliente y LEP, intérprete bilingüe | Tres roles verificables; ningún rol inferido por idioma. Texto incierto se conserva como por identificar y puede corregirse. |
+| Nombres, negaciones, cifras, dosis, unidades y cambio de idioma | Transcripción fiel al audio de prueba, sin alteración semántica ni traducción automática. |
+| Límite de ventana, solapamiento y repetición legítima | Orden correcto, sin duplicación artificial ni omisión silenciosa. |
+| Dos fuentes concurrentes y cola saturada; 429, timeout, cancelación | Procesamiento independiente, fallo visible y acotado; ninguna respuesta de una llamada anterior se mezcla. |
+| Inicio explícito, pestaña incorrecta, mute, fin de llamada, revocación | Captura solo con vínculo y permiso acreditados; cierre y limpieza; no alteración del micrófono ni del audio de la llamada. |
+| Privacidad y regresiones oficiales de MSI | Sin contenido/secretos en logs o repositorios; pruebas de aislamiento, no interferencia y controles del producto en GitHub nube sobre el mismo candidato. |
+
+Criterio de salida de diseño: alcance, tres decisiones y condiciones de aceptación definidos. Criterio de salida de entrega: todos los casos funcionales aplicables pasan con evidencia sobre un candidato identificado y autorizado; las precondiciones de proveedor, Scope Lock, audio y privacidad siguen siendo obligatorias. Un defecto de atribución o pérdida que invalide la transcripción, una fuga o una interferencia impide declarar la entrega aceptada. Ninguna ampliación de alcance por resultado de pruebas. El producto no está implementado ni activado por este cierre de diseño.
+
 ## Saldo
-Diseño corregido e inventario preservado. No se ha iniciado implementación, captura, llamada API o modificación de Khora/Signal Interpreter. Siguiente: candidato independiente de MSI basado en el motor de referencia y pruebas funcionales. No se certifica producción ni todo el historial.
+Diseño funcional ratificado y endurecido por TRN-10; alcance cerrado e inventario preservado. No se ha iniciado implementación, captura, llamada API o modificación de Khora/Signal Interpreter. Siguiente: candidato independiente de MSI basado en el motor de referencia y pruebas funcionales. No se certifica producción ni todo el historial.
