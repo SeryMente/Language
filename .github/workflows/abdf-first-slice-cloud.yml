@@ -74,7 +74,7 @@ jobs:
       - name: TypeScript
         run: npx --no-install tsc --noEmit --incremental false
       - name: Unit tests - synthetic only
-        run: node --test tests/password-hash.test.mjs tests/password-policy.test.mjs tests/recovery-http.test.mjs tests/email-recovery-core.test.mjs tests/auth-core.test.mjs tests/criteria-core.test.mjs tests/student-auth-core.test.mjs tests/pilot-drive.test.mjs tests/d02-kernel.test.mjs tests/d02-atomic-bootstrap.test.mjs tests/d02-opus-duration.test.mjs tests/private-note.test.mjs tests/brand-palette.test.mjs
+        run: node --test tests/password-hash.test.mjs tests/password-policy.test.mjs tests/recovery-http.test.mjs tests/email-recovery-core.test.mjs tests/auth-core.test.mjs tests/criteria-core.test.mjs tests/student-auth-core.test.mjs tests/pilot-drive.test.mjs tests/d02-kernel.test.mjs tests/d02-atomic-bootstrap.test.mjs tests/pedagogy-atomic-bootstrap.test.mjs tests/d02-opus-duration.test.mjs tests/private-note.test.mjs tests/brand-palette.test.mjs
       - name: Real PostgreSQL auth state - isolated synthetic accounts
         run: node --test tests/auth-state-postgres.test.mjs
       - name: Production build

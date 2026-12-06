@@ -1,12 +1,15 @@
 // Explicit operator-only preparation. No build hook, no writes to learner records.
 import {inspectPedagogy,reservePedagogyAnchor} from "../src/lib/pilot-drive.ts";
-import {getBaseStudentCredential} from "../src/lib/pilot-student.ts";
 import {createHash} from "node:crypto";
 const mode=process.argv[2],report={mode,status:"BLOCKED",learnerWrites:false,activated:false};
 try{
  if(process.env.VERCEL!=="1"||process.env.ABDF_PEDAGOGY_BOOTSTRAP_ONESHOT!=="20261206-abdf-pedagogy-atomic-v2"||!["inspect","reserve","verify"].includes(mode))throw Error("EXPLICIT_RUNTIME_GATE");
  const student=process.env.ABDF_PEDAGOGY_STUDENT_ID||process.env.ABDF_STUDENT_ID;
- if(!student||!await getBaseStudentCredential(student))throw Error("ASSIGNMENT_NOT_CONFIGURED");
+ const uuid=v=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+ const extra=JSON.parse(process.env.ABDF_ADDITIONAL_STUDENTS_JSON||"[]");
+ if(!Array.isArray(extra)||extra.length>30)throw Error("ASSIGNMENT_CONFIG_INVALID");
+ const ids=[process.env.ABDF_STUDENT_ID,...extra.map(a=>a?.id)].filter(x=>x!==undefined);
+ if(ids.some(x=>!uuid(x))||new Set(ids.map(x=>x.toLowerCase())).size!==ids.length||!uuid(student)||!ids.includes(student))throw Error("ASSIGNMENT_NOT_CONFIGURED");
  const state=await inspectPedagogy(student);
  Object.assign(report,{legacyDigest:state.legacyDigest,goalCount:state.goalCount,exchangeCount:state.exchangeCount,writeMode:state.writeMode});
  if(mode==="reserve"){

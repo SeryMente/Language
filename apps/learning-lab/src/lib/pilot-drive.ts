@@ -937,7 +937,9 @@ export async function appendD02(studentId:string,value:unknown,languageContext:{
  const replay=events.find(e=>e.request.requestId===req.requestId);
  if(replay){if(JSON.stringify(replay.request)!==JSON.stringify(req))throw new D02Conflict("La solicitud ya existe con otro contenido.");return{event:replay,state};}
  if(req.expectedHead!==state.head)throw new D02Conflict("El expediente cambió. Actualiza y vuelve a revisar.");
- if(req.kind==="source-note"?(state.goal?.id??null)!==req.goalId:!state.goal||state.goal.id!==req.goalId)throw new D02Invalid("El contexto de objetivo vigente cambió o no está acreditado.");
+ if(req.kind==="source-note"){
+  if((state.goal?.id??null)!==req.goalId)throw new D02Conflict("El contexto de objetivo vigente cambió.");
+ }else if(!state.goal||state.goal.id!==req.goalId)throw new D02Invalid("Se requiere un objetivo publicado y acordado vigente.");
  if(!nextSlot)throw new D02Conflict("Escritura D02 en pausa hasta configurar el ancla de almacenamiento atómico.");
  if(events.length>=D02_LIMIT)throw new D02Conflict("Historial D02 completo; requiere partición explícita.");
  let verifiedPractice:{id:string;sha256:string;sizeBytes:number;mimeType:string;durationMs:number;durationMethod:string;task:string;planAgreementId?:string}|null=null;
