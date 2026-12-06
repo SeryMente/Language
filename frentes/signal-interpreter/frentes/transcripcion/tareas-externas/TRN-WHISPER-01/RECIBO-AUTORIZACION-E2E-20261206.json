@@ -1,0 +1,44 @@
+{
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "task": "TRN-WHISPER-01",
+  "authority": {
+    "literal_sha256": "4d30664765f9ee1d4e62748bbd6bf52b1e658b244e331d456bb731b27f88adf5",
+    "scope": "Autorización expresa del operador para las acciones necesarias del encargo E2E, incluidas rutas críticas, integración y liberación condicionada a controles. No transferencia de titularidad; no aprobación genérica de otros frentes ni acreditación de terceros, ZDR o cuota.",
+    "approved_at": "2026-12-06T20:12:11Z"
+  },
+  "product": {
+    "repo": "SeryMente/signal-interpreter",
+    "pr": 114,
+    "base": "82f2286deaa6f2f025db0da0f6273069cfdb3f26",
+    "scope_package_sha": "6d02ced4852e13faf1ffce9739b6d48c7dd9980b",
+    "head": "8d721171a5a2028250aafe6415aea223d8042ea2",
+    "merged": false,
+    "stable": "0.10.53",
+    "scope_run": 47696174771,
+    "scope": "PASS",
+    "version": "PASS",
+    "package_integrity": "PASS",
+    "package_run": 47696174623,
+    "package": "PASS_CANDIDATE_NOT_RELEASE",
+    "artifact_id": 16006562991,
+    "artifact_digest": "sha256:4f59cb8f5be196e9cc4fd9f184cc0a0e1624bb46f3b6b886c73e57dddcfa248f",
+    "inventory": "69/69 PASS",
+    "browser_run": 47696169701,
+    "browser_run_status": "completed",
+    "browser_run_conclusion": "failure",
+    "provider_run": 47696296562,
+    "provider_job": 146229933100,
+    "provider_dedicated_key": "ABSENT",
+    "generic_key": "ABSENT",
+    "model_access": "NOT_VERIFIED_NO_DEDICATED_CREDENTIAL",
+    "ZDR_quota_processing": "NOT_ATTESTED",
+    "call_audio_sent": 0
+  },
+  "remaining": [
+    "Verify latest HEAD official and browser checks; prior browser timeouts remain unresolved unless explicit PASS.",
+    "Provision dedicated MSI credential by secure authorized mechanism, attest ZDR, quota, third-party processing authority and authenticated deployment; synthetic audio first.",
+    "Attest platform tracks or validated session-only diarization, complete live overlay binding and controlled acoustic test. No real call capture before evidence.",
+    "Select release version and run all controls at same final SHA; no release of lab-only package."
+  ],
+  "continuity": "R4; F preserved; no new binding, no local Barril/clon sync. CDD unchanged; temporary task authorization not new permanent rule."
+}
