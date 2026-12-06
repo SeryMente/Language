@@ -156,7 +156,19 @@ try{
  const gp2=await expectJSON(goals,{cookies:newStudent,method:"POST",body:{...gProposal,requestId:randomUUID(),baseId:gv.event.id,content:{...goalContent,objectives:[{...goalContent.objectives[0],original:"Suggest a different goal"}]}}});
  assert.equal(gp2.state.current.version,1);assert.equal(gp2.event.actor,"student");
  assert.deepEqual((await expectJSON(goals,{cookies:newStudent})).state.current.proposal.content,goalContent);
- check("goal proposal, explicit student agreement, teacher-only publication, immutable version, stale rejection, student suggestion");
+ const enriched={...gProposal,requestId:randomUUID(),baseId:gv.event.id,workflow:"reviewed-v1",content:{...goalContent,objectives:[{...goalContent.objectives[0],provenance:{dimension:"narrative",sourceKind:"teacher-documented",reference:"Synthetic source, not student quotation",date:null,priority:"primary"}}]}};
+ const candidate=await expectJSON(goals,{cookies:owner,method:"POST",body:enriched});
+ const agreeEnriched={kind:"agreement",requestId:randomUUID(),proposalId:candidate.event.id,confirm:true};
+ assert.equal((await req(goals,{cookies:newStudent,method:"POST",body:agreeEnriched})).status,400);
+ const reviewedGoal={kind:"review",requestId:randomUUID(),proposalId:candidate.event.id,note:"Synthetic source and criterion reviewed",confirm:true};
+ assert.equal((await req(goals,{cookies:newStudent,method:"POST",body:reviewedGoal})).status,403);
+ await expectJSON(goals,{cookies:owner,method:"POST",body:reviewedGoal});
+ const re=(await expectJSON(goals,{cookies:newStudent,method:"POST",body:{kind:"rejection",requestId:randomUUID(),proposalId:candidate.event.id,reason:"Synthetic request to adjust",confirm:true}}));
+ assert.equal(re.state.rejections[0].proposalId,candidate.event.id);
+ assert.equal((await req(goals,{cookies:newStudent,method:"POST",body:agreeEnriched})).status,409);
+ assert.equal((await req(goals,{cookies:owner,method:"POST",body:{kind:"publication",requestId:randomUUID(),proposalId:candidate.event.id,baseId:gv.event.id,agreementId:null,agreementReference:"Synthetic old agreement",confirm:true}})).status,409);
+ assert.deepEqual(re.state.current.proposal.content,goalContent);
+ check("goal proposal, provenance, explicit review/rejection, agreement, teacher-only publication, immutable version, stale rejection, student suggestion");
 
  const d02="/api/d02";
  assert.equal((await req(d02)).status,401);
@@ -225,14 +237,14 @@ try{
  assert.equal((await req(reportPath)).status,401);
  assert.equal((await req(reportPath,{cookies:owner})).status,403);
  assert.deepEqual((await expectJSON(reportPath,{cookies:newStudent})).report,{status:"empty"});
- const publish=dReq("publication",{rubricId:dr.event.id,baseId:null,runId:tr.event.id,cohorts:[cohort],teacherNote:"Synthetic reviewed explanation",nextStep:"Synthetic agreed-next-step proposal",reportFormat:"longitudinal-v1",exercise:"Synthetic targeted practice",successMeasure:"Same reviewed observable criterion",reviewed:true});
+ const publish=dReq("publication",{rubricId:dr.event.id,baseId:null,runId:tr.event.id,cohorts:[cohort],teacherNote:"Synthetic reviewed explanation",nextStep:"Synthetic agreed-next-step proposal",reportFormat:"longitudinal-v1",exercise:"Synthetic targeted practice",successMeasure:"Same reviewed observable criterion",plan:{objective:"Synthetic narrative objective",rationale:"Reviewed selected evidence",steps:["Review the original","Retell a comparable story"],materials:"No additional materials",evidence:"New reviewed recording",comparison:"Same criterion, independent comparable task"},reviewed:true});
  assert.equal((await req(d02,{cookies:newStudent,method:"POST",body:publish})).status,403);
  assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...publish,reviewed:false}})).status,400);
  assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...publish,runId:rr2.event.id}})).status,400);
  assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...publish,cohorts:["unknown group"]}})).status,400);
  const published=await expectJSON(d02,{cookies:owner,method:"POST",body:publish});ds=published.state;
  const shared=(await expectJSON(reportPath,{cookies:newStudent})).report;
- assert.equal(shared.status,"published");assert.equal(shared.items.length,1);assert.equal(shared.items[0].denominator,2);assert.equal(shared.teacherNote,publish.teacherNote);assert.equal(shared.nextStep,publish.nextStep);assert.equal(shared.exercise,publish.exercise);assert.equal(shared.successMeasure,publish.successMeasure);assert.equal(shared.items[0].series.length,4);assert.equal(shared.items[0].series.filter(x=>x.phase==="base").reduce((n,x)=>n+x.denominator,0),2);
+ assert.equal(shared.status,"published");assert.equal(shared.items.length,1);assert.equal(shared.items[0].denominator,2);assert.equal(shared.teacherNote,publish.teacherNote);assert.equal(shared.nextStep,publish.nextStep);assert.equal(shared.exercise,publish.exercise);assert.equal(shared.successMeasure,publish.successMeasure);assert.deepEqual(shared.plan,publish.plan);assert.equal(shared.items[0].series.length,4);assert.equal(shared.items[0].series.filter(x=>x.phase==="base").reduce((n,x)=>n+x.denominator,0),2);
  assert.ok(!("runId" in shared)&&!("resultSha256" in shared)&&!("trace" in shared)&&!("input" in shared)&&!("cohort" in shared.items[0]));
  assert.equal((await expectJSON(d02,{cookies:owner,method:"POST",body:publish})).event.id,published.event.id);
  assert.equal((await req(d02,{cookies:newStudent})).status,403);

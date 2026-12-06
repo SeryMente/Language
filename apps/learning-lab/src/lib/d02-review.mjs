@@ -70,7 +70,12 @@ export function normalizeD02(v){
   // Old publication requests and payloads must continue to replay byte for byte.
   if(v.reportFormat===undefined)return publication;
   fail(v.reportFormat==="longitudinal-v1","Formato de informe desconocido.");
-  return{...publication,reportFormat:v.reportFormat,exercise:str(v.exercise,800),successMeasure:str(v.successMeasure,500)};
+  const longitudinal={...publication,reportFormat:v.reportFormat,exercise:str(v.exercise,800),successMeasure:str(v.successMeasure,500)};
+  if(v.plan===undefined)return longitudinal;
+  const p=v.plan;
+  fail(obj(p)&&Array.isArray(p.steps)&&p.steps.length>=1&&p.steps.length<=8,"Delimita de uno a ocho pasos de la actividad.");
+  const plan={objective:str(p.objective,500),rationale:str(p.rationale,800),steps:p.steps.map(s=>str(s,400)),materials:str(p.materials,600),evidence:str(p.evidence,500),comparison:str(p.comparison,500)};
+  return{...longitudinal,plan};
  }
  if(v.kind==="withdraw-publication")return{...core,rubricId:ref(v.rubricId),baseId:ref(v.baseId)};
  if(v.kind==="run")return{...core,rubricId:ref(v.rubricId)};
@@ -90,7 +95,7 @@ export function projectD02Publication(request,run){
   return request.reportFormat==="longitudinal-v1"?{...item,series:longitudinalEvidence(input,result,cohort),...(area.taxonomy?{taxonomy:area.taxonomy}:{})}:item;
  });
  const published={status:"published-teacher-reviewed",runId:run.id,resultSha256:run.payload.resultSha256,goalVersion:input.goal.version,rubricVersion:input.rubric.version,engine:run.payload.engine,items,teacherNote:request.teacherNote,nextStep:request.nextStep};
- return request.reportFormat==="longitudinal-v1"?{...published,reportFormat:request.reportFormat,exercise:request.exercise,successMeasure:request.successMeasure}:published;
+ return request.reportFormat==="longitudinal-v1"?{...published,reportFormat:request.reportFormat,exercise:request.exercise,successMeasure:request.successMeasure,...(request.plan?{plan:request.plan}:{})}:published;
 }
 function publicationHistory(chain){
  const runs=new Map(),latest=new Map();
@@ -114,7 +119,7 @@ export function studentD02Report(state){
  if(!event||event.request.kind!=="publication")return{status:"empty"};
  const p=event.payload;
  // Deliberately enumerate only fields approved for the student's own report.
- return{status:"published",createdAt:event.createdAt,goalVersion:p.goalVersion,rubricVersion:p.rubricVersion,items:p.items.map(item=>({criterion:item.criterion,comparison:{taskClass:item.comparison.taskClass,context:item.comparison.context,modality:item.comparison.modality,language:item.comparison.language,help:item.comparison.help},successes:item.successes,difficulties:item.difficulties,denominator:item.denominator,insufficient:item.insufficient,excluded:item.excluded,state:item.state,recurrence:item.recurrence,transfers:item.transfers,...(p.reportFormat==="longitudinal-v1"?{series:item.series.map(s=>({order:s.order,phase:s.phase,successes:s.successes,difficulties:s.difficulties,denominator:s.denominator})),...(item.taxonomy?{taxonomy:item.taxonomy}:{})}:{})})),teacherNote:p.teacherNote,nextStep:p.nextStep,...(p.reportFormat==="longitudinal-v1"?{exercise:p.exercise,successMeasure:p.successMeasure,planId:event.id}:{})};
+ return{status:"published",createdAt:event.createdAt,goalVersion:p.goalVersion,rubricVersion:p.rubricVersion,items:p.items.map(item=>({criterion:item.criterion,comparison:{taskClass:item.comparison.taskClass,context:item.comparison.context,modality:item.comparison.modality,language:item.comparison.language,help:item.comparison.help},successes:item.successes,difficulties:item.difficulties,denominator:item.denominator,insufficient:item.insufficient,excluded:item.excluded,state:item.state,recurrence:item.recurrence,transfers:item.transfers,...(p.reportFormat==="longitudinal-v1"?{series:item.series.map(s=>({order:s.order,phase:s.phase,successes:s.successes,difficulties:s.difficulties,denominator:s.denominator})),...(item.taxonomy?{taxonomy:item.taxonomy}:{})}:{})})),teacherNote:p.teacherNote,nextStep:p.nextStep,...(p.reportFormat==="longitudinal-v1"?{exercise:p.exercise,successMeasure:p.successMeasure,planId:event.id,...(p.plan?{plan:{objective:p.plan.objective,rationale:p.plan.rationale,steps:[...p.plan.steps],materials:p.plan.materials,evidence:p.plan.evidence,comparison:p.plan.comparison}}:{})}:{})};
 }
 export function resolveD02(events,currentGoal,sources,practiceSamples=[]){
  fail(Array.isArray(events)&&Array.isArray(sources)&&Array.isArray(practiceSamples),"Expediente D02 inválido.");

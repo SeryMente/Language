@@ -237,3 +237,24 @@ test("conversation read receipts and strategy decisions require exact peer and p
  const a={id:"decision-1",kind:"plan-decision",planId:"plan-1",baseDecisionId:null,decision:"agree"},b={id:"decision-2",kind:"plan-decision",planId:"plan-1",baseDecisionId:a.id,decision:"request-change"};
  assert.equal(currentPlanDecision([b,a],"plan-1").id,b.id);assert.throws(()=>currentPlanDecision([a,{...b,baseDecisionId:null}],"plan-1"),/reconciliación/);
 });
+test("goal workflow distinguishes proposal, review, agreement, rejection and superseded publication",async()=>{
+ const {proposalPhase,GOAL_FRAMEWORK}=await import("../src/lib/pilot-goal-core.mjs");
+ assert.equal(GOAL_FRAMEWORK.length,5);assert.ok(GOAL_FRAMEWORK.every(x=>x.provenance.sourceKind==="design-proposal"&&!x.criterion));
+ const p={id:"proposal",baseId:null,workflow:"reviewed-v1"},s={current:null,versions:[],agreements:[],reviews:[],rejections:[]};
+ assert.equal(proposalPhase(p,s),"en-revision");
+ s.reviews.push({proposalId:p.id});assert.equal(proposalPhase(p,s),"en-deliberacion");
+ s.agreements.push({proposalId:p.id});assert.equal(proposalPhase(p,s),"acordada");
+ s.rejections.push({proposalId:p.id});assert.equal(proposalPhase(p,s),"rechazada");
+ const v={proposal:p,publication:{id:"pub"}};s.versions=[v];s.current=v;assert.equal(proposalPhase(p,s),"vigente");s.current={publication:{id:"pub2"}};assert.equal(proposalPhase(p,s),"sustituida");
+});
+test("plan lifecycle distinguishes actual agreement, performed intervention and comparable reviewed evaluation",async()=>{
+ const {planLifecycle}=await import("../src/lib/pilot-plan-core.mjs");
+ const s={publication:{id:"plan",request:{kind:"publication",reportFormat:"longitudinal-v1",goalId:"goal",rubricId:"rubric"}},planDecision:null,interventions:[],runs:[]};
+ assert.equal(planLifecycle(s).status,"deliberation");
+ s.planDecision={id:"decision",planId:"plan",decision:"request-change"};assert.equal(planLifecycle(s).status,"revision-requested");
+ s.planDecision.decision="agree";assert.equal(planLifecycle(s).status,"agreed");
+ s.interventions=[{id:"intervention",payload:{publicationId:"plan",planAgreementId:"decision",cohort:"c",performed:true}}];assert.equal(planLifecycle(s).status,"in-practice");
+ s.runs=[{request:{goalId:"goal",rubricId:"rubric"},payload:{input:{interventions:[{id:"intervention"}],observations:[{id:"obs",interventionId:"intervention",phase:"new"}]},result:{trace:{observations:[{id:"obs",status:"eligible",outcome:"success"}],transitions:[{cohort:"c",status:"success"}]}}}}];
+ assert.equal(planLifecycle(s).status,"evaluated");
+ s.runs[0].payload.result.trace.observations[0].status="excluded";assert.equal(planLifecycle(s).status,"in-practice");
+});
