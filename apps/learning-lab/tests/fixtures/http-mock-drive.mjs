@@ -31,6 +31,8 @@ Object.assign(process.env,{
  ABDF_ADDITIONAL_STUDENTS_JSON:JSON.stringify([{id:"be03f73d-c52e-44b9-a42e-d49e247e3d81",username:"fixture-student-b",name:"Fixture Student B",teacherAssigned:true,passwordHash:hash("synthetic-student-b-42","3".repeat(32))},{id:"af20564a-36eb-45c5-97a1-c46d62f9c120",username:"fixture-student-c",name:"Fixture Unassigned C",teacherAssigned:false,passwordHash:hash("synthetic-student-c-42","4".repeat(32))}]),
  ABDF_STUDENT_ID:studentId,ABDF_STUDENT_USERNAME:"fixture-student",ABDF_STUDENT_PASSWORD_HASH:hash("synthetic-student-initial-42","2".repeat(32)),ABDF_STUDENT_FORCE_PASSWORD_CHANGE:"1",
 });
+// Isolated negative readiness fixture only; never used by production code.
+if(process.env.ABDF_TEST_PEDAGOGY_PAUSED==="1")delete process.env.ABDF_PEDAGOGY_ATOMIC_ANCHORS_JSON;
 Object.assign(process.env,{ABDF_PILOT_LANGUAGE_ENABLED:"1",GROQ_API_KEY:"synthetic-groq-only"});
 const speechCalls=new Set();
 const recoveryMailbox=process.env.ABDF_RECOVERY_TEST_MAILBOX;

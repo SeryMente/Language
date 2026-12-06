@@ -53,6 +53,28 @@ try{
  const viewport=async(width,height)=>{await call("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:false});await wait(150);};
  const fit=async label=>{const box=await evaluate("({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})");assert.ok(box.scroll<=box.client+1,label+" horizontal overflow: "+JSON.stringify(box));};
  const authAs=async(role)=>evaluate("(async()=>{const student="+JSON.stringify(role==="student")+";const h={'Content-Type':'application/json'};const a=await fetch(student?'/api/practice/auth':'/api/auth/login',{method:'POST',headers:h,body:JSON.stringify({username:student?'fixture-student':'fixture-owner',password:student?'synthetic-student-initial-42':'synthetic-owner-initial-42'})});if(!a.ok)return a.status;return (await fetch(student?'/api/practice/auth/change':'/api/auth/change-password',{method:'POST',headers:h,body:JSON.stringify({newPassword:student?'synthetic-student-rotated-42':'synthetic-owner-rotated-42'})})).status;})()");
+ if(process.env.ABDF_TEST_PEDAGOGY_PAUSED==="1"){
+  await viewport(390,844);await navigate(base+"/practica");
+  await until(async()=>await evaluate("Boolean(document.querySelector('#username'))"),"paused student sign-in");
+  assert.equal(await authAs("student"),200);
+  await navigate(base+"/practica");
+  await until(async()=>await evaluate("document.body.innerText.includes('El registro está temporalmente pausado')&&document.body.innerText.includes('Los envíos están temporalmente pausados')"),"student read-only readiness");
+  await evaluate("Array.from(document.querySelectorAll('summary')).find(e=>e.textContent.includes('Sugerir o modificar objetivos')).click()");
+  assert.equal(await evaluate("document.querySelector('#goal-0-original')?.disabled"),true);
+  assert.equal(await evaluate("document.querySelector('#exchange-word')?.disabled"),true);
+  await evaluate("Array.from(document.querySelectorAll('summary')).find(e=>e.textContent.includes('Conversación privada')).click()");
+  assert.equal(await evaluate("Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==='Enviar al docente')?.disabled"),true);
+  assert.deepEqual(await evaluate("(async()=>{const goals=await (await fetch('/api/goals',{cache:'no-store'})).json(),exchange=await (await fetch('/api/practice/exchange',{cache:'no-store'})).json();const write=await fetch('/api/practice/exchange',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'message',requestId:crypto.randomUUID(),text:'Synthetic blocked write',share:true})});return [goals.writeMode,exchange.writeMode,goals.state.current,exchange.items.length,write.status]})()"),["anchor-required","anchor-required",null,0,409]);
+  await fit("paused student mobile");
+  await call("Network.clearBrowserCookies");await viewport(1440,900);await navigate(base+"/expediente");assert.equal(await authAs("owner"),200);
+  await navigate(base+"/expediente");await until(async()=>await evaluate("document.body.innerText.includes('El registro está temporalmente pausado')&&document.body.innerText.includes('Los envíos están temporalmente pausados')"),"teacher read-only readiness");
+  await evaluate("Array.from(document.querySelectorAll('summary')).find(e=>e.textContent.includes('Registrar propuesta docente')).click()");
+  assert.equal(await evaluate("Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==='Preparar marco inicial de español oral')?.disabled"),true);
+  assert.equal(await evaluate("document.querySelector('#exchange-observation')?.disabled"),true);
+  assert.equal(await evaluate("Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Actualizar objetivos'))?.disabled"),false);
+  await fit("paused teacher desktop");
+  console.log("PASS_BROWSER_PEDAGOGY_PAUSED: actual compiled routes and no anchor; readable history, disabled writes, update remains available, direct write rejected.");
+ }else{
  await viewport(390,844);await navigate(base+"/practica");
  await until(async()=>await evaluate("Boolean(document.querySelector('#username'))"),"student sign-in");
  await fit("student sign-in mobile");assert.equal(await authAs("student"),200);
@@ -90,6 +112,7 @@ try{
  await viewport(390,844);await fit("read-only preview mobile");
  await click("Volver al expediente");await until(async()=>await evaluate("Boolean(document.querySelector('.pilot-section-nav'))"),"return to teacher");
  console.log("PASS_BROWSER_WORKSPACE: 390x844 and 1440x900, section navigation, headings, draft framework, provenance/review, consent disabled and read-only preview. Synthetic only.");
+ }
 }catch(e){console.error(String(e));process.exitCode=1;}
 finally{
  if(ws?.readyState===WebSocket.OPEN){try{await call("Browser.close");}catch{}ws.close();}

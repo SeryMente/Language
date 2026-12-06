@@ -92,7 +92,9 @@ jobs:
         run: node tests/secure-delivery-browser.mjs
 
       - name: Workspace responsive UX - isolated Chromium
-        run: node tests/pilot-workspace-browser.mjs
+        run: |
+          node tests/pilot-workspace-browser.mjs
+          ABDF_TEST_PEDAGOGY_PAUSED=1 node tests/pilot-workspace-browser.mjs
 
       - name: Email recovery - compiled routes and isolated mailbox
         run: node tests/email-recovery-http.mjs
