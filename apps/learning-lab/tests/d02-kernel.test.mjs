@@ -345,3 +345,28 @@ test("fluency measurement requires a manually reviewed complete learner turn, ex
  assert.equal(runPayload.result.measurements[0].denominator,1);
  assert.deepEqual(comparableFluency(runPayload.input,{trace:{observations:[]}}),[]);
 });
+
+test("narrative relationships require the same eligible physical production and two selected cohorts, without leaking source IDs",async()=>{
+ const {createHash}=await import("node:crypto"),{narrativeRelationships,projectRelationships}=await import("../src/lib/pilot-narrative-relationships.mjs"),{normalizeD02,projectD02Publication,studentD02Report}=await import("../src/lib/d02-review.mjs");
+ const rb={...rubric,areas:[{...rubric.areas[0],taxonomy:"narrative"},{...rubric.areas[1],id:"grammar-area",taxonomy:"grammar"}]};
+ const a={...b1,id:"narrative-observation"},c={...a,id:"grammar-observation",areaId:"grammar-area"},n2={...a,id:"narrative-second",startMs:2000,endMs:3000},c2={...c,id:"grammar-second",startMs:2000,endMs:3000};
+ const input={goal,rubric:rb,sources,observations:[a,c,n2,c2],interventions:[],cut:99,parameters:{...REFERENCE}},result=evaluate(input);
+ const pairs=narrativeRelationships(input,result);assert.equal(pairs.length,1);assert.equal(pairs[0].productionCount,1);assert.equal(pairs[0].supportTaxonomy,"grammar");
+ assert.deepEqual(narrativeRelationships({...input,observations:[...input.observations].reverse()},result),pairs);
+ for(const patch of [{productionId:"other-physical-production"},{comparisonKey:"different-context"},{sessionId:"other-session"},{sourceSha256:"f".repeat(64)},{startMs:1000,endMs:1500},{phase:"new"}]){
+  const observations=[a,{...c,...patch}],i={...input,observations};assert.deepEqual(narrativeRelationships(i,evaluate(i)),[]);
+ }
+ const cohorts=[pairs[0].narrativeCohort,pairs[0].supportCohort],relationships=[{narrativeCohort:cohorts[0],supportCohort:cohorts[1],interpretation:"Synthetic reviewed relation",limitations:"Coobservation only; not causation."}];
+ assert.equal(projectRelationships(relationships,cohorts,input,result)[0].productionCount,1);
+ assert.throws(()=>projectRelationships(relationships,[cohorts[0]],input,result),/ambos grupos/);
+ assert.throws(()=>projectRelationships([{...relationships[0],supportCohort:"fabricated"}],[cohorts[0],"fabricated"],input,result),/No consta/);
+ const hash=x=>createHash("sha256").update(JSON.stringify(x)).digest("hex"),run={id:"run-narrative",request:{goalId:goal.id,rubricId:rb.id},payload:{status:"candidate-teacher-review-required",engine:VERSION,input,inputSha256:hash(input),result,resultSha256:hash(result)}};
+ const raw={kind:"publication",goalId:goal.id,rubricId:rb.id,baseId:null,runId:run.id,requestId:"11111111-1111-4111-8111-111111111111",expectedHead:"a".repeat(64),confirm:true,reviewed:true,cohorts,teacherNote:"Synthetic review",nextStep:"Synthetic next",reportFormat:"longitudinal-v1",exercise:"Synthetic exercise",successMeasure:"Comparable task",relationships};
+ const req=normalizeD02(raw),payload=projectD02Publication(req,run),student=studentD02Report({publication:{id:"published-relation",request:req,payload,createdAt:"2026-12-06T00:00:00Z"}});
+ assert.deepEqual(student.relationships,[{narrativeItem:0,supportItem:1,supportTaxonomy:"grammar",productionCount:1,interpretation:relationships[0].interpretation,limitations:relationships[0].limitations,scope:"reviewed-coobservation-not-causality"}]);
+ assert.ok(!JSON.stringify(student).includes("narrativeCohort")&&!JSON.stringify(student).includes("sourceSha256")&&!JSON.stringify(student).includes("grammar-observation"));
+ assert.throws(()=>normalizeD02({...raw,relationships:[relationships[0],relationships[0]]}),/duplicadas/);
+ assert.throws(()=>normalizeD02({...raw,relationships:[{...relationships[0],limitations:""}]}),/límites/);
+ assert.throws(()=>normalizeD02({...raw,reportFormat:undefined}),/longitudinal/);
+ const legacy=normalizeD02({...raw,relationships:undefined});assert.ok(!("relationships" in projectD02Publication(legacy,run)));
+});

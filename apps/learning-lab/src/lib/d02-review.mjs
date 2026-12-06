@@ -3,6 +3,7 @@ import {evaluate,REFERENCE,VERSION} from "./motor-d02.mjs";
 import {evaluate as evaluateV1,VERSION as VERSION_V1} from "./motor-d02-v1.mjs";
 import {longitudinalEvidence} from "./d02-longitudinal.mjs";
 import {TAXONOMY} from "./d02-taxonomy.mjs";
+import {normalizeRelationships,projectRelationships,RelationshipInvalid} from "./pilot-narrative-relationships.mjs";
 import {normalizeFluencyEvidence,projectFluencyEvidence,FluencyInvalid} from "./pilot-fluency.mjs";
 import {normalizeSourceNote,prepareSourceNote,resolveSourceNotes,NoteInvalid,NoteConflict} from "./pilot-source-notes.mjs";
 import {reviewedFindings,matchingFinding,staleFindingObservations} from "./pilot-finding-link.mjs";
@@ -16,6 +17,8 @@ const conflict=(ok,msg)=>{if(!ok)throw new D02Conflict(msg);};
 function noteGuard(fn){try{return fn();}catch(e){if(e instanceof NoteInvalid)throw new D02Invalid(e.message);if(e instanceof NoteConflict)throw new D02Conflict(e.message);throw e;}}
 /** @template T @param {()=>T} fn @returns {T} */
 function fluencyGuard(fn){try{return fn();}catch(e){if(e instanceof FluencyInvalid)throw new D02Invalid(e.message);throw e;}}
+/** @template T @param {()=>T} fn @returns {T} */
+function relationshipGuard(fn){try{return fn();}catch(e){if(e instanceof RelationshipInvalid)throw new D02Invalid(e.message);throw e;}}
 function languageGuard(fn){try{return fn();}catch(e){if(e instanceof LanguageInvalid)throw new D02Invalid(e.message);if(e instanceof LanguageConflict)throw new D02Conflict(e.message);throw e;}}
 const obj=x=>x&&typeof x==="object"&&!Array.isArray(x);
 const id=x=>typeof x==="string"&&/^[A-Za-z0-9_-]{5,200}$/.test(x);
@@ -77,14 +80,15 @@ export function normalizeD02(v){
   fail(new Set(cohorts).size===cohorts.length,"Grupos de evidencia duplicados.");
   const publication={...core,rubricId:ref(v.rubricId),baseId:ref(v.baseId,true),runId:ref(v.runId),cohorts,teacherNote:str(v.teacherNote,1200),nextStep:str(v.nextStep,1200),reviewed:true};
   // Old publication requests and payloads must continue to replay byte for byte.
-  if(v.reportFormat===undefined)return publication;
+  if(v.reportFormat===undefined){fail(v.relationships===undefined,"La relación revisada requiere el informe longitudinal.");return publication;}
   fail(v.reportFormat==="longitudinal-v1","Formato de informe desconocido.");
   const longitudinal={...publication,reportFormat:v.reportFormat,exercise:str(v.exercise,800),successMeasure:str(v.successMeasure,500)};
-  if(v.plan===undefined)return longitudinal;
+  const relationships=v.relationships===undefined?{}:{relationships:relationshipGuard(()=>normalizeRelationships(v.relationships))};
+  if(v.plan===undefined)return{...longitudinal,...relationships};
   const p=v.plan;
   fail(obj(p)&&Array.isArray(p.steps)&&p.steps.length>=1&&p.steps.length<=8,"Delimita de uno a ocho pasos de la actividad.");
   const plan={objective:str(p.objective,500),rationale:str(p.rationale,800),steps:p.steps.map(s=>str(s,400)),materials:str(p.materials,600),evidence:str(p.evidence,500),comparison:str(p.comparison,500)};
-  return{...longitudinal,plan};
+  return{...longitudinal,plan,...relationships};
  }
  if(v.kind==="withdraw-publication")return{...core,rubricId:ref(v.rubricId),baseId:ref(v.baseId)};
  if(v.kind==="run")return{...core,rubricId:ref(v.rubricId)};
@@ -104,7 +108,7 @@ export function projectD02Publication(request,run){
   return request.reportFormat==="longitudinal-v1"?{...item,series:longitudinalEvidence(input,result,cohort),...(area.taxonomy?{taxonomy:area.taxonomy}:{})}:item;
  });
  const published={status:"published-teacher-reviewed",runId:run.id,resultSha256:run.payload.resultSha256,goalVersion:input.goal.version,rubricVersion:input.rubric.version,engine:run.payload.engine,items,teacherNote:request.teacherNote,nextStep:request.nextStep};
- return request.reportFormat==="longitudinal-v1"?{...published,reportFormat:request.reportFormat,exercise:request.exercise,successMeasure:request.successMeasure,...(request.plan?{plan:request.plan}:{})}:published;
+ return request.reportFormat==="longitudinal-v1"?{...published,reportFormat:request.reportFormat,exercise:request.exercise,successMeasure:request.successMeasure,...(request.plan?{plan:request.plan}:{}),...(request.relationships?{relationships:relationshipGuard(()=>projectRelationships(request.relationships,request.cohorts,input,result))}:{})}:published;
 }
 function publicationHistory(chain){
  const runs=new Map(),latest=new Map();
@@ -128,7 +132,7 @@ export function studentD02Report(state){
  if(!event||event.request.kind!=="publication")return{status:"empty"};
  const p=event.payload;
  // Deliberately enumerate only fields approved for the student's own report.
- return{status:"published",createdAt:event.createdAt,goalVersion:p.goalVersion,rubricVersion:p.rubricVersion,items:p.items.map(item=>({criterion:item.criterion,comparison:{taskClass:item.comparison.taskClass,context:item.comparison.context,modality:item.comparison.modality,language:item.comparison.language,help:item.comparison.help},successes:item.successes,difficulties:item.difficulties,denominator:item.denominator,insufficient:item.insufficient,excluded:item.excluded,state:item.state,recurrence:item.recurrence,transfers:item.transfers,...(p.reportFormat==="longitudinal-v1"?{series:item.series.map(s=>({order:s.order,phase:s.phase,successes:s.successes,difficulties:s.difficulties,denominator:s.denominator})),...(item.taxonomy?{taxonomy:item.taxonomy}:{})}:{})})),teacherNote:p.teacherNote,nextStep:p.nextStep,...(p.reportFormat==="longitudinal-v1"?{exercise:p.exercise,successMeasure:p.successMeasure,planId:event.id,...(p.plan?{plan:{objective:p.plan.objective,rationale:p.plan.rationale,steps:[...p.plan.steps],materials:p.plan.materials,evidence:p.plan.evidence,comparison:p.plan.comparison}}:{})}:{})};
+ return{status:"published",createdAt:event.createdAt,goalVersion:p.goalVersion,rubricVersion:p.rubricVersion,items:p.items.map(item=>({criterion:item.criterion,comparison:{taskClass:item.comparison.taskClass,context:item.comparison.context,modality:item.comparison.modality,language:item.comparison.language,help:item.comparison.help},successes:item.successes,difficulties:item.difficulties,denominator:item.denominator,insufficient:item.insufficient,excluded:item.excluded,state:item.state,recurrence:item.recurrence,transfers:item.transfers,...(p.reportFormat==="longitudinal-v1"?{series:item.series.map(s=>({order:s.order,phase:s.phase,successes:s.successes,difficulties:s.difficulties,denominator:s.denominator})),...(item.taxonomy?{taxonomy:item.taxonomy}:{})}:{})})),teacherNote:p.teacherNote,nextStep:p.nextStep,...(p.reportFormat==="longitudinal-v1"&&p.relationships?{relationships:p.relationships.map(r=>({narrativeItem:r.narrativeItem,supportItem:r.supportItem,supportTaxonomy:r.supportTaxonomy,productionCount:r.productionCount,interpretation:r.interpretation,limitations:r.limitations,scope:r.scope}))}:{}),...(p.reportFormat==="longitudinal-v1"?{exercise:p.exercise,successMeasure:p.successMeasure,planId:event.id,...(p.plan?{plan:{objective:p.plan.objective,rationale:p.plan.rationale,steps:[...p.plan.steps],materials:p.plan.materials,evidence:p.plan.evidence,comparison:p.plan.comparison}}:{})}:{})};
 }
 export function resolveD02(events,currentGoal,sources,practiceSamples=[]){
  fail(Array.isArray(events)&&Array.isArray(sources)&&Array.isArray(practiceSamples),"Expediente D02 inválido.");

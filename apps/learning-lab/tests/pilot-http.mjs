@@ -400,7 +400,7 @@ try{
  assert.equal(linkedObservation.event.payload.outcome,"insufficient");
  assert.deepEqual((await expectJSON(reportPath,{cookies:newStudent})).report,{status:"empty"});
  check("Accepted finding provenance, exact original and separate teacher-scored observation");
- const fluencyRubric=await expectJSON(d02,{cookies:owner,method:"POST",body:dReq("rubric",{baseId:dr.event.id,areas:[{...rubricReq.areas[0],id:"fluency-area",taxonomy:"fluency"}]})});ds=fluencyRubric.state;
+ const fluencyRubric=await expectJSON(d02,{cookies:owner,method:"POST",body:dReq("rubric",{baseId:dr.event.id,areas:[{...rubricReq.areas[0],id:"fluency-area",taxonomy:"fluency"},{...rubricReq.areas[0],id:"related-narrative",taxonomy:"narrative",criterion:"Synthetic related narrative criterion"}]})});ds=fluencyRubric.state;
  const fluency=dReq("observation",{...ob,requestId:randomUUID(),expectedHead:ds.head,logicalId:randomUUID(),rubricId:fluencyRubric.event.id,areaId:"fluency-area",productionId:"fixture-fluency-only",sourceId:done.sample.id,startMs:1000,endMs:11000,fluencyEvidence:{method:"reviewed-learner-turn-v1",wordConvention:"audible-lexical-tokens-v1",words:20,minimumPauseMs:250,pauses:[{startMs:3000,endMs:3500},{startMs:7000,endMs:7500}],reviewed:true,singleSpeakerTurn:true}});
  assert.equal((await req(d02,{cookies:newStudent,method:"POST",body:fluency})).status,403);
  assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...fluency,fluencyEvidence:{...fluency.fluencyEvidence,pauses:[{startMs:1000,endMs:1500}]}}})).status,400);
@@ -410,6 +410,15 @@ try{
  const fr=(await expectJSON(d02,{cookies:owner})).state;assert.deepEqual(fr.observations[0].payload.fluencyEvidence,fv.event.payload.fluencyEvidence);
  assert.deepEqual((await expectJSON(reportPath,{cookies:newStudent})).report,{status:"empty"});
  check("Manually reviewed acoustic fluency: exact original, internal pause bounds, reproducible private measurements and role isolation");
+ const related=await expectJSON(d02,{cookies:owner,method:"POST",body:{...fluency,requestId:randomUUID(),expectedHead:ds.head,logicalId:randomUUID(),areaId:"related-narrative",fluencyEvidence:undefined}});ds=related.state;
+ const relationRun=await expectJSON(d02,{cookies:owner,method:"POST",body:dReq("run",{rubricId:fluencyRubric.event.id})});ds=relationRun.state;
+ const narrativeCohort=relationRun.event.payload.result.measurements.find(m=>m.areaId==="related-narrative").cohort,supportCohort=relationRun.event.payload.result.measurements.find(m=>m.areaId==="fluency-area").cohort;
+ const relationPublication=dReq("publication",{rubricId:fluencyRubric.event.id,baseId:null,runId:relationRun.event.id,cohorts:[narrativeCohort,supportCohort],teacherNote:"Synthetic reviewed relation",nextStep:"Synthetic practice",reportFormat:"longitudinal-v1",exercise:"Synthetic exercise",successMeasure:"Same observed task",reviewed:true,relationships:[{narrativeCohort,supportCohort,interpretation:"Synthetic teacher relation only",limitations:"Coobservation, not causation."}]});
+ assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...relationPublication,cohorts:[narrativeCohort]}})).status,400);
+ const rp=await expectJSON(d02,{cookies:owner,method:"POST",body:relationPublication});ds=rp.state;
+ const rrpt=(await expectJSON(reportPath,{cookies:newStudent})).report;assert.equal(rrpt.relationships[0].productionCount,1);assert.equal(rrpt.relationships[0].interpretation,"Synthetic teacher relation only");assert.ok(!JSON.stringify(rrpt).includes("fluencyEvidence")&&!JSON.stringify(rrpt).includes("narrativeCohort")&&!JSON.stringify(rrpt).includes("sourceSha256"));
+ const rwithdraw=await expectJSON(d02,{cookies:owner,method:"POST",body:dReq("withdraw-publication",{rubricId:fluencyRubric.event.id,baseId:rp.event.id})});ds=rwithdraw.state;assert.deepEqual((await expectJSON(reportPath,{cookies:newStudent})).report,{status:"empty"});
+ check("Explicitly reviewed narrative relationship between two eligible comparable cohorts, private source isolation and withdrawal");
 
 
  const {encryptNote,revealProof,decryptNote,parseDeliveryFragment,parseDeliveryUrl}=await import("../src/lib/private-note-browser.ts");
