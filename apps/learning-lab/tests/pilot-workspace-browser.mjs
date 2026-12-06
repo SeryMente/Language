@@ -96,20 +96,26 @@ try{
    console.log("PASS_BROWSER_LONG_TRANSCRIPT_REVIEW: bounded pages, persistent in-memory draft, off-page playback locate, protected unsaved changes, mobile fit and complete 65-segment reviewed read-back; synthetic only.");
   }else{
   const current=()=>evaluate("Array.from(document.querySelectorAll('[data-audio-current=true]')).map(e=>e.id.replace('pilot-language-segment-',''))");
-  const seek=async(ms,expected)=>{await evaluate("(()=>{const a="+audioExpr+";a.pause();a.currentTime="+(ms/1000)+";})()");await until(async()=>JSON.stringify(await current())===JSON.stringify(expected),"current segment at "+ms+" ms");};
-  await seek(300,["segment-1"]);await seek(600,["segment-2"]);await seek(950,["segment-2","segment-3"]);await seek(1400,[]);await seek(1600,["segment-4"]);
-  await click("Ubicar segmento actual");
-  assert.equal(await evaluate("document.querySelector('#pilot-language-segment-segment-4').getAttribute('aria-current')"),"true");
-  await seek(300,["segment-1"]);console.log("STAGE_BROWSER_TRANSCRIPT_SYNC: actual playback");
-  await evaluate("(()=>{const a="+audioExpr+";a.preload='auto';a.muted=true;return true})()");
   const mediaState=()=>evaluate("(()=>{const a="+audioExpr+";return {ready:a.readyState,network:a.networkState,seeking:a.seeking,paused:a.paused,time:a.currentTime,error:a.error?.code??null,playError:a.dataset.fixturePlayError??null,buffered:Array.from({length:a.buffered.length},(_,i)=>[a.buffered.start(i),a.buffered.end(i)])}})()");
+  // Exercise the native decoder before seeking. Metadata-only preload does not
+  // guarantee that a paused seek can complete in headless Chromium.
+  console.log("STAGE_BROWSER_TRANSCRIPT_SYNC: actual playback before seek");
   try{
-   await until(async()=>{const a=await mediaState();return !a.seeking&&a.ready>=2;},"settled actual WAV seek");
-   await evaluate("(()=>{const a="+audioExpr+";void a.play().catch(e=>{a.dataset.fixturePlayError=e.name});return true})()");
-   await until(async()=>await evaluate(audioExpr+".currentTime>=0.65"),"actual progressing playback");assert.equal(await evaluate(audioExpr+".dataset.fixturePlayError??null"),null);
+   await evaluate("(()=>{const a="+audioExpr+";a.preload='auto';a.muted=true;void a.play().catch(e=>{a.dataset.fixturePlayError=e.name});return true})()");
+   await until(async()=>{const a=await mediaState();return a.error===null&&a.playError===null&&!a.paused&&a.time>=0.12&&a.ready>=2;},"actual progressing playback");
+   await until(async()=>{const a=await mediaState();return a.time>=0.65&&a.time<1.3&&(await current()).some(x=>x==="segment-2"||x==="segment-3");},"playback updates cue");
+   assert.equal((await mediaState()).playError,null);
+   await evaluate(audioExpr+".pause()");
+   const seek=async(ms,expected)=>{
+    await evaluate("(()=>{const a="+audioExpr+";a.pause();a.currentTime="+(ms/1000)+";return true;})()");
+    await until(async()=>{const a=await mediaState();return !a.seeking&&a.ready>=2&&a.error===null&&Math.abs(a.time-ms/1000)<0.01;},"settled actual WAV seek at "+ms+" ms");
+    await until(async()=>JSON.stringify(await current())===JSON.stringify(expected),"current segment at "+ms+" ms");
+   };
+   await seek(300,["segment-1"]);await seek(600,["segment-2"]);await seek(950,["segment-2","segment-3"]);await seek(1400,[]);await seek(1600,["segment-4"]);
+   await click("Ubicar segmento actual");
+   assert.equal(await evaluate("document.querySelector('#pilot-language-segment-segment-4').getAttribute('aria-current')"),"true");
+   await seek(950,["segment-2","segment-3"]);
   }catch(e){console.error("SYNTHETIC_MEDIA_DIAGNOSTIC",JSON.stringify(await mediaState()));throw e;}
-  await evaluate(audioExpr+".pause()");await until(async()=>{const t=await evaluate(audioExpr+".currentTime");return t>=.6&&t<1.3?(await current()).includes("segment-2")||(await current()).includes("segment-3"):true;},"playback updates cue");
-  await seek(950,["segment-2","segment-3"]);
   await viewport(390,844);await fit("active transcript mobile");
   await evaluate("(()=>{const s="+audioExpr+".closest('details').querySelector('select');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(s,'');s.dispatchEvent(new Event('change',{bubbles:true}));})()");
   await until(async()=>!(await evaluate("Boolean("+audioExpr+")"))&&(await current()).length===0,"source change clears cue");
