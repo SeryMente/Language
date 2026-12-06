@@ -54,7 +54,7 @@ try{
  const viewport=async(width,height)=>{await call("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:false});await wait(150);};
  const fit=async label=>{const box=await evaluate("({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})");assert.ok(box.scroll<=box.client+1,label+" horizontal overflow: "+JSON.stringify(box));};
  const authAs=async(role)=>evaluate("(async()=>{const student="+JSON.stringify(role==="student")+";const h={'Content-Type':'application/json'};const a=await fetch(student?'/api/practice/auth':'/api/auth/login',{method:'POST',headers:h,body:JSON.stringify({username:student?'fixture-student':'fixture-owner',password:student?'synthetic-student-initial-42':'synthetic-owner-initial-42'})});if(!a.ok)return a.status;return (await fetch(student?'/api/practice/auth/change':'/api/auth/change-password',{method:'POST',headers:h,body:JSON.stringify({newPassword:student?'synthetic-student-rotated-42':'synthetic-owner-rotated-42'})})).status;})()");
- if(process.env.ABDF_TEST_TRANSCRIPT_SYNC==="1"){
+ if(process.env.ABDF_TEST_TRANSCRIPT_SYNC==="1"||process.env.ABDF_TEST_TRANSCRIPT_REVIEW==="1"){
   // The sound is a generated tone, not a recording of a person. Synthetic timestamp
   // results test the actual playback/seek UI only, not ASR or learner performance.
   await viewport(1440,900);await navigate(base+"/practica");
@@ -65,7 +65,7 @@ try{
   assert.equal(sample.sha256,digest);
   await call("Network.clearBrowserCookies");await navigate(base+"/expediente");assert.equal(await authAs("owner"),200);
   const setup=await evaluate("(async()=>{const post=async(p,body)=>{const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw Error(p+' '+r.status+' '+(await r.text()).slice(0,200));return r.json()};const p=await post('/api/goals',{kind:'proposal',requestId:crypto.randomUUID(),baseId:null,derivedFrom:null,confirm:true,content:{targetLanguage:'Spanish',supportLanguage:'English',objectives:[{original:'Synthetic objective',task:'Synthetic task',behavior:'Synthetic observed action',context:'Synthetic independent context',evidence:'Synthetic reviewed audio',comparison:'Same task',criterion:'Synthetic criterion'}]}});await post('/api/goals',{kind:'publication',requestId:crypto.randomUUID(),proposalId:p.event.id,baseId:null,agreementId:null,agreementReference:'Synthetic offline agreement',confirm:true});const ds=(await(await fetch('/api/d02')).json()).state;const rec=await post('/api/d02',{kind:'practice-source',requestId:crypto.randomUUID(),expectedHead:ds.head,goalId:ds.goal.id,confirm:true,sampleId:"+JSON.stringify(sample.id)+",recordedDate:'2026-12-06',sessionReason:'Synthetic recorded date',reviewedSession:true});const tx=await post('/api/d02/language',{kind:'language-request',operation:'transcribe',requestId:crypto.randomUUID(),expectedHead:rec.state.head,goalId:ds.goal.id,confirm:true,sourceId:"+JSON.stringify(sample.id)+",reviewId:null,rubricId:null,authorizationReference:'Synthetic fixture consent',externalProcessing:true,supersedes:null,retryConfirmed:false});return {source:rec.event.payload,segments:tx.event.payload.segments}})()");
-  assert.equal(setup.source.durationMs,2000);assert.equal(setup.segments.length,4);assert.ok(setup.segments.every(s=>s.speaker==="unknown"));
+  assert.equal(setup.source.durationMs,2000);assert.equal(setup.segments.length,process.env.ABDF_TEST_TRANSCRIPT_REVIEW==="1"?65:4);assert.ok(setup.segments.every(s=>s.speaker==="unknown"));
   await navigate(base+"/expediente");
   await until(async()=>await evaluate("Array.from(document.querySelectorAll('summary')).some(s=>s.textContent.trim()==='Transcripción y análisis lingüístico')"),"language panel");
   await evaluate("Array.from(document.querySelectorAll('summary')).find(s=>s.textContent.trim()==='Transcripción y análisis lingüístico').click()");
@@ -73,6 +73,28 @@ try{
   const audioExpr="document.querySelector('audio[aria-label=\"Escuchar original seleccionado\"]')";
   await until(async()=>await evaluate("Boolean("+audioExpr+"&&"+audioExpr+".readyState>=1)"),"real WAV metadata");
   assert.equal(await evaluate(audioExpr+".duration"),2);
+  if(process.env.ABDF_TEST_TRANSCRIPT_REVIEW==="1"){
+   const selectPage=async(page)=>evaluate("(()=>{const s=document.querySelector('select[aria-label=\"Página de transcripción\"]');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(s,"+JSON.stringify(String(page))+");s.dispatchEvent(new Event('change',{bubbles:true}));})()");
+   const edit=async(n,text,speaker)=>evaluate("(()=>{const t=document.querySelector('[name=text-segment-"+n+"]'),s=document.querySelector('[name=speaker-segment-"+n+"]');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(t,"+JSON.stringify(text)+");t.dispatchEvent(new Event('input',{bubbles:true}));Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(s,"+JSON.stringify(speaker)+");s.dispatchEvent(new Event('change',{bubbles:true}));})()");
+   await until(async()=>await evaluate("document.querySelectorAll('[id^=pilot-language-segment-]').length===24"),"bounded transcript first page");
+   await edit(1,"Synthetic corrected first","student");
+   await selectPage(1);await until(async()=>await evaluate("Boolean(document.querySelector('[name=text-segment-25]'))"),"second page");
+   await edit(25,"Synthetic corrected twenty fifth","teacher");
+   await selectPage(0);await until(async()=>await evaluate("document.querySelector('[name=text-segment-1]')?.value==='Synthetic corrected first'&&document.querySelector('[name=speaker-segment-1]')?.value==='student'"),"retained first page draft");
+   await evaluate("(()=>{const a="+audioExpr+";a.pause();a.currentTime=1.925;})()");
+   await click("Ubicar segmento actual");
+   await until(async()=>await evaluate("document.querySelector('#pilot-language-segment-segment-65')?.getAttribute('aria-current')==='true'"),"locate off-page segment");
+   assert.equal(await evaluate("document.querySelectorAll('[id^=pilot-language-segment-]').length"),17);
+   await evaluate("(()=>{const s="+audioExpr+".closest('details').querySelector('select');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(s,'');s.dispatchEvent(new Event('change',{bubbles:true}));})()");
+   await until(async()=>await evaluate("document.body.innerText.includes('Conserva o descarta los cambios de transcripción')&&Boolean("+audioExpr+")"),"unsaved review protected from source change");
+   await viewport(390,844);await fit("long transcript mobile");
+   await evaluate("document.querySelector('#pilot-language-segment-segment-65').closest('form').querySelector('[name=reviewed]').click()");
+   await click("Conservar revisión docente");
+   await until(async()=>await evaluate("document.body.innerText.includes('Registro privado recuperado.')"),"saved complete paged review");
+   const review=await evaluate("(async()=>{const x=(await(await fetch('/api/d02')).json()).state.language.filter(e=>e.request.kind==='language-review').at(-1);return x.payload.segments;})()");
+   assert.equal(review.length,65);assert.equal(review[0].text,"Synthetic corrected first");assert.equal(review[0].speaker,"student");assert.equal(review[24].text,"Synthetic corrected twenty fifth");assert.equal(review[24].speaker,"teacher");assert.equal(review[64].speaker,"unknown");assert.equal(review[64].startMs,1920);
+   console.log("PASS_BROWSER_LONG_TRANSCRIPT_REVIEW: bounded pages, persistent in-memory draft, off-page playback locate, protected unsaved changes, mobile fit and complete 65-segment reviewed read-back; synthetic only.");
+  }else{
   const current=()=>evaluate("Array.from(document.querySelectorAll('[data-audio-current=true]')).map(e=>e.id.replace('pilot-language-segment-',''))");
   const seek=async(ms,expected)=>{await evaluate("(()=>{const a="+audioExpr+";a.pause();a.currentTime="+(ms/1000)+";})()");await until(async()=>JSON.stringify(await current())===JSON.stringify(expected),"current segment at "+ms+" ms");};
   await seek(300,["segment-1"]);await seek(600,["segment-2"]);await seek(950,["segment-2","segment-3"]);await seek(1400,[]);await seek(1600,["segment-4"]);
@@ -134,6 +156,7 @@ try{
   await viewport(390,844);await fit("student relation mobile");await viewport(1440,900);await fit("student relation desktop");
   console.log("PASS_BROWSER_REVIEWED_MEASUREMENT: actual observation and publication forms, exact manual calculation, narrative relationship and student-only projection; synthetic evidence only.");
 
+  }
  }else if(process.env.ABDF_TEST_PEDAGOGY_PAUSED==="1"){
   await viewport(390,844);await navigate(base+"/practica");
   await until(async()=>await evaluate("Boolean(document.querySelector('#username'))"),"paused student sign-in");
