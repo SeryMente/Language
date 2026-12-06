@@ -178,7 +178,7 @@ test("longitudinal evidence excludes ambiguous chronological follow-ups and repo
 });
 test("private language flow reserves explicit authorization, verifies time and speaker, and rejects fabricated model findings",async()=>{
  const {normalizeD02,prepareD02}=await import("../src/lib/d02-review.mjs"),{buildLanguageResult,resolveLanguageEvents}=await import("../src/lib/pilot-language-core.mjs");
- const source={...sources[0],mimeType:"audio/wav",sizeBytes:4000},head="a".repeat(64),core={goalId:goal.id,expectedHead:head,requestId:"11111111-1111-4111-8111-111111111111",confirm:true};
+ const source={...sources[0],id:"original-fixture",sessionId:"session-fixture",mimeType:"audio/wav",sizeBytes:4000},head="a".repeat(64),core={goalId:goal.id,expectedHead:head,requestId:"11111111-1111-4111-8111-111111111111",confirm:true};
  const state={head,goal:{...goal,objectives:[{original:"Synthetic objective"}]},rubric:{id:rubric.id,payload:{areas:rubric.areas}},sources:[source],language:[]};
  const rawReq={...core,kind:"language-request",operation:"transcribe",sourceId:source.id,authorizationReference:"Synthetic explicit permission",externalProcessing:true,reviewId:null,rubricId:null};
  assert.throws(()=>normalizeD02({...rawReq,externalProcessing:false}),/autorización/);
