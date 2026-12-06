@@ -399,3 +399,44 @@ test("D02 atomic slot: competing writers, identical replay, failures, stale inde
  assert.equal(ledger().length,before);assert.equal((await listD02(studentId)).head,lost.state.head);assert.ok(mock.objects.has(retried.event.id));
  await assert.rejects(reserveD02Anchor(studentId,lost.state.head),/existente/);
 });
+
+test("pedagogical ledger: two writers, immutable prefix, exact retry and response loss",async()=>{
+ const {appendGoal,listGoals,appendExchange,listExchanges,inspectPedagogy,reservePedagogyAnchor}=await import("../src/lib/pilot-drive.ts");
+ const worker=await import("../src/lib/pilot-drive.ts?pedagogy-second-worker");
+ const oldConfig=process.env.ABDF_PEDAGOGY_ATOMIC_ANCHORS_JSON;
+ const ids=()=>[...mock.objects.values()].filter(x=>["abdf-goals-v1","abdf-exchange-v1","abdf-history-feedback-v1"].includes(x.meta.appProperties?.abdfKind)&&x.meta.appProperties?.studentId===studentId);
+ const gate=()=>{let arrived=0,release;const p=new Promise(r=>release=r),timer=setTimeout(release,2000);mock.controls.beforeAtomicCreate=async()=>{arrived++;if(arrived===2){clearTimeout(timer);release();}await p;};return()=>{clearTimeout(timer);mock.controls.beforeAtomicCreate=null;assert.equal(arrived,2);};};
+ const state=await listGoals(studentId),content=state.current.proposal.content,baseId=state.current.publication.id;
+ const p=await appendGoal(studentId,"owner",{kind:"proposal",requestId:randomUUID(),baseId,derivedFrom:null,content});
+ const agree={kind:"agreement",requestId:randomUUID(),proposalId:p.event.id};
+ const reject={kind:"rejection",requestId:randomUUID(),proposalId:p.event.id,reason:"Synthetic different decision"};
+ let n=ids().length,stop=gate(),both=await Promise.allSettled([appendGoal(studentId,"student",agree),worker.appendGoal(studentId,"owner",reject)]);stop();
+ assert.equal(both.filter(x=>x.status==="fulfilled").length,1);assert.match(String(both.find(x=>x.status==="rejected").reason),/ocupó|cambió/);assert.equal(ids().length,n+1);
+ const message={kind:"message",requestId:randomUUID(),text:"Synthetic same request"};
+ n=ids().length;stop=gate();both=await Promise.allSettled([appendExchange(studentId,"owner",message),worker.appendExchange(studentId,"owner",message)]);stop();
+ assert.ok(both.every(x=>x.status==="fulfilled"));assert.equal(both[0].value.id,both[1].value.id);assert.equal(ids().length,n+1);
+ const msg={...message,requestId:randomUUID(),text:"Synthetic timeout"};
+ mock.controls.failAtomicBefore=true;n=ids().length;
+ await assert.rejects(appendExchange(studentId,"owner",msg),/Synthetic failure before commit/);assert.equal(ids().length,n);
+ mock.controls.failAtomicAfter=true;
+ const done=await appendExchange(studentId,"owner",msg);assert.equal(ids().length,n+1);
+ mock.controls.hideAtomicFromList=true;
+ try{assert.equal((await appendExchange(studentId,"owner",msg)).id,done.id);assert.ok((await listExchanges(studentId)).some(x=>x.id===done.id));assert.equal((await listGoals(studentId)).current.publication.id,baseId);}
+ finally{mock.controls.hideAtomicFromList=false;}
+ assert.ok(!("atomic" in done)&&!("recordSha256" in done));
+ const projection=await inspectPedagogy(studentId);
+ delete process.env.ABDF_PEDAGOGY_ATOMIC_ANCHORS_JSON;
+ try{await assert.rejects(listGoals(studentId),/Falta el ancla/);}finally{process.env.ABDF_PEDAGOGY_ATOMIC_ANCHORS_JSON=oldConfig;}
+ await assert.rejects(reservePedagogyAnchor(studentId,projection.legacyDigest),/Ancla existente/);
+ const original=mock.objects.get(done.id),copyId="fixture_unlinked_pedagogy_01";mock.objects.set(copyId,{bytes:original.bytes,meta:{...original.meta,id:copyId}});
+ try{await assert.rejects(listExchanges(studentId),/fuera de la cadena/);}finally{mock.objects.delete(copyId);}
+ assert.equal((await inspectPedagogy(studentId)).head,projection.head);
+ // A new unanchored assignment is readable, but never silently writes a legacy record.
+ const extra="d6e5d8c6-1e13-422a-b196-21893ab76378";
+ assert.equal((await inspectPedagogy(extra)).writeMode,"anchor-required");
+ await assert.rejects(appendGoal(extra,"owner",{kind:"proposal",requestId:randomUUID(),baseId:null,derivedFrom:null,content}),/falta ancla/);
+ const empty=await inspectPedagogy(extra),anchor=await reservePedagogyAnchor(extra,empty.legacyDigest);
+ process.env.ABDF_PEDAGOGY_ATOMIC_ANCHORS_JSON=JSON.stringify([...JSON.parse(oldConfig),anchor]);
+ try{assert.equal((await appendGoal(extra,"owner",{kind:"proposal",requestId:randomUUID(),baseId:null,derivedFrom:null,content})).state.proposals.length,1);assert.equal((await inspectPedagogy(extra)).writeMode,"atomic-v2");}
+ finally{process.env.ABDF_PEDAGOGY_ATOMIC_ANCHORS_JSON=oldConfig;}
+});

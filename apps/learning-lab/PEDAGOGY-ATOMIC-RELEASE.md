@@ -1,0 +1,10 @@
+# ABDF · Atomic pedagogical ledger — release gates
+
+This candidate reuses the existing Drive private root and provider-reserved ID mechanism proven for D02. All objective writes and shared exchanges (including plan decisions, feedback and messages) share one append-only per-student commit chain. No new service or database. Goal and exchange response shapes remain unchanged. The ledger's reserved successor and internal hashes are not returned to students.
+
+## Mandatory preconditions (no activation in CI)
+- Identify the exact deployed revision and authorized private root. Quiesce old writers before taking the prefix snapshot; a stale deployment must not keep writing legacy records. Retain originals and a recoverable deployment configuration.
+- Verify the real provider's create-once ID semantics using the existing authorized D02 infrastructure preflight. Synthetic fixture collision tests are not a real provider certificate.
+- For every authorized assignment, use the server-side inspectPedagogy / reservePedagogyAnchor functions to derive a version-2 anchor over the verified legacy prefix and unused reserved ID. Install the array of derived anchors as ABDF_PEDAGOGY_ATOMIC_ANCHORS_JSON via authorized deployment configuration. The scope hash binds the private root and student, not a client identity. Reserve is not activation. Never replace an existing anchor after committed records.
+- Verify exact prefix, read-back and real concurrency on isolated authorized staging data before cutover. Without an anchor, existing legacy data is read-only; writes fail closed. If atomic records already exist, losing the anchor blocks partial reads. Preserve anchors through rollback and do not deploy legacy writers over an activated chain. Do not copy secrets or real student data into Git.
+- This ledger serializes goal and exchange writes only. D02 retains its separate atomic stream; cross-stream changes are not one ACID transaction. Existing fail-closed current-goal checks remain. Do not claim unlimited scale: 200 goal and 200 exchange records per pilot remain explicit limits; never silently truncate.

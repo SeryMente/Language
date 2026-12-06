@@ -22,6 +22,7 @@ on:
       - feat/abdf-contact-verified-20261206
       - feat/abdf-release-candidate-20261206
       - feat/abdf-workspace-acceptance-20261206
+      - feat/abdf-atomic-pedagogy-20261206
   workflow_dispatch:
 permissions:
   contents: read

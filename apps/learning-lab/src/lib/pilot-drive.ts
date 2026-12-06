@@ -249,8 +249,8 @@ function exchangeInput(v:unknown):ExchangeInput{
 }
 const exchangeFilters=(studentId:string,storageKind:string=EXCHANGE_KIND)=>[prop("abdfKind",storageKind),prop("studentId",studentId)];
 const exchangeStorageKind=(kind:ExchangeInput["kind"])=>kind==="history-feedback"?HISTORICAL_EXCHANGE_KIND:EXCHANGE_KIND;
-async function exchangeRows(root:string,studentId:string,requestId?:string){
- const filters=(kind:string)=>[...exchangeFilters(studentId,kind),...(requestId?[prop("requestId",requestId)]:[])];
+async function exchangeRows(root:string,studentId:string){
+ const filters=(kind:string)=>exchangeFilters(studentId,kind);
  const [older,historical]=await Promise.all([list(root,filters(EXCHANGE_KIND)),list(root,filters(HISTORICAL_EXCHANGE_KIND))]);
  return [...older,...historical];
 }
@@ -268,27 +268,26 @@ async function historyExchangeSource(root:string,studentId:string,input:Extract<
  if(!a||a.slot==="playback"||a.sha256!==h.sha256||h.endMs>a.durationMs)throw new ExchangeInvalid("Selecciona un intervalo válido de un original verificado, no el derivado.");
  return a;
 }
-async function readExchange(m:Meta,root:string,studentId:string):Promise<Exchange>{
+async function readExchange(m:Meta,root:string,studentId:string):Promise<ExchangeRecord>{
  const p=m.appProperties||{},size=Number(m.size);
  if(!privateChild(m,root)||(p.abdfKind!==EXCHANGE_KIND&&p.abdfKind!==HISTORICAL_EXCHANGE_KIND)||p.studentId!==studentId||m.mimeType!=="application/json"||!uuidOK(p.requestId||"")||!hashOK(p.sha256||"")||!Number.isSafeInteger(size)||size<1||size>16384||!m.createdTime||!Number.isFinite(Date.parse(m.createdTime)))throw new Error("Intercambio privado inválido.");
  const r=await request(API+"/files/"+encodeURIComponent(m.id)+"?alt=media");
  const bytes=Buffer.from(await r.arrayBuffer());
  if(bytes.length!==size||createHash("sha256").update(bytes).digest("hex")!==p.sha256||(m.sha256Checksum!==undefined&&m.sha256Checksum!==p.sha256))throw new Error("Integridad del intercambio no acreditada.");
- const data=exchangeInput(JSON.parse(bytes.toString("utf8")));
- if(data.requestId!==p.requestId||data.kind!==p.exchangeKind||p.abdfKind!==exchangeStorageKind(data.kind)||JSON.stringify(data)!==bytes.toString("utf8"))throw new Error("Metadatos del intercambio no coinciden.");
+ const raw=JSON.parse(bytes.toString("utf8")),data=exchangeInput(raw),atomic=pedagogyAtomic(raw,m,root);
+ if(data.requestId!==p.requestId||data.kind!==p.exchangeKind||p.abdfKind!==exchangeStorageKind(data.kind)||JSON.stringify(atomic?{...data,atomic}:data)!==bytes.toString("utf8"))throw new Error("Metadatos del intercambio no coinciden.");
  if(data.kind==="history-feedback")await historyExchangeSource(root,studentId,data);
- return{...data,id:m.id,studentId,createdAt:m.createdTime};
+ return{stream:"exchange",event:{...data,id:m.id,studentId,createdAt:m.createdTime},recordSha256:p.sha256,atomic};
 }
-export async function listExchanges(studentId:string){
- if(!uuidOK(studentId))throw new ExchangeInvalid("Asignación inválida.");
- const root=await privateRoot(),rows=await exchangeRows(root,studentId);
- if(rows.length>200)throw new Error("El intercambio requiere paginación adicional; no se entrega una lista parcial.");
- const result:Exchange[]=[];
- for(const m of rows)result.push(await readExchange(m,root,studentId));
+function projectExchanges(result:Exchange[]){
  if(new Set(result.map(x=>x.requestId)).size!==result.length)throw new Error("Intercambios duplicados; requieren revisión.");
  conversationState(result,"student");
  for(const plan of new Set(result.filter(x=>x.kind==="plan-decision").map(x=>x.planId)))currentPlanDecision(result,plan);
- return result.sort((a,b)=>b.createdAt.localeCompare(a.createdAt)||b.id.localeCompare(a.id));
+ return result.slice().sort((a,b)=>b.createdAt.localeCompare(a.createdAt)||b.id.localeCompare(a.id));
+}
+export async function listExchanges(studentId:string){
+ if(!uuidOK(studentId))throw new ExchangeInvalid("Asignación inválida.");
+ return (await pedagogyLedger(await privateRoot(),studentId)).items;
 }
 export async function appendExchange(studentId:string,role:"owner"|"student",value:unknown):Promise<Exchange>{
  if(!uuidOK(studentId))throw new ExchangeInvalid("Asignación inválida.");
@@ -296,38 +295,30 @@ export async function appendExchange(studentId:string,role:"owner"|"student",val
  if(raw?.kind==="message"&&raw.sender!==undefined&&raw.sender!==role||raw?.kind==="read-receipt"&&raw.reader!==undefined&&raw.reader!==role)throw new ExchangeInvalid("No se puede suplantar al otro participante.");
  const input=exchangeInput(raw?.kind==="message"?{...raw,sender:role}:raw?.kind==="read-receipt"?{...raw,reader:role}:value);
  if((role==="owner"&&!["feedback","history-feedback","message","read-receipt"].includes(input.kind))||(role==="student"&&!["word","message","read-receipt","plan-decision"].includes(input.kind)))throw new ExchangeInvalid("El rol no puede publicar este intercambio.");
- const root=await privateRoot();
+ const root=await privateRoot(),ledger=await pedagogyLedger(root,studentId);
  if(input.kind==="history-feedback")await historyExchangeSource(root,studentId,input);else if(input.sampleId)await exchangeSample(root,studentId,input.sampleId);
- const content=JSON.stringify(input),digest=createHash("sha256").update(content).digest("hex");
- if(Buffer.byteLength(content)>16384)throw new ExchangeInvalid("Intercambio demasiado grande.");
- const existing=await exchangeRows(root,studentId,input.requestId);
- if(existing.length>1)throw new ExchangeConflict("Identificador duplicado; requiere revisión.");
- if(existing.length===1){
-  if(existing[0].appProperties?.sha256!==digest)throw new ExchangeConflict("La solicitud ya existe con otro contenido.");
-  return readExchange(existing[0],root,studentId);
+ const content=JSON.stringify(input);
+ const existing=ledger.items.find(e=>e.requestId===input.requestId);
+ if(existing){
+  if(JSON.stringify(exchangeInput(existing))!==content)throw new ExchangeConflict("La solicitud ya existe con otro contenido.");
+  return existing;
  }
+ if(!ledger.nextSlot)throw new ExchangeConflict("Escritura pedagógica en pausa: falta ancla de almacenamiento atómico.");
  if(input.kind==="read-receipt"){
   for(const messageId of input.messageIds){
-   const m=await meta(messageId);
-   if(!m||!privateChild(m,root)||m.appProperties?.studentId!==studentId||m.appProperties.exchangeKind!=="message")throw new ExchangeInvalid("Mensaje ajeno a esta conversación.");
-   const message=await readExchange(m,root,studentId);
-   if(message.kind!=="message"||message.sender===role)throw new ExchangeInvalid("Solo marca mensajes recibidos.");
+   const message=ledger.items.find(x=>x.id===messageId);
+   if(!message||message.kind!=="message"||message.sender===role)throw new ExchangeInvalid("Solo marca mensajes recibidos.");
   }
  }
  if(input.kind==="plan-decision"){
   const report=await listPublishedD02(studentId);
   if(report.status!=="published"||!("planId" in report)||report.planId!==input.planId)throw new ExchangeConflict("El plan publicado cambió; actualiza antes de decidir.");
-  const previous=currentPlanDecision(await listExchanges(studentId),input.planId);
+  const previous=currentPlanDecision(ledger.items,input.planId);
   if(input.baseDecisionId!==(previous?.id??null))throw new ExchangeConflict("La decisión anterior cambió; actualiza.");
  }
- const id=await newDriveId(),boundary="abdf"+randomBytes(18).toString("hex");
- const metadata={id,name:"abdf-exchange-"+input.requestId+".json",mimeType:"application/json",parents:[root],appProperties:{abdfKind:exchangeStorageKind(input.kind),studentId,requestId:input.requestId,exchangeKind:input.kind,sha256:digest}};
- const body="--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(metadata)+"\r\n--"+boundary+"\r\nContent-Type: application/json\r\n\r\n"+content+"\r\n--"+boundary+"--\r\n";
- const m=await(await request(UPLOAD+"/files?uploadType=multipart&fields="+encodeURIComponent(FIELDS),{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+boundary},body})).json() as Meta;
- if(m.id!==id||m.appProperties?.sha256!==digest)throw new Error("La publicación no está confirmada.");
- const confirmed=await exchangeRows(root,studentId,input.requestId);
- if(confirmed.length!==1||confirmed[0].id!==id)throw new ExchangeConflict("No se acreditó una publicación única; consulta el expediente.");
- return readExchange(confirmed[0],root,studentId);
+ const committed=await commitPedagogy(root,studentId,ledger,"exchange",input);
+ if(committed.record.stream!=="exchange")throw new ExchangeConflict("El registro recuperado no es un intercambio.");
+ return committed.record.event;
 }
 
 
@@ -635,14 +626,14 @@ function goalInput(value:unknown):GoalInput{
 }
 function goalRoleAllowed(actor:GoalActor,kind:GoalInput["kind"]){return kind==="proposal"||kind==="rejection"||(kind==="agreement"?actor==="student":actor==="owner");}
 const goalFilters=(studentId:string)=>[prop("abdfKind",GOALS_KIND),prop("studentId",studentId)];
-async function readGoal(m:Meta,root:string,studentId:string):Promise<GoalEvent>{
+async function readGoal(m:Meta,root:string,studentId:string):Promise<GoalRecord>{
  const p=m.appProperties||{},n=Number(m.size);
  if(!privateChild(m,root)||p.abdfKind!==GOALS_KIND||p.studentId!==studentId||m.mimeType!=="application/json"||!uuidOK(p.requestId||"")||!hashOK(p.sha256||"")||!Number.isSafeInteger(n)||n<1||n>32768||!m.createdTime||!Number.isFinite(Date.parse(m.createdTime)))throw new Error("Registro de objetivo inválido.");
  const bytes=Buffer.from(await(await request(API+"/files/"+encodeURIComponent(m.id)+"?alt=media")).arrayBuffer());
  if(bytes.length!==n||createHash("sha256").update(bytes).digest("hex")!==p.sha256||(m.sha256Checksum!==undefined&&m.sha256Checksum!==p.sha256))throw new Error("Integridad del objetivo no acreditada.");
- const raw=JSON.parse(bytes.toString("utf8")),data=goalInput(raw),actor=raw.actor as GoalActor;
- if((actor!=="owner"&&actor!=="student")||!goalRoleAllowed(actor,data.kind)||actor!==p.actor||data.kind!==p.goalKind||data.requestId!==p.requestId||JSON.stringify({...data,actor})!==bytes.toString("utf8"))throw new Error("Procedencia del objetivo no acreditada.");
- return{...data,actor,id:m.id,createdAt:m.createdTime};
+ const raw=JSON.parse(bytes.toString("utf8")),data=goalInput(raw),actor=raw.actor as GoalActor,atomic=pedagogyAtomic(raw,m,root);
+ if((actor!=="owner"&&actor!=="student")||!goalRoleAllowed(actor,data.kind)||actor!==p.actor||data.kind!==p.goalKind||data.requestId!==p.requestId||JSON.stringify(atomic?{...data,actor,atomic}:{...data,actor})!==bytes.toString("utf8"))throw new Error("Procedencia del objetivo no acreditada.");
+ return{stream:"goal",event:{...data,actor,id:m.id,createdAt:m.createdTime},recordSha256:p.sha256,atomic};
 }
 function goalState(events:GoalEvent[]):GoalState{
  if(new Set(events.map(e=>e.id)).size!==events.length||new Set(events.map(e=>e.requestId)).size!==events.length)throw new ExchangeConflict("Objetivos duplicados; requiere revisión.");
@@ -676,29 +667,123 @@ function goalState(events:GoalEvent[]):GoalState{
  const order=(a:GoalEvent,b:GoalEvent)=>b.createdAt.localeCompare(a.createdAt)||b.id.localeCompare(a.id);
  return{current:versions.at(-1)??null,versions,proposals:[...proposals].sort(order),agreements:[...agreements].sort(order),reviews:[...reviews].sort(order),rejections:[...rejections].sort(order)};
 }
-async function goalEvents(root:string,studentId:string){
- const rows=await list(root,goalFilters(studentId));
- if(rows.length>200)throw new Error("El historial de objetivos requiere paginación; no se entrega un estado parcial.");
- const events:GoalEvent[]=[];
- for(let i=0;i<rows.length;i+=8)events.push(...await Promise.all(rows.slice(i,i+8).map(m=>readGoal(m,root,studentId))));
- return events;
+// One immutable per-student ledger for goals and shared exchanges. Legacy records are
+// a content-addressed prefix; the deployment administrator pins the first unused slot.
+// No process-local mutex, no non-atomic fallback, no private slot metadata in projections.
+type PedagogyAtomic={version:2;previousHead:string;nextSlot:string};
+type GoalRecord={stream:"goal";event:GoalEvent;recordSha256:string;atomic?:PedagogyAtomic};
+type ExchangeRecord={stream:"exchange";event:Exchange;recordSha256:string;atomic?:PedagogyAtomic};
+type PedagogyRecord=GoalRecord|ExchangeRecord;
+type PedagogyAnchor={version:2;scopeSha256:string;legacyDigest:string;firstSlot:string};
+type PedagogyLedger={records:PedagogyRecord[];events:GoalEvent[];goals:GoalState;items:Exchange[];head:string;legacyDigest:string;nextSlot:string|null;writeMode:"atomic-v2"|"anchor-required"};
+const pedagogyHash=(value:unknown)=>createHash("sha256").update(JSON.stringify(value)).digest("hex");
+const pedagogyScope=(root:string,studentId:string)=>pedagogyHash(["abdf-pedagogy-atomic-v2",root,studentId]);
+const pedagogyPrefix=(records:PedagogyRecord[])=>pedagogyHash(records.map(r=>[r.stream,r.event.id,r.recordSha256]).sort((a,b)=>a[1].localeCompare(b[1])));
+const pedagogyNextHead=(head:string,r:PedagogyRecord)=>pedagogyHash([head,r.stream,r.event.id,r.recordSha256]);
+function pedagogyAtomic(raw:Record<string,unknown>,m:Meta,root:string):PedagogyAtomic|undefined{
+ const p=m.appProperties||{};
+ if(p.slotVersion===undefined&&raw.atomic===undefined)return undefined;
+ const a=raw.atomic as PedagogyAtomic|undefined;
+ if(p.slotVersion!=="2"||!a||a.version!==2||typeof a.previousHead!=="string"||!hashOK(a.previousHead)||typeof a.nextSlot!=="string"||!idOK(a.nextSlot)||a.nextSlot===root||a.nextSlot===m.id)throw new ExchangeConflict("Sucesor pedagógico inválido.");
+ return{version:2,previousHead:a.previousHead,nextSlot:a.nextSlot};
+}
+function pedagogyAnchor(root:string,studentId:string){
+ const raw=process.env.ABDF_PEDAGOGY_ATOMIC_ANCHORS_JSON;
+ if(!raw)return null;
+ let anchors:PedagogyAnchor[];
+ try{anchors=JSON.parse(raw);}catch{throw new ExchangeConflict("Anclas pedagógicas inválidas.");}
+ if(!Array.isArray(anchors)||anchors.length>100||anchors.some(a=>!a||a.version!==2||typeof a.scopeSha256!=="string"||!hashOK(a.scopeSha256)||typeof a.legacyDigest!=="string"||!hashOK(a.legacyDigest)||typeof a.firstSlot!=="string"||!idOK(a.firstSlot)||a.firstSlot===root)||new Set(anchors.map(a=>a.scopeSha256)).size!==anchors.length||new Set(anchors.map(a=>a.firstSlot)).size!==anchors.length)throw new ExchangeConflict("Anclas pedagógicas inválidas o duplicadas.");
+ return anchors.find(a=>a.scopeSha256===pedagogyScope(root,studentId))??null;
+}
+async function readPedagogy(m:Meta,root:string,studentId:string):Promise<PedagogyRecord>{
+ return m.appProperties?.abdfKind===GOALS_KIND?readGoal(m,root,studentId):readExchange(m,root,studentId);
+}
+async function pedagogyLedger(root:string,studentId:string):Promise<PedagogyLedger>{
+ const [g,x]=await Promise.all([list(root,goalFilters(studentId)),exchangeRows(root,studentId)]);
+ const rows=[...g,...x];
+ if(g.length>200||x.length>200||new Set(rows.map(m=>m.id)).size!==rows.length)throw new ExchangeConflict("Historial pedagógico ambiguo o fuera del límite; no se devuelve un estado parcial.");
+ const legacyRows=rows.filter(m=>m.appProperties?.slotVersion===undefined),records:PedagogyRecord[]=[];
+ for(let i=0;i<legacyRows.length;i+=8)records.push(...await Promise.all(legacyRows.slice(i,i+8).map(m=>readPedagogy(m,root,studentId))));
+ const legacyDigest=pedagogyPrefix(records),anchor=pedagogyAnchor(root,studentId);
+ let head=legacyDigest,nextSlot:string|null=null;
+ const seen=new Set(records.map(r=>r.event.id)),requests=new Set(records.map(r=>r.stream+":"+r.event.requestId));
+ if(!anchor){
+  if(rows.length!==legacyRows.length)throw new ExchangeConflict("Falta el ancla del historial pedagógico atómico; no se devuelve un prefijo parcial.");
+ }else{
+  if(anchor.legacyDigest!==legacyDigest)throw new ExchangeConflict("El prefijo histórico pedagógico cambió; requiere reconciliación.");
+  let slot=anchor.firstSlot;
+  for(;;){
+   if(slot===root||seen.has(slot))throw new ExchangeConflict("Ciclo o colisión de posiciones pedagógicas.");
+   const m=await meta(slot);if(!m)break;
+   if(m.id!==slot||records.length>=400)throw new ExchangeConflict("Límite o identidad pedagógica no acreditados.");
+   const r=await readPedagogy(m,root,studentId),key=r.stream+":"+r.event.requestId;
+   if(!r.atomic||r.atomic.previousHead!==head||requests.has(key))throw new ExchangeConflict("Cadena pedagógica incoherente; no se admite otra versión.");
+   records.push(r);seen.add(r.event.id);requests.add(key);head=pedagogyNextHead(head,r);slot=r.atomic.nextSlot;
+  }
+  if(rows.some(m=>!seen.has(m.id)))throw new ExchangeConflict("Registros pedagógicos fuera de la cadena acreditada; no se ocultan.");
+  nextSlot=slot;
+ }
+ const events=records.filter((r):r is GoalRecord=>r.stream==="goal").map(r=>r.event),items=records.filter((r):r is ExchangeRecord=>r.stream==="exchange").map(r=>r.event);
+ if(events.length>200||items.length>200)throw new ExchangeConflict("Historial pedagógico completo; requiere partición explícita.");
+ return{records,events,goals:goalState(events),items:projectExchanges(items),head,legacyDigest,nextSlot,writeMode:nextSlot?"atomic-v2":"anchor-required"};
+}
+export async function inspectPedagogy(studentId:string){
+ if(!uuidOK(studentId))throw new ExchangeInvalid("Asignación inválida.");
+ const l=await pedagogyLedger(await privateRoot(),studentId);
+ return{head:l.head,legacyDigest:l.legacyDigest,goalCount:l.events.length,exchangeCount:l.items.length,writeMode:l.writeMode};
+}
+export async function reservePedagogyAnchor(studentId:string,expectedDigest:string):Promise<PedagogyAnchor>{
+ if(!uuidOK(studentId)||!hashOK(expectedDigest))throw new ExchangeInvalid("Solicitud de ancla inválida.");
+ const root=await privateRoot(),before=await pedagogyLedger(root,studentId);
+ if(before.nextSlot||before.legacyDigest!==expectedDigest)throw new ExchangeConflict("Ancla existente o prefijo modificado; no se reemplaza.");
+ const firstSlot=await newDriveId();
+ if(firstSlot===root||await meta(firstSlot)||before.records.some(r=>r.event.id===firstSlot))throw new ExchangeConflict("Posición inicial no disponible.");
+ const after=await pedagogyLedger(root,studentId);
+ if(after.nextSlot||after.head!==before.head)throw new ExchangeConflict("El prefijo cambió durante la reserva.");
+ return{version:2,scopeSha256:pedagogyScope(root,studentId),legacyDigest:before.legacyDigest,firstSlot};
+}
+async function commitPedagogy(root:string,studentId:string,ledger:PedagogyLedger,stream:"goal"|"exchange",data:(GoalInput&{actor:GoalActor})|ExchangeInput){
+ const slot=ledger.nextSlot;
+ if(!slot)throw new ExchangeConflict("Escritura pedagógica en pausa: falta ancla de almacenamiento atómico.");
+ if(ledger.records.length>=400||(stream==="goal"?ledger.events.length:ledger.items.length)>=200)throw new ExchangeConflict("Historial pedagógico completo; requiere partición explícita.");
+ const following=await newDriveId();
+ if(following===slot||following===root||ledger.records.some(r=>r.event.id===following)||await meta(following))throw new ExchangeConflict("Posición sucesora no disponible.");
+ const atomic:PedagogyAtomic={version:2,previousHead:ledger.head,nextSlot:following},content=JSON.stringify({...data,atomic}),digest=createHash("sha256").update(content).digest("hex");
+ if(Buffer.byteLength(content)>(stream==="goal"?32768:16384))throw new ExchangeInvalid("Registro pedagógico demasiado extenso.");
+ const props:Props=stream==="goal"?{abdfKind:GOALS_KIND,studentId,requestId:data.requestId,actor:(data as GoalInput&{actor:GoalActor}).actor,goalKind:data.kind,sha256:digest,slotVersion:"2"}:{abdfKind:exchangeStorageKind((data as ExchangeInput).kind),studentId,requestId:data.requestId,exchangeKind:data.kind,sha256:digest,slotVersion:"2"};
+ const boundary="abdf"+randomBytes(18).toString("hex"),metadata={id:slot,name:"abdf-"+stream+"-"+data.requestId+".json",mimeType:"application/json",parents:[root],appProperties:props};
+ const body="--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(metadata)+"\r\n--"+boundary+"\r\nContent-Type: application/json\r\n\r\n"+content+"\r\n--"+boundary+"--\r\n";
+ let failure:unknown;
+ try{
+  const r=await request(UPLOAD+"/files?uploadType=multipart&fields="+encodeURIComponent(FIELDS),{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+boundary},body},[409]);
+  if(r.status!==409){const m=await r.json() as Meta;if(m.id!==slot||m.appProperties?.sha256!==digest)throw new Error("Registro pedagógico no confirmado.");}
+ }catch(e){failure=e;}
+ // A timeout can follow successful creation. Read precisely the attempted slot.
+ const m=await meta(slot);if(!m)throw failure||new Error("La posición pedagógica aún no se confirma; reintenta la misma solicitud.");
+ const record=await readPedagogy(m,root,studentId);
+ const actual=record.stream==="goal"?{...goalInput(record.event),actor:record.event.actor}:exchangeInput(record.event);
+ if(record.stream!==stream||record.atomic?.previousHead!==ledger.head||JSON.stringify(actual)!==JSON.stringify(data))throw new ExchangeConflict("Otro registro ocupó la versión esperada. Conserva tu texto y actualiza.");
+ const fresh=await pedagogyLedger(root,studentId);
+ if(!fresh.records.some(r=>r.event.id===slot&&r.recordSha256===record.recordSha256))throw new Error("Registro pedagógico no recuperado.");
+ return{record,fresh};
 }
 export async function listGoals(studentId:string){
  if(!uuidOK(studentId))throw new ExchangeInvalid("Asignación inválida.");
- const root=await privateRoot();return goalState(await goalEvents(root,studentId));
+ return (await pedagogyLedger(await privateRoot(),studentId)).goals;
 }
 export async function appendGoal(studentId:string,actor:GoalActor,value:unknown){
  if(!uuidOK(studentId))throw new ExchangeInvalid("Asignación inválida.");
  const input=goalInput(value);
  if(!goalRoleAllowed(actor,input.kind))throw new ExchangeInvalid("El rol no puede realizar esta operación.");
- const root=await privateRoot(),events=await goalEvents(root,studentId),state=goalState(events);
- const data={...input,actor},content=JSON.stringify(data),digest=createHash("sha256").update(content).digest("hex");
+ const root=await privateRoot(),ledger=await pedagogyLedger(root,studentId),events=ledger.events,state=ledger.goals;
+ const data={...input,actor},content=JSON.stringify(data);
  if(Buffer.byteLength(content)>32768)throw new ExchangeInvalid("Objetivos demasiado extensos.");
  const replay=events.find(e=>e.requestId===input.requestId);
  if(replay){
   if(JSON.stringify({...goalInput(replay),actor:replay.actor})!==content)throw new ExchangeConflict("La solicitud ya existe con otro contenido.");
   return{event:replay,state};
  }
+ if(!ledger.nextSlot)throw new ExchangeConflict("Escritura pedagógica en pausa: falta ancla de almacenamiento atómico.");
  const baseId=state.current?.publication.id??null;
  if(input.kind==="proposal"){
   if(input.baseId!==baseId)throw new ExchangeConflict("La versión vigente cambió; actualiza antes de proponer.");
@@ -724,14 +809,9 @@ export async function appendGoal(studentId:string,actor:GoalActor,value:unknown)
    }
   }
  }
- const id=await newDriveId(),boundary="abdf"+randomBytes(18).toString("hex");
- const metadata={id,name:"abdf-goal-"+input.requestId+".json",mimeType:"application/json",parents:[root],appProperties:{abdfKind:GOALS_KIND,studentId,requestId:input.requestId,actor,goalKind:input.kind,sha256:digest}};
- const body="--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(metadata)+"\r\n--"+boundary+"\r\nContent-Type: application/json\r\n\r\n"+content+"\r\n--"+boundary+"--\r\n";
- const m=await(await request(UPLOAD+"/files?uploadType=multipart&fields="+encodeURIComponent(FIELDS),{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+boundary},body})).json() as Meta;
- if(m.id!==id||m.appProperties?.sha256!==digest)throw new Error("Registro de objetivo no confirmado.");
- const fresh=await goalEvents(root,studentId),confirmed=fresh.find(x=>x.id===id);
- if(!confirmed)throw new Error("Registro de objetivo aún no recuperado.");
- return{event:confirmed,state:goalState(fresh)};
+ const committed=await commitPedagogy(root,studentId,ledger,"goal",data);
+ if(committed.record.stream!=="goal")throw new ExchangeConflict("El registro recuperado no es un objetivo.");
+ return{event:committed.record.event,state:committed.fresh.goals};
 }
 
 
@@ -797,11 +877,12 @@ async function d02Records(root:string,studentId:string){
  return{events,nextSlot:slot,legacyHead,legacyDigest,writeMode:"atomic-v2" as const};
 }
 async function d02Snapshot(studentId:string,root:string){
- const [goals,history,ledger,practice]=await Promise.all([listGoals(studentId),listHistory(studentId),d02Records(root,studentId),listPractice(studentId)]);
+ const [pedagogy,history,ledger,practice]=await Promise.all([pedagogyLedger(root,studentId),listHistory(studentId),d02Records(root,studentId),listPractice(studentId)]);
+ const goals=pedagogy.goals;
  const sources=history.flatMap(s=>s.assets.filter(a=>a.slot!=="playback").map(a=>({id:a.id,sessionId:s.id,kind:"formal-original",sha256:a.sha256,durationMs:a.durationMs,sizeBytes:a.sizeBytes,mimeType:a.mimeType,title:s.title+" · "+a.name,sequence:s.sequence,slot:a.slot,recordedDate:s.recordedAt})));
  const resolved=resolveD02(ledger.events,goals.current,sources,practice);
  const plan=resolved.publication?.request.kind==="publication"&&resolved.publication.request.reportFormat==="longitudinal-v1"?resolved.publication:null;
- const planDecision=plan?currentPlanDecision(await listExchanges(studentId),plan.id):null;
+ const planDecision=plan?currentPlanDecision(pedagogy.items,plan.id):null;
  return{...ledger,state:{...resolved,planDecision,writeMode:ledger.writeMode,languageEnabled:process.env.ABDF_PILOT_LANGUAGE_ENABLED==="1"&&Boolean(process.env.GROQ_API_KEY)}};
 }
 export async function listD02(studentId:string){

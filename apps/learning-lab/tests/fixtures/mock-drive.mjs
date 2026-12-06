@@ -88,9 +88,12 @@ export function createMockDrive(){
  };
  return {fetch,root,objects,uploads,controls};
 }
+export function fixturePedagogyAnchors(mock,ids=[studentId,otherId]){
+ return ids.map((id,i)=>({version:2,scopeSha256:sha(JSON.stringify(["abdf-pedagogy-atomic-v2",rootId,id])),legacyDigest:sha(JSON.stringify([...mock.objects.values()].filter(x=>x.meta.appProperties?.studentId===id&&["abdf-goals-v1","abdf-exchange-v1","abdf-history-feedback-v1"].includes(x.meta.appProperties?.abdfKind)).map(x=>[x.meta.appProperties.abdfKind==="abdf-goals-v1"?"goal":"exchange",x.meta.id,x.meta.appProperties.sha256]).sort((a,b)=>a[1].localeCompare(b[1])))),firstSlot:"fixture_pedagogy_anchor_"+String(i+1)}));
+}
 export function useMockDrive(){
  const mock=createMockDrive();
- Object.assign(process.env,{GOOGLE_DRIVE_CLIENT_ID:"fixture-client",GOOGLE_DRIVE_CLIENT_SECRET:"fixture-secret",GOOGLE_DRIVE_REFRESH_TOKEN:"fixture-refresh",GOOGLE_DRIVE_FOLDER_ID:rootId,APP_SESSION_SECRET:"fixture-only-not-a-real-secret-01234567890123456789"});
+ Object.assign(process.env,{GOOGLE_DRIVE_CLIENT_ID:"fixture-client",GOOGLE_DRIVE_CLIENT_SECRET:"fixture-secret",GOOGLE_DRIVE_REFRESH_TOKEN:"fixture-refresh",GOOGLE_DRIVE_FOLDER_ID:rootId,APP_SESSION_SECRET:"fixture-only-not-a-real-secret-01234567890123456789",ABDF_PEDAGOGY_ATOMIC_ANCHORS_JSON:JSON.stringify(fixturePedagogyAnchors(mock))});
  globalThis.fetch=mock.fetch;
  return mock;
 }
