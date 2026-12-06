@@ -215,8 +215,8 @@ try{
  const trReview=lReq("language-review",{operation:"transcribe",resultId:tx.event.id,baseId:null,reviewed:true,assignments:tx.event.payload.segments.map((s,i)=>({segmentId:s.id,speaker:i===0?"student":"teacher",text:s.text}))});
  assert.equal((await lng({...trReview,assignments:trReview.assignments.slice(0,1)})).status,400);
  const reviewed=await lngOK(trReview);ds=reviewed.state;
- const ana=lReq("language-request",{operation:"analyze",sourceId:original.id,reviewId:reviewed.event.id,rubricId:dr.event.id,authorizationReference:"Synthetic authorized text processing",externalProcessing:true,supersedes:null,retryConfirmed:false});
- const an=await lngOK(ana);ds=an.state;assert.equal(an.event.payload.status,"completed");assert.equal(an.event.payload.findings.length,1);
+ const ana=lReq("language-request",{operation:"analyze",sourceId:original.id,reviewId:reviewed.event.id,rubricId:dr.event.id,blockIndex:0,authorizationReference:"Synthetic authorized text processing",externalProcessing:true,supersedes:null,retryConfirmed:false});
+ const an=await lngOK(ana);ds=an.state;assert.equal(an.event.payload.status,"completed");assert.equal(an.event.payload.findings.length,1);assert.equal(an.event.payload.block.index,0);assert.equal(an.event.payload.block.total,1);assert.deepEqual(an.event.payload.block.segmentIds,[reviewed.event.payload.segments[0].id]);
  const accepted=await lngOK(lReq("language-review",{operation:"analyze",resultId:an.event.id,baseId:null,reviewed:true,acceptedFindings:[an.event.payload.findings[0].id],acceptedLessons:[],teacherNote:"Synthetic reviewed qualitative result"}));ds=accepted.state;
  assert.equal(accepted.event.payload.status,"teacher-reviewed");assert.equal((await req(d02,{cookies:newStudent})).status,403);
  check("Whisper original verification, external consent, single attempt, teacher speaker review, literal-evidence AI and private review");

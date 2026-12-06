@@ -6,7 +6,7 @@ import {transcribe,analyze} from "./groq";
 import type {Criterion,Segment} from "./domain";
 type Source={id:string;sessionId:string;sha256:string;durationMs:number;sizeBytes:number;mimeType:string;kind:string};
 type ReviewSegment={id:string;startMs:number;endMs:number;text:string;speaker:Segment["speaker"]};
-type Attempt={id:string;request:{kind:string;goalId:string;operation:string;sourceId:string;reviewId:string|null;rubricId:string|null};payload:{claim:string;operation:string;source:Source;reviewId?:string;criteria?:{id:string;criterion:string;approvedCriterion:string}[];objectives?:string[]}};
+type Attempt={id:string;request:{kind:string;goalId:string;operation:string;sourceId:string;reviewId:string|null;rubricId:string|null;blockIndex?:number};payload:{claim:string;operation:string;source:Source;reviewId?:string;criteria?:{id:string;criterion:string;approvedCriterion:string}[];objectives?:string[];block?:{segmentIds:string[];contextIds:string[]}}};
 export async function executePilotLanguage(studentId:string,input:unknown){
  if(process.env.ABDF_PILOT_LANGUAGE_ENABLED!=="1"||!process.env.GROQ_API_KEY)throw new D02Invalid("Procesamiento externo no habilitado; conserva y revisa los originales.");
  const request=normalizeD02(input);
@@ -19,7 +19,7 @@ export async function executePilotLanguage(studentId:string,input:unknown){
  try{
   const current=await listD02(studentId);
   if(current.goal?.id!==request.goalId)throw new D02Conflict("Objetivo cambió.");
-  const last=(current.language as unknown as Attempt[]).filter(e=>e.request.kind==="language-request"&&e.request.operation===request.operation&&e.request.sourceId===request.sourceId&&e.request.reviewId===request.reviewId&&e.request.rubricId===request.rubricId).at(-1);
+  const last=(current.language as unknown as Attempt[]).filter(e=>e.request.kind==="language-request"&&e.request.operation===request.operation&&e.request.sourceId===request.sourceId&&e.request.reviewId===request.reviewId&&e.request.rubricId===request.rubricId&&(e.request.blockIndex??null)===(request.blockIndex??null)).at(-1);
   if(last?.id!==attempt.id)throw new D02Conflict("Intento sustituido.");
   const bytes=await readPilotLanguageOriginal(studentId,attempt.payload.source);
   if(request.operation==="transcribe"){
@@ -31,10 +31,13 @@ export async function executePilotLanguage(studentId:string,input:unknown){
    if(!reviewed||current.rubric?.id!==request.rubricId)throw new D02Conflict("Revisión o rúbrica cambió.");
    const newer=current.language.filter((e:{request:{kind:string;resultId?:string}})=>e.request.kind==="language-review"&&e.request.resultId===reviewed.request.resultId).at(-1);
    if(newer?.id!==reviewed.id)throw new D02Conflict("Revisión de transcripción cambió.");
-   const segments:Segment[]=reviewed.payload.segments.filter((s:ReviewSegment)=>s.speaker==="student").map((s:ReviewSegment)=>({id:s.id,start:s.startMs/1000,end:s.endMs/1000,text:s.text,speaker:s.speaker}));
+   const block=attempt.payload.block;if(!block)throw new D02Conflict("Bloque no acreditado.");
+   const segmentsFor=(ids:string[]):Segment[]=>reviewed.payload.segments.filter((s:ReviewSegment)=>s.speaker==="student"&&ids.includes(s.id)).map((s:ReviewSegment)=>({id:s.id,start:s.startMs/1000,end:s.endMs/1000,text:s.text,speaker:s.speaker}));
+   const segments=segmentsFor(block.segmentIds),contextSegments=segmentsFor(block.contextIds);
+   if(segments.length!==block.segmentIds.length||contextSegments.length!==block.contextIds.length)throw new D02Conflict("Cobertura de bloque cambió.");
    // Only the approved criterion descriptions are supplied; no new scales or weighting.
    const criteria:Criterion[]=(attempt.payload.criteria??[]).map(c=>({id:c.id,title:c.criterion,definition:c.approvedCriterion,priority:"sin prioridad asignada",unit:"evidencia textual revisable"}));
-   raw=await analyze({objectives:attempt.payload.objectives??[],interests:[],criteria,segments,task:"Producción oral revisada; sugerencias privadas para el docente"});
+   raw=await analyze({objectives:attempt.payload.objectives??[],interests:[],criteria,segments,contextSegments,task:"Bloque de producción oral revisada; sugerencias privadas para el docente"});
   }
   try{buildLanguageResult(attempt,raw,current.language);}catch{error="invalid-output";}
  }catch(e){error=e instanceof D02Conflict?"source-changed":"provider-failed";}

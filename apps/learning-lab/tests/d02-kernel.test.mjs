@@ -197,7 +197,7 @@ test("private language flow reserves explicit authorization, verifies time and s
  const review={...core,kind:"language-review",operation:"transcribe",resultId:result.id,baseId:null,reviewed:true,assignments:[{segmentId:"segment-1",speaker:"student",text:"A synthetic phrase."},{segmentId:"segment-2",speaker:"teacher",text:"Teacher phrase."}]};
  assert.throws(()=>prepareD02({...review,assignments:review.assignments.slice(0,1)},state),/todos/);
  const reviewed={id:"review-1",request:normalizeD02(review),payload:prepareD02(review,state)};state.language.push(reviewed);
- const analyzeReq={...rawReq,operation:"analyze",reviewId:reviewed.id,rubricId:rubric.id};
+ const analyzeReq={...rawReq,operation:"analyze",reviewId:reviewed.id,rubricId:rubric.id,blockIndex:0};
  const a2={id:"attempt-2",request:normalizeD02(analyzeReq),payload:prepareD02(analyzeReq,state,null,{claim})};state.language.push(a2);
  const draft={summary:"Synthetic review",findings:[{criterion_id:"participants",segment_id:"segment-1",observed:"synthetic phrase",suggested:"synthetic suggestion",explanation:"synthetic reason",timestamp:.5}],lesson_recommendations:[]};
  assert.throws(()=>buildLanguageResult(a2,{...draft,findings:[{...draft.findings[0],segment_id:"segment-2",observed:"Teacher"}]},state.language),/hablante/);
@@ -207,4 +207,16 @@ test("private language flow reserves explicit authorization, verifies time and s
  state.language.push({id:"review-2",request:normalizeD02(rev2),payload:prepareD02(rev2,state)});
  assert.equal(resolveLanguageEvents(state.language,goal.id).length,6);
  assert.deepEqual(resolveLanguageEvents(state.language,"other-goal"),[]);
+});
+
+test("reviewed transcript partitions every eligible segment exactly once and context never becomes scored evidence",async()=>{
+ const {partitionReviewedSegments}=await import("../src/lib/pilot-language-blocks.mjs");
+ const input=Array.from({length:205},(_,i)=>({id:"seg-"+i,startMs:i*100,endMs:i*100+90,text:"synthetic phrase",speaker:i===2?"teacher":"student"}));
+ const blocks=partitionReviewedSegments(input,16000,100);
+ assert.equal(blocks.length,3);
+ assert.deepEqual(blocks.flatMap(b=>b.segmentIds),input.filter(s=>s.speaker==="student").map(s=>s.id));
+ assert.deepEqual(blocks[1].contextIds,blocks[0].segmentIds.slice(-2));
+ assert.equal(blocks[0].startMs,0);assert.equal(blocks[2].endMs,input.at(-1).endMs);
+ assert.ok(blocks.every(b=>!b.segmentIds.includes("seg-2")&&b.contextIds.every(id=>!b.segmentIds.includes(id))));
+ assert.throws(()=>partitionReviewedSegments(input,1,100),/excede/);
 });

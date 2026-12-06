@@ -30,13 +30,14 @@ const schema = {
   },
   required: ["summary", "findings", "lesson_recommendations"], additionalProperties: false,
 };
-export async function analyze(input: { objectives: string[]; interests: string[]; criteria: Criterion[]; segments: Segment[]; task: string }) {
+export async function analyze(input: { objectives: string[]; interests: string[]; criteria: Criterion[]; segments: Segment[]; contextSegments?:Segment[]; task: string }) {
   const student = input.segments.filter((s) => s.speaker === "student");
   if (!student.length) throw new Error("No hay intervenciones atribuidas al estudiante");
-  const system = "Trabaja únicamente con los objetivos, intereses, criterios y segmentos entregados para este caso. No inventes frases, errores, observaciones, oportunidades, marcas de tiempo ni IDs. Cada observación debe citar un segmento y un fragmento literal contenido en él. No asignes etiquetas o categorías diagnósticas, niveles, puntuaciones, prioridades nuevas, pesos, unidades, denominadores ni umbrales. No conviertas una interpretación tentativa en regla del método. No evalúes pronunciación o acento a partir de texto. No infieras MCER ni progreso longitudinal desde una sesión. Las posibles actividades de próxima lección son borradores para que el docente las revise, edite y apruebe; no establezcas secuencias didácticas ni criterios nuevos. Si falta evidencia, declara la limitación y no fuerces observaciones. Devuelve únicamente JSON válido.";
+  const system = "Trabaja únicamente con los objetivos, intereses, criterios y segmentos entregados para este caso. No inventes frases, errores, observaciones, oportunidades, marcas de tiempo ni IDs. Cada observación debe citar un segmento y un fragmento literal contenido en él. No asignes etiquetas o categorías diagnósticas, niveles, puntuaciones, prioridades nuevas, pesos, unidades, denominadores ni umbrales. No conviertas una interpretación tentativa en regla del método. No evalúes pronunciación o acento a partir de texto. El contexto anterior marcado context_only sirve únicamente para comprender la continuidad; nunca cites sus segmentos como hallazgos del bloque ni los cuentes. No infieras MCER ni progreso longitudinal desde una sesión. Las posibles actividades de próxima lección son borradores para que el docente las revise, edite y apruebe; no establezcas secuencias didácticas ni criterios nuevos. Si falta evidencia, declara la limitación y no fuerces observaciones. Devuelve únicamente JSON válido.";
   const prompt = {
     objectives: input.objectives, interests: input.interests, task: input.task, criteria: input.criteria,
     utterances: student.map((s) => ({ segment_id: s.id, start: s.start, end: s.end, text: s.text })),
+    ...(input.contextSegments?{context_only:input.contextSegments.filter(s=>s.speaker==="student").map(s=>({segment_id:s.id,start:s.start,end:s.end,text:s.text}))}:{}),
   };
   const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
     method: "POST", headers: { Authorization: "Bearer " + secret(), "Content-Type": "application/json" },

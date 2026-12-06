@@ -1,5 +1,6 @@
 // Private linguistic evidence. No model call, scoring or student publication occurs here.
 import {createHash} from "node:crypto";
+import {partitionReviewedSegments} from "./pilot-language-blocks.mjs";
 export class LanguageInvalid extends Error{}
 export class LanguageConflict extends Error{}
 const fail=(x,m)=>{if(!x)throw new LanguageInvalid(m);};
@@ -22,7 +23,11 @@ export function normalizeLanguage(v,base){
   const operation=choice(v.operation,["transcribe","analyze"]),reviewId=ref(v.reviewId??null,true),rubricId=ref(v.rubricId??null,true),supersedes=ref(v.supersedes??null,true);
   fail(operation==="transcribe"?reviewId===null&&rubricId===null:reviewId!==null&&rubricId!==null,"La revisión y rúbrica deben corresponder a la operación.");
   fail(supersedes===null||v.retryConfirmed===true,"Confirma expresamente un nuevo intento; el anterior pudo haber sido enviado.");
-  return{...base,operation,sourceId:ref(v.sourceId),reviewId,rubricId,authorizationReference:str(v.authorizationReference,400,3).trim(),externalProcessing:true,supersedes,retryConfirmed:supersedes!==null};
+  // Legacy candidate records without a block remain replayable, but new analyses must select an exact block.
+  const normalized={...base,operation,sourceId:ref(v.sourceId),reviewId,rubricId,authorizationReference:str(v.authorizationReference,400,3).trim(),externalProcessing:true,supersedes,retryConfirmed:supersedes!==null};
+  if(v.blockIndex===undefined)return normalized;
+  fail(operation==="analyze"&&int(v.blockIndex,0,1599),"Índice de bloque inválido.");
+  return{...normalized,blockIndex:v.blockIndex};
  }
  if(v.kind==="language-result")return{...base,attemptId:ref(v.attemptId)};
  if(v.kind==="language-review"){
@@ -45,7 +50,7 @@ function sourceIdentity(s){
 }
 const resultFor=(events,attemptId)=>events.find(x=>x.request.kind==="language-result"&&x.request.attemptId===attemptId);
 const reviewFor=(events,resultId)=>events.filter(x=>x.request.kind==="language-review"&&x.request.resultId===resultId).at(-1);
-const attemptFor=(events,r)=>events.filter(x=>x.request.kind==="language-request"&&x.request.operation===r.operation&&x.request.sourceId===r.sourceId&&x.request.reviewId===r.reviewId&&x.request.rubricId===r.rubricId).at(-1);
+const attemptFor=(events,r)=>events.filter(x=>x.request.kind==="language-request"&&x.request.operation===r.operation&&x.request.sourceId===r.sourceId&&x.request.reviewId===r.reviewId&&x.request.rubricId===r.rubricId&&(x.request.blockIndex??null)===(r.blockIndex??null)).at(-1);
 function reviewedInput(events,reviewId,source){
  const review=events.find(x=>x.id===reviewId&&x.request.kind==="language-review"&&x.request.operation==="transcribe");
  fail(review&&review.payload.source.sha256===source.sha256&&review.payload.source.id===source.id&&reviewFor(events,review.request.resultId)?.id===review.id,"Selecciona la revisión de transcripción vigente del original.");
@@ -69,7 +74,7 @@ export function buildLanguageResult(attempt,raw,events){
  }
  const review=reviewedInput(events,a.reviewId,source);
  fail(digest(review.payload)===a.reviewSha256&&raw&&Array.isArray(raw.findings)&&raw.findings.length<=200&&Array.isArray(raw.lesson_recommendations)&&raw.lesson_recommendations.length<=20,"Respuesta de análisis no acreditada.");
- const student=new Map(review.payload.segments.filter(s=>s.speaker==="student").map(s=>[s.id,s]));
+ const student=new Map(review.payload.segments.filter(s=>s.speaker==="student"&&(!a.block||a.block.segmentIds.includes(s.id))).map(s=>[s.id,s]));
  const criteria=new Set(a.criteria.map(c=>c.id));
  const findings=raw.findings.map((f,i)=>{
   const s=student.get(f.segment_id);
@@ -83,7 +88,7 @@ export function buildLanguageResult(attempt,raw,events){
   return{id:"lesson-"+String(i+1),title:str(l.title,120),description:str(l.description,1500),criterionIds:[...new Set(l.criterion_ids)],successMeasure:str(l.success_measure,500)};
  });
  fail(findings.reduce((n,f)=>n+f.observed.length+f.suggested.length+f.explanation.length,0)<=200000,"Análisis demasiado extenso para el expediente.");
- return{status:"completed",operation:a.operation,attemptId:attempt.id,source,model:LANGUAGE_MODELS.analyze,reviewId:a.reviewId,reviewSha256:a.reviewSha256,rubricId:a.rubricId,summary:str(raw.summary,3000),findings,lessons};
+ return{status:"completed",operation:a.operation,attemptId:attempt.id,source,model:LANGUAGE_MODELS.analyze,reviewId:a.reviewId,reviewSha256:a.reviewSha256,rubricId:a.rubricId,summary:str(raw.summary,3000),findings,lessons,...(a.block?{block:a.block}:{})};
 }
 function projectReview(r,result){
  const p=result?.payload;
@@ -109,7 +114,10 @@ export function prepareLanguage(r,state,context=null){
   if(r.operation==="analyze"){
    const review=reviewedInput(events,r.reviewId,source),rubric=state.rubric;
    fail(rubric&&rubric.id===r.rubricId,"Selecciona una rúbrica vigente.");
-   analysis={reviewId:review.id,reviewSha256:digest(review.payload),rubricId:rubric.id,criteria:rubric.payload.areas.map(a=>({id:a.id,criterion:a.criterion,approvedCriterion:a.approvedCriterion??a.criterion})),objectives:state.goal.objectives.map(o=>o.original)};
+   const blocks=partitionReviewedSegments(review.payload.segments),block=blocks[r.blockIndex];
+   fail(block,"Selecciona un bloque exacto de la transcripción revisada.");
+   analysis={reviewId:review.id,reviewSha256:digest(review.payload),rubricId:rubric.id,criteria:rubric.payload.areas.filter(a=>a.taxonomy!=="pronunciation").map(a=>({id:a.id,criterion:a.criterion,approvedCriterion:a.approvedCriterion??a.criterion})),objectives:state.goal.objectives.map(o=>o.original),block};
+   fail(analysis.criteria.length>0,"Los criterios acústicos requieren revisión del audio, no análisis textual.");
   }
   return{status:"reserved",operation:r.operation,source,claim:context.claim,model:LANGUAGE_MODELS[r.operation],authorizationReference:r.authorizationReference,...analysis};
  }
@@ -135,7 +143,10 @@ export function resolveLanguageEvents(chain,goalId){
   const r=e.request,p=e.payload;
   if(r.kind==="language-request"){
    fail(p.status==="reserved"&&p.operation===r.operation&&uuid(p.claim)&&p.model===LANGUAGE_MODELS[r.operation]&&p.authorizationReference===r.authorizationReference&&sourceIdentity(p.source).id===r.sourceId,"Reserva lingüística inválida.");
-   if(r.operation==="analyze"){const v=reviewedInput(verified,r.reviewId,p.source);fail(p.reviewId===r.reviewId&&p.reviewSha256===digest(v.payload)&&p.rubricId===r.rubricId,"Reserva de análisis no coincide con su revisión.");}
+   if(r.operation==="analyze"){const v=reviewedInput(verified,r.reviewId,p.source);fail(p.reviewId===r.reviewId&&p.reviewSha256===digest(v.payload)&&p.rubricId===r.rubricId,"Reserva de análisis no coincide con su revisión.");
+    if(r.blockIndex!==undefined)fail(eq(p.block,partitionReviewedSegments(v.payload.segments)[r.blockIndex]),"Cobertura de bloque no coincide con la revisión.");
+    else fail(!p.block,"Bloque sin índice acreditado.");
+   }
    const last=attemptFor(verified.filter(x=>x.request.goalId===r.goalId),r);
    conflict(r.supersedes===(last?.id??null)&&(!last||resultFor(verified,last.id)?.payload.status!=="completed"),"Cadena de intentos incoherente.");
   }else if(r.kind==="language-result"){
