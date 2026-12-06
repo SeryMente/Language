@@ -276,3 +276,26 @@ test("plan-bound practice cannot prove a different or unverified agreement",asyn
  // Unlinked independent original retains normal teacher-reviewed evidence rules.
  assert.equal(prepareD02(r,{...state,sources:[{...s,task:"john4-well-v1",planAgreementId:undefined}]}).sourceId,s.id);
 });
+
+test("private source notes preserve original and history without an approved objective or score",async()=>{
+ const {prepareD02,normalizeD02,resolveD02}=await import("../src/lib/d02-review.mjs");
+ const head="a".repeat(64),requestId="11111111-1111-4111-8111-111111111111",s={...sources[0],id:"formal-source-note",sessionId:"formal-session-note"};
+ const state={head,goal:null,sources:[s],sourceNotes:[]};
+ const raw={kind:"source-note",requestId,expectedHead:head,goalId:null,confirm:true,logicalId:requestId,baseId:null,sourceId:s.id,startMs:100,endMs:200,status:"active",text:"Synthetic private note",reviewed:true};
+ const r=normalizeD02(raw),payload=prepareD02(r,state);
+ assert.equal(payload.sourceSha256,s.sha256);assert.equal(payload.scope,"private-note-not-scored");
+ assert.throws(()=>prepareD02({...raw,endMs:s.durationMs+1},state),/excede/);
+ assert.throws(()=>prepareD02(raw,{...state,sources:[{...s,kind:"derivative"}]}),/Identidad/);
+ assert.throws(()=>prepareD02({...raw,reviewed:false},state),/revisión/);
+ const event={id:"note-first",request:r,payload,actor:"owner",createdAt:"2026-12-06T00:00:00Z"};
+ const revision={...raw,baseId:event.id,text:"Synthetic revised note"};
+ const nextState={...state,sourceNotes:[event]};
+ assert.equal(prepareD02(revision,nextState).text,revision.text);
+ assert.throws(()=>prepareD02(raw,nextState),/cambió/);
+ assert.throws(()=>prepareD02(revision,{...nextState,sources:[{...s,sha256:"f".repeat(64)}]}),/identidad/);
+ const withdrawal=prepareD02({...revision,status:"withdrawn",text:"Synthetic withdrawal reason"},{...nextState,sources:[]});
+ assert.equal(withdrawal.status,"withdrawn");
+ assert.throws(()=>prepareD02({...revision,status:"withdrawn",startMs:101},nextState),/intervalo/);
+ const empty=resolveD02([],null,[s]);
+ assert.deepEqual(empty.sourceNotes,[]);assert.deepEqual(empty.observations,[]);assert.deepEqual(empty.runs,[]);
+});

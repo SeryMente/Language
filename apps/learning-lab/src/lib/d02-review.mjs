@@ -3,12 +3,14 @@ import {evaluate,REFERENCE,VERSION} from "./motor-d02.mjs";
 import {evaluate as evaluateV1,VERSION as VERSION_V1} from "./motor-d02-v1.mjs";
 import {longitudinalEvidence} from "./d02-longitudinal.mjs";
 import {TAXONOMY} from "./d02-taxonomy.mjs";
+import {normalizeSourceNote,prepareSourceNote,resolveSourceNotes,NoteInvalid,NoteConflict} from "./pilot-source-notes.mjs";
 import {normalizeLanguage,prepareLanguage,resolveLanguageEvents,LanguageInvalid,LanguageConflict} from "./pilot-language-core.mjs";
 
 export class D02Invalid extends Error {}
 export class D02Conflict extends Error {}
 const fail=(ok,msg)=>{if(!ok)throw new D02Invalid(msg);};
 const conflict=(ok,msg)=>{if(!ok)throw new D02Conflict(msg);};
+function noteGuard(fn){try{return fn();}catch(e){if(e instanceof NoteInvalid)throw new D02Invalid(e.message);if(e instanceof NoteConflict)throw new D02Conflict(e.message);throw e;}}
 function languageGuard(fn){try{return fn();}catch(e){if(e instanceof LanguageInvalid)throw new D02Invalid(e.message);if(e instanceof LanguageConflict)throw new D02Conflict(e.message);throw e;}}
 const obj=x=>x&&typeof x==="object"&&!Array.isArray(x);
 const id=x=>typeof x==="string"&&/^[A-Za-z0-9_-]{5,200}$/.test(x);
@@ -35,8 +37,9 @@ function areasOf(v){
  return areas;
 }
 export function normalizeD02(v){
- fail(obj(v)&&uuid(v.requestId)&&hex(v.expectedHead)&&id(v.goalId)&&v.confirm===true,"Solicitud D02 inválida o sin confirmación docente.");
+ fail(obj(v)&&uuid(v.requestId)&&hex(v.expectedHead)&&(id(v.goalId)||v.kind==="source-note"&&v.goalId===null)&&v.confirm===true,"Solicitud D02 inválida o sin confirmación docente.");
  const core={kind:v.kind,requestId:v.requestId.toLowerCase(),expectedHead:v.expectedHead,goalId:v.goalId,confirm:true};
+ if(v.kind==="source-note")return noteGuard(()=>normalizeSourceNote(v,core));
  if(["language-request","language-result","language-review"].includes(v.kind))return languageGuard(()=>normalizeLanguage(v,core));
  if(v.kind==="rubric"||v.kind==="rubric-draft"){
   const request={...core,baseId:ref(v.baseId,true),areas:areasOf(v.areas)};
@@ -154,12 +157,14 @@ export function resolveD02(events,currentGoal,sources,practiceSamples=[]){
  }
  const allSources=[...originals,...practiceSources];
  fail(new Set(allSources.map(s=>s.id)).size===allSources.length,"Registro de originales ambiguo.");
- return{head,goal:goals,rubric:currentRubric,rubrics,drafts,publication,language,observations:[...latest.values()].sort((a,b)=>a.id.localeCompare(b.id)),history:histories,interventions,runs:chain.filter(e=>e.request.kind==="run").map(e=>({id:e.id,request:e.request,createdAt:e.createdAt,payload:e.payload})),sources:allSources,practiceSamples:practiceSamples.map(s=>({id:s.id,createdAt:s.createdAt,mimeType:s.mimeType,sizeBytes:s.sizeBytes,sha256:s.sha256,task:s.task,...(s.planAgreementId?{planAgreementId:s.planAgreementId}:{}),registered:registered.some(e=>e.request.sampleId===s.id)})),practiceIssues};
+ const notes=noteGuard(()=>resolveSourceNotes(chain,allSources));
+ return{head,goal:goals,rubric:currentRubric,rubrics,drafts,publication,language,...notes,observations:[...latest.values()].sort((a,b)=>a.id.localeCompare(b.id)),history:histories,interventions,runs:chain.filter(e=>e.request.kind==="run").map(e=>({id:e.id,request:e.request,createdAt:e.createdAt,payload:e.payload})),sources:allSources,practiceSamples:practiceSamples.map(s=>({id:s.id,createdAt:s.createdAt,mimeType:s.mimeType,sizeBytes:s.sizeBytes,sha256:s.sha256,task:s.task,...(s.planAgreementId?{planAgreementId:s.planAgreementId}:{}),registered:registered.some(e=>e.request.sampleId===s.id)})),practiceIssues};
 }
 /** @param {any} request @param {any} state @param {{id:string,sha256:string,sizeBytes:number,mimeType:string,durationMs:number,durationMethod:string,task?:string,planAgreementId?:string}|null} [verifiedPractice] @param {{claim?:string,raw?:unknown,error?:string}|null} [languageContext] */
 export function prepareD02(request,state,verifiedPractice=null,languageContext=null){
  const r=normalizeD02(request);
  conflict(r.expectedHead===state.head,"El expediente cambió. Actualiza y vuelve a revisar.");
+ if(r.kind==="source-note")return noteGuard(()=>prepareSourceNote(r,state));
  const g=state.goal;fail(g&&g.id===r.goalId,"Se requiere un objetivo publicado y acordado vigente.");
  if(["language-request","language-result","language-review"].includes(r.kind))return languageGuard(()=>prepareLanguage(r,state,languageContext));
  if(r.kind==="rubric"||r.kind==="rubric-draft"){

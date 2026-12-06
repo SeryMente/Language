@@ -702,21 +702,33 @@ async function pedagogyLedger(root:string,studentId:string):Promise<PedagogyLedg
  const [g,x]=await Promise.all([list(root,goalFilters(studentId)),exchangeRows(root,studentId)]);
  const rows=[...g,...x];
  if(g.length>200||x.length>200||new Set(rows.map(m=>m.id)).size!==rows.length)throw new ExchangeConflict("Historial pedagógico ambiguo o fuera del límite; no se devuelve un estado parcial.");
- const legacyRows=rows.filter(m=>m.appProperties?.slotVersion===undefined),records:PedagogyRecord[]=[];
- for(let i=0;i<legacyRows.length;i+=8)records.push(...await Promise.all(legacyRows.slice(i,i+8).map(m=>readPedagogy(m,root,studentId))));
+ // Parallel bounded point reads of indexed records; traverse the pinned chain by ID,
+ // including the not-yet-indexed tail. Do not trust stale list metadata for privacy or content.
+ const indexed=new Map<string,PedagogyRecord>();
+ for(let i=0;i<rows.length;i+=8){
+  const batch=await Promise.all(rows.slice(i,i+8).map(async old=>{
+   const fresh=await meta(old.id);
+   if(!fresh||fresh.id!==old.id)throw new ExchangeConflict("Registro pedagógico indexado no recuperado.");
+   return readPedagogy(fresh,root,studentId);
+  }));
+  for(const r of batch)indexed.set(r.event.id,r);
+ }
+ const records=[...indexed.values()].filter(r=>!r.atomic);
+ const legacyCount=records.length;
  const legacyDigest=pedagogyPrefix(records),anchor=pedagogyAnchor(root,studentId);
  let head=legacyDigest,nextSlot:string|null=null;
  const seen=new Set(records.map(r=>r.event.id)),requests=new Set(records.map(r=>r.stream+":"+r.event.requestId));
  if(!anchor){
-  if(rows.length!==legacyRows.length)throw new ExchangeConflict("Falta el ancla del historial pedagógico atómico; no se devuelve un prefijo parcial.");
+  if(rows.length!==legacyCount)throw new ExchangeConflict("Falta el ancla del historial pedagógico atómico; no se devuelve un prefijo parcial.");
  }else{
   if(anchor.legacyDigest!==legacyDigest)throw new ExchangeConflict("El prefijo histórico pedagógico cambió; requiere reconciliación.");
   let slot=anchor.firstSlot;
   for(;;){
    if(slot===root||seen.has(slot))throw new ExchangeConflict("Ciclo o colisión de posiciones pedagógicas.");
-   const m=await meta(slot);if(!m)break;
-   if(m.id!==slot||records.length>=400)throw new ExchangeConflict("Límite o identidad pedagógica no acreditados.");
-   const r=await readPedagogy(m,root,studentId),key=r.stream+":"+r.event.requestId;
+   let r=indexed.get(slot);
+   if(!r){const m=await meta(slot);if(!m)break;if(m.id!==slot)throw new ExchangeConflict("Identidad pedagógica no acreditada.");r=await readPedagogy(m,root,studentId);}
+   if(records.length>=400)throw new ExchangeConflict("Límite pedagógico no acreditado.");
+   const key=r.stream+":"+r.event.requestId;
    if(!r.atomic||r.atomic.previousHead!==head||requests.has(key))throw new ExchangeConflict("Cadena pedagógica incoherente; no se admite otra versión.");
    records.push(r);seen.add(r.event.id);requests.add(key);head=pedagogyNextHead(head,r);slot=r.atomic.nextSlot;
   }
@@ -925,7 +937,7 @@ export async function appendD02(studentId:string,value:unknown,languageContext:{
  const replay=events.find(e=>e.request.requestId===req.requestId);
  if(replay){if(JSON.stringify(replay.request)!==JSON.stringify(req))throw new D02Conflict("La solicitud ya existe con otro contenido.");return{event:replay,state};}
  if(req.expectedHead!==state.head)throw new D02Conflict("El expediente cambió. Actualiza y vuelve a revisar.");
- if(!state.goal||state.goal.id!==req.goalId)throw new D02Invalid("Se requiere un objetivo publicado y acordado vigente.");
+ if(req.kind==="source-note"?(state.goal?.id??null)!==req.goalId:!state.goal||state.goal.id!==req.goalId)throw new D02Invalid("El contexto de objetivo vigente cambió o no está acreditado.");
  if(!nextSlot)throw new D02Conflict("Escritura D02 en pausa hasta configurar el ancla de almacenamiento atómico.");
  if(events.length>=D02_LIMIT)throw new D02Conflict("Historial D02 completo; requiere partición explícita.");
  let verifiedPractice:{id:string;sha256:string;sizeBytes:number;mimeType:string;durationMs:number;durationMethod:string;task:string;planAgreementId?:string}|null=null;
@@ -958,7 +970,7 @@ export async function appendD02(studentId:string,value:unknown,languageContext:{
  const metadata={id:nextSlot,name:"abdf-d02-"+req.requestId+".json",mimeType:"application/json",parents:[root],appProperties:{abdfKind:D02_KIND,studentId,requestId:req.requestId,actor:"owner",recordKind:req.kind,sha256:digest,slotVersion:"2"}};
  const body="--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(metadata)+"\r\n--"+boundary+"\r\nContent-Type: application/json\r\n\r\n"+content+"\r\n--"+boundary+"--\r\n";
  // Check current goal again before commit; goal publication is a separate stream.
- if((await listGoals(studentId)).current?.publication.id!==req.goalId)throw new D02Conflict("El objetivo vigente cambió; actualiza.");
+ if(((await listGoals(studentId)).current?.publication.id??null)!==req.goalId)throw new D02Conflict("El objetivo vigente cambió; actualiza.");
  // The sole commit point is provider create at the already pinned ID.
  // A timeout may occur after commit. Read the exact slot, never generate a new one.
  let failure:unknown;
