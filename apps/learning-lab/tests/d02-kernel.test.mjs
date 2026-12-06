@@ -315,3 +315,10 @@ test("private source notes preserve original and history without an approved obj
  const empty=resolveD02([],null,[s]);
  assert.deepEqual(empty.sourceNotes,[]);assert.deepEqual(empty.observations,[]);assert.deepEqual(empty.runs,[]);
 });
+
+test("audio position highlights exact timestamp intervals without inventing pauses or speakers",async()=>{
+ const {activeTranscriptSegments}=await import("../src/lib/pilot-language-blocks.mjs");
+ const segments=[{id:"s1",startMs:100,endMs:500,speaker:"unknown"},{id:"s2",startMs:500,endMs:1000,speaker:"teacher"},{id:"s3",startMs:800,endMs:1200,speaker:"student"},{id:"s4",startMs:1400,endMs:1700,speaker:"unknown"},{id:"invalid",startMs:200,endMs:100}];
+ const original=JSON.stringify(segments);
+ assert.deepEqual(activeTranscriptSegments(segments,99.9),[]);assert.deepEqual(activeTranscriptSegments(segments,100),["s1"]);assert.deepEqual(activeTranscriptSegments(segments,500),["s2"]);assert.deepEqual(activeTranscriptSegments(segments,900),["s2","s3"]);assert.deepEqual(activeTranscriptSegments(segments,1000),["s3"]);assert.deepEqual(activeTranscriptSegments(segments,1250),[]);assert.deepEqual(activeTranscriptSegments(segments,1700),[]);assert.deepEqual(activeTranscriptSegments(segments,NaN),[]);assert.deepEqual(activeTranscriptSegments(segments,-1),[]);assert.equal(JSON.stringify(segments),original);
+});

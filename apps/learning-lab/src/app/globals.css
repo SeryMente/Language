@@ -140,3 +140,7 @@ button,.field input,.field select{min-height:44px}.button-primary,.button-second
 .pilot-panel h2.pilot-task-title{font-size:clamp(24px,4vw,36px);line-height:1.22;color:var(--ink)}
 .pilot-panel fieldset{max-width:100%;margin-inline:0}
 .pilot-section-nav a:focus-visible{outline:3px solid #142B45;outline-offset:3px}
+
+/* Position cue is not a confidence or evaluation indicator. Text repeats the visual cue. */
+.pilot-sample[data-audio-current="true"]{border-color:var(--teal);box-shadow:inset 3px 0 var(--teal);background:#EFF4FA;scroll-margin-block:16px}
+.pilot-transcript-position{font-size:13px;color:var(--teal-dark)}
