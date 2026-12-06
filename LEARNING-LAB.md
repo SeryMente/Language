@@ -726,3 +726,18 @@ Conservar la matriz M-01–M-18 de §22.5. Actualización parcial por evidencia 
 | M-12 / M-18 | Candidato adicional de lectura coordinada de ambos diarios y cotejo previo del objetivo/acuerdo; unitarias, PG, build y HTTP superados. | CI integral 47714727626 intento 1 falló por timeout de Chromium; reintento pendiente. No promover sin PASS. No ACID entre diarios. |
 
 Último SHA integral PASS de PR #29 draft: 0feaba46754660cb3186617a7703fb5b5d573ec2, [CI 47714523104](https://github.com/SeryMente/Language/actions/runs/47714523104). 106 unitarias, 10 PostgreSQL aislado, 26 HTTP, 7 HTTP recuperación, 10 navegador recuperación y escenarios Workspace/Secure Delivery. Revisiones previas 47709878185, 47714267440 y 47714390690 verificadas. Candidato separado 20d86e42cba71d61e4c566b7fcdc8ef2bdaf33ce, [CI 47714727626](https://github.com/SeryMente/Language/actions/runs/47714727626). Recuperar originales CDD/SAM, matriz 232 y Astra; retoma R4 condicionada, sin merge, producción, cambios de identidad, correo ni proveedores reales. Ver detalle de mandato, fuentes, decisiones y siguiente paso en OBJETO-CANONICO.md §22.13.
+
+
+### §22.7 — Delta de cobertura · ciclo 7 (2026-12-06)
+
+Mantener matriz §22.5 y delta §22.6. Sin porcentaje del corpus original ausente.
+
+| Requisito | Nueva evidencia | Pendiente / límite |
+|---|---|---|
+| M-07/M-08 | Formularios docentes de relación narrativa y medición manual de fluidez, proyección estudiantil privada y responsive comprobadas en CI 47715283726 y 47716649381. | Audio/producción humana autorizada y validación pedagógica real. |
+| M-12/M-18 | Consistencia de corte, historial inmutable, suspensión si evidencia vinculada cambia y republicación explícita; evidencia nueva no invalida un corte anterior. | No ACID entre diarios; ensayo real y precondiciones productivas. |
+| M-14/M-17 | Paginación 24, borrador íntegro, localización off-page, protección y relectura de 65 segmentos sintéticos. CI 47716649381 PASS. | No certificación física ni ASR real; borrador no persiste al cerrar sesión. |
+| M-09/M-10 | Candidato 784dc8c: versión de contrato/huella de entrada, legado, 203 segmentos válidos en tres bloques, rechazo de contexto y reintento explícito; 28 HTTP PASS. | CI 47716981570 FAIL búsqueda WAV Chromium; no promoción hasta PASS integral. |
+| M-02/M-17 | Candidato e54e18e: vista docente de evidencia junto a objetivos y criterios acordados; no mezclar cohortes ni mostrar resultados obsoletos. | CI 47717171468 en ejecución al corte; no atribuir datos reales ni certificar aún. |
+
+PR #29 draft, último SHA íntegro PASS 80d6fc6d1656af0c2097c4fa39c140d6fd7e26e5, [CI 47716649381](https://github.com/SeryMente/Language/actions/runs/47716649381): 108 unitarias, 10 PostgreSQL aislado, 27 HTTP y navegador íntegro. Retoma condicionada R4; LAN-103; no merge, despliegue, correo, cuenta real o proveedor real. Ver §22.14 del objeto documental propuesto.
