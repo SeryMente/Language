@@ -156,3 +156,23 @@ test("teacher report is a selected immutable projection and rejects unmeasured g
  assert.throws(()=>projectD02Publication({...r,cohorts:[result.measurements.find(m=>m.areaId==="verb").cohort]},run),/oportunidades/);
  assert.deepEqual(studentD02Report({publication:{request:{kind:"withdraw-publication"}}}),{status:"empty"});
 });
+test("longitudinal report preserves reviewed counts, separates phases and publishes only selected fields",async()=>{
+ const {createHash}=await import("node:crypto"),{normalizeD02,projectD02Publication,studentD02Report}=await import("../src/lib/d02-review.mjs");
+ const input={goal,rubric,sources,observations:[b1,b2,n3,n4,f5],interventions:[intervention],cut:99,parameters:{...REFERENCE}};
+ const hash=x=>createHash("sha256").update(JSON.stringify(x)).digest("hex"),result=evaluate(input);
+ const run={id:"run-reviewed",request:{goalId:goal.id,rubricId:rubric.id},payload:{status:"candidate-teacher-review-required",engine:VERSION,input,inputSha256:hash(input),result,resultSha256:hash(result)}};
+ const r=normalizeD02({kind:"publication",goalId:goal.id,rubricId:rubric.id,baseId:null,runId:run.id,requestId:"11111111-1111-4111-8111-111111111111",expectedHead:"a".repeat(64),confirm:true,reviewed:true,cohorts:[participant(result).cohort],teacherNote:"Reviewed synthetic note",nextStep:"Synthetic next step",reportFormat:"longitudinal-v1",exercise:"Specific synthetic exercise",successMeasure:"Same reviewed criterion"});
+ const p=projectD02Publication(r,run),student=studentD02Report({publication:{request:r,payload:p,createdAt:"2026-12-06T00:00:00Z"}});
+ assert.deepEqual(student.items[0].series.map(x=>[x.order,x.phase,x.successes,x.difficulties,x.denominator]),[[1,"base",0,1,1],[2,"base",0,1,1],[3,"new",1,0,1],[4,"new",1,0,1],[5,"followup",1,0,1]]);
+ assert.equal(student.exercise,r.exercise);assert.equal(student.successMeasure,r.successMeasure);
+ assert.ok(student.items[0].series.every(x=>Object.keys(x).sort().join(",")==="denominator,difficulties,order,phase,successes"));
+ const legacy=normalizeD02({...r,reportFormat:undefined});assert.ok(!("reportFormat" in legacy));
+ assert.ok(!("series" in projectD02Publication(legacy,run).items[0]));
+});
+test("longitudinal evidence excludes ambiguous chronological follow-ups and reports no invented progress",async()=>{
+ const {longitudinalEvidence}=await import("../src/lib/d02-longitudinal.mjs");
+ const extra=obs("ambiguous",5,{order:4,phase:"new",interventionId:intervention.id,outcome:"difficulty"});
+ const input={goal,rubric,sources,observations:[b1,b2,n3,n4,extra],interventions:[intervention],cut:99,parameters:{...REFERENCE}};
+ const result=evaluate(input),series=longitudinalEvidence(input,result,participant(result).cohort);
+ assert.deepEqual(series.map(x=>x.order),[1,2,3]);assert.equal(series.filter(x=>x.phase==="base").reduce((n,x)=>n+x.denominator,0),measure(result).denominator);
+});
