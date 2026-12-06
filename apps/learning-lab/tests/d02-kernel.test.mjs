@@ -390,3 +390,25 @@ test("published report keeps its immutable cut but pauses on material correction
  assert.deepEqual(publicationEvidenceIssues({request:{kind:"withdraw-publication"}},run,history,history,[],[]),[]);
  assert.deepEqual(studentD02Report({publication:{request:{kind:"withdraw-publication"}},publicationIssues:issues}),{status:"empty"});
 });
+
+test("linguistic contract versions and exact input fingerprints preserve legacy replay",async()=>{
+ const {normalizeD02,prepareD02}=await import("../src/lib/d02-review.mjs"),{resolveLanguageEvents,buildLanguageResult,LANGUAGE_VERSIONS,LANGUAGE_MODELS,attemptFor}=await import("../src/lib/pilot-language-core.mjs");
+ const source={...sources[0],id:"version-original",sessionId:"version-session",mimeType:"audio/wav",sizeBytes:4000},head="a".repeat(64),core={goalId:goal.id,expectedHead:head,requestId:"11111111-1111-4111-8111-111111111111",confirm:true};
+ const state={head,goal:{...goal,objectives:[{original:"Synthetic objective"}]},rubric:{id:rubric.id,payload:{areas:rubric.areas}},sources:[source],language:[]};
+ const raw={...core,kind:"language-request",operation:"transcribe",sourceId:source.id,authorizationReference:"Synthetic permission",externalProcessing:true,reviewId:null,rubricId:null};
+ const claim="22222222-2222-4222-8222-222222222222",a={id:"version-attempt",request:normalizeD02(raw),payload:prepareD02(raw,state,null,{claim})};
+ assert.equal(a.payload.algorithmVersion,LANGUAGE_VERSIONS.transcribe);assert.equal(a.payload.model,LANGUAGE_MODELS.transcribe);assert.match(a.payload.inputSha256,/^[a-f0-9]{64}$/);
+ const provider={text:"Synthetic phrase",segments:[{start:0,end:1,text:"Synthetic phrase"}],language:"es"};
+ const result=buildLanguageResult(a,provider,[]);assert.equal(result.algorithmVersion,a.payload.algorithmVersion);
+ const event={id:"version-result",request:normalizeD02({...core,kind:"language-result",attemptId:a.id}),payload:result};
+ assert.equal(resolveLanguageEvents([a,event],goal.id).length,2);
+ const tampered={...a,payload:{...a.payload,inputSha256:"0".repeat(64)}};
+ assert.throws(()=>resolveLanguageEvents([tampered],goal.id),/Huella/);
+ const {algorithmVersion,inputSha256,...legacy}=a.payload;void algorithmVersion;void inputSha256;
+ const old={...a,payload:legacy};
+ const oldResult={...event,payload:buildLanguageResult(old,provider,[])};
+ assert.ok(!("algorithmVersion" in oldResult.payload));
+ assert.equal(resolveLanguageEvents([old,oldResult],goal.id).length,2);
+ assert.equal(attemptFor([old],old.request).id,old.id);
+ assert.equal(prepareD02({...core,kind:"language-result",attemptId:a.id},{...state,language:[a]},null,{claim,error:"source-changed"}).algorithmVersion,a.payload.algorithmVersion);
+});

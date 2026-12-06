@@ -34,6 +34,7 @@ on:
       - feat/abdf-measurement-browser-20261206
       - feat/abdf-report-integrity-20261206
       - feat/abdf-long-transcript-review-20261206
+      - feat/abdf-language-version-20261206
   workflow_dispatch:
 permissions:
   contents: read
