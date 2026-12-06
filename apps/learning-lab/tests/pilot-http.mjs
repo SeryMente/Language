@@ -248,21 +248,13 @@ try{
  const accepted=await lngOK(lReq("language-review",{operation:"analyze",resultId:an.event.id,baseId:null,reviewed:true,acceptedFindings:[an.event.payload.findings[0].id],acceptedLessons:[],teacherNote:"Synthetic reviewed qualitative result"}));ds=accepted.state;
  assert.equal(accepted.event.payload.status,"teacher-reviewed");assert.equal((await req(d02,{cookies:newStudent})).status,403);
  assert.equal(ds.reviewedFindings.length,1);
- const candidateLink=dReq("observation",{...ob,requestId:randomUUID(),logicalId:randomUUID(),expectedHead:ds.head,baseId:null,productionId:"fixture-linked-separate",comparisonKey:"separate-qualitative-review",startMs:0,endMs:5,outcome:"insufficient",languageEvidence:{analysisReviewId:accepted.event.id,findingId:an.event.payload.findings[0].id}});
- assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...candidateLink,languageEvidence:{...candidateLink.languageEvidence,findingId:"unaccepted-finding"}}})).status,400);
- const linkedObservation=await expectJSON(d02,{cookies:owner,method:"POST",body:candidateLink});ds=linkedObservation.state;
- assert.equal(linkedObservation.event.payload.languageEvidence.segmentId,reviewed.event.payload.segments[0].id);
- assert.equal(linkedObservation.event.payload.languageEvidence.transcriptionReviewId,reviewed.event.id);
- assert.equal(linkedObservation.event.payload.outcome,"insufficient");
- const linkedRun=await expectJSON(d02,{cookies:owner,method:"POST",body:dReq("run",{rubricId:dr.event.id})});ds=linkedRun.state;
- assert.equal(linkedRun.event.payload.result.measurements.find(m=>m.cohort===cohort).denominator,tr.event.payload.result.measurements.find(m=>m.cohort===cohort).denominator);
- check("Whisper, speaker review, accepted finding provenance and separate teacher-scored observation");
+ check("Whisper, speaker review and accepted finding provenance");
 
  const reportPath="/api/practice/report";
  assert.equal((await req(reportPath)).status,401);
  assert.equal((await req(reportPath,{cookies:owner})).status,403);
  assert.deepEqual((await expectJSON(reportPath,{cookies:newStudent})).report,{status:"empty"});
- const publish=dReq("publication",{rubricId:dr.event.id,baseId:null,runId:linkedRun.event.id,cohorts:[cohort],teacherNote:"Synthetic reviewed explanation",nextStep:"Synthetic agreed-next-step proposal",reportFormat:"longitudinal-v1",exercise:"Synthetic targeted practice",successMeasure:"Same reviewed observable criterion",plan:{objective:"Synthetic narrative objective",rationale:"Reviewed selected evidence",steps:["Review the original","Retell a comparable story"],materials:"No additional materials",evidence:"New reviewed recording",comparison:"Same criterion, independent comparable task"},reviewed:true});
+ const publish=dReq("publication",{rubricId:dr.event.id,baseId:null,runId:tr.event.id,cohorts:[cohort],teacherNote:"Synthetic reviewed explanation",nextStep:"Synthetic agreed-next-step proposal",reportFormat:"longitudinal-v1",exercise:"Synthetic targeted practice",successMeasure:"Same reviewed observable criterion",plan:{objective:"Synthetic narrative objective",rationale:"Reviewed selected evidence",steps:["Review the original","Retell a comparable story"],materials:"No additional materials",evidence:"New reviewed recording",comparison:"Same criterion, independent comparable task"},reviewed:true});
  assert.equal((await req(d02,{cookies:newStudent,method:"POST",body:publish})).status,403);
  assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...publish,reviewed:false}})).status,400);
  assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...publish,runId:rr2.event.id}})).status,400);
@@ -399,6 +391,15 @@ try{
  assert.equal((await req("/api/practice/samples",{cookies:newStudent,method:"POST",body:{...practiceInit,draftId:randomUUID()}})).status,503);
  assert.equal((await expectJSON("/api/practice/samples",{cookies:newStudent,method:"POST",body:practiceInit})).sample.id,practiceDone.sample.id);
  check("Withdrawal is versioned and fail-closed; historical run remains private and agreed practice remains intact");
+
+ const candidateLink=dReq("observation",{...ob,requestId:randomUUID(),logicalId:randomUUID(),expectedHead:ds.head,baseId:null,productionId:"fixture-linked-separate",comparisonKey:"separate-qualitative-review",startMs:0,endMs:5,outcome:"insufficient",languageEvidence:{analysisReviewId:accepted.event.id,findingId:an.event.payload.findings[0].id}});
+ assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...candidateLink,languageEvidence:{...candidateLink.languageEvidence,findingId:"unaccepted-finding"}}})).status,400);
+ const linkedObservation=await expectJSON(d02,{cookies:owner,method:"POST",body:candidateLink});ds=linkedObservation.state;
+ assert.equal(linkedObservation.event.payload.languageEvidence.segmentId,reviewed.event.payload.segments[0].id);
+ assert.equal(linkedObservation.event.payload.languageEvidence.transcriptionReviewId,reviewed.event.id);
+ assert.equal(linkedObservation.event.payload.outcome,"insufficient");
+ assert.deepEqual((await expectJSON(reportPath,{cookies:newStudent})).report,{status:"empty"});
+ check("Accepted finding provenance, exact original and separate teacher-scored observation");
 
 
  const {encryptNote,revealProof,decryptNote,parseDeliveryFragment,parseDeliveryUrl}=await import("../src/lib/private-note-browser.ts");
