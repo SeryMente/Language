@@ -281,9 +281,16 @@ try{
  await expectJSON(exchange,{cookies:newStudent,method:"POST",body:{kind:"read-receipt",requestId:randomUUID(),messageIds:[reply.item.id],share:true}});
  const agreement={kind:"plan-decision",requestId:randomUUID(),planId:shared.planId,baseDecisionId:null,decision:"agree",note:"Synthetic agreement",share:true};
  assert.equal((await req(exchange,{cookies:owner,method:"POST",body:agreement})).status,403);
+ const practiceBytes=wav(1000),practiceInit={...init,draftId:randomUUID(),sizeBytes:practiceBytes.length,sha256:sha(practiceBytes),task:"plan-"+shared.planId};
+ assert.equal((await req("/api/practice/samples",{cookies:newStudent,method:"POST",body:practiceInit})).status,503);
  const agreed=await expectJSON(exchange,{cookies:newStudent,method:"POST",body:agreement});assert.equal(agreed.item.decision,"agree");assert.equal((await expectJSON(d02,{cookies:owner})).state.planDecision.id,agreed.item.id);
  assert.equal((await req(exchange,{cookies:newStudent,method:"POST",body:{...agreement,requestId:randomUUID(),baseDecisionId:null}})).status,409);
- check("Private two-way message, authenticated sender, read receipt and explicit plan agreement");
+ const practiceStart=await expectJSON("/api/practice/samples",{cookies:newStudent,method:"POST",body:practiceInit});
+ const practiceDone=await expectJSON("/api/practice/upload",{cookies:newStudent,method:"POST",headers:{"x-abdf-upload":practiceStart.token,"x-abdf-offset":"0","Content-Type":"application/octet-stream"},body:practiceBytes});
+ assert.equal(practiceDone.sample.task,practiceInit.task);assert.equal(practiceDone.sample.sha256,practiceInit.sha256);
+ assert.equal((await expectJSON("/api/practice/samples",{cookies:newStudent,method:"POST",body:practiceInit})).sample.id,practiceDone.sample.id);
+ assert.equal((await req("/api/practice/samples",{cookies:newStudent,method:"POST",body:{...practiceInit,task:"john4-well-v1"}})).status,503);
+ check("Private two-way message, authenticated sender, read receipt and explicit plan agreement with immutable practice linkage");
  const previewPath="/api/preview",fixtureB=jar(),fixtureC=jar(),idB="be03f73d-c52e-44b9-a42e-d49e247e3d81",idC="af20564a-36eb-45c5-97a1-c46d62f9c120";
  const registerFixture=async(cookies,username,pw)=>{await expectJSON("/api/practice/auth",{cookies,method:"POST",body:{username,password:pw}});const b=await expectJSON("/api/practice/auth",{cookies});assert.equal(b.forcePasswordChange,true);assert.equal((await req("/api/practice/samples",{cookies})).status,401);await expectJSON("/api/practice/auth/change",{cookies,method:"POST",body:{newPassword:pw+"-rotated"}});return await expectJSON("/api/practice/auth",{cookies});};
  assert.equal((await registerFixture(fixtureB,"fixture-student-b","synthetic-student-b-42")).studentId,idB);
@@ -339,7 +346,9 @@ try{
  assert.deepEqual((await expectJSON(reportPath,{cookies:newStudent})).report,{status:"empty"});
  assert.equal((await req(d02,{cookies:owner,method:"POST",body:dReq("withdraw-publication",{rubricId:dr.event.id,baseId:published.event.id})})).status,409);
  assert.deepEqual((await reqPreview(idA)).report,{status:"empty"});
- check("Withdrawal is versioned and fail-closed; historical run remains private");
+ assert.equal((await req("/api/practice/samples",{cookies:newStudent,method:"POST",body:{...practiceInit,draftId:randomUUID()}})).status,503);
+ assert.equal((await expectJSON("/api/practice/samples",{cookies:newStudent,method:"POST",body:practiceInit})).sample.id,practiceDone.sample.id);
+ check("Withdrawal is versioned and fail-closed; historical run remains private and agreed practice remains intact");
 
 
  const {encryptNote,revealProof,decryptNote,parseDeliveryFragment,parseDeliveryUrl}=await import("../src/lib/private-note-browser.ts");
