@@ -350,10 +350,13 @@ test("D02 private rubric draft, authenticated practice-source proof, interventio
  const retained=await persist("run",{rubricId:rb.id});assert.equal(retained.payload.result.candidates.find(x=>x.cohort===c.cohort).state,"retention-observed");
  await persist("observation",transfer({sourceId:secondPractice.id,productionId:"relapse-production",order:8,startMs:30,endMs:50,phase:"followup",outcome:"difficulty"}));
  const reopened=await persist("run",{rubricId:rb.id});assert.equal(reopened.payload.result.candidates.find(x=>x.cohort===c.cohort).state,"reopened");
+ await persist("observation",transfer({sourceId:secondPractice.id,productionId:"second-relapse-production",order:9,startMs:60,endMs:80,phase:"followup",outcome:"difficulty"}));
+ const reopenedAgain=await persist("run",{rubricId:rb.id});assert.equal(reopenedAgain.payload.result.candidates.find(x=>x.cohort===c.cohort).state,"reopened");
+ const nextIntervention=await persist("intervention",intervention(reopenedAgain.id,c.cohort,{order:10,performedDate:"2026-12-03"}));assert.equal(nextIntervention.payload.baselineResultSha256,reopenedAgain.payload.resultSha256);
  assert.deepEqual(replayD02(retained.payload),retained.payload.result);
  assert.deepEqual(replayD02(before.payload),before.payload.result);
  assert.equal((await listD02(otherId)).interventions.length,0);
- const actual=await listD02(studentId);assert.equal(actual.interventions[0].payload.effort,"Synthetic observed practice effort");assert.equal(actual.runs.at(-1).payload.resultSha256,reopened.payload.resultSha256);
+ const actual=await listD02(studentId);assert.equal(actual.interventions[0].payload.effort,"Synthetic observed practice effort");assert.equal(actual.runs.at(-1).payload.resultSha256,reopenedAgain.payload.resultSha256);assert.equal(actual.interventions.length,2);
  const bad=Buffer.from(bytes);bad.writeUInt32LE(123,4);assert.throws(()=>pcmWaveDuration(bad),/incompleto/);
 });
 

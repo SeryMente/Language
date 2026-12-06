@@ -1,5 +1,6 @@
 import {createHash} from "node:crypto";
 import {evaluate,REFERENCE,VERSION} from "./motor-d02.mjs";
+import {evaluate as evaluateV1,VERSION as VERSION_V1} from "./motor-d02-v1.mjs";
 
 export class D02Invalid extends Error {}
 export class D02Conflict extends Error {}
@@ -120,6 +121,7 @@ export function prepareD02(request,state,verifiedPractice=null){
   const runs=state.runs.filter(x=>x.request.goalId===g.id&&x.request.rubricId===rb.id);
   const run=runs.at(-1);fail(run&&run.id===r.runId,"Selecciona la última corrida vigente y revisada.");
   replayD02(run.payload);
+  fail(run.payload.engine===VERSION,"Calcula una corrida con el motor vigente antes de intervenir; la anterior se conserva íntegra.");
   const currentIds=state.observations.map(e=>e.id).sort(),previousIds=run.payload.input.observations.map(o=>o.id).sort();
   const currentInterventions=activeInterventions.map(e=>e.id).sort(),previousInterventions=run.payload.input.interventions.map(i=>i.id).sort();
   conflict(same(currentIds,previousIds)&&same(currentInterventions,previousInterventions),"La evidencia cambió; calcula una nueva corrida antes de intervenir.");
@@ -167,8 +169,8 @@ export function prepareD02(request,state,verifiedPractice=null){
  return{status:"candidate-teacher-review-required",engine:VERSION,input,inputSha256:digest(input),result,resultSha256:digest(result),limitations:["Only verified historical and registered practice originals; unsupported practice formats remain outside scoring.","Transfer and retention require reviewed comparable independent productions; practice dates are teacher-attested, not inferred from upload.","Reviewed opportunities do not establish sufficient coverage for a complete learning plan.","Never visible to the student or automatically published."]};
 }
 export function replayD02(payload){
- fail(payload?.engine===VERSION&&payload.status==="candidate-teacher-review-required"&&digest(payload.input)===payload.inputSha256,"La entrada de la corrida no coincide.");
- const result=evaluate(payload.input);
+ fail((payload?.engine===VERSION||payload?.engine===VERSION_V1)&&payload.status==="candidate-teacher-review-required"&&digest(payload.input)===payload.inputSha256,"La entrada de la corrida no coincide.");
+ const result=(payload.engine===VERSION_V1?evaluateV1:evaluate)(payload.input);
  fail(digest(result)===payload.resultSha256&&digest(payload.result)===payload.resultSha256,"La reproducción de la corrida no coincide.");
  return result;
 }
