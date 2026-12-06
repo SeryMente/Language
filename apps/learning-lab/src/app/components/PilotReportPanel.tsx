@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
 type Item={criterion:string;comparison:{taskClass:string;context:string;modality:string;language:string;help:string};successes:number;difficulties:number;denominator:number;insufficient:number;excluded:number;state:string;recurrence:number;transfers:number};
-export type Report={status:"empty"|"unavailable"}|{status:"published";createdAt:string;goalVersion:number;rubricVersion:number;items:Item[];teacherNote:string;nextStep:string};
+export type Report={status:"empty"}|{status:"unavailable"}|{status:"published";createdAt:string;goalVersion:number;rubricVersion:number;items:Item[];teacherNote:string;nextStep:string};
 const states:Record<string,string>={"observation":"Observación inicial","corroborated":"Dificultad recurrente","reopened":"Requiere nueva práctica","provisional-resolution":"Resolución provisional","retention-observed":"Retención observada","observed-success":"Fortaleza observada","insufficient-evidence":"Evidencia insuficiente"};
 export function PilotReportPanel({previewReport}:{previewReport?:Report}){
  const [report,setReport]=useState<Report|null>(previewReport??null),[revision,setRevision]=useState(0);
