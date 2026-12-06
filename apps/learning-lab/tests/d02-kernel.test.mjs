@@ -207,12 +207,12 @@ test("private language flow reserves explicit authorization, verifies time and s
  state.language.push({id:"review-2",request:normalizeD02(rev2),payload:prepareD02(rev2,state)});
  assert.equal(resolveLanguageEvents(state.language,goal.id).length,6);
  const {reviewedFindings,staleFindingObservations}=await import("../src/lib/pilot-finding-link.mjs");
- state.rubric.payload.version=1;state.rubric.payload.scale=rubric.scale;state.observations=[];state.interventions=[];state.runs=[];
+ state.rubric.payload.version=1;state.rubric.payload.scale=rubric.scale;state.rubric.payload.areas=rubric.areas.map(a=>a.id==="verb"?{...a,id:"verb-area"}:a);state.observations=[];state.interventions=[];state.runs=[];
  const links=reviewedFindings(state);assert.equal(links.length,1);
- const linkedReq={...b1,...core,kind:"observation",logicalId:core.requestId,baseId:null,sourceId:source.id,areaId:"participants",productionId:"linked-production",startMs:0,endMs:1000,listened:true,languageEvidence:{analysisReviewId:"review-2",findingId:"finding-1"}};
+ const linkedReq={...b1,...core,kind:"observation",logicalId:core.requestId,baseId:null,sourceId:source.id,areaId:"participants",productionId:"linked-production",startMs:0,endMs:1000,phase:"base",interventionId:null,listened:true,languageEvidence:{analysisReviewId:"review-2",findingId:"finding-1"}};
  const linked=prepareD02(linkedReq,state);assert.deepEqual(linked.languageEvidence,links[0]);assert.equal(linked.outcome,b1.outcome);
  assert.throws(()=>prepareD02({...linkedReq,endMs:400},state),/vínculo/);
- assert.throws(()=>prepareD02({...linkedReq,areaId:"verb"},state),/vínculo/);
+ assert.throws(()=>prepareD02({...linkedReq,areaId:"verb-area"},state),/vínculo/);
  assert.throws(()=>prepareD02({...linkedReq,languageEvidence:{...linkedReq.languageEvidence,findingId:"invented"}},state),/vínculo/);
  state.observations=[{id:"linked-observation",payload:linked}];
  assert.deepEqual(staleFindingObservations(state.observations,links),[]);
