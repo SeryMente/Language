@@ -21,6 +21,7 @@ on:
       - feat/abdf-final-construction-20261206
       - feat/abdf-contact-verified-20261206
       - feat/abdf-release-candidate-20261206
+      - feat/abdf-workspace-acceptance-20261206
   workflow_dispatch:
 permissions:
   contents: read
@@ -81,6 +82,9 @@ jobs:
 
       - name: Chromium secure delivery - isolated synthetic provider
         run: node tests/secure-delivery-browser.mjs
+
+      - name: Workspace responsive UX - isolated Chromium
+        run: node tests/pilot-workspace-browser.mjs
 
       - name: Email recovery - compiled routes and isolated mailbox
         run: node tests/email-recovery-http.mjs
