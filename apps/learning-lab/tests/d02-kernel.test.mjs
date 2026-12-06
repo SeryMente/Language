@@ -65,3 +65,79 @@ test("D02 lab rejects non-reproducible reference and invalid parameters",()=>{
  assert.throws(()=>compareD02Experiment(p,{...REFERENCE,extra:true}),/inválidos/);
  assert.ok(compareD02Experiment(p,{...REFERENCE,transfer:1}).rows.every(x=>x.measurement.difficultyRate===null&&x.variant.state==="insufficient-evidence"));
 });
+
+test("DF-01: one reviewed production cannot be counted in two comparison groups",()=>{
+ const duplicate=obs("split",1,{startMs:2000,endMs:3000,context:"another label",comparisonKey:"another key"});
+ const result=run([b1,duplicate]);
+ assert.equal(result.measurements.filter(m=>m.areaId==="participants").reduce((n,m)=>n+m.denominator,0),0);
+ assert.equal(trace(result,"b1").reason,"ambiguous-production");
+ assert.equal(trace(result,"split").reason,"ambiguous-production");
+});
+test("DF-01: relabeled disjoint cuts at one original chronological position are ambiguous",()=>{
+ const duplicate=obs("split",1,{startMs:2000,endMs:3000,productionId:"relabeled"});
+ const result=run([b1,duplicate]);
+ assert.equal(measure(result).denominator,0);
+ assert.equal(participant(result).recurrence,0);
+});
+test("DF-02: repeated relapse retains reopened state",()=>{
+ const f6=obs("relapse1",6,{phase:"followup",interventionId:intervention.id});
+ const f7=obs("relapse2",7,{phase:"followup",interventionId:intervention.id});
+ assert.equal(participant(run([b1,b2,n3,n4,f5,f6,f7])).state,"reopened");
+});
+test("DF-03: pre-group and later-phase exclusions remain visible beside measured evidence",()=>{
+ const orphan=obs("orphan",3,{sourceSha256:"0".repeat(64)});
+ const later=obs("bad-followup",5,{phase:"followup",interventionId:intervention.id,speaker:"unknown",outcome:"success"});
+ const result=run([b1,b2,orphan,later]);
+ assert.equal(result.measurements.filter(m=>m.areaId==="participants").reduce((n,m)=>n+m.excluded,0),2);
+ assert.equal(result.trace.exclusionSummary.total,2);
+ assert.equal(result.trace.exclusionSummary.unassigned,1);
+ assert.equal(result.trace.exclusionSummary.byReason.reduce((n,r)=>n+r.count,0),2);
+});
+test("DF-05: equal-order success and difficulty are not ordered by identifiers",()=>{
+ const s=obs("a-success",4,{phase:"new",outcome:"success",interventionId:intervention.id});
+ const f=obs("z-failure",5,{order:4,phase:"new",interventionId:intervention.id});
+ const a=run([b1,b2,n3,s,f]),b=run([b1,b2,n3,{...s,id:"z-success",productionId:"z-prod"},{...f,id:"a-failure",productionId:"a-prod"}]);
+ assert.equal(participant(a).state,participant(b).state);
+ assert.equal(participant(a).state,"corroborated");
+ assert.equal(participant(a).transfers,1);
+ assert.equal(a.trace.transitions.filter(t=>t.reason==="duplicate-or-ambiguous-order").length,2);
+});
+test("DF-04: second relapse still permits the next reviewed intervention through prepareD02",async()=>{
+ const {prepareD02}=await import("../src/lib/d02-review.mjs");
+ const f6=obs("relapse1",6,{phase:"followup",interventionId:intervention.id});
+ const f7=obs("relapse2",7,{phase:"followup",interventionId:intervention.id});
+ const all=[b1,b2,n3,n4,f5,f6,f7];
+ const head="a".repeat(64),requestId="11111111-1111-4111-8111-111111111111";
+ const cohort=JSON.stringify([intervention.areaId,intervention.comparisonKey,intervention.taskClass,intervention.context,intervention.modality,intervention.language,intervention.help]);
+ const {id:actionId,...action}=intervention;
+ const state={head,goal:{...goal,objectives:[]},rubric:{id:rubric.id,payload:{version:1,scale:rubric.scale,areas:rubric.areas}},sources,observations:all.map(({id,...payload})=>({id,payload})),interventions:[{id:actionId,payload:{...action,cohort,performedDate:"2026-12-01"}}],runs:[]};
+ const request={goalId:goal.id,expectedHead:head,requestId,confirm:true,rubricId:rubric.id};
+ const payload=prepareD02({...request,kind:"run"},state);
+ state.runs.push({id:"run-reviewed",request:{goalId:goal.id,rubricId:rubric.id},payload});
+ const next=prepareD02({...request,kind:"intervention",runId:"run-reviewed",cohort,order:8,performedDate:"2026-12-03",strategy:"Synthetic strategy",exercise:"Synthetic exercise",newTask:"New synthetic task",effort:"Synthetic effort",performed:true},state);
+ assert.equal(next.baselineRunId,"run-reviewed");
+ assert.equal(next.order,8);
+});
+test("historic v1 runs remain byte-for-byte reproducible; v2 is separate",async()=>{
+ const {createHash}=await import("node:crypto");
+ const {evaluate:oldEvaluate,VERSION:oldVersion}=await import("../src/lib/motor-d02-v1.mjs");
+ const {replayD02}=await import("../src/lib/d02-review.mjs");
+ const input={goal,rubric,sources,observations:[b1,b2,n3,n4],interventions:[intervention],cut:99,parameters:{...REFERENCE}};
+ const hash=x=>createHash("sha256").update(JSON.stringify(x)).digest("hex");
+ const result=oldEvaluate(input);
+ const payload={status:"candidate-teacher-review-required",engine:oldVersion,input,inputSha256:hash(input),result,resultSha256:hash(result)};
+ assert.deepEqual(replayD02(payload),result);
+ assert.equal(compareD02Experiment(payload,{...REFERENCE}).engine,oldVersion);
+ assert.notEqual(VERSION,oldVersion);
+ assert.equal(evaluate(input).trace.engine,VERSION);
+ assert.throws(()=>replayD02({...payload,resultSha256:"0".repeat(64)}),/reproducción/);
+});
+test("superseded intervention evidence cannot reset the current action",()=>{
+ const a2={...intervention,id:"intervention-2",order:6};
+ const prior=obs("relapse",6,{phase:"followup",interventionId:intervention.id});
+ const n=obs("after",7,{phase:"new",outcome:"success",interventionId:a2.id});
+ const late=obs("obsolete",7,{order:8,startMs:2000,endMs:3000,productionId:"obsolete-production",phase:"followup",interventionId:intervention.id});
+ const r=run([b1,b2,n3,n4,f5,prior,n,late],{interventions:[intervention,a2]});
+ assert.equal(participant(r).interventionId,a2.id);
+ assert.ok(r.trace.transitions.some(t=>t.productionId===late.productionId&&t.reason==="ambiguous-or-superseded-intervention"));
+});
