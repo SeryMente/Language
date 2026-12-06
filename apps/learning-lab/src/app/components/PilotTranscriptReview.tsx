@@ -20,7 +20,7 @@ export function PilotTranscriptReview({result,review,activeIds,disabled,seek,onD
  const unknown=values.filter(s=>s.speaker==="unknown").length;
  const invalid=values.some(s=>!s.text.trim()||s.text.length>2000)||values.reduce((n,s)=>n+s.text.length,0)>180000;
  const edit=(index:number,patch:Partial<Assignment>)=>{
-  setDraft({baseId:draft?.baseId??baseId,values:values.map((s,i)=>i===index?{...s,...patch}:s)});setConfirmed(false);onDirty(true);
+  setDraft(old=>({baseId:old?old.baseId:baseId,values:(old?.values??initial).map((s,i)=>i===index?{...s,...patch}:s)}));setConfirmed(false);onDirty(true);
  };
  const discard=()=>{setDraft(null);setConfirmed(false);onDirty(false);};
  const scrollTo=(id:string)=>document.getElementById("pilot-language-segment-"+id)?.scrollIntoView({block:"nearest"});

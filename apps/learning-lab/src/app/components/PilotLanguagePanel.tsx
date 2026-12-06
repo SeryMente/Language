@@ -1,5 +1,5 @@
 "use client";
-import {useRef,useState} from "react";
+import {useEffect,useRef,useState} from "react";
 import {partitionReviewedSegments,activeTranscriptSegments} from "@/lib/pilot-language-blocks.mjs";
 import {PilotTranscriptReview} from "./PilotTranscriptReview";
 type Segment={id:string;startMs:number;endMs:number;text:string;speaker:"student"|"teacher"|"unknown"};
@@ -23,6 +23,7 @@ export function PilotLanguagePanel({state,disabled,onBusy,onRefresh}:{state:Stat
  const [sourceId,setSourceId]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[blockIndex,setBlockIndex]=useState(0);
  const audio=useRef<HTMLAudioElement|null>(null),lock=useRef(false);
  const [transcriptDirty,setTranscriptDirty]=useState(false);
+ useEffect(()=>{if(!transcriptDirty)return;const protect=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue="";};window.addEventListener("beforeunload",protect);return()=>window.removeEventListener("beforeunload",protect);},[transcriptDirty]);
  const [playback,setPlayback]=useState<{sourceId:string;resultId:string;ids:string[]}|null>(null);
  const source=state.sources.find(s=>s.id===sourceId),events=state.language??[];
  const latest=(operation:string,reviewId:string|null,rubricId:string|null,index:number|null=null)=>events.filter(e=>e.request.kind==="language-request"&&e.request.operation===operation&&e.request.sourceId===sourceId&&(e.request.reviewId??null)===reviewId&&(e.request.rubricId??null)===rubricId&&(e.request.blockIndex??null)===index).at(-1);
@@ -56,7 +57,7 @@ export function PilotLanguagePanel({state,disabled,onBusy,onRefresh}:{state:Stat
  <p>Procesamiento privado, con autorización específica por operación. El texto de Whisper no acredita hablante, desempeño ni pronunciación sin revisión.</p>
  {!state.languageEnabled?<p className="notice">Procesamiento externo desactivado. Los originales y las revisiones guardadas pueden consultarse sin Groq.</p>:null}
  {busy?<p role="status">Verificando y conservando el intento…</p>:null}{error?<p className="notice error" role="alert">{error}</p>:null}{notice?<p role="status">{notice}</p>:null}
- <div className="field"><label>Original acreditado<select value={sourceId} onChange={e=>{if(transcriptDirty){setError("Conserva o descarta los cambios de transcripción antes de cambiar de original.");return;}setSourceId(e.target.value);setPlayback(null);setBlockIndex(0);setNotice("");setError("");}} disabled={busy}><option value="">Selecciona…</option>{state.sources.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}</select></label></div>
+ <div className="field"><label>Original acreditado<select value={sourceId} onChange={e=>{if(transcriptDirty&&transResult?.payload.status==="completed"){setError("Conserva o descarta los cambios de transcripción antes de cambiar de original.");return;}setTranscriptDirty(false);setSourceId(e.target.value);setPlayback(null);setBlockIndex(0);setNotice("");setError("");}} disabled={busy}><option value="">Selecciona…</option>{state.sources.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}</select></label></div>
  {source?<><audio key={source.id} ref={audio} controls preload="metadata" aria-label="Escuchar original seleccionado" onTimeUpdate={e=>syncPosition(e.currentTarget)} onSeeking={e=>syncPosition(e.currentTarget)} onSeeked={e=>syncPosition(e.currentTarget)} onLoadedMetadata={e=>syncPosition(e.currentTarget)} onEmptied={()=>setPlayback(null)} onError={()=>setPlayback(null)} onEnded={()=>setPlayback(null)} src={(source.kind==="practice-original"?"/api/practice/audio/":"/api/history/audio/")+encodeURIComponent(source.id)}/>
  <LanguageRequestForm operation="transcribe" last={trans} result={transResult} sourceId={sourceId} disabled={disabled||busy} enabled={state.languageEnabled} onRequest={send}/>
  {transResult?.payload.status==="completed"?<><h4>Transcripción original conservada</h4><p className="pilot-muted">Modelo: {transResult.payload.model??"No registrado"} · Contrato: {transResult.payload.algorithmVersion??"Registro anterior sin versión explícita"}</p>{transResult.payload.segments?.length?<PilotTranscriptReview key={transResult.id} result={transResult} review={transReview} activeIds={activeIds} disabled={disabled||busy} seek={seek} onDirty={setTranscriptDirty} onSave={send}/>:<p>Whisper no identificó habla temporizada; no se genera análisis.</p>}</>:null}

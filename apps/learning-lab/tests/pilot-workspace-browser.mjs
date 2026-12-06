@@ -39,7 +39,7 @@ async function click(text){
 try{
  await until(async()=>(await fetch(base)).ok,"synthetic Next server");
  const executable=process.env.ABDF_TEST_CHROME||(process.platform==="win32"?"C:/Program Files/Google/Chrome/Application/chrome.exe":"google-chrome");
- const args=["--headless=new","--no-first-run","--no-default-browser-check","--disable-background-networking","--disable-sync","--disable-extensions","--disable-component-update","--disable-dev-shm-usage","--remote-debugging-port=0","--remote-debugging-address=127.0.0.1","--user-data-dir="+profile,"about:blank"];
+ const args=["--headless=new","--no-first-run","--no-default-browser-check","--disable-background-networking","--disable-sync","--disable-extensions","--disable-component-update","--disable-dev-shm-usage","--mute-audio","--remote-debugging-port=0","--remote-debugging-address=127.0.0.1","--user-data-dir="+profile,"about:blank"];
  if(process.getuid?.()===0)args.unshift("--no-sandbox");
  browser=spawn(executable,args,{stdio:"ignore",windowsHide:true});browser.on("error",()=>{});
  const devtools=await until(async()=>(await readFile(join(profile,"DevToolsActivePort"),"utf8")).split(/\r?\n/)[0],"isolated Chromium");
@@ -100,8 +100,14 @@ try{
   await seek(300,["segment-1"]);await seek(600,["segment-2"]);await seek(950,["segment-2","segment-3"]);await seek(1400,[]);await seek(1600,["segment-4"]);
   await click("Ubicar segmento actual");
   assert.equal(await evaluate("document.querySelector('#pilot-language-segment-segment-4').getAttribute('aria-current')"),"true");
-  await seek(300,["segment-1"]);console.log("STAGE_BROWSER_TRANSCRIPT_SYNC: actual playback");await evaluate("(()=>{const a="+audioExpr+";a.muted=true;void a.play().catch(e=>{a.dataset.fixturePlayError=e.name});return true})()");
-  await until(async()=>await evaluate(audioExpr+".currentTime>=0.65"),"actual progressing playback");assert.equal(await evaluate(audioExpr+".dataset.fixturePlayError??null"),null);
+  await seek(300,["segment-1"]);console.log("STAGE_BROWSER_TRANSCRIPT_SYNC: actual playback");
+  await evaluate("(()=>{const a="+audioExpr+";a.preload='auto';a.muted=true;return true})()");
+  const mediaState=()=>evaluate("(()=>{const a="+audioExpr+";return {ready:a.readyState,network:a.networkState,seeking:a.seeking,paused:a.paused,time:a.currentTime,error:a.error?.code??null,playError:a.dataset.fixturePlayError??null,buffered:Array.from({length:a.buffered.length},(_,i)=>[a.buffered.start(i),a.buffered.end(i)])}})()");
+  try{
+   await until(async()=>{const a=await mediaState();return !a.seeking&&a.ready>=2;},"settled actual WAV seek");
+   await evaluate("(()=>{const a="+audioExpr+";void a.play().catch(e=>{a.dataset.fixturePlayError=e.name});return true})()");
+   await until(async()=>await evaluate(audioExpr+".currentTime>=0.65"),"actual progressing playback");assert.equal(await evaluate(audioExpr+".dataset.fixturePlayError??null"),null);
+  }catch(e){console.error("SYNTHETIC_MEDIA_DIAGNOSTIC",JSON.stringify(await mediaState()));throw e;}
   await evaluate(audioExpr+".pause()");await until(async()=>{const t=await evaluate(audioExpr+".currentTime");return t>=.6&&t<1.3?(await current()).includes("segment-2")||(await current()).includes("segment-3"):true;},"playback updates cue");
   await seek(950,["segment-2","segment-3"]);
   await viewport(390,844);await fit("active transcript mobile");

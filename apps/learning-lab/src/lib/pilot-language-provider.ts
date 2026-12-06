@@ -1,7 +1,7 @@
 import {randomUUID} from "node:crypto";
 import {appendD02,listD02,readPilotLanguageOriginal} from "./pilot-drive";
 import {D02Invalid,D02Conflict,normalizeD02} from "./d02-review.mjs";
-import {audioExtension,buildLanguageResult,attemptFor,LANGUAGE_VERSIONS} from "./pilot-language-core.mjs";
+import {audioExtension,buildLanguageResult,attemptFor,LEGACY_LANGUAGE_VERSIONS} from "./pilot-language-core.mjs";
 import {transcribe,analyze} from "./groq";
 import type {Criterion,Segment} from "./domain";
 type Source={id:string;sessionId:string;sha256:string;durationMs:number;sizeBytes:number;mimeType:string;kind:string};
@@ -19,7 +19,7 @@ export async function executePilotLanguage(studentId:string,input:unknown){
  try{
   const current=await listD02(studentId);
   if(current.goal?.id!==request.goalId)throw new D02Conflict("Objetivo cambió.");
-  const last=attemptFor(current.language,request,attempt.payload.algorithmVersion??LANGUAGE_VERSIONS[request.operation]);
+  const last=attemptFor(current.language,request,attempt.payload.algorithmVersion??(request.operation==="transcribe"?LEGACY_LANGUAGE_VERSIONS.transcribe:LEGACY_LANGUAGE_VERSIONS.analyze));
   if(last?.id!==attempt.id)throw new D02Conflict("Intento sustituido.");
   const bytes=await readPilotLanguageOriginal(studentId,attempt.payload.source);
   if(request.operation==="transcribe"){

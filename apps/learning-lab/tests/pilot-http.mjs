@@ -238,13 +238,13 @@ try{
  const lngOK=async body=>{const r=await lng(body);assert.equal(r.status,200,await r.clone().text());return r.json();};
  assert.equal((await lng(trans,newStudent)).status,403);assert.equal((await lng({...trans,externalProcessing:false})).status,400);
  assert.equal((await req(d02,{cookies:owner,method:"POST",body:trans})).status,400);
- const tx=await lngOK(trans);ds=tx.state;assert.equal(tx.event.payload.status,"completed");assert.equal(tx.event.payload.source.sha256,original.sha256);assert.ok(tx.event.payload.segments.every(s=>s.speaker==="unknown"));
+ const tx=await lngOK(trans);ds=tx.state;assert.equal(tx.event.payload.status,"completed");assert.equal(tx.event.payload.algorithmVersion,"whisper-timed-autodetect-v1");assert.match(ds.language.find(e=>e.id===tx.event.payload.attemptId).payload.inputSha256,/^[a-f0-9]{64}$/);assert.equal(tx.event.payload.source.sha256,original.sha256);assert.ok(tx.event.payload.segments.every(s=>s.speaker==="unknown"));
  const txReplay=await lngOK(trans);assert.equal(txReplay.execution,"existing");assert.equal(txReplay.event.request.requestId,trans.requestId);
  const trReview=lReq("language-review",{operation:"transcribe",resultId:tx.event.id,baseId:null,reviewed:true,assignments:tx.event.payload.segments.map((s,i)=>({segmentId:s.id,speaker:i===0?"student":"teacher",text:s.text}))});
  assert.equal((await lng({...trReview,assignments:trReview.assignments.slice(0,1)})).status,400);
  const reviewed=await lngOK(trReview);ds=reviewed.state;
  const ana=lReq("language-request",{operation:"analyze",sourceId:original.id,reviewId:reviewed.event.id,rubricId:dr.event.id,blockIndex:0,authorizationReference:"Synthetic authorized text processing",externalProcessing:true,supersedes:null,retryConfirmed:false});
- const an=await lngOK(ana);ds=an.state;assert.equal(an.event.payload.status,"completed");assert.equal(an.event.payload.findings.length,1);assert.equal(an.event.payload.block.index,0);assert.equal(an.event.payload.block.total,1);assert.deepEqual(an.event.payload.block.segmentIds,[reviewed.event.payload.segments[0].id]);
+ const an=await lngOK(ana);ds=an.state;assert.equal(an.event.payload.status,"completed");assert.equal(an.event.payload.algorithmVersion,"reviewed-text-block-v1");assert.match(ds.language.find(e=>e.id===an.event.payload.attemptId).payload.inputSha256,/^[a-f0-9]{64}$/);assert.equal(an.event.payload.findings.length,1);assert.equal(an.event.payload.block.index,0);assert.equal(an.event.payload.block.total,1);assert.deepEqual(an.event.payload.block.segmentIds,[reviewed.event.payload.segments[0].id]);
  const accepted=await lngOK(lReq("language-review",{operation:"analyze",resultId:an.event.id,baseId:null,reviewed:true,acceptedFindings:[an.event.payload.findings[0].id],acceptedLessons:[],teacherNote:"Synthetic reviewed qualitative result"}));ds=accepted.state;
  assert.equal(accepted.event.payload.status,"teacher-reviewed");assert.equal((await req(d02,{cookies:newStudent})).status,403);
  assert.equal(ds.reviewedFindings.length,1);
@@ -431,6 +431,34 @@ try{
  check("Published cut remains readable after new evidence, pauses after correction and resumes only after explicit reviewed republication");
  const rwithdraw=await expectJSON(d02,{cookies:owner,method:"POST",body:dReq("withdraw-publication",{rubricId:fluencyRubric.event.id,baseId:publishedAgain.event.id})});ds=rwithdraw.state;assert.deepEqual((await expectJSON(reportPath,{cookies:newStudent})).report,{status:"empty"});
  check("Explicitly reviewed narrative relationship between two eligible comparable cohorts, private source isolation and withdrawal");
+ // A 40.625-second generated WAV with 205 synthetic segments exercises
+ // complete partition, actual request payload isolation, explicit retry and
+ // reviewed read-back. These timestamps are test data, never ASR accuracy.
+ const longTx=await lngOK(lReq("language-request",{operation:"transcribe",sourceId:done.sample.id,reviewId:null,rubricId:null,authorizationReference:"Synthetic fixture authorization",externalProcessing:true,supersedes:null,retryConfirmed:false}));ds=longTx.state;
+ assert.equal(longTx.event.payload.status,"completed");assert.equal(longTx.event.payload.segments.length,205);
+ const longReview=await lngOK(lReq("language-review",{operation:"transcribe",resultId:longTx.event.id,baseId:null,reviewed:true,assignments:longTx.event.payload.segments.map((s,i)=>({segmentId:s.id,text:s.text,speaker:i===2?"teacher":i===201?"unknown":"student"}))}));ds=longReview.state;
+ const expectedIds=longReview.event.payload.segments.filter(s=>s.speaker==="student").map(s=>s.id),seen=[];
+ for(let blockIndex=0;blockIndex<3;blockIndex++){
+  const request=lReq("language-request",{operation:"analyze",sourceId:done.sample.id,reviewId:longReview.event.id,rubricId:fluencyRubric.event.id,blockIndex,authorizationReference:"Synthetic fixture text authorization",externalProcessing:true,supersedes:null,retryConfirmed:false});
+  let result=await lngOK(request);ds=result.state;
+  if(blockIndex===1){
+   assert.equal(result.event.payload.status,"failed");assert.equal(result.event.payload.code,"invalid-output");
+   const previousAttempt=result.event.payload.attemptId;
+   assert.equal((await lng({...request,requestId:randomUUID(),expectedHead:ds.head,supersedes:previousAttempt,retryConfirmed:false})).status,400);
+   result=await lngOK({...request,requestId:randomUUID(),expectedHead:ds.head,supersedes:previousAttempt,retryConfirmed:true});ds=result.state;
+  }
+  assert.equal(result.event.payload.status,"completed");assert.equal(result.event.payload.algorithmVersion,"reviewed-text-block-v1");
+  const block=result.event.payload.block,expected=expectedIds.slice(blockIndex*100,(blockIndex+1)*100);
+  assert.equal(block.total,3);assert.deepEqual(block.segmentIds,expected);assert.deepEqual(block.contextIds,blockIndex?expectedIds.slice(blockIndex*100-2,blockIndex*100):[]);
+  assert.ok(result.event.payload.findings.every(f=>block.segmentIds.includes(f.segmentId)&&!block.contextIds.includes(f.segmentId)));
+  seen.push(...block.segmentIds);
+  const acceptedBlock=await lngOK(lReq("language-review",{operation:"analyze",resultId:result.event.id,baseId:null,reviewed:true,acceptedFindings:result.event.payload.findings.map(f=>f.id),acceptedLessons:[],teacherNote:"Synthetic reviewed block only"}));ds=acceptedBlock.state;
+  assert.equal(acceptedBlock.event.payload.status,"teacher-reviewed");
+ }
+ assert.deepEqual(seen,expectedIds);assert.equal(new Set(seen).size,203);
+ const longRecovered=(await expectJSON(d02,{cookies:owner})).state;assert.equal(longRecovered.reviewedFindings.filter(f=>f.transcriptionReviewId===longReview.event.id).length,3);
+ assert.deepEqual((await expectJSON(reportPath,{cookies:newStudent})).report,{status:"empty"});
+ check("All 203 reviewed student segments in three exact blocks, context-only rejection, explicit retry, versioned input and private review recovery");
 
 
  const {encryptNote,revealProof,decryptNote,parseDeliveryFragment,parseDeliveryUrl}=await import("../src/lib/private-note-browser.ts");

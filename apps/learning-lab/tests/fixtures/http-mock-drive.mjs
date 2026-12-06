@@ -34,7 +34,7 @@ Object.assign(process.env,{
 // Isolated negative readiness fixture only; never used by production code.
 if(process.env.ABDF_TEST_PEDAGOGY_PAUSED==="1")delete process.env.ABDF_PEDAGOGY_ATOMIC_ANCHORS_JSON;
 Object.assign(process.env,{ABDF_PILOT_LANGUAGE_ENABLED:"1",GROQ_API_KEY:"synthetic-groq-only"});
-const speechCalls=new Set();
+const speechCalls=new Set(),blockCalls=new Map();
 const recoveryMailbox=process.env.ABDF_RECOVERY_TEST_MAILBOX;
 if(recoveryMailbox){
  Object.assign(process.env,{
@@ -58,6 +58,7 @@ globalThis.fetch=(input,init)=>{
    return (async()=>{const file=init.body.get("file"),bytes=Buffer.from(await file.arrayBuffer()),hash=sha(bytes);
     if(init.body.get("model")!=="whisper-large-v3"||!Array.from(mock.objects.values()).some(x=>x.meta.appProperties?.sha256===hash&&x.meta.appProperties?.studentId===studentId)||speechCalls.has(hash))throw Error("Unverified or repeated synthetic audio send");
     speechCalls.add(hash);
+    if(bytes.length===44+650000*2){const segments=Array.from({length:205},(_,i)=>({start:i*.15,end:i*.15+.12,text:"Synthetic block evidence "+(i+1)}));return Response.json({text:segments.map(s=>s.text).join(" "),language:"es",segments});}
     if(process.env.ABDF_TEST_TRANSCRIPT_REVIEW==="1"){const segments=Array.from({length:65},(_,i)=>({start:i*.03,end:i*.03+.025,text:"Synthetic segment "+(i+1)}));return Response.json({text:segments.map(s=>s.text).join(" "),language:"es",segments});}
     if(process.env.ABDF_TEST_TRANSCRIPT_SYNC==="1")return Response.json({text:"Synthetic first. Synthetic second. Synthetic overlap. Synthetic last.",language:"es",segments:[{start:.1,end:.6,text:"Synthetic first."},{start:.6,end:1.1,text:"Synthetic second."},{start:.9,end:1.3,text:"Synthetic overlap."},{start:1.5,end:1.8,text:"Synthetic last."}]});
     return Response.json({text:"Synthetic learner phrase. Synthetic teacher phrase.",language:"es",segments:[{start:0,end:.005,text:"Synthetic learner phrase."},{start:.005,end:.01,text:"Synthetic teacher phrase."}]});
@@ -65,6 +66,14 @@ globalThis.fetch=(input,init)=>{
   }
   if(url.pathname==="/openai/v1/chat/completions"){
    const body=JSON.parse(init.body),p=JSON.parse(body.messages[1].content);
+   if(p.utterances[0]?.text?.startsWith("Synthetic block evidence ")){
+    const ids=Array.from({length:205},(_,i)=>i).filter(i=>i!==2&&i!==201).map(i=>"segment-"+(i+1)),start=ids.indexOf(p.utterances[0].segment_id),block=Math.floor(start/100);
+    const expected=ids.slice(block*100,(block+1)*100),context=block?ids.slice(block*100-2,block*100):[];
+    if(body.model!=="openai/gpt-oss-120b"||start!==block*100||!expected.length||JSON.stringify(p.utterances.map(s=>s.segment_id))!==JSON.stringify(expected)||JSON.stringify((p.context_only??[]).map(s=>s.segment_id))!==JSON.stringify(context)||!p.criteria.some(c=>c.id==="related-narrative"))throw Error("Unexpected long block projection");
+    const count=(blockCalls.get(block)??0)+1;blockCalls.set(block,count);if(count>(block===1?2:1))throw Error("Unexpected repeated synthetic block call");
+    const target=block===1&&count===1?p.context_only[0]:p.utterances[0];
+    return Promise.resolve(Response.json({choices:[{message:{content:JSON.stringify({summary:"Synthetic block review",findings:[{criterion_id:"related-narrative",segment_id:target.segment_id,observed:target.text,suggested:"Synthetic suggestion",explanation:"Synthetic exact evidence only",timestamp:target.start}],lesson_recommendations:[]})}}]}));
+   }
    if(body.model!=="openai/gpt-oss-120b"||p.utterances.length!==1||p.utterances[0].text!=="Synthetic learner phrase."||p.criteria[0].id!=="narrative-area")throw Error("Unexpected synthetic linguistic projection");
    return Promise.resolve(Response.json({choices:[{message:{content:JSON.stringify({summary:"Synthetic private interpretation",findings:[{criterion_id:p.criteria[0].id,segment_id:p.utterances[0].segment_id,observed:"learner phrase",suggested:"Synthetic suggestion",explanation:"Synthetic literal explanation",timestamp:0}],lesson_recommendations:[]})}}]}));
   }
