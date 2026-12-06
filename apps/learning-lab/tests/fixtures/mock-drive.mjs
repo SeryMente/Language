@@ -11,7 +11,7 @@ export function wav(samples=12000){
  return data;
 }
 export function createMockDrive(){
- let counter=0;const objects=new Map(),uploads=new Map();const controls={beforeAtomicCreate:null,failAtomicBefore:false,failAtomicAfter:false,hideAtomicFromList:false};
+ let counter=0;const objects=new Map(),uploads=new Map();const controls={beforeAtomicCreate:null,failAtomicBefore:false,failAtomicAfter:false,hideAtomicFromList:false,afterMissingMeta:null};
  const root={id:rootId,name:"ABDF fixture",mimeType:"application/vnd.google-apps.folder",shared:false,trashed:false,permissions:[{type:"user",role:"owner"}]};
  const createId=()=> "fixture_file_"+String(++counter).padStart(6,"0");
  const metadata=(m,bytes)=>({...m,id:m.id||createId(),parents:m.parents||[rootId],shared:false,trashed:false,createdTime:new Date().toISOString(),size:String(bytes.length),sha256Checksum:sha(bytes),permissions:[{type:"user",role:"owner"}]});
@@ -70,7 +70,7 @@ export function createMockDrive(){
   if(u.pathname.startsWith("/drive/v3/files/")){
    const id=decodeURIComponent(u.pathname.slice("/drive/v3/files/".length));
    if(id===rootId)return response(root);
-   const f=objects.get(id);if(!f)return empty(404);
+   const f=objects.get(id);if(!f){if(method==="GET"&&!u.searchParams.has("alt")&&controls.afterMissingMeta)await controls.afterMissingMeta(id);return empty(404);}
    if(method==="DELETE"){const kind=f.meta.appProperties?.abdfKind;if(!["abdf-infra-atomic-probe-v1","abdf-private-note-v1","abdf-private-note-claim-v1"].includes(kind))return empty(403);if(kind==="abdf-private-note-v1"&&controls.failNoteDelete)return empty(503);objects.delete(id);return empty(204);}
    if(method==="PATCH"){const p=JSON.parse(init.body);f.meta={...f.meta,...p};return response(f.meta);}
    if(u.searchParams.get("alt")==="media"){

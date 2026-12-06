@@ -34,9 +34,12 @@ export function projectFluencyEvidence(raw,observation,area,targetLanguage){
 export function comparableFluency(input,result){
  const eligible=new Map(result.trace.observations.filter(x=>x.status==="eligible").map(x=>[x.id,x]));
  const groups=new Map();
+ // Follow-up points must also have an accepted transition in the same cohort.
+ // Eligible-but-ambiguous or superseded interventions are not longitudinal evidence.
+ const transitions=new Set((result.trace.transitions??[]).filter(t=>["success","failure"].includes(t.status)).map(t=>JSON.stringify([t.cohort,t.productionId])));
  for(const o of input.observations){
   const f=o.fluencyEvidence,t=eligible.get(o.id);
-  if(!f||!t||f.scope!=="private-descriptive-not-scored")continue;
+  if(!f||!t||f.scope!=="private-descriptive-not-scored"||((o.phase??"base")!=="base"&&!transitions.has(JSON.stringify([t.cohort,o.productionId]))))continue;
   const key=JSON.stringify([t.cohort,f.method,f.wordConvention,f.minimumPauseMs]);
   const group=groups.get(key)??{cohort:t.cohort,areaId:o.areaId,thresholdMs:f.minimumPauseMs,points:[]};
   group.points.push({id:o.id,order:o.order,phase:o.phase??"base",windowMs:f.windowMs,words:f.words,wordsPerMinute:f.wordsPerMinute,pauseCount:f.pauseCount,pauseTimeMs:f.pauseTimeMs,pauseShare:f.pauseShare});

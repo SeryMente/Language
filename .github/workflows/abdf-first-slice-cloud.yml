@@ -30,6 +30,7 @@ on:
       - feat/abdf-transcript-browser-20261206
       - feat/abdf-reviewed-fluency-20261206
       - feat/abdf-narrative-relationships-20261206
+      - feat/abdf-consistent-snapshot-20261206
   workflow_dispatch:
 permissions:
   contents: read

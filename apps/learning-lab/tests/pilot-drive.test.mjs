@@ -440,3 +440,27 @@ test("pedagogical ledger: two writers, immutable prefix, exact retry and respons
  try{assert.equal((await appendGoal(extra,"owner",{kind:"proposal",requestId:randomUUID(),baseId:null,derivedFrom:null,content})).state.proposals.length,1);assert.equal((await inspectPedagogy(extra)).writeMode,"atomic-v2");}
  finally{process.env.ABDF_PEDAGOGY_ATOMIC_ANCHORS_JSON=oldConfig;}
 });
+
+test("combined D02 snapshot rereads when either reserved successor commits during its first collection",async()=>{
+ const {appendD02,listD02,appendGoal,listGoals}=await import("../src/lib/pilot-drive.ts"),worker=await import("../src/lib/pilot-drive.ts?combined-cut-worker");
+ const vacant=(kinds)=>{
+  const records=[...mock.objects.values()].filter(x=>x.meta.appProperties?.studentId===studentId&&kinds.includes(x.meta.appProperties?.abdfKind)&&x.meta.appProperties.slotVersion==="2");
+  const slots=records.map(x=>JSON.parse(x.bytes.toString()).atomic.nextSlot).filter(id=>!mock.objects.has(id));
+  assert.equal(slots.length,1);return slots[0];
+ };
+ let before=await listD02(studentId),slot=vacant(["abdf-d02-review-v1"]),inserted;
+ const request={kind:"rubric-draft",requestId:randomUUID(),expectedHead:before.head,goalId:before.goal.id,baseId:before.rubric.id,confirm:true,areas:before.rubric.payload.areas.map(({approvedCriterion,...a})=>a)};
+ mock.controls.afterMissingMeta=async id=>{if(id!==slot)return;mock.controls.afterMissingMeta=null;inserted=await worker.appendD02(studentId,request);};
+ let recovered;
+ try{recovered=await listD02(studentId);}finally{mock.controls.afterMissingMeta=null;}
+ assert.ok(inserted);assert.equal(recovered.head,inserted.state.head);assert.ok(recovered.drafts.some(e=>e.id===inserted.event.id));
+ const goals=await listGoals(studentId),proposal=await appendGoal(studentId,"owner",{kind:"proposal",requestId:randomUUID(),baseId:goals.current.publication.id,derivedFrom:null,content:goals.current.proposal.content});
+ const pub={kind:"publication",requestId:randomUUID(),proposalId:proposal.event.id,baseId:goals.current.publication.id,agreementId:null,agreementReference:"Synthetic prior agreed reference"};
+ slot=vacant(["abdf-goals-v1","abdf-exchange-v1","abdf-history-feedback-v1"]);inserted=undefined;
+ mock.controls.afterMissingMeta=async id=>{if(id!==slot)return;mock.controls.afterMissingMeta=null;inserted=await worker.appendGoal(studentId,"owner",pub);};
+ try{recovered=await listD02(studentId);}finally{mock.controls.afterMissingMeta=null;}
+ assert.ok(inserted);assert.equal(recovered.goal.id,inserted.event.id);assert.equal(recovered.rubric,null);assert.deepEqual(recovered.observations,[]);
+ assert.ok(!("nextSlot" in recovered)&&!("legacyDigest" in recovered));
+ assert.ok(recovered.runs.length>0,"prior immutable runs retained");
+ assert.equal((await appendD02(studentId,request)).event.id,await (async()=>{const r=await worker.appendD02(studentId,request);return r.event.id;})());
+});
