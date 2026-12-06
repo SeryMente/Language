@@ -712,3 +712,17 @@ Cotejo por requisitos originales §21.2, no porcentaje de terminación ni acepta
 | M-18 | CI exacta, build, roles, integridad SHA, validadores, almacenamiento privado, Secure Delivery y recuperación probados aisladamente. | Smoke real autorizado, permisos y secretos de alcance mínimo, consentimiento y read-back, política de retención/revocación, respaldo/rollback y proveedor real. No merge/despliegue sin mandato. |
 
 **Orden de atención siguiente:** certificar extensión de disponibilidad de escritura; mantener PR #29 íntegramente aprobada como respaldo; abordar solo brechas construibles de M-07/M-08/M-14 con evidencia y criterio comprobado, sin duplicar motor; recuperar fuentes originales cuando accesibles; separar preparación técnica de activación real. Mantener plazo jueves 10 a las 10:00, LAN-103, ningún correo y ninguna intervención sobre producción/cuenta de Walter. Retoma R4 condicionada sin transferencia de titularidad.
+
+
+### §22.6 — Delta certificado de cobertura · ciclo 6 (2026-12-06)
+
+Conservar la matriz M-01–M-18 de §22.5. Actualización parcial por evidencia exacta; no porcentaje del corpus original de 232.
+
+| Requisito | Cobertura nueva acreditada | Límite y pendiente |
+|---|---|---|
+| M-07 | Relaciones narración/otra dimensión basal coobservada, comparable y elegible; selección docente de ambos grupos, interpretación y límites, proyección privada segura al estudiante. | No causalidad ni diagnósticos automáticos. Falta prueba de formularios dedicados en navegador y validación pedagógica real. |
+| M-08 | Medición manual opcional y versionada de palabras/minuto del turno y pausas internas sobre original, SHA/intervalo y atribución revisados; umbral declarado, sin duplicar motor. | No inferencia de pausa desde huecos Whisper; no velocidad articulatoria, nota, comparación de métodos heterogéneos ni datos reales inventados. |
+| M-14 | Sincronía audio/segmento con límites semiabiertos, solapamientos, huecos, localizar manualmente, limpieza al cambiar fuente; prueba Chromium con WAV generado. | No certificación ASR, audio real, Safari/iPhone ni Android físico. |
+| M-12 / M-18 | Candidato adicional de lectura coordinada de ambos diarios y cotejo previo del objetivo/acuerdo; unitarias, PG, build y HTTP superados. | CI integral 47714727626 intento 1 falló por timeout de Chromium; reintento pendiente. No promover sin PASS. No ACID entre diarios. |
+
+Último SHA integral PASS de PR #29 draft: 0feaba46754660cb3186617a7703fb5b5d573ec2, [CI 47714523104](https://github.com/SeryMente/Language/actions/runs/47714523104). 106 unitarias, 10 PostgreSQL aislado, 26 HTTP, 7 HTTP recuperación, 10 navegador recuperación y escenarios Workspace/Secure Delivery. Revisiones previas 47709878185, 47714267440 y 47714390690 verificadas. Candidato separado 20d86e42cba71d61e4c566b7fcdc8ef2bdaf33ce, [CI 47714727626](https://github.com/SeryMente/Language/actions/runs/47714727626). Recuperar originales CDD/SAM, matriz 232 y Astra; retoma R4 condicionada, sin merge, producción, cambios de identidad, correo ni proveedores reales. Ver detalle de mandato, fuentes, decisiones y siguiente paso en OBJETO-CANONICO.md §22.13.
