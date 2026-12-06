@@ -1,0 +1,79 @@
+{
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "revision": 21,
+  "task": "TRN-WHISPER-01",
+  "status": "OPEN_P0",
+  "product": {
+    "repository": "SeryMente/signal-interpreter",
+    "pr": 114,
+    "head": "e87686ac0140db70e61b2ecf1776d677557bffad",
+    "base": "82f2286deaa6f2f025db0da0f6273069cfdb3f26",
+    "draft": true,
+    "merged": false,
+    "official": [
+      {
+        "id": 47709912277,
+        "name": "signal-observability-audit",
+        "conclusion": "success"
+      },
+      {
+        "id": 47709912288,
+        "name": "Package integrity",
+        "conclusion": "success"
+      },
+      {
+        "id": 47709912291,
+        "name": "Signal Interpreter extension package",
+        "conclusion": "success"
+      },
+      {
+        "id": 47709912343,
+        "name": "native-caption-host-build",
+        "conclusion": "success"
+      }
+    ],
+    "run": 47709907824,
+    "synthetic_job": 146272917005,
+    "provider_job": 146272916751,
+    "tests": {
+      "passed": 46,
+      "failed": 0,
+      "inventory_verified": 73
+    },
+    "markers": [
+      "2026-12-06T22:24:54.5733145Z # Subtest: MIC mute between metadata approval and audio upload pauses only MIC; remote stays active",
+      "2026-12-06T22:24:54.5733710Z ok 25 - MIC mute between metadata approval and audio upload pauses only MIC; remote stays active",
+      "2026-12-06T22:24:54.5764809Z # Subtest: fresh exact-window authority is checked without audio; denial sends zero audio bytes to relay",
+      "2026-12-06T22:24:54.5765694Z ok 37 - fresh exact-window authority is checked without audio; denial sends zero audio bytes to relay",
+      "2026-12-06T22:24:54.5767322Z # Subtest: local revocation after fresh server metadata check prevents actual upload",
+      "2026-12-06T22:24:54.5767955Z ok 38 - local revocation after fresh server metadata check prevents actual upload",
+      "2026-12-06T22:24:54.5790703Z # tests 46",
+      "2026-12-06T22:24:54.5791392Z # pass 46",
+      "2026-12-06T22:24:54.5791612Z # fail 0",
+      "2026-12-06T22:24:54.6556891Z PASS: package inventory and SHA-256 (73 files)",
+      "2026-12-06T22:25:42.4918935Z TRA_CHROMIUM_LAB=PASS; actual worklet, three roles, overlay, clear; mock ASR only, no external network",
+      "2026-12-06T22:25:42.7427681Z TRA_PRODUCTION_LIVE_GATE=PASS; actual extension module and worker port refuse unprovisioned provider before capture",
+      "2026-12-06T22:25:49.8660710Z TRA_PRODUCTION_CAPTURE_GRAPH=PASS; actual document-bound PCM and two remote roles, MIC paused, revocation/purge, call tracks unchanged; injected CI-only port",
+      "2026-12-06T22:25:49.9976828Z TRA_PRODUCTION_DOCUMENT=PASS; actual extension document binding, same-world track references, loss and lab revocation; synthetic fixture only"
+    ],
+    "providerMarkers": [
+      "2026-12-06T22:24:36.5932208Z MSI_DEDICATED_CREDENTIAL=ABSENT",
+      "2026-12-06T22:24:36.5934032Z GENERIC_CREDENTIAL=ABSENT",
+      "2026-12-06T22:24:36.5935604Z GROQ_MODEL_ACCESS=NOT_VERIFIED_NO_DEDICATED_CREDENTIAL",
+      "2026-12-06T22:24:36.5937813Z GROQ_ZDR_QUOTA_AND_PROCESSING_PERMISSION=NOT_ATTESTED_BY_MODEL_ACCESS"
+    ]
+  },
+  "previous_document_ci": {
+    "sha": "a1b0033b66a1c63d46eb0f26559ca0e2ecf7bf71",
+    "run": 47710027422,
+    "conclusion": "success"
+  },
+  "limits": [
+    "PASS sintético de controlador, PCM, roles de fixture, revocación, preflight sin carga ante denegación y preservación MIC; sin prueba Groq ni llamada real",
+    "Endpoint productivo sin configurar; credencial dedicada y genérica ausentes, autoridad independiente y ZDR/cuota/permiso no acreditados",
+    "No atribuir LEP/Cliente en audio remoto mezclado sin evidencia; falta resolver fuente/roles de plataforma real",
+    "Medir latencia funcional y fidelidad EN/ES con proveedor real bajo autorización, verificar ausencia de interferencia y liberar sólo según aceptación/controles",
+    "Sin ZIP laboratorio adicional, sin merge, main 0.10.53 intacto",
+    "F preservada, R4; CDD intacto; sincronización central/local pendiente"
+  ]
+}
