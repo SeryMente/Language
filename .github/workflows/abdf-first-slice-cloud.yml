@@ -18,6 +18,10 @@ on:
       - feat/abdf-evolve-evidence-20261206
       - feat/abdf-language-review-20261206
       - feat/abdf-complete-flow-20261206
+      - feat/abdf-final-construction-20261206
+      - feat/abdf-contact-verified-20261206
+      - feat/abdf-release-candidate-20261206
+      - feat/abdf-workspace-acceptance-20261206
   workflow_dispatch:
 permissions:
   contents: read
@@ -64,7 +68,7 @@ jobs:
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
       - name: Lint changed application sources
-        run: npx --no-install eslint src/lib/password-hash.ts src/lib/auth-state.ts src/lib/auth-db.ts src/lib/password-policy.ts src/lib/recovery-http.ts src/lib/auth-core.ts src/lib/student-auth-core.ts src/lib/email-recovery-core.ts src/lib/auth-ledger.ts src/lib/email-recovery-mail.ts src/lib/email-recovery-service.ts src/app/components/PilotEmailRecovery.tsx src/app/recuperar src/app/restablecer src/lib/pilot-drive.ts src/lib/pilot-student.ts src/lib/security.ts src/app/api/practice src/app/api/auth src/app/api/setup/status/route.ts src/app/components/PilotWorkspace.tsx src/app/components/PilotExchangePanel.tsx src/app/components/PilotHistoryPanel.tsx src/app/components/PilotGoalsPanel.tsx src/app/components/PilotD02Panel.tsx src/app/components/PilotReportPanel.tsx src/app/api/practice/report src/lib/d02-review.mjs src/lib/d02-longitudinal.mjs src/lib/pilot-language-core.mjs src/lib/pilot-language-blocks.mjs src/lib/d02-taxonomy.mjs src/lib/pilot-conversation.mjs src/app/components/PilotConversationPanel.tsx src/app/components/PilotPlanDecision.tsx src/lib/pilot-language-provider.ts src/lib/groq.ts src/app/components/PilotLanguagePanel.tsx src/lib/pilot-student.ts src/lib/pilot-preview.ts src/app/api/preview src/app/components/PilotStudentPreview.tsx src/lib/d02-practice-duration.mjs src/lib/d02-opus-duration.mjs src/lib/d02-experiment.mjs src/app/components/PilotD02Experiment.tsx src/lib/motor-d02.mjs src/lib/motor-d02-v1.mjs src/app/api/d02 src/app/api/goals src/app/api/history src/app/page.tsx src/app/expediente/page.tsx src/app/practica/page.tsx src/app/entrega src/app/mensaje src/app/api/secure-delivery src/app/api/private-note src/app/components/SecureDelivery.tsx src/lib/secure-delivery-api.ts src/lib/private-note-browser.ts
+        run: npx --no-install eslint src/lib/password-hash.ts src/lib/auth-state.ts src/lib/auth-db.ts src/lib/password-policy.ts src/lib/recovery-http.ts src/lib/auth-core.ts src/lib/student-auth-core.ts src/lib/email-recovery-core.ts src/lib/auth-ledger.ts src/lib/email-recovery-mail.ts src/lib/email-recovery-service.ts src/lib/contact-change-service.ts src/app/components/PilotContactPanel.tsx src/app/components/PilotEmailRecovery.tsx src/app/recuperar src/app/restablecer src/lib/pilot-drive.ts src/lib/pilot-student.ts src/lib/security.ts src/app/api/practice src/app/api/auth src/app/api/setup/status/route.ts src/app/components/PilotWorkspace.tsx src/app/components/PilotExchangePanel.tsx src/app/components/PilotHistoryPanel.tsx src/app/components/PilotGoalsPanel.tsx src/app/components/PilotD02Panel.tsx src/app/components/PilotReportPanel.tsx src/app/api/practice/report src/lib/d02-review.mjs src/lib/d02-longitudinal.mjs src/lib/pilot-language-core.mjs src/lib/pilot-language-blocks.mjs src/lib/d02-taxonomy.mjs src/lib/pilot-conversation.mjs src/lib/pilot-goal-core.mjs src/lib/pilot-plan-core.mjs src/app/components/PilotConversationPanel.tsx src/app/components/PilotPlanDecision.tsx src/lib/pilot-language-provider.ts src/lib/groq.ts src/app/components/PilotLanguagePanel.tsx src/lib/pilot-student.ts src/lib/pilot-preview.ts src/app/api/preview src/app/components/PilotStudentPreview.tsx src/lib/d02-practice-duration.mjs src/lib/d02-opus-duration.mjs src/lib/d02-experiment.mjs src/app/components/PilotD02Experiment.tsx src/lib/motor-d02.mjs src/lib/motor-d02-v1.mjs src/app/api/d02 src/app/api/goals src/app/api/history src/app/page.tsx src/app/expediente/page.tsx src/app/practica/page.tsx src/app/entrega src/app/mensaje src/app/api/secure-delivery src/app/api/private-note src/app/components/SecureDelivery.tsx src/lib/secure-delivery-api.ts src/lib/private-note-browser.ts
       - name: TypeScript
         run: npx --no-install tsc --noEmit --incremental false
       - name: Unit tests - synthetic only
@@ -78,6 +82,9 @@ jobs:
 
       - name: Chromium secure delivery - isolated synthetic provider
         run: node tests/secure-delivery-browser.mjs
+
+      - name: Workspace responsive UX - isolated Chromium
+        run: node tests/pilot-workspace-browser.mjs
 
       - name: Email recovery - compiled routes and isolated mailbox
         run: node tests/email-recovery-http.mjs

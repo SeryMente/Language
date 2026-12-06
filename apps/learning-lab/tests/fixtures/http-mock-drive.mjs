@@ -37,7 +37,7 @@ if(recoveryMailbox){
  Object.assign(process.env,{
   AUTH_EMAIL:"owner@example.test",
   ...runtimeFixtureEnv(),
-  ABDF_RECOVERY_MAIL_ENABLED:"1",ABDF_RECOVERY_MAIL_CLIENT_ID:"fixture-recovery-mail",ABDF_RECOVERY_MAIL_CLIENT_SECRET:"fixture-mail-only",ABDF_RECOVERY_MAIL_REFRESH_TOKEN:"fixture-mail-only",ABDF_RECOVERY_MAIL_FROM:"sender@example.test"
+  ABDF_RECOVERY_MAIL_ENABLED:"1",ABDF_CONTACT_CHANGE_ENABLED:"1",ABDF_RECOVERY_MAIL_CLIENT_ID:"fixture-recovery-mail",ABDF_RECOVERY_MAIL_CLIENT_SECRET:"fixture-mail-only",ABDF_RECOVERY_MAIL_REFRESH_TOKEN:"fixture-mail-only",ABDF_RECOVERY_MAIL_FROM:"sender@example.test"
  });
 }
 globalThis.fetch=(input,init)=>{

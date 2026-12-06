@@ -70,7 +70,12 @@ export function normalizeD02(v){
   // Old publication requests and payloads must continue to replay byte for byte.
   if(v.reportFormat===undefined)return publication;
   fail(v.reportFormat==="longitudinal-v1","Formato de informe desconocido.");
-  return{...publication,reportFormat:v.reportFormat,exercise:str(v.exercise,800),successMeasure:str(v.successMeasure,500)};
+  const longitudinal={...publication,reportFormat:v.reportFormat,exercise:str(v.exercise,800),successMeasure:str(v.successMeasure,500)};
+  if(v.plan===undefined)return longitudinal;
+  const p=v.plan;
+  fail(obj(p)&&Array.isArray(p.steps)&&p.steps.length>=1&&p.steps.length<=8,"Delimita de uno a ocho pasos de la actividad.");
+  const plan={objective:str(p.objective,500),rationale:str(p.rationale,800),steps:p.steps.map(s=>str(s,400)),materials:str(p.materials,600),evidence:str(p.evidence,500),comparison:str(p.comparison,500)};
+  return{...longitudinal,plan};
  }
  if(v.kind==="withdraw-publication")return{...core,rubricId:ref(v.rubricId),baseId:ref(v.baseId)};
  if(v.kind==="run")return{...core,rubricId:ref(v.rubricId)};
@@ -90,7 +95,7 @@ export function projectD02Publication(request,run){
   return request.reportFormat==="longitudinal-v1"?{...item,series:longitudinalEvidence(input,result,cohort),...(area.taxonomy?{taxonomy:area.taxonomy}:{})}:item;
  });
  const published={status:"published-teacher-reviewed",runId:run.id,resultSha256:run.payload.resultSha256,goalVersion:input.goal.version,rubricVersion:input.rubric.version,engine:run.payload.engine,items,teacherNote:request.teacherNote,nextStep:request.nextStep};
- return request.reportFormat==="longitudinal-v1"?{...published,reportFormat:request.reportFormat,exercise:request.exercise,successMeasure:request.successMeasure}:published;
+ return request.reportFormat==="longitudinal-v1"?{...published,reportFormat:request.reportFormat,exercise:request.exercise,successMeasure:request.successMeasure,...(request.plan?{plan:request.plan}:{})}:published;
 }
 function publicationHistory(chain){
  const runs=new Map(),latest=new Map();
@@ -114,7 +119,7 @@ export function studentD02Report(state){
  if(!event||event.request.kind!=="publication")return{status:"empty"};
  const p=event.payload;
  // Deliberately enumerate only fields approved for the student's own report.
- return{status:"published",createdAt:event.createdAt,goalVersion:p.goalVersion,rubricVersion:p.rubricVersion,items:p.items.map(item=>({criterion:item.criterion,comparison:{taskClass:item.comparison.taskClass,context:item.comparison.context,modality:item.comparison.modality,language:item.comparison.language,help:item.comparison.help},successes:item.successes,difficulties:item.difficulties,denominator:item.denominator,insufficient:item.insufficient,excluded:item.excluded,state:item.state,recurrence:item.recurrence,transfers:item.transfers,...(p.reportFormat==="longitudinal-v1"?{series:item.series.map(s=>({order:s.order,phase:s.phase,successes:s.successes,difficulties:s.difficulties,denominator:s.denominator})),...(item.taxonomy?{taxonomy:item.taxonomy}:{})}:{})})),teacherNote:p.teacherNote,nextStep:p.nextStep,...(p.reportFormat==="longitudinal-v1"?{exercise:p.exercise,successMeasure:p.successMeasure,planId:event.id}:{})};
+ return{status:"published",createdAt:event.createdAt,goalVersion:p.goalVersion,rubricVersion:p.rubricVersion,items:p.items.map(item=>({criterion:item.criterion,comparison:{taskClass:item.comparison.taskClass,context:item.comparison.context,modality:item.comparison.modality,language:item.comparison.language,help:item.comparison.help},successes:item.successes,difficulties:item.difficulties,denominator:item.denominator,insufficient:item.insufficient,excluded:item.excluded,state:item.state,recurrence:item.recurrence,transfers:item.transfers,...(p.reportFormat==="longitudinal-v1"?{series:item.series.map(s=>({order:s.order,phase:s.phase,successes:s.successes,difficulties:s.difficulties,denominator:s.denominator})),...(item.taxonomy?{taxonomy:item.taxonomy}:{})}:{})})),teacherNote:p.teacherNote,nextStep:p.nextStep,...(p.reportFormat==="longitudinal-v1"?{exercise:p.exercise,successMeasure:p.successMeasure,planId:event.id,...(p.plan?{plan:{objective:p.plan.objective,rationale:p.plan.rationale,steps:[...p.plan.steps],materials:p.plan.materials,evidence:p.plan.evidence,comparison:p.plan.comparison}}:{})}:{})};
 }
 export function resolveD02(events,currentGoal,sources,practiceSamples=[]){
  fail(Array.isArray(events)&&Array.isArray(sources)&&Array.isArray(practiceSamples),"Expediente D02 inválido.");
@@ -142,16 +147,16 @@ export function resolveD02(events,currentGoal,sources,practiceSamples=[]){
  const practiceSources=[],practiceIssues=[];
  for(const e of registered){
   const s=practiceSamples.find(x=>x.id===e.request.sampleId),p=e.payload;
-  if(!s||p.id!==s.id||p.sha256!==s.sha256||p.sizeBytes!==s.sizeBytes||p.mimeType!==s.mimeType||p.kind!=="practice-original"||!whole(p.durationMs,1,86400000)||p.recordedDate!==e.request.recordedDate||p.sessionId!==("practice-day-"+(p.recordedDate??"undated"))||!id(p.id)){
+  if(!s||p.id!==s.id||p.sha256!==s.sha256||p.sizeBytes!==s.sizeBytes||p.mimeType!==s.mimeType||(p.task!==undefined&&p.task!==s.task)||p.planAgreementId!==s.planAgreementId||p.kind!=="practice-original"||!whole(p.durationMs,1,86400000)||p.recordedDate!==e.request.recordedDate||p.sessionId!==("practice-day-"+(p.recordedDate??"undated"))||!id(p.id)){
    practiceIssues.push({id:e.request.sampleId,reason:"Fuente acreditada ya no coincide con el expediente privado."});continue;
   }
-  practiceSources.push({...p,title:"Práctica autónoma · "+(p.recordedDate??"fecha no acreditada"),slot:"practice",receiptId:e.id});
+  practiceSources.push({...p,task:s.task,title:(s.task?.startsWith("plan-")?"Práctica acordada":"Práctica autónoma")+" · "+(p.recordedDate??"fecha no acreditada"),slot:"practice",receiptId:e.id});
  }
  const allSources=[...originals,...practiceSources];
  fail(new Set(allSources.map(s=>s.id)).size===allSources.length,"Registro de originales ambiguo.");
- return{head,goal:goals,rubric:currentRubric,rubrics,drafts,publication,language,observations:[...latest.values()].sort((a,b)=>a.id.localeCompare(b.id)),history:histories,interventions,runs:chain.filter(e=>e.request.kind==="run").map(e=>({id:e.id,request:e.request,createdAt:e.createdAt,payload:e.payload})),sources:allSources,practiceSamples:practiceSamples.map(s=>({id:s.id,createdAt:s.createdAt,mimeType:s.mimeType,sizeBytes:s.sizeBytes,sha256:s.sha256,task:s.task,registered:registered.some(e=>e.request.sampleId===s.id)})),practiceIssues};
+ return{head,goal:goals,rubric:currentRubric,rubrics,drafts,publication,language,observations:[...latest.values()].sort((a,b)=>a.id.localeCompare(b.id)),history:histories,interventions,runs:chain.filter(e=>e.request.kind==="run").map(e=>({id:e.id,request:e.request,createdAt:e.createdAt,payload:e.payload})),sources:allSources,practiceSamples:practiceSamples.map(s=>({id:s.id,createdAt:s.createdAt,mimeType:s.mimeType,sizeBytes:s.sizeBytes,sha256:s.sha256,task:s.task,...(s.planAgreementId?{planAgreementId:s.planAgreementId}:{}),registered:registered.some(e=>e.request.sampleId===s.id)})),practiceIssues};
 }
-/** @param {any} request @param {any} state @param {{id:string,sha256:string,sizeBytes:number,mimeType:string,durationMs:number,durationMethod:string}|null} [verifiedPractice] @param {{claim?:string,raw?:unknown,error?:string}|null} [languageContext] */
+/** @param {any} request @param {any} state @param {{id:string,sha256:string,sizeBytes:number,mimeType:string,durationMs:number,durationMethod:string,task?:string,planAgreementId?:string}|null} [verifiedPractice] @param {{claim?:string,raw?:unknown,error?:string}|null} [languageContext] */
 export function prepareD02(request,state,verifiedPractice=null,languageContext=null){
  const r=normalizeD02(request);
  conflict(r.expectedHead===state.head,"El expediente cambió. Actualiza y vuelve a revisar.");
@@ -172,7 +177,9 @@ export function prepareD02(request,state,verifiedPractice=null,languageContext=n
   fail(s&&!s.registered,"La práctica no está disponible o ya tiene acreditación.");
   const p=verifiedPractice;
   fail(p&&p.id===s.id&&p.sha256===s.sha256&&p.sizeBytes===s.sizeBytes&&p.mimeType===s.mimeType&&whole(p.durationMs,1,86400000)&&typeof p.durationMethod==="string","No se acreditó la duración del original.");
-  return{id:s.id,sha256:s.sha256,sizeBytes:s.sizeBytes,mimeType:s.mimeType,durationMs:p.durationMs,durationMethod:p.durationMethod,kind:"practice-original",recordedDate:r.recordedDate,sessionId:"practice-day-"+(r.recordedDate??"undated"),sessionReason:r.sessionReason};
+  fail(p.task===s.task||p.task===undefined&&!s.planAgreementId,"La actividad de la práctica cambió.");
+  fail(p.planAgreementId===s.planAgreementId,"El acuerdo de la práctica cambió.");
+  return{id:s.id,sha256:s.sha256,sizeBytes:s.sizeBytes,mimeType:s.mimeType,durationMs:p.durationMs,durationMethod:p.durationMethod,kind:"practice-original",recordedDate:r.recordedDate,sessionId:"practice-day-"+(r.recordedDate??"undated"),sessionReason:r.sessionReason,...(s.task?{task:s.task}:{}),...(s.planAgreementId?{planAgreementId:s.planAgreementId}:{})};
  }
  const rb=state.rubric;fail(rb&&r.rubricId===rb.id,"Selecciona la rúbrica vigente.");
  const activeInterventions=state.interventions??[];
@@ -232,6 +239,7 @@ export function prepareD02(request,state,verifiedPractice=null,languageContext=n
    const a=activeInterventions.find(x=>x.id===interventionId);
    fail(a&&a.payload.cohort===cohortOf(r)&&r.order>a.payload.order&&r.help==="none","La producción nueva debe ser posterior y comparable con una intervención revisada.");
    fail(typeof s.recordedDate==="string"&&s.recordedDate>=a.payload.performedDate,"No se acredita transferencia con una fecha de grabación desconocida o anterior a la intervención.");
+   if(s.kind==="practice-original"&&s.task?.startsWith("plan-"))fail(s.task==="plan-"+a.payload.publicationId&&Boolean(s.planAgreementId)&&s.planAgreementId===a.payload.planAgreementId,"La práctica no corresponde al acuerdo exacto de esta intervención; conserva el original y revisa su procedencia.");
    if(phase==="followup")fail(!state.observations.some(e=>e.id!==old?.id&&e.payload.interventionId===interventionId&&e.payload.phase==="new"&&e.payload.order<r.order&&state.sources.find(x=>x.id===e.payload.sourceId)?.recordedDate>s.recordedDate),"La fecha de seguimiento precede la producción nueva.");
    fail(!state.observations.some(e=>e.id!==old?.id&&e.payload.areaId===r.areaId&&e.payload.productionId===r.productionId&&phaseOf(e.payload)!==phase),"No reutilices una producción previa en otra fase.");
   }

@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 export type StudentCredential = {
-  role: "student"; username: string; studentId: string; passwordHash: string; forcePasswordChange: boolean;
+  role: "student"; username: string; studentId: string; passwordHash: string; forcePasswordChange: boolean; email?:string;
 };
 export type StudentSession = {
   role: "student"; username: string; studentId: string; exp: number; forcePasswordChange: boolean; credentialTag: string;

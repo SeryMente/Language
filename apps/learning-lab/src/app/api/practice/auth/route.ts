@@ -17,7 +17,7 @@ export async function POST(request:Request){
   if(!await loginAttemptAllowed(request,"student",data.username))return NextResponse.json({error:"Demasiados intentos. Inténtalo más tarde."},{status:429,headers:{...headers,"Retry-After":"300"}});
   const c=await getStudentCredentialForLogin(data.username);
   if(!c)return NextResponse.json({error:"El acceso estudiantil aún no está configurado."},{status:503,headers});
-  const match=data.username.trim().toLowerCase()===c.username.toLowerCase();
+  const submitted=data.username.trim().toLowerCase(),match=submitted===c.username.toLowerCase()||Boolean(c.email&&submitted===c.email.toLowerCase());
   const valid=await verifyPassword(data.password,c.passwordHash);
   if(!match||!valid)return NextResponse.json({error:"Usuario o contraseña incorrectos."},{status:401,headers});
   const r=NextResponse.json({ok:true,username:c.username,role:c.role,studentId:c.studentId,forcePasswordChange:c.forcePasswordChange},{headers});

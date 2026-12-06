@@ -17,7 +17,7 @@ export async function POST(r:Request){
   const raw=await r.text();if(Buffer.byteLength(raw)>32768)return Response.json({error:"Solicitud demasiado grande."},{status:413,headers});
   let v;try{v=JSON.parse(raw);}catch{return Response.json({error:"Solicitud inválida."},{status:400,headers});}
   if(!v||typeof v!=="object"||v.confirm!==true)return Response.json({error:"Confirma la operación de objetivos."},{status:400,headers});
-  if(v.kind!=="proposal"&&v.kind!==(a.role==="owner"?"publication":"agreement"))return Response.json({error:"Acción no permitida para este rol."},{status:403,headers});
+  if(!["proposal","rejection",...(a.role==="owner"?["publication","review"]:["agreement"])].includes(v.kind))return Response.json({error:"Acción no permitida para este rol."},{status:403,headers});
   return Response.json(await appendGoal(a.id,a.role,v),{headers});
  }catch(e){return Response.json({error:e instanceof ExchangeInvalid||e instanceof ExchangeConflict?e.message:"No se confirmó el registro. Conserva tu texto y reintenta."},{status:e instanceof ExchangeInvalid?400:e instanceof ExchangeConflict?409:503,headers});}
 }

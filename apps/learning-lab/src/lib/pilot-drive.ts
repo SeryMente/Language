@@ -3,6 +3,7 @@ import {normalizeD02,prepareD02,resolveD02,replayD02,studentD02Report,D02Invalid
 import {pcmWaveDuration} from "./d02-practice-duration.mjs";
 import {oggOpusDuration,webmOpusDuration} from "./d02-opus-duration.mjs";
 import {currentPlanDecision,conversationState} from "./pilot-conversation.mjs";
+import {GOAL_PROVENANCE,GOAL_PRIORITY,GOAL_DIMENSIONS} from "./pilot-goal-core.mjs";
 
 const API="https://www.googleapis.com/drive/v3";
 const UPLOAD="https://www.googleapis.com/upload/drive/v3";
@@ -12,12 +13,15 @@ export const PILOT_MAX=25*1024*1024;
 export const PILOT_CHUNK=1024*1024;
 export const NOTICE="abdf-pilot-audio-v1";
 export const TASK="john4-well-v1";
+const practiceTaskOK=(v:string)=>v===TASK||/^plan-[A-Za-z0-9_-]{5,95}$/.test(v);
+const practiceAgreementOK=(v:unknown)=>typeof v==="string"&&/^[A-Za-z0-9_-]{5,95}$/.test(v);
+function practiceBindingOK(task:string,agreement:unknown){return practiceTaskOK(task)&&(agreement===undefined||(task!==TASK&&practiceAgreementOK(agreement)));}
 const KIND="abdf-practice-v1";
 type Props=Record<string,string>;
 type Meta={id:string;name:string;mimeType:string;size?:string;parents?:string[];shared?:boolean;trashed?:boolean;appProperties?:Props;createdTime?:string;sha256Checksum?:string;permissions?:{type:string;role:string}[]};
-export type Sample={id:string;draftId:string;studentId:string;mimeType:string;sizeBytes:number;sha256:string;createdAt:string;task:string};
-type Init={draftId:string;studentId:string;mimeType:string;sizeBytes:number;sha256:string;noticeVersion:string;recording:boolean;storage:boolean};
-type Ticket={id:string;root:string;location:string;studentId:string;draftId:string;mimeType:string;sizeBytes:number;sha256:string;exp:number;history?:HistoryContext};
+export type Sample={id:string;draftId:string;studentId:string;mimeType:string;sizeBytes:number;sha256:string;createdAt:string;task:string;planAgreementId?:string};
+type Init={draftId:string;studentId:string;mimeType:string;sizeBytes:number;sha256:string;noticeVersion:string;recording:boolean;storage:boolean;task?:string;planAgreementId?:string};
+type Ticket={id:string;root:string;location:string;studentId:string;draftId:string;mimeType:string;sizeBytes:number;sha256:string;exp:number;history?:HistoryContext;task?:string;planAgreementId?:string};
 const idOK=(v:string)=>/^[A-Za-z0-9_-]{5,200}$/.test(v);
 const uuidOK=(v:string)=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const hashOK=(v:string)=>/^[a-f0-9]{64}$/.test(v);
@@ -90,8 +94,8 @@ async function list(root:string,filters:string[]):Promise<Meta[]>{
 async function newDriveId(){const d=await(await request(API+"/files/generateIds?count=1&space=drive&type=files")).json() as {ids?:string[]};const id=d.ids?.[0];if(!id||!idOK(id))throw new Error("No se pudo reservar identificador de Drive.");return id;}
 function receipt(m:Meta):Sample{
  const p=m.appProperties||{};const size=Number(m.size);
- if(p.abdfKind!==KIND||p.committed!=="1"||p.task!==TASK||p.notice!==NOTICE||!uuidOK(p.studentId||"")||!uuidOK(p.draftId||"")||!hashOK(p.sha256||"")||(m.sha256Checksum!==undefined&&m.sha256Checksum!==p.sha256)||!normalizeAudioMime(m.mimeType)||!Number.isSafeInteger(size)||size<=0||size>PILOT_MAX||!m.createdTime)throw new Error("Recibo de evidencia inválido.");
- return {id:m.id,draftId:p.draftId,studentId:p.studentId,mimeType:m.mimeType,sizeBytes:size,sha256:p.sha256,createdAt:m.createdTime,task:p.task};
+ if(p.abdfKind!==KIND||p.committed!=="1"||!practiceBindingOK(p.task||"",p.planAgreementId)||p.notice!==NOTICE||!uuidOK(p.studentId||"")||!uuidOK(p.draftId||"")||!hashOK(p.sha256||"")||(m.sha256Checksum!==undefined&&m.sha256Checksum!==p.sha256)||!normalizeAudioMime(m.mimeType)||!Number.isSafeInteger(size)||size<=0||size>PILOT_MAX||!m.createdTime)throw new Error("Recibo de evidencia inválido.");
+ return {id:m.id,draftId:p.draftId,studentId:p.studentId,mimeType:m.mimeType,sizeBytes:size,sha256:p.sha256,createdAt:m.createdTime,task:p.task,...(p.planAgreementId?{planAgreementId:p.planAgreementId}:{})};
 }
 function urlOK(location:string){
  try{const u=new URL(location);return u.protocol==="https:"&&u.hostname==="www.googleapis.com"&&u.port===""&&u.pathname==="/upload/drive/v3/files"&&u.searchParams.has("upload_id")&&!u.username&&!u.password;}catch{return false;}
@@ -105,28 +109,33 @@ function open(token:string,studentId:string,expected:"practice"|"history"="pract
   const d=createDecipheriv("aes-256-gcm",ticketKey(),b.subarray(0,12));d.setAuthTag(b.subarray(12,28));
   const t=JSON.parse(Buffer.concat([d.update(b.subarray(28)),d.final()]).toString("utf8")) as Ticket;
   if(t.studentId!==studentId||!uuidOK(t.draftId)||!idOK(t.id)||!idOK(t.root)||!hashOK(t.sha256)||!urlOK(t.location)||!normalizeAudioMime(t.mimeType)||!Number.isSafeInteger(t.sizeBytes)||t.sizeBytes<=0||t.sizeBytes>PILOT_MAX||!Number.isSafeInteger(t.exp)||t.exp<=Date.now())throw new Error();
-  if(expected==="history"?(!historyContextOK(t.history)||!historyMimeOK(t.mimeType)):t.history!==undefined)throw new Error();return t;
+  if(expected==="history"?(!historyContextOK(t.history)||!historyMimeOK(t.mimeType)||t.task!==undefined||t.planAgreementId!==undefined):(t.history!==undefined||!practiceBindingOK(t.task??TASK,t.planAgreementId)))throw new Error();return t;
  }catch{throw new Error("La sesión de carga no es válida o expiró. Reintenta desde la toma.");}
 }
 function validateInit(x:Init){
- if(!uuidOK(x.studentId)||!uuidOK(x.draftId)||!hashOK(x.sha256)||!Number.isSafeInteger(x.sizeBytes)||x.sizeBytes<=0||x.sizeBytes>PILOT_MAX||!normalizeAudioMime(x.mimeType)||x.noticeVersion!==NOTICE||x.recording!==true||x.storage!==true)throw new Error("La muestra o el consentimiento no son válidos.");
+ if(!uuidOK(x.studentId)||!uuidOK(x.draftId)||!hashOK(x.sha256)||!Number.isSafeInteger(x.sizeBytes)||x.sizeBytes<=0||x.sizeBytes>PILOT_MAX||!normalizeAudioMime(x.mimeType)||x.noticeVersion!==NOTICE||x.recording!==true||x.storage!==true||!practiceBindingOK(x.task??TASK,x.planAgreementId))throw new Error("La muestra o el consentimiento no son válidos.");
 }
 export async function beginPractice(x:Init){
  validateInit(x);
+ const task=x.task??TASK;
  const root=await privateRoot();
  const matches=await list(root,[prop("abdfKind",KIND),prop("studentId",x.studentId),prop("draftId",x.draftId),prop("committed","1")]);
  if(matches.length>1)throw new Error("Hay recibos duplicados; se requiere revisión del expediente.");
- if(matches.length===1){const r=receipt(matches[0]);if(r.sha256!==x.sha256||r.sizeBytes!==x.sizeBytes||r.mimeType!==x.mimeType)throw new Error("La toma existente no corresponde al reintento.");return {done:true as const,sample:r};}
+ if(matches.length===1){const r=receipt(matches[0]);if(r.sha256!==x.sha256||r.sizeBytes!==x.sizeBytes||r.mimeType!==x.mimeType||r.task!==task||r.planAgreementId!==x.planAgreementId)throw new Error("La toma existente no corresponde al reintento.");return {done:true as const,sample:r};}
+ if(task!==TASK){
+  const {state}=await d02Snapshot(x.studentId,root),report=studentD02Report(state);
+  if(report.status!=="published"||!("planId" in report)||"plan-"+report.planId!==task||state.planDecision?.decision!=="agree"||!practiceAgreementOK(x.planAgreementId)||state.planDecision.id!==x.planAgreementId)throw new Error("La práctica requiere el acuerdo vigente exacto; no reasignes una toma anterior.");
+ }
  const id=await newDriveId();
- const p:Props={abdfKind:KIND,studentId:x.studentId,draftId:x.draftId,sha256:x.sha256,committed:"0",task:TASK,notice:NOTICE};
- const r=await request(UPLOAD+"/files?uploadType=resumable&fields="+encodeURIComponent(FIELDS),{method:"POST",headers:{"Content-Type":"application/json; charset=UTF-8","X-Upload-Content-Type":x.mimeType,"X-Upload-Content-Length":String(x.sizeBytes)},body:JSON.stringify({id,name:"abdf-"+x.draftId,mimeType:x.mimeType,parents:[root],appProperties:p,description:JSON.stringify({task:TASK,recordingConsent:true,storageConsent:true,externalProcessingConsent:false,notice:NOTICE,acceptedAt:new Date().toISOString()})})});
+ const p:Props={abdfKind:KIND,studentId:x.studentId,draftId:x.draftId,sha256:x.sha256,committed:"0",task,notice:NOTICE,...(x.planAgreementId?{planAgreementId:x.planAgreementId}:{})};
+ const r=await request(UPLOAD+"/files?uploadType=resumable&fields="+encodeURIComponent(FIELDS),{method:"POST",headers:{"Content-Type":"application/json; charset=UTF-8","X-Upload-Content-Type":x.mimeType,"X-Upload-Content-Length":String(x.sizeBytes)},body:JSON.stringify({id,name:"abdf-"+x.draftId,mimeType:x.mimeType,parents:[root],appProperties:p,description:JSON.stringify({task,...(x.planAgreementId?{planAgreementId:x.planAgreementId}:{}),recordingConsent:true,storageConsent:true,externalProcessingConsent:false,notice:NOTICE,acceptedAt:new Date().toISOString()})})});
  const location=r.headers.get("Location");
  if(!location||!urlOK(location))throw new Error("Drive no devolvió una sesión de carga válida.");
- return {done:false as const,token:seal({id,root,location,studentId:x.studentId,draftId:x.draftId,mimeType:x.mimeType,sizeBytes:x.sizeBytes,sha256:x.sha256,exp:Date.now()+2*60*60*1000}),nextOffset:0,chunkBytes:PILOT_CHUNK};
+ return {done:false as const,token:seal({id,root,location,studentId:x.studentId,draftId:x.draftId,mimeType:x.mimeType,sizeBytes:x.sizeBytes,sha256:x.sha256,exp:Date.now()+2*60*60*1000,task,...(x.planAgreementId?{planAgreementId:x.planAgreementId}:{})}),nextOffset:0,chunkBytes:PILOT_CHUNK};
 }
 async function finalize(t:Ticket,m:Meta){
  const p=m.appProperties||{};
- if(m.id!==t.id||!privateChild(m,t.root)||p.abdfKind!==KIND||p.studentId!==t.studentId||p.draftId!==t.draftId||p.sha256!==t.sha256||p.task!==TASK||p.notice!==NOTICE||m.mimeType!==t.mimeType||Number(m.size)!==t.sizeBytes)throw new Error("La evidencia recibida no corresponde a la toma autorizada.");
+ if(m.id!==t.id||!privateChild(m,t.root)||p.abdfKind!==KIND||p.studentId!==t.studentId||p.draftId!==t.draftId||p.sha256!==t.sha256||p.task!==(t.task??TASK)||p.planAgreementId!==t.planAgreementId||p.notice!==NOTICE||m.mimeType!==t.mimeType||Number(m.size)!==t.sizeBytes)throw new Error("La evidencia recibida no corresponde a la toma autorizada.");
  if(p.committed==="1")return {done:true as const,sample:receipt(m)};
  const r=await request(API+"/files/"+encodeURIComponent(t.id)+"?alt=media");
  const bytes=Buffer.from(await r.arrayBuffer());
@@ -569,10 +578,13 @@ export async function historicalAudio(id:string,studentId:string,range:string|nu
 
 // D01/D02: append-only agreed learning goals. Independent of the legacy exchange store.
 const GOALS_KIND="abdf-goals-v1";
-export type GoalCriterion={original:string;task:string;behavior:string;context:string;evidence:string;comparison:string;criterion:string};
+export type GoalProvenance={dimension:keyof typeof GOAL_DIMENSIONS;sourceKind:keyof typeof GOAL_PROVENANCE;reference:string;date:string|null;priority:keyof typeof GOAL_PRIORITY};
+export type GoalCriterion={original:string;task:string;behavior:string;context:string;evidence:string;comparison:string;criterion:string;provenance?:GoalProvenance};
 export type GoalContent={targetLanguage:string;supportLanguage:string;objectives:GoalCriterion[]};
 export type GoalInput=
- |{kind:"proposal";requestId:string;baseId:string|null;derivedFrom:string|null;content:GoalContent}
+ |{kind:"proposal";requestId:string;baseId:string|null;derivedFrom:string|null;content:GoalContent;workflow?:"reviewed-v1"}
+ |{kind:"review";requestId:string;proposalId:string;note:string}
+ |{kind:"rejection";requestId:string;proposalId:string;reason:string}
  |{kind:"agreement";requestId:string;proposalId:string}
  |{kind:"publication";requestId:string;proposalId:string;baseId:string|null;agreementId:string|null;agreementReference:string};
 type GoalActor="owner"|"student";
@@ -581,7 +593,7 @@ type GoalProposal=Extract<GoalEvent,{kind:"proposal"}>;
 type GoalAgreement=Extract<GoalEvent,{kind:"agreement"}>;
 type GoalPublication=Extract<GoalEvent,{kind:"publication"}>;
 export type GoalVersion={version:number;publication:GoalPublication;proposal:GoalProposal;agreement:GoalAgreement|null};
-export type GoalState={current:GoalVersion|null;versions:GoalVersion[];proposals:GoalProposal[];agreements:GoalAgreement[]};
+export type GoalState={current:GoalVersion|null;versions:GoalVersion[];proposals:GoalProposal[];agreements:GoalAgreement[];reviews?:Extract<GoalEvent,{kind:"review"}>[];rejections?:Extract<GoalEvent,{kind:"rejection"}>[]};
 const goalRef=(v:unknown,optional=false):string|null=>{
  if(optional&&(v===null||v===undefined||v===""))return null;
  if(typeof v!=="string"||!idOK(v))throw new ExchangeInvalid("Referencia de objetivo inválida.");
@@ -593,7 +605,11 @@ function goalContent(value:unknown):GoalContent{
  if(!Array.isArray(v.objectives)||v.objectives.length<1||v.objectives.length>6)throw new ExchangeInvalid("Incluye de uno a seis objetivos.");
  return{targetLanguage:boundedText(v.targetLanguage,1,60),supportLanguage:boundedText(v.supportLanguage,0,60),objectives:v.objectives.map(o=>{
   if(!o||typeof o!=="object"||Array.isArray(o))throw new ExchangeInvalid("Objetivo inválido.");
-  return{original:boundedText(o.original,1,800),task:boundedText(o.task??"",0,400),behavior:boundedText(o.behavior??"",0,400),context:boundedText(o.context??"",0,400),evidence:boundedText(o.evidence??"",0,400),comparison:boundedText(o.comparison??"",0,400),criterion:boundedText(o.criterion??"",0,400)};
+  const legacy={original:boundedText(o.original,1,800),task:boundedText(o.task??"",0,400),behavior:boundedText(o.behavior??"",0,400),context:boundedText(o.context??"",0,400),evidence:boundedText(o.evidence??"",0,400),comparison:boundedText(o.comparison??"",0,400),criterion:boundedText(o.criterion??"",0,400)};
+  if(o.provenance===undefined)return legacy;
+  const p=o.provenance;
+  if(!p||typeof p!=="object"||!Object.prototype.hasOwnProperty.call(GOAL_DIMENSIONS,p.dimension)||!Object.prototype.hasOwnProperty.call(GOAL_PROVENANCE,p.sourceKind)||!Object.prototype.hasOwnProperty.call(GOAL_PRIORITY,p.priority)||p.date!==null&&(typeof p.date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(p.date)||!Number.isFinite(Date.parse(p.date))||new Date(p.date).toISOString().slice(0,10)!==p.date))throw new ExchangeInvalid("Procedencia o fecha del criterio inválida.");
+  return{...legacy,provenance:{dimension:p.dimension,sourceKind:p.sourceKind,reference:boundedText(p.reference,3,400),date:p.date,priority:p.priority}};
  })};
 }
 export function goalComplete(content:GoalContent){return content.objectives.every(o=>[o.original,o.task,o.behavior,o.context,o.evidence,o.comparison,o.criterion].every(x=>x.trim().length>0));}
@@ -601,7 +617,14 @@ function goalInput(value:unknown):GoalInput{
  if(!value||typeof value!=="object"||Array.isArray(value))throw new ExchangeInvalid("Solicitud de objetivos inválida.");
  const p=value as Record<string,unknown>,requestId=typeof p.requestId==="string"?p.requestId.toLowerCase():"";
  if(!uuidOK(requestId))throw new ExchangeInvalid("Solicitud de objetivos sin identificador.");
- if(p.kind==="proposal")return{kind:"proposal",requestId,baseId:goalRef(p.baseId,true),derivedFrom:goalRef(p.derivedFrom,true),content:goalContent(p.content)};
+ if(p.kind==="proposal"){
+  const proposal={kind:"proposal" as const,requestId,baseId:goalRef(p.baseId,true),derivedFrom:goalRef(p.derivedFrom,true),content:goalContent(p.content)};
+  if(p.workflow===undefined){if(proposal.content.objectives.some(o=>o.provenance))throw new ExchangeInvalid("La procedencia requiere revisión explícita.");return proposal;}
+  if(p.workflow!=="reviewed-v1"||!proposal.content.objectives.every(o=>o.provenance))throw new ExchangeInvalid("Documenta la procedencia de cada objetivo nuevo.");
+  return{...proposal,workflow:"reviewed-v1"};
+ }
+ if(p.kind==="review")return{kind:"review",requestId,proposalId:goalRef(p.proposalId)!,note:boundedText(p.note,3,800)};
+ if(p.kind==="rejection")return{kind:"rejection",requestId,proposalId:goalRef(p.proposalId)!,reason:boundedText(p.reason,3,800)};
  if(p.kind==="agreement")return{kind:"agreement",requestId,proposalId:goalRef(p.proposalId)!};
  if(p.kind==="publication"){
   const agreementId=goalRef(p.agreementId,true),agreementReference=boundedText(p.agreementReference??"",0,500);
@@ -610,7 +633,7 @@ function goalInput(value:unknown):GoalInput{
  }
  throw new ExchangeInvalid("Operación de objetivos inválida.");
 }
-function goalRoleAllowed(actor:GoalActor,kind:GoalInput["kind"]){return kind==="proposal"||(kind==="agreement"?actor==="student":actor==="owner");}
+function goalRoleAllowed(actor:GoalActor,kind:GoalInput["kind"]){return kind==="proposal"||kind==="rejection"||(kind==="agreement"?actor==="student":actor==="owner");}
 const goalFilters=(studentId:string)=>[prop("abdfKind",GOALS_KIND),prop("studentId",studentId)];
 async function readGoal(m:Meta,root:string,studentId:string):Promise<GoalEvent>{
  const p=m.appProperties||{},n=Number(m.size);
@@ -625,25 +648,33 @@ function goalState(events:GoalEvent[]):GoalState{
  if(new Set(events.map(e=>e.id)).size!==events.length||new Set(events.map(e=>e.requestId)).size!==events.length)throw new ExchangeConflict("Objetivos duplicados; requiere revisión.");
  const proposals=events.filter((x):x is GoalProposal=>x.kind==="proposal"),agreements=events.filter((x):x is GoalAgreement=>x.kind==="agreement"),publications=events.filter((x):x is GoalPublication=>x.kind==="publication");
  const ps=new Map(proposals.map(p=>[p.id,p])),as=new Map(agreements.map(a=>[a.id,a])),pubs=new Map(publications.map(p=>[p.id,p]));
+ const reviews=events.filter((x):x is Extract<GoalEvent,{kind:"review"}>=>x.kind==="review"),rejections=events.filter((x):x is Extract<GoalEvent,{kind:"rejection"}>=>x.kind==="rejection");
+ for(const records of [reviews,rejections]){
+  if(new Set(records.map(r=>r.proposalId)).size!==records.length)throw new ExchangeConflict("Decisiones de propuesta duplicadas; requieren reconciliación.");
+  for(const r of records){const p=ps.get(r.proposalId);if(!p||p.createdAt>r.createdAt)throw new ExchangeConflict("Decisión sin propuesta acreditada.");}
+ }
+ for(const r of reviews)if(r.actor!=="owner"||!goalComplete(ps.get(r.proposalId)!.content))throw new ExchangeConflict("Revisión docente incompleta.");
+ const reviewed=(proposalId:string,at:string)=>reviews.some(r=>r.proposalId===proposalId&&r.createdAt<=at);
+ const rejected=(proposalId:string)=>rejections.some(r=>r.proposalId===proposalId);
  for(const p of proposals){
   if(p.baseId!==null&&(!pubs.has(p.baseId)||pubs.get(p.baseId)!.createdAt>p.createdAt))throw new Error("Versión de referencia inexistente o posterior.");
     const ancestry=new Set([p.id]);let node=p;
   while(node.derivedFrom){const parent=ps.get(node.derivedFrom);if(!parent||parent.baseId!==p.baseId||ancestry.has(parent.id)||parent.createdAt>node.createdAt)throw new Error("Procedencia de propuesta inválida.");ancestry.add(parent.id);node=parent;}
  }
   if(new Set(agreements.map(a=>a.proposalId)).size!==agreements.length)throw new ExchangeConflict("Acuerdos duplicados para una propuesta; requiere revisión.");
- for(const a of agreements)if(!ps.has(a.proposalId)||a.actor!=="student"||ps.get(a.proposalId)!.createdAt>a.createdAt)throw new Error("Acuerdo sin propuesta del expediente.");
+ for(const a of agreements)if(!ps.has(a.proposalId)||a.actor!=="student"||ps.get(a.proposalId)!.createdAt>a.createdAt||ps.get(a.proposalId)!.workflow==="reviewed-v1"&&!reviewed(a.proposalId,a.createdAt))throw new Error("Acuerdo sin propuesta revisada del expediente.");
  const versions:GoalVersion[]=[];let head:string|null=null;
  for(;;){
   const next=publications.filter(p=>p.baseId===head);
   if(next.length>1)throw new ExchangeConflict("Hay dos publicaciones para la misma versión; revisión necesaria.");
   if(next.length===0)break;
   const p=next[0],proposal=ps.get(p.proposalId),agreement=p.agreementId?as.get(p.agreementId):null;
-  if(!proposal||proposal.baseId!==p.baseId||proposal.createdAt>p.createdAt||!goalComplete(proposal.content)||p.actor!=="owner"||(p.agreementId&&(!agreement||agreement.proposalId!==proposal.id||agreement.createdAt>p.createdAt))||(!p.agreementId&&!p.agreementReference)||versions.some(v=>v.publication.id===p.id))throw new Error("Publicación de objetivos incoherente.");
+  if(!proposal||proposal.baseId!==p.baseId||proposal.createdAt>p.createdAt||!goalComplete(proposal.content)||rejected(p.proposalId)||proposal.workflow==="reviewed-v1"&&!reviewed(p.proposalId,p.createdAt)||p.actor!=="owner"||(p.agreementId&&(!agreement||agreement.proposalId!==proposal.id||agreement.createdAt>p.createdAt))||(!p.agreementId&&!p.agreementReference)||versions.some(v=>v.publication.id===p.id))throw new Error("Publicación de objetivos incoherente.");
   versions.push({version:versions.length+1,publication:p,proposal,agreement:agreement??null});head=p.id;
  }
  if(versions.length!==publications.length)throw new Error("Historial de objetivos no lineal.");
  const order=(a:GoalEvent,b:GoalEvent)=>b.createdAt.localeCompare(a.createdAt)||b.id.localeCompare(a.id);
- return{current:versions.at(-1)??null,versions,proposals:[...proposals].sort(order),agreements:[...agreements].sort(order)};
+ return{current:versions.at(-1)??null,versions,proposals:[...proposals].sort(order),agreements:[...agreements].sort(order),reviews:[...reviews].sort(order),rejections:[...rejections].sort(order)};
 }
 async function goalEvents(root:string,studentId:string){
  const rows=await list(root,goalFilters(studentId));
@@ -675,12 +706,22 @@ export async function appendGoal(studentId:string,actor:GoalActor,value:unknown)
  }else{
   const p=state.proposals.find(x=>x.id===input.proposalId);
   if(!p||p.baseId!==baseId)throw new ExchangeConflict("La propuesta no corresponde a la versión vigente.");
-  if(!goalComplete(p.content))throw new ExchangeInvalid("Completa tarea, conducta, contexto, evidencia, comparación y criterio antes del acuerdo.");
+  if(state.rejections?.some(r=>r.proposalId===p.id))throw new ExchangeConflict("La propuesta fue rechazada. Conserva su historial y prepara una nueva.");
+  if(input.kind==="rejection"){
+   if(state.versions.some(v=>v.proposal.id===p.id))throw new ExchangeConflict("No se rechaza una versión publicada; propón una nueva versión.");
+  }else{
+   if(!goalComplete(p.content))throw new ExchangeInvalid("Completa tarea, conducta, contexto, evidencia, comparación y criterio antes del acuerdo.");
+   if(input.kind==="review"){
+    if(state.reviews?.some(r=>r.proposalId===p.id))throw new ExchangeConflict("La propuesta ya fue revisada.");
+   }else{
+    if(p.workflow==="reviewed-v1"&&!state.reviews?.some(r=>r.proposalId===p.id))throw new ExchangeInvalid("Requiere revisión docente antes de deliberar o acordar.");
   if(input.kind==="agreement"){
    if(state.agreements.some(a=>a.proposalId===p.id))throw new ExchangeConflict("La propuesta ya tiene acuerdo del alumno.");
   }else{
    if(input.baseId!==baseId)throw new ExchangeConflict("La versión vigente cambió; actualiza.");
    if(input.agreementId&&!state.agreements.some(a=>a.id===input.agreementId&&a.proposalId===p.id))throw new ExchangeInvalid("El acuerdo no corresponde exactamente a esta propuesta.");
+  }
+   }
   }
  }
  const id=await newDriveId(),boundary="abdf"+randomBytes(18).toString("hex");
@@ -806,7 +847,7 @@ export async function appendD02(studentId:string,value:unknown,languageContext:{
  if(!state.goal||state.goal.id!==req.goalId)throw new D02Invalid("Se requiere un objetivo publicado y acordado vigente.");
  if(!nextSlot)throw new D02Conflict("Escritura D02 en pausa hasta configurar el ancla de almacenamiento atómico.");
  if(events.length>=D02_LIMIT)throw new D02Conflict("Historial D02 completo; requiere partición explícita.");
- let verifiedPractice:{id:string;sha256:string;sizeBytes:number;mimeType:string;durationMs:number;durationMethod:string}|null=null;
+ let verifiedPractice:{id:string;sha256:string;sizeBytes:number;mimeType:string;durationMs:number;durationMethod:string;task:string;planAgreementId?:string}|null=null;
  if(req.kind==="practice-source"){
   if(!("sampleId" in req))throw new D02Invalid("Referencia de práctica inválida.");
   const s=state.practiceSamples.find(x=>x.id===req.sampleId);
@@ -814,7 +855,7 @@ export async function appendD02(studentId:string,value:unknown,languageContext:{
   const m=await meta(s.id);
   if(!m||!privateChild(m,root)||m.appProperties?.studentId!==studentId||m.appProperties?.abdfKind!==KIND||m.appProperties?.committed!=="1")throw new D02Invalid("Original de práctica no autorizado.");
   const current=receipt(m);
-  if(current.sha256!==s.sha256||current.sizeBytes!==s.sizeBytes||current.mimeType!==s.mimeType)throw new D02Conflict("La práctica cambió.");
+  if(current.sha256!==s.sha256||current.sizeBytes!==s.sizeBytes||current.mimeType!==s.mimeType||current.task!==s.task||current.planAgreementId!==s.planAgreementId)throw new D02Conflict("La práctica cambió.");
   const bytes=Buffer.from(await(await request(API+"/files/"+encodeURIComponent(s.id)+"?alt=media")).arrayBuffer());
   if(bytes.length!==s.sizeBytes||createHash("sha256").update(bytes).digest("hex")!==s.sha256)throw new D02Invalid("Integridad del original de práctica no acreditada.");
   let durationMs:number,durationMethod:string;
@@ -825,7 +866,7 @@ export async function appendD02(studentId:string,value:unknown,languageContext:{
    else if(historyMimeOK(s.mimeType)){durationMs=validateHistoryMedia(bytes,s.mimeType);durationMethod="existing-historical-structural-v1";}
    else throw new Error("Unsupported");
   }catch{throw new D02Invalid("Duración estructural no acreditada para este formato. La práctica permanece disponible para escucha; no se puntúa ni se cambia el original.");}
-  verifiedPractice={id:s.id,sha256:s.sha256,sizeBytes:s.sizeBytes,mimeType:s.mimeType,durationMs,durationMethod};
+  verifiedPractice={id:s.id,sha256:s.sha256,sizeBytes:s.sizeBytes,mimeType:s.mimeType,durationMs,durationMethod,task:current.task,...(current.planAgreementId?{planAgreementId:current.planAgreementId}:{})};
  }
  const payload=prepareD02(req,state,verifiedPractice,languageContext);
  const following=await newDriveId();

@@ -237,3 +237,42 @@ test("conversation read receipts and strategy decisions require exact peer and p
  const a={id:"decision-1",kind:"plan-decision",planId:"plan-1",baseDecisionId:null,decision:"agree"},b={id:"decision-2",kind:"plan-decision",planId:"plan-1",baseDecisionId:a.id,decision:"request-change"};
  assert.equal(currentPlanDecision([b,a],"plan-1").id,b.id);assert.throws(()=>currentPlanDecision([a,{...b,baseDecisionId:null}],"plan-1"),/reconciliación/);
 });
+test("goal workflow distinguishes proposal, review, agreement, rejection and superseded publication",async()=>{
+ const {proposalPhase,GOAL_FRAMEWORK}=await import("../src/lib/pilot-goal-core.mjs");
+ assert.equal(GOAL_FRAMEWORK.length,5);assert.ok(GOAL_FRAMEWORK.every(x=>x.provenance.sourceKind==="design-proposal"&&!x.criterion));
+ const p={id:"proposal",baseId:null,workflow:"reviewed-v1"},s={current:null,versions:[],agreements:[],reviews:[],rejections:[]};
+ assert.equal(proposalPhase(p,s),"en-revision");
+ s.reviews.push({proposalId:p.id});assert.equal(proposalPhase(p,s),"en-deliberacion");
+ s.agreements.push({proposalId:p.id});assert.equal(proposalPhase(p,s),"acordada");
+ s.rejections.push({proposalId:p.id});assert.equal(proposalPhase(p,s),"rechazada");
+ const v={proposal:p,publication:{id:"pub"}};s.versions=[v];s.current=v;assert.equal(proposalPhase(p,s),"vigente");s.current={publication:{id:"pub2"}};assert.equal(proposalPhase(p,s),"sustituida");
+});
+test("plan lifecycle distinguishes actual agreement, performed intervention and comparable reviewed evaluation",async()=>{
+ const {planLifecycle}=await import("../src/lib/pilot-plan-core.mjs");
+ const s={publication:{id:"plan",request:{kind:"publication",reportFormat:"longitudinal-v1",goalId:"goal",rubricId:"rubric"}},planDecision:null,interventions:[],runs:[]};
+ assert.equal(planLifecycle(s).status,"deliberation");
+ s.planDecision={id:"decision",planId:"plan",decision:"request-change"};assert.equal(planLifecycle(s).status,"revision-requested");
+ s.planDecision.decision="agree";assert.equal(planLifecycle(s).status,"agreed");
+ s.interventions=[{id:"intervention",payload:{publicationId:"plan",planAgreementId:"decision",cohort:"c",performed:true}}];assert.equal(planLifecycle(s).status,"in-practice");
+ s.runs=[{request:{goalId:"goal",rubricId:"rubric"},payload:{input:{interventions:[{id:"intervention"}],observations:[{id:"obs",interventionId:"intervention",phase:"new"}]},result:{trace:{observations:[{id:"obs",status:"eligible",outcome:"success",cohort:"c",productionId:"own-production"}],transitions:[{cohort:"c",status:"success",productionId:"own-production"}]}}}}];
+ assert.equal(planLifecycle(s).status,"evaluated");
+ s.runs[0].payload.result.trace.transitions[0].productionId="unrelated-production";assert.equal(planLifecycle(s).status,"in-practice");
+ s.runs[0].payload.result.trace.transitions[0].productionId="own-production";
+ s.runs[0].payload.result.trace.observations[0].status="excluded";assert.equal(planLifecycle(s).status,"in-practice");
+});
+test("plan-bound practice cannot prove a different or unverified agreement",async()=>{
+ const {prepareD02}=await import("../src/lib/d02-review.mjs");
+ const head="a".repeat(64),requestId="11111111-1111-4111-8111-111111111111";
+ const cohort=JSON.stringify([intervention.areaId,intervention.comparisonKey,intervention.taskClass,intervention.context,intervention.modality,intervention.language,intervention.help]);
+ const action={id:intervention.id,payload:{...intervention,cohort,performedDate:"2026-12-01",publicationId:"publication-current",planAgreementId:"agreement-current"}};
+ const s={...sources[2],id:"practice-source-plan",kind:"practice-original",recordedDate:"2026-12-02",task:"plan-publication-current",planAgreementId:"agreement-current"};
+ const state={head,goal:{...goal,objectives:[]},rubric:{id:rubric.id,payload:{version:1,scale:rubric.scale,areas:rubric.areas}},sources:[s],observations:[],interventions:[action]};
+ const r={...n3,kind:"observation",logicalId:requestId,requestId,expectedHead:head,confirm:true,baseId:null,sourceId:s.id,productionId:"production-after",listened:true};
+ assert.equal(prepareD02(r,state).sourceId,s.id);
+ for(const patch of [{planAgreementId:"agreement-obsolete"},{planAgreementId:undefined},{task:"plan-publication-other"}]){
+  assert.throws(()=>prepareD02(r,{...state,sources:[{...s,...patch}]}),/acuerdo exacto/);
+ }
+ assert.throws(()=>prepareD02(r,{...state,interventions:[{...action,payload:{...action.payload,publicationId:undefined,planAgreementId:undefined}}]}),/acuerdo exacto/);
+ // Unlinked independent original retains normal teacher-reviewed evidence rules.
+ assert.equal(prepareD02(r,{...state,sources:[{...s,task:"john4-well-v1",planAgreementId:undefined}]}).sourceId,s.id);
+});
