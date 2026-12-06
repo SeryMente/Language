@@ -1,5 +1,5 @@
 import {createHash,createHmac,randomBytes,createCipheriv,createDecipheriv,timingSafeEqual} from "node:crypto";
-import {normalizeD02,prepareD02,resolveD02,replayD02,D02Invalid,D02Conflict} from "./d02-review.mjs";
+import {normalizeD02,prepareD02,resolveD02,replayD02,studentD02Report,D02Invalid,D02Conflict} from "./d02-review.mjs";
 import {pcmWaveDuration} from "./d02-practice-duration.mjs";
 import {oggOpusDuration,webmOpusDuration} from "./d02-opus-duration.mjs";
 
@@ -738,6 +738,11 @@ async function d02Snapshot(studentId:string,root:string){
 export async function listD02(studentId:string){
  if(!uuidOK(studentId))throw new D02Invalid("Asignación inválida.");
  return(await d02Snapshot(studentId,await privateRoot())).state;
+}
+// Student projection only; never return the private D02 snapshot to this caller.
+export async function listPublishedD02(studentId:string){
+ if(!uuidOK(studentId))throw new D02Invalid("Asignación inválida.");
+ return studentD02Report((await d02Snapshot(studentId,await privateRoot())).state);
 }
 // Reserve only an unused Drive ID: no rubric, observation, credential or media is written.
 export async function reserveD02Anchor(studentId:string,expectedHead:string){

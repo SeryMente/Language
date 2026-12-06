@@ -205,6 +205,23 @@ try{
  const fresh=(await expectJSON(d02,{cookies:owner})).state;assert.equal(fresh.interventions[0].id,iv.event.id);assert.equal(fresh.runs.at(-1).payload.resultSha256,tr.event.payload.resultSha256);assert.equal(fresh.rubric.id,dr.event.id);
  check("D02 draft not active, server-proven practice duration, role-safe intervention and two independent transfer observations");
 
+ const reportPath="/api/practice/report";
+ assert.equal((await req(reportPath)).status,401);
+ assert.equal((await req(reportPath,{cookies:owner})).status,403);
+ assert.deepEqual((await expectJSON(reportPath,{cookies:newStudent})).report,{status:"empty"});
+ const publish=dReq("publication",{rubricId:dr.event.id,baseId:null,runId:tr.event.id,cohorts:[cohort],teacherNote:"Synthetic reviewed explanation",nextStep:"Synthetic agreed-next-step proposal",reviewed:true});
+ assert.equal((await req(d02,{cookies:newStudent,method:"POST",body:publish})).status,403);
+ assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...publish,reviewed:false}})).status,400);
+ assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...publish,runId:rr2.event.id}})).status,400);
+ assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...publish,cohorts:["unknown group"]}})).status,400);
+ const published=await expectJSON(d02,{cookies:owner,method:"POST",body:publish});ds=published.state;
+ const shared=(await expectJSON(reportPath,{cookies:newStudent})).report;
+ assert.equal(shared.status,"published");assert.equal(shared.items.length,1);assert.equal(shared.items[0].denominator,2);assert.equal(shared.teacherNote,publish.teacherNote);assert.equal(shared.nextStep,publish.nextStep);
+ assert.ok(!("runId" in shared)&&!("resultSha256" in shared)&&!("trace" in shared)&&!("input" in shared)&&!("cohort" in shared.items[0]));
+ assert.equal((await expectJSON(d02,{cookies:owner,method:"POST",body:publish})).event.id,published.event.id);
+ assert.equal((await req(d02,{cookies:newStudent})).status,403);
+ check("Explicit reviewed report publication, private run isolation, exact retry and student-only projection");
+
 
  assert.equal(ds.writeMode,"atomic-v2");
  const reservePath="/api/d02/anchor",anchorBody={expectedHead:ds.head,confirm:true};
@@ -248,6 +265,7 @@ try{
  const aView=await reqPreview(idA,requestId);assert.equal(aView.actor,"owner");assert.equal(aView.mode,"read-only-preview");assert.equal(aView.studentId,idA);
  const bView=await reqPreview(idB);
  for(const k of ["samples","goals","items","sessions"]){assert.deepEqual(aView[k],aBefore[k]);assert.deepEqual(bView[k],bBefore[k]);}
+ assert.deepEqual(aView.report,shared);assert.deepEqual((await expectJSON(reportPath,{cookies:freshB})).report,{status:"empty"});assert.deepEqual((await expectJSON(reportPath,{cookies:fixtureC})).report,{status:"empty"});assert.deepEqual(bView.report,{status:"empty"});
  assert.equal((await reqPreview(idA,requestId)).auditId,aView.auditId);
  assert.equal((await req(previewPath,{cookies:owner,method:"POST",headers:{Origin:base},body:{studentId:idB,requestId}})).status,503);
  assert.equal((await req(previewPath,{cookies:owner,method:"POST",headers:{Origin:base},body:{studentId:idC,requestId:randomUUID()}})).status,404);
@@ -273,6 +291,13 @@ try{
  assert.deepEqual(await getShared(newStudent),aBefore);assert.deepEqual(await getShared(freshB),bBefore);assert.deepEqual(await getShared(fixtureC),cBefore);
  assert.deepEqual([...owner],ownerBefore);assert.equal((await expectJSON("/api/auth/me",{cookies:owner})).role,"owner");
  check("Multi-student read-only teacher preview: exact A/B parity, unaffiliated C denied, byte/range isolation, idempotent audit and no student data or identity changes");
+ const withdraw=dReq("withdraw-publication",{rubricId:dr.event.id,baseId:published.event.id});
+ assert.equal((await req(d02,{cookies:newStudent,method:"POST",body:withdraw})).status,403);
+ const withdrawn=await expectJSON(d02,{cookies:owner,method:"POST",body:withdraw});ds=withdrawn.state;
+ assert.deepEqual((await expectJSON(reportPath,{cookies:newStudent})).report,{status:"empty"});
+ assert.equal((await req(d02,{cookies:owner,method:"POST",body:dReq("withdraw-publication",{rubricId:dr.event.id,baseId:published.event.id})})).status,409);
+ assert.deepEqual((await reqPreview(idA)).report,{status:"empty"});
+ check("Withdrawal is versioned and fail-closed; historical run remains private");
 
 
  const {encryptNote,revealProof,decryptNote,parseDeliveryFragment,parseDeliveryUrl}=await import("../src/lib/private-note-browser.ts");

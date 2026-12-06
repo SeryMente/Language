@@ -1,0 +1,21 @@
+"use client";
+import {useEffect,useState} from "react";
+type Item={criterion:string;comparison:{taskClass:string;context:string;modality:string;language:string;help:string};successes:number;difficulties:number;denominator:number;insufficient:number;excluded:number;state:string;recurrence:number;transfers:number};
+export type Report={status:"empty"}|{status:"unavailable"}|{status:"published";createdAt:string;goalVersion:number;rubricVersion:number;items:Item[];teacherNote:string;nextStep:string};
+const states:Record<string,string>={"observation":"Observación inicial","corroborated":"Dificultad recurrente","reopened":"Requiere nueva práctica","provisional-resolution":"Resolución provisional","retention-observed":"Retención observada","observed-success":"Fortaleza observada","insufficient-evidence":"Evidencia insuficiente"};
+export function PilotReportPanel({previewReport}:{previewReport?:Report}){
+ const [report,setReport]=useState<Report|null>(previewReport??null),[revision,setRevision]=useState(0);
+ useEffect(()=>{if(previewReport!==undefined)return;let live=true;
+  fetch("/api/practice/report",{credentials:"same-origin",cache:"no-store"}).then(async r=>{if(!r.ok)throw Error("No se confirmó el informe.");const x=await r.json();return x.report as Report;}).then(x=>{if(live)setReport(x);}).catch(()=>{if(live)setReport({status:"unavailable"});});
+  return()=>{live=false};
+ },[previewReport,revision]);
+ const data=previewReport??report;
+ return <section className="pilot-panel" aria-labelledby="report-heading">
+  <div className="pilot-panel-head"><div><div className="eyebrow">Tu aprendizaje · Evidencia revisada</div><h2 id="report-heading">Informe de aprendizaje</h2></div>{previewReport===undefined?<button className="button-secondary" onClick={()=>{setReport(null);setRevision(n=>n+1);}}>Actualizar informe</button>:null}</div>
+  {data===null?<p role="status">Consultando informe…</p>:data.status==="empty"?<p className="pilot-muted">Tu docente aún no ha compartido un informe revisado. Tus prácticas y objetivos siguen disponibles.</p>:data.status==="unavailable"?<p role="status" className="notice">No se pudo confirmar el informe. Vuelve a consultar.</p>:<>
+  <p className="pilot-muted">Publicado el {new Date(data.createdAt).toLocaleString("es-MX")} · Objetivo v{data.goalVersion} · Criterios v{data.rubricVersion}. Este corte describe las oportunidades observadas, no tu nivel general.</p>
+  {data.items.map((item,i)=><article className="pilot-sample" key={i}><strong>{item.criterion}</strong><span className="pilot-status">{states[item.state]??"Observación revisada"}</span><p>{item.comparison.taskClass} · {item.comparison.context}</p><p>{item.successes} logros · {item.difficulties} dificultades · {item.denominator} ocasiones evaluables</p>{item.insufficient||item.excluded?<p className="pilot-muted">Evidencia insuficiente: {item.insufficient} · Observaciones excluidas: {item.excluded}</p>:null}</article>)}
+  <div><h3>Comentario de tu docente</h3><p style={{whiteSpace:"pre-wrap"}}>{data.teacherNote}</p></div><div><h3>Próxima acción para acordar</h3><p style={{whiteSpace:"pre-wrap"}}>{data.nextStep}</p></div>
+  </>}
+ </section>;
+}

@@ -4,9 +4,10 @@ import type {Sample,GoalState,Exchange,HistorySession} from "@/lib/pilot-drive";
 import {PilotGoalsPanel} from "./PilotGoalsPanel";
 import {PilotExchangePanel} from "./PilotExchangePanel";
 import {PilotHistoryPanel} from "./PilotHistoryPanel";
+import {PilotReportPanel,type Report} from "./PilotReportPanel";
 import {Capture,SampleList} from "./PilotWorkspace";
 type Assignment={id:string;name:string};
-type Snapshot={actor:"owner";mode:"read-only-preview";studentId:string;auditId:string;samples:Sample[];goals:GoalState;items:Exchange[];sessions:HistorySession[]};
+type Snapshot={actor:"owner";mode:"read-only-preview";studentId:string;auditId:string;samples:Sample[];goals:GoalState;items:Exchange[];sessions:HistorySession[];report:Report};
 async function request<T>(init?:RequestInit):Promise<T>{const r=await fetch("/api/preview",{...init,credentials:"same-origin",cache:"no-store"});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof d.error==="string"?d.error:"Consulta no confirmada.");return d;}
 export function PilotStudentPreview({onExit}:{onExit:()=>void}){
  const [roster,setRoster]=useState<Assignment[]>([]),[selected,setSelected]=useState(""),[snapshot,setSnapshot]=useState<Snapshot|null>(null),[error,setError]=useState(""),[busy,setBusy]=useState(true);
@@ -22,6 +23,7 @@ export function PilotStudentPreview({onExit}:{onExit:()=>void}){
  <PilotGoalsPanel role="student" previewState={snapshot.goals}/>
  <PilotExchangePanel role="student" samples={snapshot.samples} previewItems={snapshot.items} historyAudioURL={id=>audio("history",id)}/>
  <PilotHistoryPanel role="student" previewSessions={snapshot.sessions} historyAudioURL={id=>audio("history",id)}/>
+ <PilotReportPanel previewReport={snapshot.report}/>
  </div>:null}
  </div>;
 }

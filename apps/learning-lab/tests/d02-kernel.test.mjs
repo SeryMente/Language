@@ -141,3 +141,18 @@ test("superseded intervention evidence cannot reset the current action",()=>{
  assert.equal(participant(r).interventionId,a2.id);
  assert.ok(r.trace.transitions.some(t=>t.productionId===late.productionId&&t.reason==="ambiguous-or-superseded-intervention"));
 });
+test("teacher report is a selected immutable projection and rejects unmeasured groups",async()=>{
+ const {createHash}=await import("node:crypto"),{normalizeD02,projectD02Publication,studentD02Report}=await import("../src/lib/d02-review.mjs");
+ const input={goal,rubric,sources,observations:[b1,b2],interventions:[],cut:99,parameters:{...REFERENCE}};
+ const hash=x=>createHash("sha256").update(JSON.stringify(x)).digest("hex"),result=evaluate(input);
+ const run={id:"run-reviewed",request:{goalId:goal.id,rubricId:rubric.id},payload:{status:"candidate-teacher-review-required",engine:VERSION,input,inputSha256:hash(input),result,resultSha256:hash(result)}};
+ const raw={kind:"publication",goalId:goal.id,rubricId:rubric.id,baseId:null,runId:run.id,requestId:"11111111-1111-4111-8111-111111111111",expectedHead:"a".repeat(64),confirm:true,reviewed:true,cohorts:[participant(result).cohort],teacherNote:"Reviewed synthetic note",nextStep:"Proposed synthetic next step"};
+ const r=normalizeD02(raw),p=projectD02Publication(r,run);
+ const student=studentD02Report({publication:{id:"pub-review",request:r,payload:p,createdAt:"2026-12-06T00:00:00Z"}});
+ assert.equal(student.items.length,1);assert.equal(student.items[0].denominator,2);assert.equal(student.items[0].criterion,rubric.areas[0].criterion);assert.equal(student.teacherNote,raw.teacherNote);
+ for(const k of ["runId","resultSha256","engine","trace","input","sourceId","cohort"])assert.ok(!(k in student)&&!(k in student.items[0]));
+ assert.throws(()=>normalizeD02({...raw,reviewed:false}),/revisión/);
+ assert.throws(()=>normalizeD02({...raw,cohorts:[raw.cohorts[0],raw.cohorts[0]]}),/duplicados/);
+ assert.throws(()=>projectD02Publication({...r,cohorts:[result.measurements.find(m=>m.areaId==="verb").cohort]},run),/oportunidades/);
+ assert.deepEqual(studentD02Report({publication:{request:{kind:"withdraw-publication"}}}),{status:"empty"});
+});
