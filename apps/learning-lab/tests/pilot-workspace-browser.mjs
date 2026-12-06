@@ -157,6 +157,10 @@ try{
   assert.equal(await evaluate("document.querySelector('[name=teacherNote]').form.checkValidity()"),true,"valid reviewed publication form");
   await click("Publicar informe revisado");
   await until(async()=>await evaluate("document.body.innerText.includes('Informe revisado publicado y recuperado.')"),"published reviewed report");
+  // Retain only the synthetic teacher session in the harness, not in the student page.
+  const teacherCookies=await call("Network.getCookies",{urls:[base]});
+  const teacherCookie=teacherCookies.cookies.find(c=>c.name==="learning_lab_session");assert.ok(teacherCookie);
+  const teacherHeaders={Cookie:teacherCookie.name+"="+teacherCookie.value,Origin:base,"Content-Type":"application/json"};
   await call("Network.clearBrowserCookies");await navigate(base+"/practica");
   assert.equal(await evaluate("(async()=> (await fetch('/api/practice/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'fixture-student',password:'synthetic-student-rotated-42'})})).status)()"),200);
   await navigate(base+"/practica");
@@ -168,7 +172,17 @@ try{
   assert.equal(await evaluate("document.body.innerText.includes('Medición manual:')"),false);
   assert.equal(await evaluate("document.body.innerText.includes('Criterios y evidencia · Evidencia calculada')"),false);
   await viewport(390,844);await fit("student relation mobile");await viewport(1440,900);await fit("student relation desktop");
+  await click("Compartir mi decisión");
+  await until(async()=>await evaluate("document.body.innerText.includes('Plan acordado.')&&Array.from(document.querySelectorAll('option')).some(o=>o.textContent==='Práctica acordada')"),"student agreed practice available");
+  const teacherState=await fetch(base+"/api/d02",{headers:teacherHeaders});assert.equal(teacherState.status,200);
+  const ts=(await teacherState.json()).state;
+  const withdraw=await fetch(base+"/api/d02",{method:"POST",headers:teacherHeaders,body:JSON.stringify({kind:"withdraw-publication",requestId:crypto.randomUUID(),expectedHead:ts.head,goalId:ts.goal.id,rubricId:ts.rubric.id,baseId:ts.publication.id,confirm:true})});
+  assert.equal(withdraw.status,200,"synthetic teacher withdraws report while student remains open");
+  await evaluate("window.dispatchEvent(new Event('focus'))");
+  await until(async()=>await evaluate("document.querySelector('#report-heading').closest('section').innerText.includes('aún no ha compartido un informe revisado')&&!document.body.innerText.includes('Synthetic reviewed report')&&!Array.from(document.querySelectorAll('option')).some(o=>o.textContent==='Práctica acordada')"),"focus revalidates withdrawn report and agreed practice");
+  assert.equal(await evaluate("Array.from(document.querySelectorAll('button')).some(b=>b.textContent.trim()==='Compartir mi decisión')"),false);
   console.log("PASS_BROWSER_REVIEWED_MEASUREMENT: actual observation and publication forms, exact manual calculation, narrative relationship and student-only projection; synthetic evidence only.");
+  console.log("PASS_BROWSER_REPORT_REVALIDATION: real teacher withdrawal with student page left open, focus refresh removes withdrawn report, practice and decision controls.");
 
   }
  }else if(process.env.ABDF_TEST_PEDAGOGY_PAUSED==="1"){
