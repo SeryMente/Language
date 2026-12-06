@@ -78,14 +78,62 @@ try{
   await seek(300,["segment-1"]);await seek(600,["segment-2"]);await seek(950,["segment-2","segment-3"]);await seek(1400,[]);await seek(1600,["segment-4"]);
   await click("Ubicar segmento actual");
   assert.equal(await evaluate("document.querySelector('#pilot-language-segment-segment-4').getAttribute('aria-current')"),"true");
-  await seek(300,["segment-1"]);await evaluate("(()=>{const a="+audioExpr+";a.muted=true;return a.play()})()");
-  await until(async()=>await evaluate(audioExpr+".currentTime>=0.65"),"actual progressing playback");
+  await seek(300,["segment-1"]);console.log("STAGE_BROWSER_TRANSCRIPT_SYNC: actual playback");await evaluate("(()=>{const a="+audioExpr+";a.muted=true;void a.play().catch(e=>{a.dataset.fixturePlayError=e.name});return true})()");
+  await until(async()=>await evaluate(audioExpr+".currentTime>=0.65"),"actual progressing playback");assert.equal(await evaluate(audioExpr+".dataset.fixturePlayError??null"),null);
   await evaluate(audioExpr+".pause()");await until(async()=>{const t=await evaluate(audioExpr+".currentTime");return t>=.6&&t<1.3?(await current()).includes("segment-2")||(await current()).includes("segment-3"):true;},"playback updates cue");
   await seek(950,["segment-2","segment-3"]);
   await viewport(390,844);await fit("active transcript mobile");
   await evaluate("(()=>{const s="+audioExpr+".closest('details').querySelector('select');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(s,'');s.dispatchEvent(new Event('change',{bubbles:true}));})()");
   await until(async()=>!(await evaluate("Boolean("+audioExpr+")"))&&(await current()).length===0,"source change clears cue");
   console.log("PASS_BROWSER_TRANSCRIPT_SYNC: compiled app, real synthetic WAV playback, exact boundary/overlap/gap, explicit locate, mobile fit and source reset; no ASR or learner certification.");
+  // Independent form-level acceptance of the new reviewed measurements.
+  console.log("STAGE_BROWSER_MEASUREMENT: prepare rubric");
+  const areas=[{id:"fluency-browser",goalIndex:0,criterion:"Synthetic audible flow",exercise:"Synthetic exercise",relevance:2,practiceUtility:1,taxonomy:"fluency"},{id:"narrative-browser",goalIndex:0,criterion:"Synthetic narrative criterion",exercise:"Synthetic exercise",relevance:2,practiceUtility:1,taxonomy:"narrative"}];
+  assert.equal(await evaluate("(async()=>{const ds=(await(await fetch('/api/d02')).json()).state;return (await fetch('/api/d02',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'rubric',requestId:crypto.randomUUID(),expectedHead:ds.head,goalId:ds.goal.id,baseId:null,confirm:true,areas:"+JSON.stringify(areas)+"})})).status})()"),200);
+  await navigate(base+"/expediente");
+  const setFields=async(selector,fields)=>evaluate("(()=>{const f=document.querySelector("+JSON.stringify(selector)+").form;for(const [k,v] of Object.entries("+JSON.stringify(fields)+")){const el=f.elements.namedItem(k);if(!el)throw Error('Missing form field '+k);el.value=v;}return true;})()");
+  const fillObservation=async(area,measurement,count)=>{
+   await until(async()=>await evaluate("Boolean(document.querySelector('[name=productionId]'))"),"observation form");
+   await evaluate("(()=>{const f=document.querySelector('[name=productionId]').form,s=Array.from(f.querySelectorAll('select')).find(x=>!x.name&&x.closest('label')?.textContent.startsWith('Original verificado'));if(!s)throw Error('Original select missing');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(s,"+JSON.stringify(sample.id)+");s.dispatchEvent(new Event('change',{bubbles:true}));return true;})()");
+   await until(async()=>await evaluate("Array.from(document.querySelectorAll('button')).some(b=>b.textContent.trim()==='Registrar observación'&&!b.disabled)"),"selected original");
+   if(measurement){
+    await evaluate("document.querySelector('[name=fluency-enabled]').click()");
+    await until(async()=>await evaluate("Boolean(document.querySelector('[name=fluency-words]'))"),"manual measurement fields");
+   }
+   await setFields("[name=productionId]",{areaId:area,productionId:"fixture-browser-production",taskClass:"narrative",context:"Comparable synthetic narration",modality:"oral",comparisonKey:"fixture-browser-compare",order:"1",startMs:"100",endMs:"1900",language:"Spanish",help:"none",speaker:"student",attribution:"teacher-reviewed",quality:"adequate",coverage:"complete",opportunity:"eligible",outcome:"difficulty",independent:"yes",impact:"1",reason:"Synthetic form fixture only",...(measurement?{"fluency-words":"3","fluency-threshold":"250","fluency-pauses":"800,1100"}:{})});
+   if(measurement)await evaluate("document.querySelector('[name=fluency-reviewed]').click()");
+   await evaluate("document.querySelector('[name=listened]').click()");
+   assert.equal(await evaluate("document.querySelector('[name=productionId]').form.checkValidity()"),true,"valid observation form");
+   await click("Registrar observación");
+   await until(async()=>await evaluate("document.body.innerText.includes("+JSON.stringify(count+" observaciones vigentes")+")"),"saved observation "+count);
+  };
+  await fillObservation("fluency-browser",true,1);
+  const measured=await evaluate("(async()=>{const s=(await(await fetch('/api/d02')).json()).state;const p=s.observations.find(o=>o.payload.areaId==='fluency-browser').payload;return {measurement:p.fluencyEvidence,sha:p.sourceSha256}})()");
+  assert.equal(measured.sha,digest);assert.equal(measured.measurement.wordsPerMinute,100);assert.equal(measured.measurement.pauseTimeMs,300);assert.equal(measured.measurement.scope,"private-descriptive-not-scored");
+  assert.ok(await evaluate("document.body.innerText.includes('Medición manual:')"));
+  await fillObservation("narrative-browser",false,2);
+  console.log("STAGE_BROWSER_MEASUREMENT: run and reviewed publication");
+  await click("Calcular y conservar corrida privada");
+  await until(async()=>await evaluate("document.querySelectorAll('input[name=cohort]').length===2&&Boolean(document.querySelector('input[name=relationship]'))"),"two comparable cohorts and relationship");
+  await evaluate("(()=>{const x=document.querySelector('input[name=relationship]');x.closest('details').querySelector('summary').click();for(const c of document.querySelectorAll('input[name=cohort]'))c.click();x.click();return true;})()");
+  await until(async()=>await evaluate("Boolean(document.querySelector('[name=relationship-note-0]'))"),"reviewed interpretation fields");
+  await setFields("[name=teacherNote]",{"relationship-note-0":"Synthetic teacher relation only","relationship-limits-0":"Synthetic coobservation is not causality.",teacherNote:"Synthetic reviewed report",nextStep:"Synthetic next action",exercise:"Synthetic exercise",successMeasure:"Synthetic comparable task",objective:"Synthetic objective",rationale:"Synthetic evidence rationale",steps:"Synthetic first step",materials:"None",planEvidence:"Synthetic original",planComparison:"Same task and context"});
+  await evaluate("(()=>{const f=document.querySelector('[name=teacherNote]').form;const c=f.querySelector('input[type=checkbox][required]:not([name])');if(!c)throw Error('Publication confirmation missing');c.click();return true;})()");
+  assert.equal(await evaluate("document.querySelector('[name=teacherNote]').form.checkValidity()"),true,"valid reviewed publication form");
+  await click("Publicar informe revisado");
+  await until(async()=>await evaluate("document.body.innerText.includes('Informe revisado publicado y recuperado.')"),"published reviewed report");
+  await call("Network.clearBrowserCookies");await navigate(base+"/practica");
+  assert.equal(await evaluate("(async()=> (await fetch('/api/practice/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'fixture-student',password:'synthetic-student-rotated-42'})})).status)()"),200);
+  await navigate(base+"/practica");
+  await until(async()=>await evaluate("document.body.innerText.includes('Cómo se relacionan tus capacidades')&&document.body.innerText.includes('Synthetic coobservation is not causality.')"),"student safe relation projection");
+  const report=await evaluate("(async()=> (await(await fetch('/api/practice/report')).json()).report)()");
+  assert.equal(report.relationships.length,1);assert.equal(report.relationships[0].productionCount,1);
+  assert.equal(report.relationships[0].scope,"reviewed-coobservation-not-causality");
+  assert.ok(!JSON.stringify(report).includes("fluencyEvidence")&&!JSON.stringify(report).includes("sourceSha256")&&!JSON.stringify(report).includes("narrativeCohort"));
+  assert.equal(await evaluate("document.body.innerText.includes('Medición manual:')"),false);
+  await viewport(390,844);await fit("student relation mobile");await viewport(1440,900);await fit("student relation desktop");
+  console.log("PASS_BROWSER_REVIEWED_MEASUREMENT: actual observation and publication forms, exact manual calculation, narrative relationship and student-only projection; synthetic evidence only.");
+
  }else if(process.env.ABDF_TEST_PEDAGOGY_PAUSED==="1"){
   await viewport(390,844);await navigate(base+"/practica");
   await until(async()=>await evaluate("Boolean(document.querySelector('#username'))"),"paused student sign-in");

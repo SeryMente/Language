@@ -31,6 +31,7 @@ on:
       - feat/abdf-reviewed-fluency-20261206
       - feat/abdf-narrative-relationships-20261206
       - feat/abdf-consistent-snapshot-20261206
+      - feat/abdf-measurement-browser-20261206
   workflow_dispatch:
 permissions:
   contents: read
