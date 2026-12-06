@@ -172,7 +172,76 @@
         }
       ],
       "real_provider_acceptance": "NOT_RUN_EXACT_SHA_APPROVAL_REQUIRED",
-      "candidate_commit_date": "2026-12-06T23:53:21Z"
+      "candidate_commit_date": "2026-12-06T23:53:21Z",
+      "final_certification": {
+        "runs": [
+          {
+            "id": 47718877809,
+            "name": "TRA OPI isolated candidate",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 47718882141,
+            "name": "Signal Interpreter extension package",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 47718882094,
+            "name": "Package integrity",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 47718882155,
+            "name": "native-caption-host-build",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 47718882091,
+            "name": "signal-observability-audit",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ],
+        "passed": 50,
+        "failed": 0,
+        "inventory": 73,
+        "markers": [
+          "2026-12-06T23:53:42.1935619Z # tests 50",
+          "2026-12-06T23:53:42.1936231Z # pass 50",
+          "2026-12-06T23:53:42.1936501Z # fail 0",
+          "2026-12-06T23:53:42.3376921Z PASS: package inventory and SHA-256 (73 files)",
+          "2026-12-06T23:54:17.2802193Z TRA_CHROMIUM_LAB=PASS; actual worklet, three roles, overlay, clear; mock ASR only, no external network",
+          "2026-12-06T23:54:17.6318796Z TRA_PRODUCTION_LIVE_GATE=PASS; actual extension module and worker port refuse unprovisioned provider before capture",
+          "2026-12-06T23:54:24.7452823Z TRA_PRODUCTION_CAPTURE_GRAPH=PASS; actual document-bound PCM and two remote roles, MIC paused, revocation/purge, call tracks unchanged; injected CI-only port",
+          "2026-12-06T23:54:24.8889087Z TRA_PRODUCTION_DOCUMENT=PASS; actual extension document binding, same-world track references, loss and lab revocation; synthetic fixture only"
+        ],
+        "provider_markers": [
+          "2026-12-06T23:53:29.9045327Z MSI_DEDICATED_CREDENTIAL=ABSENT",
+          "2026-12-06T23:53:29.9046671Z GENERIC_CREDENTIAL=ABSENT",
+          "2026-12-06T23:53:29.9048008Z GROQ_MODEL_ACCESS=NOT_VERIFIED_NO_DEDICATED_CREDENTIAL",
+          "2026-12-06T23:53:29.9049830Z GROQ_ZDR_QUOTA_AND_PROCESSING_PERMISSION=NOT_ATTESTED_BY_MODEL_ACCESS",
+          "2026-12-06T23:53:29.9051558Z CALL_AUDIO_SENT=0",
+          "2026-12-06T23:53:29.9302804Z TRA_GROQ_SYNTHETIC_ACCEPTANCE=NOT_RUN_EXACT_SHA_APPROVAL_REQUIRED"
+        ],
+        "jobs": [
+          {
+            "id": 146301548147,
+            "name": "Verify MSI credential provisioning (no call audio)",
+            "conclusion": "success"
+          },
+          {
+            "id": 146301548557,
+            "name": "synthetic",
+            "conclusion": "success"
+          }
+        ],
+        "real_asr": "NOT_RUN",
+        "limits": "synthetic Chromium only; no dedicated key, no exact SHA approval; real provider test harness not exercised"
+      }
     }
   },
   "changes": [
@@ -190,5 +259,11 @@
   "decisions": [
     "Limit request lifetime to 25 s; measure real latency of extra credential check",
     "Use eSpeak + FFmpeg for short synthetic test data, opt-in exact candidate SHA; no paid requests by default; remove approval after use"
-  ]
+  ],
+  "document_candidate_previous": {
+    "head": "b98ac782051670f80d87f83d2751be461ed27ba2",
+    "run": 47718962064,
+    "conclusion": "success",
+    "readback": "4/4 exact"
+  }
 }
