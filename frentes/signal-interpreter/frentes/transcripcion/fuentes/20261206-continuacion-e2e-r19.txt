@@ -1,0 +1,5 @@
+No necesito un candidato descaergable. 
+
+Avanza
+
+Siguiente, cubre el maximo terreno, con la mas alta calidad, sin detenerte o parar de trabajar hasta gastar el time out del turno.
