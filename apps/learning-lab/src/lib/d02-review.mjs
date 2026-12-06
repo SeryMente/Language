@@ -57,8 +57,53 @@ export function normalizeD02(v){
   fail((phase==="base")===(interventionId===null),"Fase e intervención incoherentes.");
   return{...legacy,phase,interventionId};
  }
+ if(v.kind==="publication"){
+  fail(v.reviewed===true&&Array.isArray(v.cohorts)&&v.cohorts.length>=1&&v.cohorts.length<=12,"Selecciona evidencia y confirma la revisión docente.");
+  const cohorts=v.cohorts.map(c=>str(c,1000));
+  fail(new Set(cohorts).size===cohorts.length,"Grupos de evidencia duplicados.");
+  return{...core,rubricId:ref(v.rubricId),baseId:ref(v.baseId,true),runId:ref(v.runId),cohorts,teacherNote:str(v.teacherNote,1200),nextStep:str(v.nextStep,1200),reviewed:true};
+ }
+ if(v.kind==="withdraw-publication")return{...core,rubricId:ref(v.rubricId),baseId:ref(v.baseId)};
  if(v.kind==="run")return{...core,rubricId:ref(v.rubricId)};
  throw new D02Invalid("Operación D02 no permitida.");
+}
+// An explicit, immutable teacher-reviewed projection. No raw run, source IDs, private notes,
+ // intervention ledger, traces or authentication data are published.
+export function projectD02Publication(request,run){
+ fail(run&&run.id===request.runId&&run.request.goalId===request.goalId&&run.request.rubricId===request.rubricId&&run.payload.engine===VERSION,"Selecciona una corrida revisada del motor vigente.");
+ const result=replayD02(run.payload),input=run.payload.input;
+ const items=request.cohorts.map(cohort=>{
+  const m=result.measurements.find(x=>x.cohort===cohort),c=result.candidates.find(x=>x.cohort===cohort);
+  const area=m&&input.rubric.areas.find(a=>a.id===m.areaId);
+  fail(m&&c&&area&&m.comparison&&m.denominator>0,"Publica solo grupos con oportunidades observadas y revisadas.");
+  const {taskClass,context,modality,language,help}=m.comparison;
+  return{criterion:area.criterion,comparison:{taskClass,context,modality,language,help},successes:m.successes,difficulties:m.difficulties,denominator:m.denominator,insufficient:m.insufficient,excluded:m.excluded,state:c.state,recurrence:c.recurrence,transfers:c.transfers};
+ });
+ return{status:"published-teacher-reviewed",runId:run.id,resultSha256:run.payload.resultSha256,goalVersion:input.goal.version,rubricVersion:input.rubric.version,engine:run.payload.engine,items,teacherNote:request.teacherNote,nextStep:request.nextStep};
+}
+function publicationHistory(chain){
+ const runs=new Map(),latest=new Map();
+ for(const e of chain){
+  const r=e.request;
+  if(r.kind==="run"){runs.set(e.id,e);continue;}
+  if(r.kind!=="publication"&&r.kind!=="withdraw-publication")continue;
+  const scope=JSON.stringify([r.goalId,r.rubricId]),prior=latest.get(scope);
+  conflict(r.baseId===(prior?.id??null),"Historial de publicación D02 incoherente.");
+  if(r.kind==="publication"){
+   fail(same(e.payload,projectD02Publication(r,runs.get(r.runId))),"Publicación no coincide con su evidencia revisada.");
+  }else{
+   fail(prior?.request.kind==="publication"&&same(e.payload,{status:"withdrawn",publicationId:prior.id}),"Retirada de publicación no acreditada.");
+  }
+  latest.set(scope,e);
+ }
+ return latest;
+}
+export function studentD02Report(state){
+ const event=state.publication;
+ if(!event||event.request.kind!=="publication")return{status:"empty"};
+ const p=event.payload;
+ // Deliberately enumerate only fields approved for the student's own report.
+ return{status:"published",createdAt:event.createdAt,goalVersion:p.goalVersion,rubricVersion:p.rubricVersion,items:p.items.map(item=>({criterion:item.criterion,comparison:{taskClass:item.comparison.taskClass,context:item.comparison.context,modality:item.comparison.modality,language:item.comparison.language,help:item.comparison.help},successes:item.successes,difficulties:item.difficulties,denominator:item.denominator,insufficient:item.insufficient,excluded:item.excluded,state:item.state,recurrence:item.recurrence,transfers:item.transfers})),teacherNote:p.teacherNote,nextStep:p.nextStep};
 }
 export function resolveD02(events,currentGoal,sources,practiceSamples=[]){
  fail(Array.isArray(events)&&Array.isArray(sources)&&Array.isArray(practiceSamples),"Expediente D02 inválido.");
@@ -74,6 +119,7 @@ export function resolveD02(events,currentGoal,sources,practiceSamples=[]){
  const goals=currentGoal?{id:currentGoal.publication.id,version:currentGoal.version,targetLanguage:currentGoal.proposal.content.targetLanguage,supportLanguage:currentGoal.proposal.content.supportLanguage,objectives:currentGoal.proposal.content.objectives}:null;
  const scoped=chain.filter(e=>e.request.goalId===goals?.id);
  const rubrics=scoped.filter(e=>e.request.kind==="rubric"),currentRubric=rubrics.at(-1)||null;
+ const publication=publicationHistory(chain).get(JSON.stringify([goals?.id,currentRubric?.id]))??null;
  const drafts=scoped.filter(e=>e.request.kind==="rubric-draft"&&e.request.baseId===(currentRubric?.id??null));
  const histories=scoped.filter(e=>e.request.kind==="observation"&&e.request.rubricId===currentRubric?.id);
  const latest=new Map();for(const e of histories)latest.set(e.request.logicalId,e);
@@ -91,7 +137,7 @@ export function resolveD02(events,currentGoal,sources,practiceSamples=[]){
  }
  const allSources=[...originals,...practiceSources];
  fail(new Set(allSources.map(s=>s.id)).size===allSources.length,"Registro de originales ambiguo.");
- return{head,goal:goals,rubric:currentRubric,rubrics,drafts,observations:[...latest.values()].sort((a,b)=>a.id.localeCompare(b.id)),history:histories,interventions,runs:chain.filter(e=>e.request.kind==="run").map(e=>({id:e.id,request:e.request,createdAt:e.createdAt,payload:e.payload})),sources:allSources,practiceSamples:practiceSamples.map(s=>({id:s.id,createdAt:s.createdAt,mimeType:s.mimeType,sizeBytes:s.sizeBytes,sha256:s.sha256,task:s.task,registered:registered.some(e=>e.request.sampleId===s.id)})),practiceIssues};
+ return{head,goal:goals,rubric:currentRubric,rubrics,drafts,publication,observations:[...latest.values()].sort((a,b)=>a.id.localeCompare(b.id)),history:histories,interventions,runs:chain.filter(e=>e.request.kind==="run").map(e=>({id:e.id,request:e.request,createdAt:e.createdAt,payload:e.payload})),sources:allSources,practiceSamples:practiceSamples.map(s=>({id:s.id,createdAt:s.createdAt,mimeType:s.mimeType,sizeBytes:s.sizeBytes,sha256:s.sha256,task:s.task,registered:registered.some(e=>e.request.sampleId===s.id)})),practiceIssues};
 }
 /** @param {any} request @param {any} state @param {{id:string,sha256:string,sizeBytes:number,mimeType:string,durationMs:number,durationMethod:string}|null} [verifiedPractice] */
 export function prepareD02(request,state,verifiedPractice=null){
@@ -117,6 +163,21 @@ export function prepareD02(request,state,verifiedPractice=null){
  }
  const rb=state.rubric;fail(rb&&r.rubricId===rb.id,"Selecciona la rúbrica vigente.");
  const activeInterventions=state.interventions??[];
+ if(r.kind==="publication"||r.kind==="withdraw-publication"){
+  const prior=state.publication;
+  conflict(r.baseId===(prior?.id??null),"La publicación cambió. Actualiza y vuelve a revisar.");
+  if(r.kind==="withdraw-publication"){
+   fail(prior?.request.kind==="publication","No hay una publicación vigente para retirar.");
+   return{status:"withdrawn",publicationId:prior.id};
+  }
+  const run=state.runs.filter(x=>x.request.goalId===g.id&&x.request.rubricId===rb.id).at(-1);
+  fail(run&&run.id===r.runId,"Selecciona la última corrida vigente y revisada.");
+  const currentIds=state.observations.map(e=>e.id).sort(),previousIds=run.payload.input.observations.map(o=>o.id).sort();
+  const currentActions=activeInterventions.map(e=>e.id).sort(),previousActions=run.payload.input.interventions.map(i=>i.id).sort();
+  conflict(same(currentIds,previousIds)&&same(currentActions,previousActions),"La evidencia cambió; calcula una corrida nueva antes de publicar.");
+  fail(run.payload.input.observations.every(o=>state.sources.some(s=>s.id===o.sourceId&&s.sha256===o.sourceSha256&&s.sessionId===o.sessionId&&o.endMs<=s.durationMs)),"Una fuente revisada ya no está acreditada.");
+  return projectD02Publication(r,run);
+ }
  if(r.kind==="intervention"){
   const runs=state.runs.filter(x=>x.request.goalId===g.id&&x.request.rubricId===rb.id);
   const run=runs.at(-1);fail(run&&run.id===r.runId,"Selecciona la última corrida vigente y revisada.");
