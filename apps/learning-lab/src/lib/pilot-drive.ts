@@ -14,12 +14,14 @@ export const PILOT_CHUNK=1024*1024;
 export const NOTICE="abdf-pilot-audio-v1";
 export const TASK="john4-well-v1";
 const practiceTaskOK=(v:string)=>v===TASK||/^plan-[A-Za-z0-9_-]{5,95}$/.test(v);
+const practiceAgreementOK=(v:unknown)=>typeof v==="string"&&/^[A-Za-z0-9_-]{5,95}$/.test(v);
+function practiceBindingOK(task:string,agreement:unknown){return practiceTaskOK(task)&&(agreement===undefined||(task!==TASK&&practiceAgreementOK(agreement)));}
 const KIND="abdf-practice-v1";
 type Props=Record<string,string>;
 type Meta={id:string;name:string;mimeType:string;size?:string;parents?:string[];shared?:boolean;trashed?:boolean;appProperties?:Props;createdTime?:string;sha256Checksum?:string;permissions?:{type:string;role:string}[]};
-export type Sample={id:string;draftId:string;studentId:string;mimeType:string;sizeBytes:number;sha256:string;createdAt:string;task:string};
-type Init={draftId:string;studentId:string;mimeType:string;sizeBytes:number;sha256:string;noticeVersion:string;recording:boolean;storage:boolean;task?:string};
-type Ticket={id:string;root:string;location:string;studentId:string;draftId:string;mimeType:string;sizeBytes:number;sha256:string;exp:number;history?:HistoryContext;task?:string};
+export type Sample={id:string;draftId:string;studentId:string;mimeType:string;sizeBytes:number;sha256:string;createdAt:string;task:string;planAgreementId?:string};
+type Init={draftId:string;studentId:string;mimeType:string;sizeBytes:number;sha256:string;noticeVersion:string;recording:boolean;storage:boolean;task?:string;planAgreementId?:string};
+type Ticket={id:string;root:string;location:string;studentId:string;draftId:string;mimeType:string;sizeBytes:number;sha256:string;exp:number;history?:HistoryContext;task?:string;planAgreementId?:string};
 const idOK=(v:string)=>/^[A-Za-z0-9_-]{5,200}$/.test(v);
 const uuidOK=(v:string)=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const hashOK=(v:string)=>/^[a-f0-9]{64}$/.test(v);
@@ -92,8 +94,8 @@ async function list(root:string,filters:string[]):Promise<Meta[]>{
 async function newDriveId(){const d=await(await request(API+"/files/generateIds?count=1&space=drive&type=files")).json() as {ids?:string[]};const id=d.ids?.[0];if(!id||!idOK(id))throw new Error("No se pudo reservar identificador de Drive.");return id;}
 function receipt(m:Meta):Sample{
  const p=m.appProperties||{};const size=Number(m.size);
- if(p.abdfKind!==KIND||p.committed!=="1"||!practiceTaskOK(p.task||"")||p.notice!==NOTICE||!uuidOK(p.studentId||"")||!uuidOK(p.draftId||"")||!hashOK(p.sha256||"")||(m.sha256Checksum!==undefined&&m.sha256Checksum!==p.sha256)||!normalizeAudioMime(m.mimeType)||!Number.isSafeInteger(size)||size<=0||size>PILOT_MAX||!m.createdTime)throw new Error("Recibo de evidencia inválido.");
- return {id:m.id,draftId:p.draftId,studentId:p.studentId,mimeType:m.mimeType,sizeBytes:size,sha256:p.sha256,createdAt:m.createdTime,task:p.task};
+ if(p.abdfKind!==KIND||p.committed!=="1"||!practiceBindingOK(p.task||"",p.planAgreementId)||p.notice!==NOTICE||!uuidOK(p.studentId||"")||!uuidOK(p.draftId||"")||!hashOK(p.sha256||"")||(m.sha256Checksum!==undefined&&m.sha256Checksum!==p.sha256)||!normalizeAudioMime(m.mimeType)||!Number.isSafeInteger(size)||size<=0||size>PILOT_MAX||!m.createdTime)throw new Error("Recibo de evidencia inválido.");
+ return {id:m.id,draftId:p.draftId,studentId:p.studentId,mimeType:m.mimeType,sizeBytes:size,sha256:p.sha256,createdAt:m.createdTime,task:p.task,...(p.planAgreementId?{planAgreementId:p.planAgreementId}:{})};
 }
 function urlOK(location:string){
  try{const u=new URL(location);return u.protocol==="https:"&&u.hostname==="www.googleapis.com"&&u.port===""&&u.pathname==="/upload/drive/v3/files"&&u.searchParams.has("upload_id")&&!u.username&&!u.password;}catch{return false;}
@@ -107,11 +109,11 @@ function open(token:string,studentId:string,expected:"practice"|"history"="pract
   const d=createDecipheriv("aes-256-gcm",ticketKey(),b.subarray(0,12));d.setAuthTag(b.subarray(12,28));
   const t=JSON.parse(Buffer.concat([d.update(b.subarray(28)),d.final()]).toString("utf8")) as Ticket;
   if(t.studentId!==studentId||!uuidOK(t.draftId)||!idOK(t.id)||!idOK(t.root)||!hashOK(t.sha256)||!urlOK(t.location)||!normalizeAudioMime(t.mimeType)||!Number.isSafeInteger(t.sizeBytes)||t.sizeBytes<=0||t.sizeBytes>PILOT_MAX||!Number.isSafeInteger(t.exp)||t.exp<=Date.now())throw new Error();
-  if(expected==="history"?(!historyContextOK(t.history)||!historyMimeOK(t.mimeType)||t.task!==undefined):(t.history!==undefined||!practiceTaskOK(t.task??TASK)))throw new Error();return t;
+  if(expected==="history"?(!historyContextOK(t.history)||!historyMimeOK(t.mimeType)||t.task!==undefined||t.planAgreementId!==undefined):(t.history!==undefined||!practiceBindingOK(t.task??TASK,t.planAgreementId)))throw new Error();return t;
  }catch{throw new Error("La sesión de carga no es válida o expiró. Reintenta desde la toma.");}
 }
 function validateInit(x:Init){
- if(!uuidOK(x.studentId)||!uuidOK(x.draftId)||!hashOK(x.sha256)||!Number.isSafeInteger(x.sizeBytes)||x.sizeBytes<=0||x.sizeBytes>PILOT_MAX||!normalizeAudioMime(x.mimeType)||x.noticeVersion!==NOTICE||x.recording!==true||x.storage!==true||!practiceTaskOK(x.task??TASK))throw new Error("La muestra o el consentimiento no son válidos.");
+ if(!uuidOK(x.studentId)||!uuidOK(x.draftId)||!hashOK(x.sha256)||!Number.isSafeInteger(x.sizeBytes)||x.sizeBytes<=0||x.sizeBytes>PILOT_MAX||!normalizeAudioMime(x.mimeType)||x.noticeVersion!==NOTICE||x.recording!==true||x.storage!==true||!practiceBindingOK(x.task??TASK,x.planAgreementId))throw new Error("La muestra o el consentimiento no son válidos.");
 }
 export async function beginPractice(x:Init){
  validateInit(x);
@@ -119,21 +121,21 @@ export async function beginPractice(x:Init){
  const root=await privateRoot();
  const matches=await list(root,[prop("abdfKind",KIND),prop("studentId",x.studentId),prop("draftId",x.draftId),prop("committed","1")]);
  if(matches.length>1)throw new Error("Hay recibos duplicados; se requiere revisión del expediente.");
- if(matches.length===1){const r=receipt(matches[0]);if(r.sha256!==x.sha256||r.sizeBytes!==x.sizeBytes||r.mimeType!==x.mimeType||r.task!==task)throw new Error("La toma existente no corresponde al reintento.");return {done:true as const,sample:r};}
+ if(matches.length===1){const r=receipt(matches[0]);if(r.sha256!==x.sha256||r.sizeBytes!==x.sizeBytes||r.mimeType!==x.mimeType||r.task!==task||r.planAgreementId!==x.planAgreementId)throw new Error("La toma existente no corresponde al reintento.");return {done:true as const,sample:r};}
  if(task!==TASK){
   const {state}=await d02Snapshot(x.studentId,root),report=studentD02Report(state);
-  if(report.status!=="published"||!("planId" in report)||"plan-"+report.planId!==task||state.planDecision?.decision!=="agree")throw new Error("La práctica requiere un plan vigente acordado por el estudiante.");
+  if(report.status!=="published"||!("planId" in report)||"plan-"+report.planId!==task||state.planDecision?.decision!=="agree"||!practiceAgreementOK(x.planAgreementId)||state.planDecision.id!==x.planAgreementId)throw new Error("La práctica requiere el acuerdo vigente exacto; no reasignes una toma anterior.");
  }
  const id=await newDriveId();
- const p:Props={abdfKind:KIND,studentId:x.studentId,draftId:x.draftId,sha256:x.sha256,committed:"0",task,notice:NOTICE};
- const r=await request(UPLOAD+"/files?uploadType=resumable&fields="+encodeURIComponent(FIELDS),{method:"POST",headers:{"Content-Type":"application/json; charset=UTF-8","X-Upload-Content-Type":x.mimeType,"X-Upload-Content-Length":String(x.sizeBytes)},body:JSON.stringify({id,name:"abdf-"+x.draftId,mimeType:x.mimeType,parents:[root],appProperties:p,description:JSON.stringify({task,recordingConsent:true,storageConsent:true,externalProcessingConsent:false,notice:NOTICE,acceptedAt:new Date().toISOString()})})});
+ const p:Props={abdfKind:KIND,studentId:x.studentId,draftId:x.draftId,sha256:x.sha256,committed:"0",task,notice:NOTICE,...(x.planAgreementId?{planAgreementId:x.planAgreementId}:{})};
+ const r=await request(UPLOAD+"/files?uploadType=resumable&fields="+encodeURIComponent(FIELDS),{method:"POST",headers:{"Content-Type":"application/json; charset=UTF-8","X-Upload-Content-Type":x.mimeType,"X-Upload-Content-Length":String(x.sizeBytes)},body:JSON.stringify({id,name:"abdf-"+x.draftId,mimeType:x.mimeType,parents:[root],appProperties:p,description:JSON.stringify({task,...(x.planAgreementId?{planAgreementId:x.planAgreementId}:{}),recordingConsent:true,storageConsent:true,externalProcessingConsent:false,notice:NOTICE,acceptedAt:new Date().toISOString()})})});
  const location=r.headers.get("Location");
  if(!location||!urlOK(location))throw new Error("Drive no devolvió una sesión de carga válida.");
- return {done:false as const,token:seal({id,root,location,studentId:x.studentId,draftId:x.draftId,mimeType:x.mimeType,sizeBytes:x.sizeBytes,sha256:x.sha256,exp:Date.now()+2*60*60*1000,task}),nextOffset:0,chunkBytes:PILOT_CHUNK};
+ return {done:false as const,token:seal({id,root,location,studentId:x.studentId,draftId:x.draftId,mimeType:x.mimeType,sizeBytes:x.sizeBytes,sha256:x.sha256,exp:Date.now()+2*60*60*1000,task,...(x.planAgreementId?{planAgreementId:x.planAgreementId}:{})}),nextOffset:0,chunkBytes:PILOT_CHUNK};
 }
 async function finalize(t:Ticket,m:Meta){
  const p=m.appProperties||{};
- if(m.id!==t.id||!privateChild(m,t.root)||p.abdfKind!==KIND||p.studentId!==t.studentId||p.draftId!==t.draftId||p.sha256!==t.sha256||p.task!==(t.task??TASK)||p.notice!==NOTICE||m.mimeType!==t.mimeType||Number(m.size)!==t.sizeBytes)throw new Error("La evidencia recibida no corresponde a la toma autorizada.");
+ if(m.id!==t.id||!privateChild(m,t.root)||p.abdfKind!==KIND||p.studentId!==t.studentId||p.draftId!==t.draftId||p.sha256!==t.sha256||p.task!==(t.task??TASK)||p.planAgreementId!==t.planAgreementId||p.notice!==NOTICE||m.mimeType!==t.mimeType||Number(m.size)!==t.sizeBytes)throw new Error("La evidencia recibida no corresponde a la toma autorizada.");
  if(p.committed==="1")return {done:true as const,sample:receipt(m)};
  const r=await request(API+"/files/"+encodeURIComponent(t.id)+"?alt=media");
  const bytes=Buffer.from(await r.arrayBuffer());
@@ -845,7 +847,7 @@ export async function appendD02(studentId:string,value:unknown,languageContext:{
  if(!state.goal||state.goal.id!==req.goalId)throw new D02Invalid("Se requiere un objetivo publicado y acordado vigente.");
  if(!nextSlot)throw new D02Conflict("Escritura D02 en pausa hasta configurar el ancla de almacenamiento atómico.");
  if(events.length>=D02_LIMIT)throw new D02Conflict("Historial D02 completo; requiere partición explícita.");
- let verifiedPractice:{id:string;sha256:string;sizeBytes:number;mimeType:string;durationMs:number;durationMethod:string}|null=null;
+ let verifiedPractice:{id:string;sha256:string;sizeBytes:number;mimeType:string;durationMs:number;durationMethod:string;task:string;planAgreementId?:string}|null=null;
  if(req.kind==="practice-source"){
   if(!("sampleId" in req))throw new D02Invalid("Referencia de práctica inválida.");
   const s=state.practiceSamples.find(x=>x.id===req.sampleId);
@@ -853,7 +855,7 @@ export async function appendD02(studentId:string,value:unknown,languageContext:{
   const m=await meta(s.id);
   if(!m||!privateChild(m,root)||m.appProperties?.studentId!==studentId||m.appProperties?.abdfKind!==KIND||m.appProperties?.committed!=="1")throw new D02Invalid("Original de práctica no autorizado.");
   const current=receipt(m);
-  if(current.sha256!==s.sha256||current.sizeBytes!==s.sizeBytes||current.mimeType!==s.mimeType)throw new D02Conflict("La práctica cambió.");
+  if(current.sha256!==s.sha256||current.sizeBytes!==s.sizeBytes||current.mimeType!==s.mimeType||current.task!==s.task||current.planAgreementId!==s.planAgreementId)throw new D02Conflict("La práctica cambió.");
   const bytes=Buffer.from(await(await request(API+"/files/"+encodeURIComponent(s.id)+"?alt=media")).arrayBuffer());
   if(bytes.length!==s.sizeBytes||createHash("sha256").update(bytes).digest("hex")!==s.sha256)throw new D02Invalid("Integridad del original de práctica no acreditada.");
   let durationMs:number,durationMethod:string;
@@ -864,7 +866,7 @@ export async function appendD02(studentId:string,value:unknown,languageContext:{
    else if(historyMimeOK(s.mimeType)){durationMs=validateHistoryMedia(bytes,s.mimeType);durationMethod="existing-historical-structural-v1";}
    else throw new Error("Unsupported");
   }catch{throw new D02Invalid("Duración estructural no acreditada para este formato. La práctica permanece disponible para escucha; no se puntúa ni se cambia el original.");}
-  verifiedPractice={id:s.id,sha256:s.sha256,sizeBytes:s.sizeBytes,mimeType:s.mimeType,durationMs,durationMethod};
+  verifiedPractice={id:s.id,sha256:s.sha256,sizeBytes:s.sizeBytes,mimeType:s.mimeType,durationMs,durationMethod,task:current.task,...(current.planAgreementId?{planAgreementId:current.planAgreementId}:{})};
  }
  const payload=prepareD02(req,state,verifiedPractice,languageContext);
  const following=await newDriveId();

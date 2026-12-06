@@ -260,3 +260,19 @@ test("plan lifecycle distinguishes actual agreement, performed intervention and 
  s.runs[0].payload.result.trace.transitions[0].productionId="own-production";
  s.runs[0].payload.result.trace.observations[0].status="excluded";assert.equal(planLifecycle(s).status,"in-practice");
 });
+test("plan-bound practice cannot prove a different or unverified agreement",async()=>{
+ const {prepareD02}=await import("../src/lib/d02-review.mjs");
+ const head="a".repeat(64),requestId="11111111-1111-4111-8111-111111111111";
+ const cohort=JSON.stringify([intervention.areaId,intervention.comparisonKey,intervention.taskClass,intervention.context,intervention.modality,intervention.language,intervention.help]);
+ const action={id:intervention.id,payload:{...intervention,cohort,performedDate:"2026-12-01",publicationId:"publication-current",planAgreementId:"agreement-current"}};
+ const s={...sources[2],id:"practice-source-plan",kind:"practice-original",recordedDate:"2026-12-02",task:"plan-publication-current",planAgreementId:"agreement-current"};
+ const state={head,goal:{...goal,objectives:[]},rubric:{id:rubric.id,payload:{version:1,scale:rubric.scale,areas:rubric.areas}},sources:[s],observations:[],interventions:[action]};
+ const r={...n3,kind:"observation",logicalId:requestId,requestId,expectedHead:head,confirm:true,baseId:null,sourceId:s.id,productionId:"production-after",listened:true};
+ assert.equal(prepareD02(r,state).sourceId,s.id);
+ for(const patch of [{planAgreementId:"agreement-obsolete"},{planAgreementId:undefined},{task:"plan-publication-other"}]){
+  assert.throws(()=>prepareD02(r,{...state,sources:[{...s,...patch}]}),/acuerdo exacto/);
+ }
+ assert.throws(()=>prepareD02(r,{...state,interventions:[{...action,payload:{...action.payload,publicationId:undefined,planAgreementId:undefined}}]}),/acuerdo exacto/);
+ // Unlinked independent original retains normal teacher-reviewed evidence rules.
+ assert.equal(prepareD02(r,{...state,sources:[{...s,task:"john4-well-v1",planAgreementId:undefined}]}).sourceId,s.id);
+});

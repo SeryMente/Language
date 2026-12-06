@@ -147,16 +147,16 @@ export function resolveD02(events,currentGoal,sources,practiceSamples=[]){
  const practiceSources=[],practiceIssues=[];
  for(const e of registered){
   const s=practiceSamples.find(x=>x.id===e.request.sampleId),p=e.payload;
-  if(!s||p.id!==s.id||p.sha256!==s.sha256||p.sizeBytes!==s.sizeBytes||p.mimeType!==s.mimeType||p.kind!=="practice-original"||!whole(p.durationMs,1,86400000)||p.recordedDate!==e.request.recordedDate||p.sessionId!==("practice-day-"+(p.recordedDate??"undated"))||!id(p.id)){
+  if(!s||p.id!==s.id||p.sha256!==s.sha256||p.sizeBytes!==s.sizeBytes||p.mimeType!==s.mimeType||(p.task!==undefined&&p.task!==s.task)||p.planAgreementId!==s.planAgreementId||p.kind!=="practice-original"||!whole(p.durationMs,1,86400000)||p.recordedDate!==e.request.recordedDate||p.sessionId!==("practice-day-"+(p.recordedDate??"undated"))||!id(p.id)){
    practiceIssues.push({id:e.request.sampleId,reason:"Fuente acreditada ya no coincide con el expediente privado."});continue;
   }
-  practiceSources.push({...p,title:"Práctica autónoma · "+(p.recordedDate??"fecha no acreditada"),slot:"practice",receiptId:e.id});
+  practiceSources.push({...p,task:s.task,title:(s.task?.startsWith("plan-")?"Práctica acordada":"Práctica autónoma")+" · "+(p.recordedDate??"fecha no acreditada"),slot:"practice",receiptId:e.id});
  }
  const allSources=[...originals,...practiceSources];
  fail(new Set(allSources.map(s=>s.id)).size===allSources.length,"Registro de originales ambiguo.");
- return{head,goal:goals,rubric:currentRubric,rubrics,drafts,publication,language,observations:[...latest.values()].sort((a,b)=>a.id.localeCompare(b.id)),history:histories,interventions,runs:chain.filter(e=>e.request.kind==="run").map(e=>({id:e.id,request:e.request,createdAt:e.createdAt,payload:e.payload})),sources:allSources,practiceSamples:practiceSamples.map(s=>({id:s.id,createdAt:s.createdAt,mimeType:s.mimeType,sizeBytes:s.sizeBytes,sha256:s.sha256,task:s.task,registered:registered.some(e=>e.request.sampleId===s.id)})),practiceIssues};
+ return{head,goal:goals,rubric:currentRubric,rubrics,drafts,publication,language,observations:[...latest.values()].sort((a,b)=>a.id.localeCompare(b.id)),history:histories,interventions,runs:chain.filter(e=>e.request.kind==="run").map(e=>({id:e.id,request:e.request,createdAt:e.createdAt,payload:e.payload})),sources:allSources,practiceSamples:practiceSamples.map(s=>({id:s.id,createdAt:s.createdAt,mimeType:s.mimeType,sizeBytes:s.sizeBytes,sha256:s.sha256,task:s.task,...(s.planAgreementId?{planAgreementId:s.planAgreementId}:{}),registered:registered.some(e=>e.request.sampleId===s.id)})),practiceIssues};
 }
-/** @param {any} request @param {any} state @param {{id:string,sha256:string,sizeBytes:number,mimeType:string,durationMs:number,durationMethod:string}|null} [verifiedPractice] @param {{claim?:string,raw?:unknown,error?:string}|null} [languageContext] */
+/** @param {any} request @param {any} state @param {{id:string,sha256:string,sizeBytes:number,mimeType:string,durationMs:number,durationMethod:string,task?:string,planAgreementId?:string}|null} [verifiedPractice] @param {{claim?:string,raw?:unknown,error?:string}|null} [languageContext] */
 export function prepareD02(request,state,verifiedPractice=null,languageContext=null){
  const r=normalizeD02(request);
  conflict(r.expectedHead===state.head,"El expediente cambió. Actualiza y vuelve a revisar.");
@@ -177,7 +177,9 @@ export function prepareD02(request,state,verifiedPractice=null,languageContext=n
   fail(s&&!s.registered,"La práctica no está disponible o ya tiene acreditación.");
   const p=verifiedPractice;
   fail(p&&p.id===s.id&&p.sha256===s.sha256&&p.sizeBytes===s.sizeBytes&&p.mimeType===s.mimeType&&whole(p.durationMs,1,86400000)&&typeof p.durationMethod==="string","No se acreditó la duración del original.");
-  return{id:s.id,sha256:s.sha256,sizeBytes:s.sizeBytes,mimeType:s.mimeType,durationMs:p.durationMs,durationMethod:p.durationMethod,kind:"practice-original",recordedDate:r.recordedDate,sessionId:"practice-day-"+(r.recordedDate??"undated"),sessionReason:r.sessionReason};
+  fail(p.task===s.task||p.task===undefined&&!s.planAgreementId,"La actividad de la práctica cambió.");
+  fail(p.planAgreementId===s.planAgreementId,"El acuerdo de la práctica cambió.");
+  return{id:s.id,sha256:s.sha256,sizeBytes:s.sizeBytes,mimeType:s.mimeType,durationMs:p.durationMs,durationMethod:p.durationMethod,kind:"practice-original",recordedDate:r.recordedDate,sessionId:"practice-day-"+(r.recordedDate??"undated"),sessionReason:r.sessionReason,...(s.task?{task:s.task}:{}),...(s.planAgreementId?{planAgreementId:s.planAgreementId}:{})};
  }
  const rb=state.rubric;fail(rb&&r.rubricId===rb.id,"Selecciona la rúbrica vigente.");
  const activeInterventions=state.interventions??[];
@@ -237,6 +239,7 @@ export function prepareD02(request,state,verifiedPractice=null,languageContext=n
    const a=activeInterventions.find(x=>x.id===interventionId);
    fail(a&&a.payload.cohort===cohortOf(r)&&r.order>a.payload.order&&r.help==="none","La producción nueva debe ser posterior y comparable con una intervención revisada.");
    fail(typeof s.recordedDate==="string"&&s.recordedDate>=a.payload.performedDate,"No se acredita transferencia con una fecha de grabación desconocida o anterior a la intervención.");
+   if(s.kind==="practice-original"&&s.task?.startsWith("plan-"))fail(s.task==="plan-"+a.payload.publicationId&&Boolean(s.planAgreementId)&&s.planAgreementId===a.payload.planAgreementId,"La práctica no corresponde al acuerdo exacto de esta intervención; conserva el original y revisa su procedencia.");
    if(phase==="followup")fail(!state.observations.some(e=>e.id!==old?.id&&e.payload.interventionId===interventionId&&e.payload.phase==="new"&&e.payload.order<r.order&&state.sources.find(x=>x.id===e.payload.sourceId)?.recordedDate>s.recordedDate),"La fecha de seguimiento precede la producción nueva.");
    fail(!state.observations.some(e=>e.id!==old?.id&&e.payload.areaId===r.areaId&&e.payload.productionId===r.productionId&&phaseOf(e.payload)!==phase),"No reutilices una producción previa en otra fase.");
   }

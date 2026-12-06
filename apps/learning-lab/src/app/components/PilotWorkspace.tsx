@@ -13,12 +13,14 @@ import {PilotStudentPreview} from "./PilotStudentPreview";
 import {AudioLines,CheckCircle2,FileAudio,LogOut,Mic,Square,Upload,RefreshCw,ArrowLeft,ShieldCheck} from "lucide-react";
 type Role="owner"|"student";
 type Me={username:string;role:Role;studentId?:string;forcePasswordChange:boolean};
-type Sample={id:string;draftId:string;mimeType:string;sizeBytes:number;sha256:string;createdAt:string;task:string};
-type PracticeTask={id:string;title:string;instruction:string;steps?:string[];materials?:string;success?:string};
+type Sample={id:string;draftId:string;mimeType:string;sizeBytes:number;sha256:string;createdAt:string;task:string;planAgreementId?:string};
+type PracticeTask={id:string;title:string;instruction:string;steps?:string[];materials?:string;success?:string;planAgreementId?:string};
+const taskKey=(t:PracticeTask)=>t.id+(t.planAgreementId?":"+t.planAgreementId:"");
 const initialTask:PracticeTask={id:"john4-well-v1",title:"¿Cómo contarías la escena del pozo?",instruction:"Cuenta con tus propias palabras qué ocurrió en el encuentro de Jesús con la mujer en el pozo (Juan 4). ¿Qué la sorprendió y qué pasó después?"};
 function agreedTask(report:Report,items:Exchange[]):PracticeTask|null{
- if(report.status!=="published"||!report.planId||!report.exercise||currentPlanDecision(items,report.planId)?.decision!=="agree")return null;
- return {id:"plan-"+report.planId,title:"Tu práctica acordada",instruction:report.exercise,steps:report.plan?.steps,materials:report.plan?.materials,success:report.successMeasure};
+ if(report.status!=="published"||!report.planId||!report.exercise)return null;
+ const decision=currentPlanDecision(items,report.planId);if(decision?.decision!=="agree")return null;
+ return {id:"plan-"+report.planId,planAgreementId:decision.id,title:"Tu práctica acordada",instruction:report.exercise,steps:report.plan?.steps,materials:report.plan?.materials,success:report.successMeasure};
 }
 type Draft={blob:Blob;id:string;mimeType:string;task:PracticeTask};
 type UploadResult={done:boolean;sample?:Sample;token?:string;nextOffset?:number;chunkBytes?:number};
@@ -45,7 +47,7 @@ export function SampleList({samples,loading,error,onRefresh,audioURL}:{samples:S
   {samples?.map(s=><article className="pilot-sample" key={s.id}>
    <div className="pilot-panel-head"><div><strong>{s.task===initialTask.id?"Relato de la escena del pozo":"Práctica del plan acordado"}</strong><p>{new Date(s.createdAt).toLocaleString("es-MX")} · {(s.sizeBytes/1048576).toFixed(2)} MB</p></div><span className="pilot-status"><CheckCircle2 size={17}/> Recibida</span></div>
    <audio controls preload="none" aria-label="Escuchar muestra compartida" src={audioURL?audioURL(s.id):"/api/practice/audio/"+encodeURIComponent(s.id)} onError={e=>{const el=e.currentTarget;el.title="No se pudo reproducir. Vuelve a autenticarte o actualiza.";}}/>
-   <details><summary>Comprobante de integridad</summary><code className="pilot-hash">{s.sha256}</code><p>Identificador: {s.id}</p><p>Actividad: {s.task}</p></details>
+   <details><summary>Comprobante de integridad</summary><code className="pilot-hash">{s.sha256}</code><p>Identificador: {s.id}</p><p>Actividad: {s.task}</p>{s.planAgreementId?<p>Acuerdo: {s.planAgreementId}</p>:s.task!==initialTask.id?<p>Registro anterior sin identificador de acuerdo.</p>:null}</details>
   </article>)}
  </section>;
 }
@@ -58,7 +60,7 @@ export function Capture({onSaved,readOnly=false,previewReport,previewItems}:{onS
  const [recording,setRecording]=useState(false),[busy,setBusy]=useState(false),[elapsed,setElapsed]=useState(0);
  const [progress,setProgress]=useState<number|null>(null),[error,setError]=useState(""),[message,setMessage]=useState("");
  const [receipt,setReceipt]=useState<Sample|null>(null);
- const task=draft?.task??chosen,staleTask=task.id!==initialTask.id&&task.id!==plan?.id;
+ const task=draft?.task??chosen,staleTask=task.id!==initialTask.id&&(!plan||taskKey(task)!==taskKey(plan));
  const rec=useRef<MediaRecorder|null>(null),stream=useRef<MediaStream|null>(null),start=useRef(0),mounted=useRef(true),lock=useRef(false),ticket=useRef<{draftId:string;token:string}|null>(null);
   const previewRef=useRef("");
  const clearDraft=()=>{if(previewRef.current)URL.revokeObjectURL(previewRef.current);previewRef.current="";setPreview("");setPreviewOK(false);setDraft(null);};
@@ -101,7 +103,7 @@ export function Capture({onSaved,readOnly=false,previewReport,previewItems}:{onS
   try{
    const digest=await crypto.subtle.digest("SHA-256",await draft.blob.arrayBuffer());
    const sha256=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,"0")).join("");
-   const begin=()=>post<UploadResult>("/api/practice/samples",{draftId:draft.id,mimeType:draft.mimeType,sizeBytes:draft.blob.size,sha256,noticeVersion:NOTICE,recording:true,storage:true,task:draft.task.id});
+   const begin=()=>post<UploadResult>("/api/practice/samples",{draftId:draft.id,mimeType:draft.mimeType,sizeBytes:draft.blob.size,sha256,noticeVersion:NOTICE,recording:true,storage:true,task:draft.task.id,...(draft.task.planAgreementId?{planAgreementId:draft.task.planAgreementId}:{})});
    const status=(token:string)=>json<UploadResult>("/api/practice/upload",{method:"POST",headers:{"x-abdf-upload":token,"x-abdf-status":"1"}});
    let result:UploadResult;let token=ticket.current?.draftId===draft.id?ticket.current.token:"";
    if(token){try{result=await status(token);}catch{result=await begin();if(result.token){token=result.token;ticket.current={draftId:draft.id,token};}}}
@@ -116,7 +118,7 @@ export function Capture({onSaved,readOnly=false,previewReport,previewItems}:{onS
     if(!next.done&&(typeof next.nextOffset!=="number"||next.nextOffset<=offset))throw new Error("Drive no confirmó el bloque. Reintenta conservando la toma.");
     result=next;
    }
-   if(!result.sample||result.sample.draftId!==draft.id||result.sample.sha256!==sha256||result.sample.sizeBytes!==draft.blob.size||result.sample.task!==draft.task.id)throw new Error("No se recibió un comprobante coincidente. Conserva la toma.");
+   if(!result.sample||result.sample.draftId!==draft.id||result.sample.sha256!==sha256||result.sample.sizeBytes!==draft.blob.size||result.sample.task!==draft.task.id||result.sample.planAgreementId!==draft.task.planAgreementId)throw new Error("No se recibió un comprobante coincidente. Conserva la toma.");
    setReceipt(result.sample);setProgress(100);setMessage("Muestra recibida y comprobada. Tu docente ya puede abrirla en el expediente.");ticket.current=null;clearDraft();
    await onSaved();
   }catch(e){setError(e instanceof Error?e.message:"La toma no está confirmada. Reintenta.");}
@@ -124,7 +126,7 @@ export function Capture({onSaved,readOnly=false,previewReport,previewItems}:{onS
  };
  return <section className="pilot-panel">
   <div className="pilot-panel-head"><div><span className="eyebrow">Práctica oral</span><h2 className="pilot-task-title">{task.title}</h2></div>{task.id===initialTask.id?<span className="pilot-status"><AudioLines size={18}/> 1 minuto aprox.</span>:null}</div>
-  {plan||chosen.id!==initialTask.id?<label>Actividad<select value={chosen.id} disabled={!!draft||recording||busy} onChange={e=>setChosen(e.target.value===initialTask.id?initialTask:plan??initialTask)}><option value={initialTask.id}>Relato inicial</option>{plan?<option value={plan.id}>Práctica acordada</option>:null}{chosen.id!==initialTask.id&&chosen.id!==plan?.id?<option value={chosen.id}>Plan anterior</option>:null}</select></label>:null}
+  {plan||chosen.id!==initialTask.id?<label>Actividad<select value={taskKey(chosen)} disabled={readOnly||!!draft||recording||busy} onChange={e=>setChosen(e.target.value===initialTask.id?initialTask:plan&&e.target.value===taskKey(plan)?plan:chosen)}><option value={initialTask.id}>Relato inicial</option>{plan?<option value={taskKey(plan)}>Práctica acordada</option>:null}{chosen.id!==initialTask.id&&(!plan||taskKey(chosen)!==taskKey(plan))?<option value={taskKey(chosen)}>Acuerdo anterior</option>:null}</select></label>:null}
   <p className="pilot-intro">{task.instruction}</p>{task.steps?.length?<ol>{task.steps.map((s,i)=><li key={i}>{s}</li>)}</ol>:null}{task.materials?<p>Materiales: {task.materials}</p>:null}{task.success?<p>Qué observar: {task.success}</p>:null}
   {task.id===initialTask.id?<p className="pilot-muted" lang="en">Tell the story in your own Spanish. Try a short retelling, listen to it, and share the take you want your teacher to hear.</p>:null}{planError?<p className="pilot-muted" role="status">{planError}</p>:null}{staleTask?<p className="notice">El plan ya no está confirmado como vigente. Conserva la toma; no se reasignará a otra actividad.</p>:null}
   <div className="pilot-consent"><ShieldCheck size={20}/><div><strong>Tú decides qué compartir.</strong><p>La grabación se guardará de forma privada y solo estará disponible para tu cuenta y tu docente. Esta práctica no envía audio a IA. Puedes escucharla antes de compartirla.</p></div></div>
