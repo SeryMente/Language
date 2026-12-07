@@ -412,6 +412,11 @@ try{
  assert.equal(await evaluate("document.querySelector('#goal-0-original').value"),"Synthetic private A draft");
  await click("Reintentar verificación");
  await until(async()=>await evaluate("getComputedStyle(document.querySelector('.pilot-shell')).display!=='none'&&document.querySelector('#goal-0-original').value==='Synthetic private A draft'"),"same learner draft restored after auth read");
+ await editGoal(referenceExpr,"Synthetic source for stale actor proposal");
+ await evaluate("document.querySelector('#goal-confirm').click()");
+ await evaluate(chatSummary+".click()");
+ await until(async()=>await evaluate("Boolean("+chatPanel+".querySelector('textarea')&&!"+chatPanel+".querySelector('textarea').disabled)"),"old conversation draft ready");
+ await editMessage("Synthetic private A message");
  const isolatedTake=wav(32000).toString("base64");
  await evaluate("(()=>{const p=document.querySelector('#practice-evidence');p.querySelectorAll('input[type=checkbox]').forEach(c=>{if(!c.checked)c.click()});})()");
  await until(async()=>await evaluate("!document.querySelector('#practice-evidence input[type=file]').disabled"),"authorized local synthetic import");
@@ -421,11 +426,18 @@ try{
  await until(async()=>await evaluate("document.body.innerText.includes('No se sustituyó la toma anterior')&&Boolean(document.querySelector('.pilot-draft audio'))"),"failed import preserves previous take explicitly");
  assert.equal(await evaluate("(async()=>{const h={'Content-Type':'application/json'};const a=await fetch('/api/practice/auth',{method:'POST',headers:h,body:JSON.stringify({username:'fixture-student-b',password:'synthetic-student-b-42'})});if(!a.ok)return a.status;return (await fetch('/api/practice/auth/change',{method:'POST',headers:h,body:JSON.stringify({newPassword:'synthetic-student-b-42-rotated'})})).status;})()"),200);
  const bBeforeTake=await evaluate("(async()=>{const r=await fetch('/api/practice/samples',{cache:'no-store'});return (await r.json()).samples.map(x=>x.id)})()");
+ const bBeforePedagogy=await evaluate("(async()=>({goals:(await(await fetch('/api/goals')).json()).state,items:(await(await fetch('/api/practice/exchange')).json()).items}))()");
  // Even before focus revalidation, the stale page may not upload A's take under B.
  await click("Compartir con mi docente");
  await until(async()=>await evaluate("document.body.innerText.includes('La sesión activa no corresponde a la toma')"),"identity mismatch rejects stale capture");
  assert.deepEqual(await evaluate("(async()=>{const r=await fetch('/api/practice/samples',{cache:'no-store'});return (await r.json()).samples.map(x=>x.id)})()"),bBeforeTake);
  console.log("PASS_BROWSER_CAPTURE_IDENTITY: an old learner draft cannot start an upload after the authenticated cookie changes; rejected replacement preserved prior take explicitly.");
+ await click("Enviar al docente");
+ await until(async()=>await evaluate(chatPanel+".innerText.includes('La sesión activa no corresponde al expediente abierto.')"),"old message rejected");
+ await click("Registrar propuesta");
+ await until(async()=>await evaluate("document.querySelector('#goals-heading').closest('section').innerText.includes('La sesión activa no corresponde al expediente abierto.')"),"old proposal rejected");
+ assert.deepEqual(await evaluate("(async()=>({goals:(await(await fetch('/api/goals')).json()).state,items:(await(await fetch('/api/practice/exchange')).json()).items}))()"),bBeforePedagogy);
+ console.log("PASS_BROWSER_PEDAGOGY_ACTOR: the same-role stale tab cannot send the old learner's message or proposal under the new authenticated identity; second learner unchanged.");
  await evaluate("window.dispatchEvent(new Event('focus'))");
  await until(async()=>await evaluate("Boolean(document.querySelector('#username'))&&document.body.innerText.includes('La sesión activa cambió')&&!document.querySelector('.pilot-shell')&&!document.querySelector('#goal-0-original')"),"different learner clears previous workspace and draft");
  await navigate(base+"/practica");

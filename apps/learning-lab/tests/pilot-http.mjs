@@ -368,6 +368,16 @@ try{
  await expectJSON("/api/goals",{cookies:freshB,method:"POST",body:{kind:"proposal",requestId:randomUUID(),baseId:"fixture_seed_goal_b_publication",derivedFrom:null,content:bGoal,confirm:true}});
  const getShared=async cookies=>({samples:(await expectJSON("/api/practice/samples",{cookies})).samples,goals:(await expectJSON("/api/goals",{cookies})).state,items:(await expectJSON(exchange,{cookies})).items,sessions:(await expectJSON("/api/history",{cookies})).sessions});
  const aBefore=await getShared(newStudent),bBefore=await getShared(freshB),cBefore=await getShared(fixtureC);
+ const staleActor={"x-abdf-expected-actor":"student:"+bootstrap.studentId};
+ const boundActor={"x-abdf-expected-actor":"student:"+idB};
+ for(const path of ["/api/goals",exchange,reportPath]){
+  assert.equal((await req(path,{cookies:freshB,headers:staleActor})).status,409);
+  assert.equal((await req(path,{cookies:freshB,headers:boundActor})).status,200);
+ }
+ assert.equal((await req(exchange,{cookies:freshB,method:"POST",headers:staleActor,body:{kind:"message",requestId:randomUUID(),text:"Stale actor fixture",share:true}})).status,409);
+ assert.equal((await req("/api/goals",{cookies:freshB,method:"POST",headers:staleActor,body:{kind:"proposal",requestId:randomUUID(),baseId:bBefore.goals.current.publication.id,derivedFrom:null,content:bGoal,confirm:true}})).status,409);
+ assert.equal((await req(exchange,{cookies:freshB,headers:{"x-abdf-expected-actor":"owner"}})).status,409);
+ assert.deepEqual(await getShared(freshB),bBefore);
  assert.equal(bBefore.goals.current.proposal.content.objectives[0].original,"Fixture B published narrative goal");assert.ok(bBefore.items.some(x=>x.kind==="feedback"&&x.observation==="Fixture B published teacher feedback"));assert.notEqual(aBefore.goals.current.publication.id,bBefore.goals.current.publication.id);
  const ownerBefore=[...owner];const roster=await expectJSON(previewPath,{cookies:owner});assert.equal(roster.actor,"owner");assert.equal(roster.students.length,2);assert.ok(roster.students.some(x=>x.id===idB));assert.ok(!roster.students.some(x=>x.id===idC));assert.ok(roster.students.every(x=>Object.keys(x).sort().join(",")==="id,name"));
  const reqPreview=async(studentId,requestId=randomUUID(),cookies=owner)=>expectJSON(previewPath,{cookies,method:"POST",headers:{Origin:base},body:{studentId,requestId}});

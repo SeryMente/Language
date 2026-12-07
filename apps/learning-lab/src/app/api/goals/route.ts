@@ -1,5 +1,5 @@
 import {currentUser,isOwner} from "@/lib/security";
-import {configuredStudentId,practiceStudent,sameOrigin} from "@/lib/pilot-student";
+import {configuredStudentId,practiceStudent,sameOrigin,pilotActorMatches} from "@/lib/pilot-student";
 import {appendGoal,pedagogyView,ExchangeInvalid,ExchangeConflict} from "@/lib/pilot-drive";
 const headers={"Cache-Control":"private, no-store"};
 async function actor(){
@@ -8,11 +8,12 @@ async function actor(){
  if(isOwner(owner)){const id=configuredStudentId();return id?{role:"owner" as const,id}:null;}
  return student?{role:"student" as const,id:student.studentId}:null;
 }
-export async function GET(){try{const a=await actor();if(!a)return Response.json({error:"Acceso no autorizado."},{status:401,headers});const v=await pedagogyView(a.id);return Response.json({role:a.role,state:v.goals,writeMode:v.writeMode},{headers});}catch{return Response.json({error:"No se confirmó el historial de objetivos."},{status:503,headers});}}
+export async function GET(r:Request){try{const a=await actor();if(!a)return Response.json({error:"Acceso no autorizado."},{status:401,headers});if(!pilotActorMatches(r,a.role,a.id))return Response.json({error:"La sesión activa no corresponde al expediente abierto."},{status:409,headers});const v=await pedagogyView(a.id);return Response.json({role:a.role,state:v.goals,writeMode:v.writeMode},{headers});}catch{return Response.json({error:"No se confirmó el historial de objetivos."},{status:503,headers});}}
 export async function POST(r:Request){
  if(!sameOrigin(r))return Response.json({error:"Origen no autorizado."},{status:403,headers});
  try{
   const a=await actor();if(!a)return Response.json({error:"Acceso no autorizado."},{status:401,headers});
+  if(!pilotActorMatches(r,a.role,a.id))return Response.json({error:"La sesión activa no corresponde al expediente abierto."},{status:409,headers});
   if(Number(r.headers.get("content-length")||0)>32768)return Response.json({error:"Solicitud demasiado grande."},{status:413,headers});
   const raw=await r.text();if(Buffer.byteLength(raw)>32768)return Response.json({error:"Solicitud demasiado grande."},{status:413,headers});
   let v;try{v=JSON.parse(raw);}catch{return Response.json({error:"Solicitud inválida."},{status:400,headers});}

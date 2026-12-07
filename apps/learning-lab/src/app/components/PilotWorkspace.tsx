@@ -158,7 +158,7 @@ export function PilotWorkspace({role}:{role:Role}){
   generation.current++;accessFlight.current?.abort();accessFlight.current=null;
   setPreviewOpen(false);setCoverage(null);setMe(null);setSamples(null);setSampleError("");setLoading(false);setUsername("");setPassword("");setNext("");setConfirm("");setAccess("verified");setError(message);
  },[]);
- const studentReport=useStudentReport(isStudent&&me&&!me.forcePasswordChange?(me.studentId??me.username):null);
+ const studentReport=useStudentReport(isStudent&&me&&!me.forcePasswordChange?(me.studentId??null):null);
  const load=useCallback(async()=>{
   const epoch=generation.current;setLoading(true);setSampleError("");
   try{const d=await json<{samples:Sample[];role:Role}>("/api/practice/samples");if(d.role!==role)throw new Error("La sesión activa corresponde a otro rol.");if(generation.current===epoch)setSamples(d.samples);}
@@ -213,18 +213,19 @@ export function PilotWorkspace({role}:{role:Role}){
   {!me?<Link className="pilot-back" href={"/recuperar?role="+role}>Olvidé mi contraseña</Link>:null}
   {error?<p className="notice error" role="alert">{error}</p>:null}
  </section></main>;
+ const expectedActor=isStudent?"student:"+(me.studentId??""):"owner";
  return <><main className="pilot-shell" style={access==="verified"?undefined:{display:"none"}} inert={access!=="verified"}><header className="pilot-top"><Brand/><div className="pilot-actions"><span className="pilot-muted">{isStudent?"Estudiante":"Docente"} · {me.username}</span>{!isStudent&&<a className="button-secondary" href="/entrega/crear">Entrega segura</a>}<button className="button-secondary" disabled={busy} onClick={logout}><LogOut size={16}/> Salir</button></div></header>
   {error?<p className="notice error">{error}</p>:null}
   {!isStudent&&previewOpen?<PilotStudentPreview onExit={()=>setPreviewOpen(false)}/>:<>
   <h1 className="pilot-workspace-title">{isStudent?"Tu laboratorio personal":"Expediente de aprendizaje"}</h1>
   <nav aria-label="Secciones de aprendizaje" className="pilot-section-nav"><a href="#goals-heading">Objetivos</a><a href="#practice-evidence">Prácticas y grabaciones</a><a href="#exchange-heading">Conversación</a><a href="#history-heading">Sesiones</a><a href={isStudent?"#report-heading":"#d02-heading"}>{isStudent?"Informe":"Evaluación"}</a></nav>
-  <PilotGoalsPanel key={"goals:"+role+":"+me.username} role={role} coverage={isStudent?null:coverage}/>
+  <PilotGoalsPanel key={"goals:"+role+":"+me.username} role={role} expectedActor={expectedActor} coverage={isStudent?null:coverage}/>
   <div id="practice-evidence">{isStudent?<Capture key={me.studentId??me.username} studentId={me.studentId} onSaved={load} reportView={studentReport.view} reportChecking={studentReport.checking} reportFailed={studentReport.failed}/>:<section className="pilot-panel"><div className="eyebrow">Docente · Expediente</div><h2>Grabaciones y evidencia</h2><button className="button-secondary" onClick={()=>setPreviewOpen(true)}>Ver como estudiante</button><p>La evidencia oral compartida por el alumno asignado. Las muestras se pueden escuchar sin fabricar puntuaciones o comparaciones.</p><div className="pilot-consent"><FileAudio size={20}/><div><strong>Evidencia de aprendizaje</strong><p>El expediente recibe las tomas compartidas. El laboratorio D02 permite revisar evidencia, rúbricas y resultados privados; no se generan diagnósticos sin revisión.</p></div></div></section>}
   <SampleList samples={samples} loading={loading} error={sampleError} onRefresh={()=>void load()}/></div>
   
-  <PilotExchangePanel key={role+":"+me.username} role={role} samples={samples}/>
+  <PilotExchangePanel key={role+":"+me.username} role={role} expectedActor={expectedActor} samples={samples}/>
   <PilotHistoryPanel key={"history:"+role+":"+me.username} role={role}/>
-  {isStudent?<PilotReportPanel key={"report:"+me.username} view={studentReport.view} checking={studentReport.checking} failed={studentReport.failed} onRefresh={studentReport.refresh}/>:<PilotD02Panel key={"d02:"+me.username} onCoverage={setCoverage}/> }
+  {isStudent?<PilotReportPanel key={"report:"+me.username} expectedActor={expectedActor} view={studentReport.view} checking={studentReport.checking} failed={studentReport.failed} onRefresh={studentReport.refresh}/>:<PilotD02Panel key={"d02:"+me.username} onCoverage={setCoverage}/> }
   <PilotContactPanel key={"contact:"+role+":"+me.username}/>
   </>}
   <footer className="pilot-muted">ABDF Language Lab · Evidencia antes de medición · Acceso privado</footer>

@@ -8,11 +8,12 @@ type Sample={id:string;createdAt:string};
 const seconds=(v:string)=>v.trim()===""?NaN:Math.round(Number(v)*1000);
 const clock=(v:number)=>{const s=Math.floor(v/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")+"."+String(v%1000).padStart(3,"0");};
 const speakerLabel={student:"Estudiante (identificado por docente)",teacher:"Docente",unknown:"Hablante sin identificar"};
-async function call<T>(init?:RequestInit):Promise<T>{
- const r=await fetch("/api/practice/exchange",{...init,cache:"no-store",credentials:"same-origin"});
+async function call<T>(expectedActor:string|undefined,init?:RequestInit):Promise<T>{
+ const headers=new Headers(init?.headers);if(expectedActor)headers.set("x-abdf-expected-actor",expectedActor);
+ const r=await fetch("/api/practice/exchange",{...init,headers,cache:"no-store",credentials:"same-origin"});
  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof d.error==="string"?d.error:"No se confirmó el intercambio.");return d;
 }
-export function PilotExchangePanel({role,samples,previewItems,historyAudioURL}:{role:Role;samples:Sample[]|null;previewItems?:Exchange[];historyAudioURL?:(id:string)=>string}){
+export function PilotExchangePanel({role,expectedActor,samples,previewItems,historyAudioURL}:{role:Role;expectedActor?:string;samples:Sample[]|null;previewItems?:Exchange[];historyAudioURL?:(id:string)=>string}){
  const owner=role==="owner",readOnly=previewItems!==undefined;
  const [writable,setWritable]=useState(false);
  const [items,setItems]=useState<Exchange[]|null>(previewItems??null),[reading,setReading]=useState(!readOnly),[saving,setSaving]=useState(false);
@@ -33,13 +34,13 @@ export function PilotExchangePanel({role,samples,previewItems,historyAudioURL}:{
   if(readOnly||readingRef.current&&!force)return;
   const e=++epoch.current;readingRef.current=true;setReading(true);setReadError("");
   try{
-   const m=await call<{role:Role;items:Exchange[];writeMode?:string}>();
+   const m=await call<{role:Role;items:Exchange[];writeMode?:string}>(expectedActor);
    if(m.role!==role||!Array.isArray(m.items))throw Error("Intercambio de rol incorrecto.");
    if(e===epoch.current){setItems(m.items);setWritable(m.writeMode==="atomic-v2");}
   }catch{
    if(e===epoch.current){setItems(null);setWritable(false);setReadError("No se pudo recuperar el intercambio del rol activo.");}
   }finally{if(e===epoch.current){readingRef.current=false;setReading(false);}}
- },[role,readOnly]);
+ },[role,readOnly,expectedActor]);
  const loadHistory=useCallback(async()=>{
   if(readOnly||role!=="owner")return;
   const e=++historyEpoch.current;
@@ -61,7 +62,7 @@ export function PilotExchangePanel({role,samples,previewItems,historyAudioURL}:{
   const input:ExchangeInput=pending||(owner?(selected?{kind:"history-feedback",requestId,sampleId:selected.asset.id,history:{sessionId:selected.session.id,sequence:selected.session.sequence,sha256:selected.asset.sha256,startMs:seconds(start),endMs:seconds(end),speaker,attribution:speaker==="unknown"?"unresolved":"teacher-listened"},reviewed:true,observation:observation.trim(),nextStep:nextStep.trim(),action:chosenAction}:{kind:"feedback",requestId,sampleId:sample,observation:observation.trim(),nextStep:nextStep.trim(),action}):{kind:"word",requestId,sampleId:sample||null,word:word.trim(),context:context.trim()});
   lock.current=true;setPending(input);setSaving(true);setError("");setNotice("");
   try{
-   const r=await call<{item:Exchange}>({method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...input,share:true})});
+   const r=await call<{item:Exchange}>(expectedActor,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...input,share:true})});
    if(r.item.requestId!==input.requestId||r.item.kind!==input.kind)throw new Error("No se recibió un comprobante coincidente.");
    setPending(null);chooseSample("");setWord("");setContext("");setObservation("");setNextStep("");setShare(false);setNotice(owner?"Devolución publicada y recuperada.":"Palabra compartida y recuperada.");await loadMessages(true);
   }catch(e){setError(e instanceof Error?e.message:"No se confirmó. Reintenta la misma publicación.");}
@@ -91,7 +92,7 @@ export function PilotExchangePanel({role,samples,previewItems,historyAudioURL}:{
   {error?<p role="alert" className="notice error">{error}</p>:null}{notice?<p role="status" className="notice success"><CheckCircle2 size={17}/> {notice}</p>:null}
   {reading?<p role="status">Consultando mensajes compartidos…</p>:null}{readError?<p className="notice error" role="alert">{readError}</p>:null}
   {items?.length===0&&!reading?<p className="notice">Todavía no hay palabras ni devoluciones compartidas.</p>:null}
-  <PilotConversationPanel role={role} items={previewItems??items} reading={reading} readOnly={readOnly} disabled={saving||!!pending||!writable} onRefresh={loadMessages}/>
+  <PilotConversationPanel role={role} expectedActor={expectedActor} items={previewItems??items} reading={reading} readOnly={readOnly} disabled={saving||!!pending||!writable} onRefresh={loadMessages}/>
   {items?.filter(x=>x.kind==="word"||x.kind==="feedback"||x.kind==="history-feedback").map(x=><article className="pilot-sample pilot-exchange-item" key={x.id}><div className="pilot-panel-head"><strong>{x.kind==="word"?<><BookOpen size={17}/> Palabra del estudiante</>:<><MessageSquare size={17}/> Devolución del docente</>}</strong><span className="pilot-muted">{new Date(x.createdAt).toLocaleString("es-MX")}</span></div>{x.kind==="word"?<><h3>{x.word}</h3>{x.context?<p>{x.context}</p>:null}</>:<><p>{x.observation}</p><strong>{x.action==="more-evidence"?"Más evidencia":"Siguiente práctica"}</strong><p>{x.nextStep}</p></>}{x.kind==="history-feedback"?<><p className="pilot-muted">Sesión formal {x.history.sequence} · {clock(x.history.startMs)}–{clock(x.history.endMs)} · {speakerLabel[x.history.speaker]} · revisión docente, sin puntuación automática.</p><audio controls preload="none" src={(historyAudioURL?historyAudioURL(x.sampleId):"/api/history/audio/"+encodeURIComponent(x.sampleId))+"#t="+x.history.startMs/1000+","+x.history.endMs/1000} aria-label={"Original vinculado, sesión "+x.history.sequence}/><details><summary>Procedencia del fragmento</summary><code className="pilot-hash">{x.history.sha256}</code><p>Intervalo relativo al original; no al combinado.</p></details></>:<p className="pilot-muted">{linked(x.sampleId)}</p>}</article>)}
  </section>;
 }
