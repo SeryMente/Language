@@ -1,0 +1,169 @@
+{
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "task": "TRN-WHISPER-01",
+  "revision": 23,
+  "status": "OPEN_P0_CERTIFIED_SYNTHETIC_ONLY",
+  "literal": "Sigue resolviendo la transcripcion, cubre el maximo terreno, con la mas alta calidad, sin detenerte o parar de trabajar hasta gastar el time out del turno.\n\n####",
+  "dg": "Transcripción bilingüe simultánea de llamadas OPI, máxima precisión, mínima latencia y absoluta no interferencia con Signal Interpreter.",
+  "ni": "Aprovisionar proveedor dedicado y autoridad independiente, acreditar operación efectiva de Whisper e integrar en versión productiva sin omitir gates.",
+  "continuity": {
+    "F": "PRESERVED",
+    "R4": true,
+    "contract": "0.1.0",
+    "document_base": "07c0062d883522f6649f2bd530b743488f3a7b2e",
+    "refresh_receipt": "tareas-externas/TRN-WHISPER-01/REFRESCO-20261206-1756.json",
+    "refresh_ci": {
+      "run": 47719595603,
+      "conclusion": "success"
+    },
+    "central_ipz_and_link": "PENDING_NO_NEW_ATTESTATION",
+    "CDD": "UNCHANGED",
+    "H": "UNCHANGED"
+  },
+  "product": {
+    "repo": "SeryMente/signal-interpreter",
+    "pr": 114,
+    "base": "82f2286deaa6f2f025db0da0f6273069cfdb3f26",
+    "previous": "ab6cd8f2b0520164ff6fe240185c1c9c400d2907",
+    "intermediate": {
+      "sha": "84434e95348d283b1deb6750daad910bd2b96d00",
+      "run": 47719796252,
+      "passed": 54,
+      "failed": 0,
+      "inventory": 73,
+      "ordinary_runs": [
+        47719796252,
+        47719802039,
+        47719802256,
+        47719802114,
+        47719802124
+      ],
+      "ordinary_conclusion": "success"
+    },
+    "head": "b9e42a891f7548d885cac49104fe329cf9d3aa19",
+    "draft": true,
+    "merged": false,
+    "latest": {
+      "passed": 56,
+      "failed": 0,
+      "inventory": 73,
+      "ordinary_runs": [
+        47719972825,
+        47719977280,
+        47719977232,
+        47719977306,
+        47719977223
+      ],
+      "ordinary_conclusion": "success",
+      "check_runs": [
+        {
+          "name": "package-integrity",
+          "id": 146305302858,
+          "conclusion": "success",
+          "status": "completed",
+          "head_sha": "b9e42a891f7548d885cac49104fe329cf9d3aa19",
+          "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/47719977306/job/146305302858"
+        },
+        {
+          "name": "scope-guard",
+          "id": 146305133796,
+          "conclusion": "success",
+          "status": "completed",
+          "head_sha": "b9e42a891f7548d885cac49104fe329cf9d3aa19",
+          "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/47719977306/job/146305133796"
+        },
+        {
+          "name": "audit",
+          "id": 146305133674,
+          "conclusion": "success",
+          "status": "completed",
+          "head_sha": "b9e42a891f7548d885cac49104fe329cf9d3aa19",
+          "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/47719977280/job/146305133674"
+        },
+        {
+          "name": "package",
+          "id": 146305133669,
+          "conclusion": "success",
+          "status": "completed",
+          "head_sha": "b9e42a891f7548d885cac49104fe329cf9d3aa19",
+          "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/47719977232/job/146305133669"
+        },
+        {
+          "name": "version-consistency",
+          "id": 146305133535,
+          "conclusion": "success",
+          "status": "completed",
+          "head_sha": "b9e42a891f7548d885cac49104fe329cf9d3aa19",
+          "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/47719977306/job/146305133535"
+        },
+        {
+          "name": "compile-and-protocol-smoke-test",
+          "id": 146305133427,
+          "conclusion": "success",
+          "status": "completed",
+          "head_sha": "b9e42a891f7548d885cac49104fe329cf9d3aa19",
+          "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/47719977223/job/146305133427"
+        },
+        {
+          "name": "synthetic",
+          "id": 146305119001,
+          "conclusion": "success",
+          "status": "completed",
+          "head_sha": "b9e42a891f7548d885cac49104fe329cf9d3aa19",
+          "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/47719972825/job/146305119001"
+        },
+        {
+          "name": "Verify MSI credential provisioning (no call audio)",
+          "id": 146305118714,
+          "conclusion": "success",
+          "status": "completed",
+          "head_sha": "b9e42a891f7548d885cac49104fe329cf9d3aa19",
+          "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/47719972825/job/146305118714"
+        }
+      ],
+      "synthetic_job": 146305119001,
+      "provider_job": 146305118714,
+      "final_evidence_utc": "2026-12-07T00:05:49.5403046Z",
+      "chromium": "PASS_SYNTHETIC",
+      "credential": "ABSENT",
+      "generic_credential": "ABSENT",
+      "real_provider_acceptance": "SKIPPED_EXACT_SHA_APPROVAL_REQUIRED",
+      "call_audio_sent": 0
+    },
+    "trusted_gate": {
+      "independent_scope": {
+        "run": 47719975043,
+        "conclusion": "startup_failure",
+        "jobs": 0
+      },
+      "independent_version": {
+        "run": 47719976092,
+        "conclusion": "startup_failure",
+        "jobs": 0
+      },
+      "pr_labels_observed": [],
+      "internal_scope": "PASS",
+      "internal_version": "PASS",
+      "note": "Independent pull_request_target checks did not start; internal package checks do not replace them. Same startup_failure observed on R22. Maintainer label not observed; no self-application or bypass."
+    }
+  },
+  "changes": [
+    "Bounded abort-aware response read, cancellation of failed HTTP response bodies, wiping received JS byte chunks and JSON decoding buffers, shared extension protocol and server adapter.",
+    "Four new synthetic regression tests for stream overflow, abort and cancellation; inventory hash updated, no new payload files.",
+    "Signed synthetic authority, source-bound lease, exact-window preflight, relay and OPI dialogue integration in the conditional two-window EN/ES provider acceptance. Ordinary mock CI now verifies the same path and no repeat provider request upon failure.",
+    "Two new regression tests; no new runtime functionality, no new service, no independent downloadable lab ZIP."
+  ],
+  "limits": [
+    "No real provider credential, live endpoint, authority, actual platform source or verified three real participant roles.",
+    "Purging application-owned bytes is not guaranteed erasure of JS strings, browser/OS/provider memory.",
+    "Exact SHA approval and quota/cost for two synthetic windows required; no real provider test executed.",
+    "Independent trusted workflow startup_failure and maintainer label missing; do not release until resolved.",
+    "R4 central/IPZ/live conversation linkage and local synchronization remain pending."
+  ],
+  "decisions": [
+    "Keep existing product scope and F; no changes to main, call or microphone.",
+    "Acceptance fixture at most one attempt per approved synthetic source to preserve two-window cap; no retry consumption of the other source allowance.",
+    "Preserve trusted workflow and require maintainer action; no self-applied authorization."
+  ],
+  "next": "Aprovisionar MSI_GROQ_API_KEY dedicada sin exponer secreto; verificar ZDR, cuota/coste y autorización de tratamiento, activar exclusivamente aceptación sintética del SHA exacto, preparar endpoint/autoridad independiente y verificar topología/roles reales autorizados sin captura clínica prematura. Restablecer controles pull_request_target y autorización de etiqueta de mantenedor antes de liberar. Conservar R4 y P0."
+}
