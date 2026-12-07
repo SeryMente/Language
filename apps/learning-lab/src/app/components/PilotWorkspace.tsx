@@ -49,7 +49,7 @@ export function SampleList({samples,loading,error,onRefresh,audioURL}:{samples:S
   </article>)}
  </section>;
 }
-export function Capture({onSaved,readOnly=false,reportView=null,reportChecking=false,reportFailed=false}:{onSaved:()=>Promise<void>;readOnly?:boolean;reportView?:StudentReportView|null;reportChecking?:boolean;reportFailed?:boolean}){
+export function Capture({onSaved,studentId,readOnly=false,reportView=null,reportChecking=false,reportFailed=false}:{onSaved:()=>Promise<void>;studentId?:string;readOnly?:boolean;reportView?:StudentReportView|null;reportChecking?:boolean;reportFailed?:boolean}){
  const [chosen,setChosen]=useState<PracticeTask>(initialTask);
  const plan=reportView&&!reportChecking&&!reportFailed?agreedTask(reportView.report,reportView.planDecision):null;
  const planError=reportFailed?"No se confirmó el plan acordado. Actualiza el informe para consultarlo.":"";
@@ -67,9 +67,9 @@ export function Capture({onSaved,readOnly=false,reportView=null,reportChecking=f
 
  useEffect(()=>{if(!recording)return;const timer=window.setInterval(()=>setElapsed(Math.floor((Date.now()-start.current)/1000)),500);return()=>clearInterval(timer);},[recording]);
  const select=(blob:Blob,name="",fixedTask=task)=>{
-  setError("");setMessage("");setReceipt(null);setProgress(null);setPreviewOK(false);ticket.current=null;
   const mime=audioMime(blob,name);
-  if(!mime||!blob.size||blob.size>MAX){setError("Formato no admitido, audio vacío o superior a 25 MB. Conserva el original.");return;}
+  if(!mime||!blob.size||blob.size>MAX){setError("Formato no admitido, audio vacío o superior a 25 MB. "+(draft?"No se sustituyó la toma anterior; sigue disponible para escuchar o descartar.":"Conserva el original."));return;}
+  setError("");setMessage("");setReceipt(null);setProgress(null);setPreviewOK(false);ticket.current=null;
   if(previewRef.current)URL.revokeObjectURL(previewRef.current);previewRef.current=URL.createObjectURL(blob);setPreview(previewRef.current);setDraft({blob,id:crypto.randomUUID(),mimeType:mime,task:fixedTask});
  };
  const startRecording=async()=>{
@@ -96,18 +96,21 @@ export function Capture({onSaved,readOnly=false,reportView=null,reportChecking=f
   finally{lock.current=false;setBusy(false);}
  };
  const share=async()=>{
-  if(readOnly||!draft||!recordingConsent||!storageConsent||!previewOK||lock.current)return;
+  if(readOnly||!studentId||!draft||!recordingConsent||!storageConsent||!previewOK||lock.current)return;
   lock.current=true;setBusy(true);setError("");setMessage("");setReceipt(null);
   try{
    const digest=await crypto.subtle.digest("SHA-256",await draft.blob.arrayBuffer());
    const sha256=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,"0")).join("");
-   const begin=()=>post<UploadResult>("/api/practice/samples",{draftId:draft.id,mimeType:draft.mimeType,sizeBytes:draft.blob.size,sha256,noticeVersion:NOTICE,recording:true,storage:true,task:draft.task.id,...(draft.task.planAgreementId?{planAgreementId:draft.task.planAgreementId}:{})});
+   const active=()=>{if(!mounted.current)throw new Error("La sesión de la toma ya no está abierta.");};
+   active();
+   const begin=()=>{active();return post<UploadResult>("/api/practice/samples",{expectedStudentId:studentId,draftId:draft.id,mimeType:draft.mimeType,sizeBytes:draft.blob.size,sha256,noticeVersion:NOTICE,recording:true,storage:true,task:draft.task.id,...(draft.task.planAgreementId?{planAgreementId:draft.task.planAgreementId}:{})});};
    const status=(token:string)=>json<UploadResult>("/api/practice/upload",{method:"POST",headers:{"x-abdf-upload":token,"x-abdf-status":"1"}});
    let result:UploadResult;let token=ticket.current?.draftId===draft.id?ticket.current.token:"";
    if(token){try{result=await status(token);}catch{result=await begin();if(result.token){token=result.token;ticket.current={draftId:draft.id,token};}}}
    else {result=await begin();if(result.token){token=result.token;ticket.current={draftId:draft.id,token};}}
    let iterations=0;
    while(!result.done){
+    active();
     if(!token)throw new Error("No se inició una sesión de carga.");
     const offset=result.nextOffset;
     if(typeof offset!=="number"||!Number.isSafeInteger(offset)||offset<0||offset>=draft.blob.size||++iterations>Math.ceil(draft.blob.size/CHUNK)+4)throw new Error("No se pudo comprobar la continuidad de la carga.");
@@ -116,10 +119,11 @@ export function Capture({onSaved,readOnly=false,reportView=null,reportChecking=f
     if(!next.done&&(typeof next.nextOffset!=="number"||next.nextOffset<=offset))throw new Error("Drive no confirmó el bloque. Reintenta conservando la toma.");
     result=next;
    }
+   active();
    if(!result.sample||result.sample.draftId!==draft.id||result.sample.sha256!==sha256||result.sample.sizeBytes!==draft.blob.size||result.sample.task!==draft.task.id||result.sample.planAgreementId!==draft.task.planAgreementId)throw new Error("No se recibió un comprobante coincidente. Conserva la toma.");
    setReceipt(result.sample);setProgress(100);setMessage("Muestra recibida y comprobada. Tu docente ya puede abrirla en el expediente.");ticket.current=null;clearDraft();
-   await onSaved();
-  }catch(e){setError(e instanceof Error?e.message:"La toma no está confirmada. Reintenta.");}
+   if(mounted.current)await onSaved();
+  }catch(e){if(mounted.current)setError(e instanceof Error?e.message:"La toma no está confirmada. Reintenta.");}
   finally{setBusy(false);lock.current=false;}
  };
  return <section className="pilot-panel">
@@ -136,7 +140,7 @@ export function Capture({onSaved,readOnly=false,reportView=null,reportChecking=f
    <label className="button-secondary pilot-import"><Upload size={17}/> Importar audio<input type="file" accept="audio/*,.m4a,.mp4,.mp3,.wav,.webm,.ogg,.flac,.aac,.aiff,.3gp" disabled={readOnly||!recordingConsent||busy||recording||staleTask} onChange={e=>{const f=e.target.files?.[0];if(f)select(f,f.name);e.currentTarget.value="";}}/></label>
   </div>
   {recording?<p className="notice" role="status">Grabando… detén la toma cuando termines.</p>:null}
-  {draft&&preview?<div className="pilot-draft"><h2>Escucha antes de compartir</h2><audio key={preview} controls src={preview} preload="metadata" onLoadedMetadata={()=>setPreviewOK(true)} onCanPlay={()=>setPreviewOK(true)} onError={()=>{setPreviewOK(false);setError("El navegador no puede reproducir este audio. Importa otra toma compatible.");}}/><p>{(draft.blob.size/1048576).toFixed(2)} MB · Aún no compartida. Si cierras la pestaña antes de recibir confirmación, conserva el original.</p><div className="pilot-actions"><button className="button-primary" disabled={busy||recording||!recordingConsent||!storageConsent||!previewOK} onClick={share}><Upload size={17}/> {busy?"Comprobando carga…":"Compartir con mi docente"}</button><button className="button-secondary" disabled={busy||recording} onClick={()=>{clearDraft();ticket.current=null;setError("");setProgress(null);}}>Descartar toma local</button></div></div>:null}
+  {draft&&preview?<div className="pilot-draft"><h2>Escucha antes de compartir</h2><audio key={preview} controls src={preview} preload="metadata" onLoadedMetadata={()=>setPreviewOK(true)} onCanPlay={()=>setPreviewOK(true)} onError={()=>{setPreviewOK(false);setError("El navegador no puede reproducir este audio. Importa otra toma compatible.");}}/><p>{(draft.blob.size/1048576).toFixed(2)} MB · Aún no compartida. Si cierras la pestaña antes de recibir confirmación, conserva el original.</p><div className="pilot-actions"><button className="button-primary" disabled={readOnly||!studentId||busy||recording||!recordingConsent||!storageConsent||!previewOK} onClick={share}><Upload size={17}/> {busy?"Comprobando carga…":"Compartir con mi docente"}</button><button className="button-secondary" disabled={busy||recording} onClick={()=>{clearDraft();ticket.current=null;setError("");setProgress(null);}}>Descartar toma local</button></div></div>:null}
   {progress!==null&&busy?<div role="status"><progress max={100} value={progress}/><span> {progress}% enviado; pendiente de comprobación.</span></div>:null}
   {error?<p className="notice error" role="alert">{error}</p>:null}
   {message?<p className="notice success" role="status"><CheckCircle2 size={17}/> {message}</p>:null}
@@ -215,7 +219,7 @@ export function PilotWorkspace({role}:{role:Role}){
   <h1 className="pilot-workspace-title">{isStudent?"Tu laboratorio personal":"Expediente de aprendizaje"}</h1>
   <nav aria-label="Secciones de aprendizaje" className="pilot-section-nav"><a href="#goals-heading">Objetivos</a><a href="#practice-evidence">Prácticas y grabaciones</a><a href="#exchange-heading">Conversación</a><a href="#history-heading">Sesiones</a><a href={isStudent?"#report-heading":"#d02-heading"}>{isStudent?"Informe":"Evaluación"}</a></nav>
   <PilotGoalsPanel key={"goals:"+role+":"+me.username} role={role} coverage={isStudent?null:coverage}/>
-  <div id="practice-evidence">{isStudent?<Capture onSaved={load} reportView={studentReport.view} reportChecking={studentReport.checking} reportFailed={studentReport.failed}/>:<section className="pilot-panel"><div className="eyebrow">Docente · Expediente</div><h2>Grabaciones y evidencia</h2><button className="button-secondary" onClick={()=>setPreviewOpen(true)}>Ver como estudiante</button><p>La evidencia oral compartida por el alumno asignado. Las muestras se pueden escuchar sin fabricar puntuaciones o comparaciones.</p><div className="pilot-consent"><FileAudio size={20}/><div><strong>Evidencia de aprendizaje</strong><p>El expediente recibe las tomas compartidas. El laboratorio D02 permite revisar evidencia, rúbricas y resultados privados; no se generan diagnósticos sin revisión.</p></div></div></section>}
+  <div id="practice-evidence">{isStudent?<Capture key={me.studentId??me.username} studentId={me.studentId} onSaved={load} reportView={studentReport.view} reportChecking={studentReport.checking} reportFailed={studentReport.failed}/>:<section className="pilot-panel"><div className="eyebrow">Docente · Expediente</div><h2>Grabaciones y evidencia</h2><button className="button-secondary" onClick={()=>setPreviewOpen(true)}>Ver como estudiante</button><p>La evidencia oral compartida por el alumno asignado. Las muestras se pueden escuchar sin fabricar puntuaciones o comparaciones.</p><div className="pilot-consent"><FileAudio size={20}/><div><strong>Evidencia de aprendizaje</strong><p>El expediente recibe las tomas compartidas. El laboratorio D02 permite revisar evidencia, rúbricas y resultados privados; no se generan diagnósticos sin revisión.</p></div></div></section>}
   <SampleList samples={samples} loading={loading} error={sampleError} onRefresh={()=>void load()}/></div>
   
   <PilotExchangePanel key={role+":"+me.username} role={role} samples={samples}/>

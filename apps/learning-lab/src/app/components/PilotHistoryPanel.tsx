@@ -43,7 +43,12 @@ export function PilotHistoryPanel({role,previewSessions,historyAudioURL}:{role:R
    if(urls.current[slot])URL.revokeObjectURL(urls.current[slot]!);
    const url=URL.createObjectURL(f.slice(0,f.size,mimeType));urls.current[slot]=url;
    setSelections(prev=>({...prev,[slot]:{file:f,mimeType,url,ready:false,id:crypto.randomUUID()}}));
-  }catch(e){if(n===selectionEpoch.current)setError(e instanceof Error?e.message:"No se pudo abrir el archivo.");}
+  }catch(e){if(n===selectionEpoch.current){
+   // A rejected replacement must never leave a previous file silently eligible.
+   if(urls.current[slot])URL.revokeObjectURL(urls.current[slot]!);delete urls.current[slot];
+   setSelections(prev=>{const next={...prev};delete next[slot];return next;});
+   setError((e instanceof Error?e.message:"No se pudo abrir el archivo.")+" Vuelve a seleccionar "+label[slot].toLowerCase()+". Las otras partes no se modificaron.");
+  }}
   finally{if(n===selectionEpoch.current){lock.current=false;setBusy(false);}}
  };
  const removeDerivative=()=>{if(urls.current.playback)URL.revokeObjectURL(urls.current.playback);delete urls.current.playback;setSelections(prev=>{const next={...prev};delete next.playback;return next;});};
@@ -65,7 +70,7 @@ export function PilotHistoryPanel({role,previewSessions,historyAudioURL}:{role:R
    }
    setNotice("Confirmando originales y procedencia…");
    const d=await post<{session:HistorySession}>("/api/history",{sequence,title:title.trim(),recordedAt:date||null,authorizationReference:auth.trim(),recording:true,storage:true,assets:results});
-   if(d.session.sequence!==sequence||d.session.assets.length!==slots.length||d.session.assets.some((a,i)=>a.sha256!==results[i].sha256))throw new Error("Manifiesto no confirmado.");
+   if(d.session.sequence!==sequence||d.session.title!==title.trim()||d.session.recordedAt!==(date||null)||d.session.recording!==true||d.session.storage!==true||d.session.externalProcessing!==false||d.session.assets.length!==slots.length||d.session.assets.some((a,i)=>a.id!==results[i].id||a.slot!==results[i].slot||a.sha256!==results[i].sha256||a.mimeType!==results[i].mimeType||a.sizeBytes!==results[i].sizeBytes||a.durationMs!==results[i].durationMs||a.name!==results[i].name.trim()))throw new Error("Manifiesto no confirmado. Conserva los originales.");
    clear();setTitle("");setDate("");setAuth("");setRecording(false);setStorage(false);setNotice("Sesión histórica recibida y comprobada. Los originales permanecen separados.");await load();window.dispatchEvent(new Event("abdf-history-updated"));
   }catch(e){setError(e instanceof Error?e.message:"No se confirmó la sesión. Conserva los originales.");setNotice("");}
   finally{setBusy(false);lock.current=false;}

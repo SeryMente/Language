@@ -309,6 +309,15 @@ try{
  assert.equal(proposal.status,200);
  await navigate(base+"/expediente");await until(async()=>await evaluate("document.body.innerText.includes('Revisada · en deliberación')"),"reviewed provenance rendered");
  assert.ok(await evaluate("document.body.innerText.includes('Synthetic documented source')"));await fit("teacher desktop");
+ await evaluate("Array.from(document.querySelectorAll('summary')).find(s=>s.textContent.includes('Registrar propuesta docente')).click()");
+ await evaluate("(()=>{const e=document.querySelector('#goal-0-original');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(e,'Synthetic unsaved teacher draft');e.dispatchEvent(new Event('input',{bubbles:true}));})()");
+ await until(async()=>await evaluate("Array.from(document.querySelectorAll('button')).filter(b=>['Preparar marco inicial de español oral','Revisar como nueva propuesta'].includes(b.textContent.trim())).every(b=>b.disabled)"),"all proposal templates protect active draft");
+ assert.equal(await evaluate("document.querySelector('#goal-0-original').value"),"Synthetic unsaved teacher draft");
+ await click("Descartar borrador local");
+ await click("Revisar como nueva propuesta");
+ await until(async()=>await evaluate("document.querySelector('#goal-0-original').value==='Synthetic narrative objective'"),"explicit replacement of discarded draft");
+ await click("Descartar borrador local");
+ console.log("PASS_BROWSER_PROPOSAL_DRAFT_PROTECTION: both existing teacher copy paths refuse to replace a draft until explicit local discard; published records unchanged.");
  const {formalM4a}=await import("./fixtures/history-media.mjs");
  const nativeParts=[formalM4a(),Buffer.concat([formalM4a(),Buffer.from([0,0,0,8,102,114,101,101])])];
  const names=["Synthetic native first","Synthetic native second"];
@@ -321,6 +330,14 @@ try{
   await evaluate("(()=>{const bytes=Uint8Array.from(atob("+JSON.stringify(encoded)+"),c=>c.charCodeAt(0));const f=new File([bytes],"+JSON.stringify(names[i])+",{type:''});const transfer=new DataTransfer();transfer.items.add(f);const input=document.querySelector("+JSON.stringify(id)+");input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}));return true;})()");
   await until(async()=>await evaluate("(()=>{const el=document.querySelector("+JSON.stringify(id)+");const a=el.parentElement.querySelector('audio');return a?.readyState>=1&&!el.disabled;})()"),"native original local playback metadata");
  }
+ // Replace the second selection with an invalid file: first stays, second is cleared.
+ await evaluate("(()=>{const input=document.querySelector('#history-original-2');const tr=new DataTransfer();tr.items.add(new File(['not an audio file'],'synthetic-invalid.txt'));input.files=tr.files;input.dispatchEvent(new Event('change',{bubbles:true}));})()");
+ await until(async()=>await evaluate("document.body.innerText.includes('Vuelve a seleccionar segunda parte original')&&!document.querySelector('#history-original-2').parentElement.querySelector('audio')"),"invalid replacement clears only affected slot");
+ assert.equal(await evaluate("Boolean(document.querySelector('#history-original-1').parentElement.querySelector('audio'))"),true);
+ assert.equal(await evaluate("Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==='Registrar sesión con originales').disabled"),true);
+ await evaluate("(()=>{const bytes=Uint8Array.from(atob("+JSON.stringify(nativeParts[1].toString("base64"))+"),c=>c.charCodeAt(0));const tr=new DataTransfer();tr.items.add(new File([bytes],"+JSON.stringify(names[1])+",{type:''}));const input=document.querySelector('#history-original-2');input.files=tr.files;input.dispatchEvent(new Event('change',{bubbles:true}));})()");
+ await until(async()=>await evaluate("document.querySelector('#history-original-2').parentElement.querySelector('audio')?.readyState>=1"),"second original explicitly restored");
+ console.log("PASS_BROWSER_HISTORY_SELECTION: invalid replacement cannot silently submit previous file; unaffected first original retained.");
  await click("Registrar sesión con originales");
  await until(async()=>await evaluate("document.body.innerText.includes('Sesión histórica recibida y comprobada.')&&document.querySelectorAll('.pilot-history-session audio').length===2"),"multipart original register and both players");
  const nativeSession=await evaluate("(async()=>{const r=await fetch('/api/history',{cache:'no-store'});const d=await r.json();return d.sessions[0]})()");
@@ -395,7 +412,20 @@ try{
  assert.equal(await evaluate("document.querySelector('#goal-0-original').value"),"Synthetic private A draft");
  await click("Reintentar verificación");
  await until(async()=>await evaluate("getComputedStyle(document.querySelector('.pilot-shell')).display!=='none'&&document.querySelector('#goal-0-original').value==='Synthetic private A draft'"),"same learner draft restored after auth read");
+ const isolatedTake=wav(32000).toString("base64");
+ await evaluate("(()=>{const p=document.querySelector('#practice-evidence');p.querySelectorAll('input[type=checkbox]').forEach(c=>{if(!c.checked)c.click()});})()");
+ await until(async()=>await evaluate("!document.querySelector('#practice-evidence input[type=file]').disabled"),"authorized local synthetic import");
+ await evaluate("(()=>{const input=document.querySelector('#practice-evidence input[type=file]');const tr=new DataTransfer();tr.items.add(new File([Uint8Array.from(atob("+JSON.stringify(isolatedTake)+"),c=>c.charCodeAt(0))],'synthetic-a.wav',{type:'audio/wav'}));input.files=tr.files;input.dispatchEvent(new Event('change',{bubbles:true}));})()");
+ await until(async()=>await evaluate("Boolean(document.querySelector('.pilot-draft audio')?.readyState>=1)"),"A local take ready");
+ await evaluate("(()=>{const input=document.querySelector('#practice-evidence input[type=file]');const tr=new DataTransfer();tr.items.add(new File(['invalid'],'synthetic-invalid.txt'));input.files=tr.files;input.dispatchEvent(new Event('change',{bubbles:true}));})()");
+ await until(async()=>await evaluate("document.body.innerText.includes('No se sustituyó la toma anterior')&&Boolean(document.querySelector('.pilot-draft audio'))"),"failed import preserves previous take explicitly");
  assert.equal(await evaluate("(async()=>{const h={'Content-Type':'application/json'};const a=await fetch('/api/practice/auth',{method:'POST',headers:h,body:JSON.stringify({username:'fixture-student-b',password:'synthetic-student-b-42'})});if(!a.ok)return a.status;return (await fetch('/api/practice/auth/change',{method:'POST',headers:h,body:JSON.stringify({newPassword:'synthetic-student-b-42-rotated'})})).status;})()"),200);
+ const bBeforeTake=await evaluate("(async()=>{const r=await fetch('/api/practice/samples',{cache:'no-store'});return (await r.json()).samples.map(x=>x.id)})()");
+ // Even before focus revalidation, the stale page may not upload A's take under B.
+ await click("Compartir con mi docente");
+ await until(async()=>await evaluate("document.body.innerText.includes('La sesión activa no corresponde a la toma')"),"identity mismatch rejects stale capture");
+ assert.deepEqual(await evaluate("(async()=>{const r=await fetch('/api/practice/samples',{cache:'no-store'});return (await r.json()).samples.map(x=>x.id)})()"),bBeforeTake);
+ console.log("PASS_BROWSER_CAPTURE_IDENTITY: an old learner draft cannot start an upload after the authenticated cookie changes; rejected replacement preserved prior take explicitly.");
  await evaluate("window.dispatchEvent(new Event('focus'))");
  await until(async()=>await evaluate("Boolean(document.querySelector('#username'))&&document.body.innerText.includes('La sesión activa cambió')&&!document.querySelector('.pilot-shell')&&!document.querySelector('#goal-0-original')"),"different learner clears previous workspace and draft");
  await navigate(base+"/practica");
