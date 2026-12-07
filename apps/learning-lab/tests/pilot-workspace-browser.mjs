@@ -621,6 +621,46 @@ try{
  for(const asset of historicalFormats)await verifyHistoricalPlayback(asset);
  console.log("PASS_BROWSER_HISTORY_DECODE_OWNER: M4A and MP3 imported through existing forms, exact persisted bytes, non-silent decoded PCM and real media playback; synthetic originals only.");
 
+ // Historical feedback has two independent confirmations: evidence reviewed
+ // and exact text approved for sharing. Test actual controls on a synthetic original.
+ const historicalAsset=historicalFormats[0],fragmentEnd=Math.min(250,historicalAsset.durationMs);
+ assert.ok(Number.isSafeInteger(fragmentEnd)&&fragmentEnd>1);
+ const historicalFeedbackForm="document.querySelector('#exchange-observation').form";
+ const historyReviewed="document.querySelector('#exchange-reviewed')";
+ const historyShare=historicalFeedbackForm+".elements.namedItem('exchangeShare')";
+ const historyPublish=historicalFeedbackForm+".querySelector('button.button-primary')";
+ const editHistorical=async(id,value)=>evaluate("(()=>{const el=document.getElementById("+JSON.stringify(id)+");Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el),'value').set.call(el,"+JSON.stringify(value)+");el.dispatchEvent(new Event(el instanceof HTMLSelectElement?'change':'input',{bubbles:true}));return true;})()");
+ await until(async()=>await evaluate("Boolean(document.querySelector('#exchange-sample')&&!document.querySelector('#exchange-sample').disabled&&Array.from(document.querySelector('#exchange-sample').options).some(o=>o.value==="+JSON.stringify(historicalAsset.id)+"))"),"historical original available to feedback form");
+ await editHistorical("exchange-sample",historicalAsset.id);
+ await until(async()=>await evaluate("Boolean("+historyReviewed+")"),"historical evidence review controls");
+ await editHistorical("exchange-start","0");await editHistorical("exchange-end",String(fragmentEnd/1000));await editHistorical("exchange-speaker","student");
+ await editHistorical("exchange-observation","Synthetic initial historical observation");
+ await editHistorical("exchange-next","Synthetic follow-up: obtain more evidence");
+ await evaluate(historyReviewed+".click()");await evaluate(historyShare+".click()");
+ await until(async()=>await evaluate(historyReviewed+".checked&&"+historyShare+".checked&&!"+historyPublish+".disabled"),"both historical attestations initially confirmed");
+ await editHistorical("exchange-observation","Synthetic revised historical observation");
+ await until(async()=>await evaluate("!"+historyReviewed+".checked&&!"+historyShare+".checked&&"+historyPublish+".disabled"),"edited comment invalidates evidence review and sharing");
+ await evaluate(historyShare+".click()");
+ assert.equal(await evaluate(historyPublish+".disabled"),true,"sharing alone cannot authorize revised historical observation");
+ await evaluate(historyReviewed+".click()");await evaluate(historyShare+".click()");
+ await until(async()=>await evaluate(historyReviewed+".checked&&"+historyShare+".checked"),"new exact review and sharing");
+ await editHistorical("exchange-speaker","unknown");
+ await until(async()=>await evaluate("!"+historyReviewed+".checked&&!"+historyShare+".checked&&document.querySelector('#exchange-action').disabled&&document.querySelector('#exchange-action').value==='more-evidence'"),"unresolved speaker invalidates review and only allows more evidence");
+ await editHistorical("exchange-end",String(Math.floor(fragmentEnd/2)/1000));
+ await evaluate(historyReviewed+".click()");await evaluate(historyShare+".click()");
+ await until(async()=>await evaluate("!"+historyPublish+".disabled"),"fresh review for final source interval");
+ await click("Publicar devolución");
+ await until(async()=>await evaluate("document.body.innerText.includes('Devolución publicada y recuperada.')&&document.querySelector('#exchange-observation').value===''"),"historical feedback confirmed");
+ const historicalFeedback=await evaluate("(async()=>{const r=await fetch('/api/practice/exchange',{cache:'no-store'});if(!r.ok)throw Error('exchange '+r.status);return (await r.json()).items.filter(x=>x.kind==='history-feedback'&&x.sampleId==="+JSON.stringify(historicalAsset.id)+")})()");
+ assert.equal(historicalFeedback.length,1);
+ assert.deepEqual(historicalFeedback[0].history,{sessionId:nativeSession.id,sequence:nativeSession.sequence,sha256:historicalAsset.sha256,startMs:0,endMs:Math.floor(fragmentEnd/2),speaker:"unknown",attribution:"unresolved"});
+ assert.equal(historicalFeedback[0].reviewed,true);
+ assert.equal(historicalFeedback[0].observation,"Synthetic revised historical observation");
+ assert.equal(historicalFeedback[0].nextStep,"Synthetic follow-up: obtain more evidence");
+ assert.equal(historicalFeedback[0].action,"more-evidence");
+ console.log("PASS_BROWSER_HISTORICAL_FEEDBACK_REATTEST: revised comment, speaker and interval require a new exact evidence review and sharing; unresolved speaker permits more evidence only; synthetic original.");
+
+
  await click("Ver como estudiante");await click("Consultar vista");
  await until(async()=>await evaluate("document.body.innerText.includes('Solo consulta · Comprobante')&&Boolean(document.querySelector('#goals-heading'))"),"read-only student preview");
  assert.equal(await evaluate("Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Grabar mi relato'))?.disabled"),true);
@@ -638,6 +678,11 @@ try{
  await until(async()=>await evaluate("document.body.innerText.includes('Revisada · en deliberación')"),"student reviewed proposal");
  for(const asset of historicalFormats)await verifyHistoricalPlayback(asset);
  console.log("PASS_BROWSER_HISTORY_DECODE_STUDENT: assigned learner retrieves exact M4A and MP3 bytes and decodes/plays both in existing historical players; synthetic only.");
+ const historicalFeedbackStudent=await evaluate("(async()=>{const r=await fetch('/api/practice/exchange',{cache:'no-store'});if(!r.ok)throw Error('exchange '+r.status);return (await r.json()).items.filter(x=>x.kind==='history-feedback'&&x.sampleId==="+JSON.stringify(historicalAsset.id)+")})()");
+ assert.deepEqual(historicalFeedbackStudent,historicalFeedback);
+ await until(async()=>await evaluate("document.body.innerText.includes('Synthetic revised historical observation')&&document.body.innerText.includes('Hablante sin identificar')"),"assigned learner reads exact unresolved historical review");
+ console.log("PASS_BROWSER_HISTORICAL_FEEDBACK_READBACK: both assigned roles recover identical source hash, interval, reviewed comment and unresolved attribution; synthetic only.");
+
 
  await evaluate("Array.from(document.querySelectorAll('summary')).find(e=>e.textContent.includes('Sugerir o modificar objetivos')).click()");
  const editGoal=async(expr,value)=>evaluate("(()=>{const el="+expr+";Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(el,"+JSON.stringify(value)+");el.dispatchEvent(new Event('input',{bubbles:true}));return true;})()");
