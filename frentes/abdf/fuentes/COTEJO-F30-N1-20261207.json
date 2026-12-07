@@ -1,0 +1,273 @@
+{
+  "status": "COTEJO_HISTORICO_PROVISIONAL_NO_TERMINAL",
+  "date": "2026-12-07",
+  "front": "local:Language/default",
+  "source": {
+    "cut": "F30-C01",
+    "path": "Language/frentes/abdf/fuentes/F30-BASE-SEMANTICA.json",
+    "sha256": "ccc9ccf87fbb1021dc06e83a75e367e311769eb79c0de96f6d9dbbc76e36c3eb",
+    "archiveSha256": "f02fd6454b29d3815129f89ac2be245630391ee84a7a1b502d7a5e4518594a0e",
+    "raw": 230,
+    "unique": 226,
+    "n1": 142,
+    "otherPhases": 84
+  },
+  "product": {
+    "sha": "c5bd1b4953c143e1f0c1cf6e8b00413c4ea234b6",
+    "certifiedTestOnlySuccessor": "af95451adc9c991f1f52d9cc0e2fe1bb0452253c",
+    "runs": [
+      47893232778,
+      47896257572
+    ]
+  },
+  "legend": {
+    "E": "Mecanismo relacionado acreditado en fuentes inspeccionadas, no aceptación integral.",
+    "P": "Correspondencia parcial o condición/aceptación real pendiente.",
+    "U": "Correspondencia específica no acreditada en fuentes inspeccionadas; no afirma ausencia ni requisito vigente.",
+    "H": "84 candidatos restantes de otras fases; no se les asigna estado de producto."
+  },
+  "counts": {
+    "E": 51,
+    "P": 58,
+    "U": 33
+  },
+  "limits": "No es matriz de 232 ni 25; no constituye decisión de alcance, porcentaje de terminación o partición terminal A/B/C. El corte F30 precede a la aprobación del diseño formal. Verificar significado, condiciones, pruebas y aplicabilidad con V1.2 y CDD vigente antes de construir. No contiene datos privados ni literales de correspondencia.",
+  "packages": [
+    {
+      "package": "W00",
+      "E": [],
+      "P": [
+        "R-COSTO-CERO"
+      ],
+      "U": [],
+      "evidence": "M-01/M-18; no costo productivo acreditado"
+    },
+    {
+      "package": "W01",
+      "E": [
+        "R-DOS-ROLES",
+        "R-AUTH",
+        "R-AUTH-NO-PAGO",
+        "R-AUTH-ROTACION",
+        "R-PERFIL-EMAIL",
+        "R-RBAC-RELACION",
+        "R-SEGURIDAD-CUSTODIA"
+      ],
+      "P": [
+        "R-APPLE-CORREO",
+        "R-PWA-SIN-TIENDA",
+        "R-PWA-INSTALABLE",
+        "R-PWA-FIABLE",
+        "R-RESPONSIVE",
+        "R-PERFIL-BASICO"
+      ],
+      "U": [
+        "R-APPLE-AUTH",
+        "R-PERFIL-FOTO",
+        "R-PERFIL-TELEFONO"
+      ],
+      "evidence": "M-15/M-17/M-18; auth-state-postgres, recovery-browser, HTTP, PWA_PUBLIC_CACHE, SESSION_REVALIDATION; dispositivos reales pendientes"
+    },
+    {
+      "package": "W02",
+      "E": [
+        "R-INBOX"
+      ],
+      "P": [
+        "R-CHAT",
+        "R-CHAT-TEXTO"
+      ],
+      "U": [
+        "R-NOT-INBOX",
+        "R-CHAT-NOT",
+        "R-CHAT-DICTADO",
+        "R-COSTO-ASR",
+        "R-DICTADO-FIDELIDAD",
+        "R-CAL-SOLICITUD",
+        "R-CAL-APROBACION",
+        "R-CAL-SYNC",
+        "R-CAL-AVISO",
+        "R-CAL-RECORDATORIO"
+      ],
+      "evidence": "M-16; PilotConversationPanel, PASS_BROWSER_PRIVATE_INBOX; no se equipara inbox a chat separado ni se presume calendario"
+    },
+    {
+      "package": "W03",
+      "E": [
+        "R-COR-AUTONOMO",
+        "R-COR-SESIONES",
+        "R-COR-PRACTICA",
+        "R-COR-ORDEN",
+        "R-SES-ASR-POST",
+        "R-SES-CARGA-DOCENTE",
+        "R-SES-PARTES",
+        "R-SES-REPRODUCIR",
+        "R-SES-COBERTURA-TEXTO",
+        "R-SES-CONTROLES-PLAYER",
+        "R-TRANS-SEGMENTOS",
+        "R-TRANS-SINCRONIA",
+        "R-TRANS-VERSIONES"
+      ],
+      "P": [
+        "R-DUDAS-RAPIDAS",
+        "R-DUDAS-RECEPCION",
+        "R-COR-INTERACCIONES",
+        "R-COR-INTEGRAL",
+        "R-AUDIO-FORMATOS",
+        "R-SES-GRABAR-WEB",
+        "R-SES-CALIDAD",
+        "R-PWA-AUDIO",
+        "R-SES-ASR",
+        "R-SES-ASR-BILINGUE",
+        "R-TRANS-LECTURA"
+      ],
+      "U": [
+        "R-SES-EXTERNA-ESTADO",
+        "R-SES-EXTERNA-SOLICITA"
+      ],
+      "evidence": "M-06/M-09/M-10/M-13/M-14; PilotWorkspace, PilotHistoryPanel, PilotLanguagePanel, PilotTranscriptReview, NATIVE_HISTORY, TRANSCRIPT_SYNC, LONG_TRANSCRIPT_REVIEW, PRACTICE_PROVENANCE; proveedor/originales reales pendientes"
+    },
+    {
+      "package": "W04",
+      "E": [
+        "R-OBJ-MANUAL",
+        "R-OBJ-PUBLICADOS",
+        "R-OBJ-SUGERENCIA",
+        "R-OBJ-PROMINENCIA",
+        "R-OBJ-CONDUCTUAL",
+        "R-OBJ-PROCEDENCIA",
+        "R-OBJ-VERSIONES",
+        "R-EXPEDIENTE"
+      ],
+      "P": [
+        "R-EXPLORACION",
+        "R-EXPLICA-METODO",
+        "R-OBJ-RECOLECCION",
+        "R-EXPLORACION-REC"
+      ],
+      "U": [],
+      "evidence": "M-02–05/M-13; PilotGoalsPanel, pilot-goal-core, GOAL_DELIBERATION, GOAL_REVISION_BASE, objective coverage; acuerdo real pendiente"
+    },
+    {
+      "package": "W05",
+      "E": [
+        "R-LENGUAS",
+        "R-ALG-OBJETIVOS",
+        "R-MED-BASE",
+        "R-MED-COMPARA",
+        "R-AOP-EVIDENCIA",
+        "R-AOP-ESPECIFICIDAD",
+        "R-ALG-ATRIBUCION"
+      ],
+      "P": [
+        "R-MED-TEMPRANA",
+        "R-AOP-ABSTRACCION",
+        "R-CAT-IA",
+        "R-CAT-INCREMENTAL",
+        "R-CAT-CALIDAD",
+        "R-CAT-PUBLICACION",
+        "R-CAT-REPUBLICAR",
+        "R-KPI-DERIVACION",
+        "R-KPI-VALORES"
+      ],
+      "U": [
+        "R-CAT-UNIVERSAL",
+        "R-CAT-FILTRO",
+        "R-CAT-FRESCURA"
+      ],
+      "evidence": "M-06–10; motor-d02, d02-review, d02-taxonomy, pilot-fluency, REVIEWED_MEASUREMENT, ALGORITHM_EXPERIMENT; catálogo universal no acreditado"
+    },
+    {
+      "package": "W06",
+      "E": [
+        "R-RES-TRAZA",
+        "R-RES-VERIFICA",
+        "R-SEG-CONSOLIDA",
+        "R-SEG-MIDE",
+        "R-EJE-AOP",
+        "R-ESTR-DECISION",
+        "R-ESTR-CONTRATO"
+      ],
+      "P": [
+        "R-SEG-PLAN",
+        "R-SEG-PREVIENE",
+        "R-PLAN-LINEA-BASE",
+        "R-SIN-CURRICULO-LIBRO",
+        "R-EJE-ORIGINAL",
+        "R-EJE-MODALIDAD",
+        "R-ESTR-GENERAR",
+        "R-ESTR-ALUMNO",
+        "R-ESTR-RETROALIMENTACION"
+      ],
+      "U": [
+        "R-VOC-LISTA",
+        "R-VOC-AUTO",
+        "R-VOC-MANUAL",
+        "R-FON-PRACTICA",
+        "R-FON-IA",
+        "R-FON-COMPARA",
+        "R-FON-ESCUCHA",
+        "R-FON-REF-AUTO",
+        "R-FON-REF-DOCENTE",
+        "R-VOC-GRABAR"
+      ],
+      "evidence": "M-11/M-12; pilot-plan-core, d02-kernel, PilotD02Panel, INTERVENTION_ATTESTATION, SHARED_REPORT_CUT; vocabulario dedicado y práctica fonética no acreditados"
+    },
+    {
+      "package": "W07",
+      "E": [
+        "R-INFORMES",
+        "R-EMPIRIA-HONESTA",
+        "R-DATOS-DOCUMENTA",
+        "R-INF-GATE",
+        "R-INF-ESTADO-REV",
+        "R-INF-REGENERAR",
+        "R-INF-UNICO",
+        "R-INF-VERSIONES"
+      ],
+      "P": [
+        "R-ESTETICA-ALTA",
+        "R-ESTETICA-MATE",
+        "R-DATOS-DIFERENCIACION",
+        "R-VIS-N1",
+        "R-INF-ANOTACIONES",
+        "R-INF-GROQ"
+      ],
+      "U": [
+        "R-INF-IMPRESION"
+      ],
+      "evidence": "M-07/M-08/M-17; PilotReportPanel, PilotNarrativeRelationships, PUBLICATION_REVIEW, WITHDRAWAL_SCOPE, REPORT_REVALIDATION, brand-palette; activos finales/impresión sin cotejo"
+    },
+    {
+      "package": "W08",
+      "E": [],
+      "P": [
+        "R-ONBOARDING",
+        "R-ONB-CORREOS",
+        "R-SOPORTE",
+        "R-COMERCIAL",
+        "R-OFFBOARD",
+        "R-OBS-MEJORA",
+        "R-ONB-FECHA",
+        "R-ONB-COORDINA",
+        "R-ONB-VALOR"
+      ],
+      "U": [
+        "R-OBS-CONSENTIMIENTO",
+        "R-OBS-BACKEND",
+        "R-OBS-NORMALIZA",
+        "R-OBS-ANALIZA"
+      ],
+      "evidence": "M-15/M-18; entrega segura aislada, comunicaciones privadas cotejadas; observabilidad voluntaria específica no acreditada"
+    },
+    {
+      "package": "W09",
+      "E": [],
+      "P": [
+        "R-N1-FECHA"
+      ],
+      "U": [],
+      "evidence": "M-18; fechas históricas no son fecha de entrega actual ni cumplimiento"
+    }
+  ]
+}
