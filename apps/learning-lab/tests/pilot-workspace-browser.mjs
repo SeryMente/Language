@@ -308,6 +308,42 @@ try{
  assert.equal(await evaluate("Array.from(document.querySelectorAll('.pilot-panel input[type=file]')).every(e=>e.disabled)"),true);
  await viewport(390,844);await fit("read-only preview mobile");
  await click("Volver al expediente");await until(async()=>await evaluate("Boolean(document.querySelector('.pilot-section-nav'))"),"return to teacher");
+ // Actual student agreement followed by publication from the already authenticated
+ // isolated teacher, while the student's editor remains open.
+ const tc=await call("Network.getCookies",{urls:[base]});
+ const teacherGoalHeaders={Cookie:tc.cookies.map(c=>c.name+"="+c.value).join("; "),Origin:base,"Content-Type":"application/json"};
+ await call("Network.clearBrowserCookies");await navigate(base+"/practica");
+ assert.equal(await evaluate("(async()=>{const r=await fetch('/api/practice/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'fixture-student',password:'synthetic-student-rotated-42'})});return r.status})()"),200);
+ await navigate(base+"/practica");
+ await until(async()=>await evaluate("document.body.innerText.includes('Revisada · en deliberación')"),"student reviewed proposal");
+ await evaluate("Array.from(document.querySelectorAll('summary')).find(e=>e.textContent.includes('Sugerir o modificar objetivos')).click()");
+ const editGoal=async(expr,value)=>evaluate("(()=>{const el="+expr+";Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(el,"+JSON.stringify(value)+");el.dispatchEvent(new Event('input',{bubbles:true}));return true;})()");
+ await editGoal("document.querySelector('#goal-0-original')","Synthetic student draft before publication");
+ const referenceExpr="Array.from(document.querySelector('#goal-0-original').closest('form').querySelectorAll('label')).find(l=>l.textContent.startsWith('Referencia o fundamento de origen')).querySelector('textarea')";
+ await editGoal(referenceExpr,"Synthetic student draft provenance");
+ await evaluate("Array.from(document.querySelectorAll('label')).find(l=>l.textContent.includes('Estoy de acuerdo con estos objetivos y criterios.')).querySelector('input').click()");
+ await click("Registrar mi acuerdo");
+ await until(async()=>await evaluate("document.body.innerText.includes('Acuerdo del estudiante registrado. Pendiente de publicación docente.')"),"student agreement through real form");
+ await evaluate("(()=>{const prior=window.fetch;window.fetch=function(input,init){if(new URL(typeof input==='string'?input:input.url,location.href).pathname==='/api/goals'&&(!init?.method||init.method==='GET')){window.fetch=prior;return Promise.resolve(new Response(JSON.stringify({error:'Synthetic goals unavailable'}),{status:503,headers:{'Content-Type':'application/json'}}));}return prior.call(this,input,init);};return true;})()");
+ await evaluate("Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Actualizar objetivos')).click()");
+ await until(async()=>await evaluate("document.body.innerText.includes('Últimos objetivos consultados, sin revalidar')"),"goal history marked unverified");
+ assert.equal(await evaluate("document.querySelector('#goal-0-original').value"),"Synthetic student draft before publication");
+ assert.equal(await evaluate("document.querySelector('#goal-0-original').disabled"),true);
+ const teacherGoals=await fetch(base+"/api/goals",{headers:teacherGoalHeaders});assert.equal(teacherGoals.status,200);
+ const gs=(await teacherGoals.json()).state;assert.equal(gs.agreements.length,1);assert.equal(gs.proposals.length,1);
+ const publishGoal=await fetch(base+"/api/goals",{method:"POST",headers:teacherGoalHeaders,body:JSON.stringify({kind:"publication",requestId:crypto.randomUUID(),proposalId:gs.proposals[0].id,baseId:null,agreementId:gs.agreements[0].id,agreementReference:"",confirm:true})});assert.equal(publishGoal.status,200);
+ const publishedGoal=(await publishGoal.json()).event;
+ await evaluate("window.dispatchEvent(new Event('focus'))");
+ await until(async()=>await evaluate("document.body.innerText.includes('Vigente · versión 1')&&document.body.innerText.includes('La versión vigente cambió mientras editabas')"),"goal revalidated and stale draft blocked");
+ assert.equal(await evaluate("document.querySelector('#goal-0-original').value"),"Synthetic student draft before publication");
+ assert.equal(await evaluate("Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==='Registrar propuesta').disabled"),true);
+ await click("Revisar contra versión vigente");await evaluate("document.querySelector('#goal-confirm').click()");
+ await click("Registrar propuesta");
+ await until(async()=>await evaluate("document.body.innerText.includes('Propuesta registrada; todavía no cambia el objetivo vigente.')"),"student draft rebased and registered");
+ const finalGoals=await evaluate("(async()=>{const r=await fetch('/api/goals',{cache:'no-store'});return r.json()})()");
+ assert.equal(finalGoals.state.current.publication.id,publishedGoal.id);assert.equal(finalGoals.state.versions.length,1);
+ assert.equal(finalGoals.state.proposals.filter(x=>x.baseId===publishedGoal.id&&x.content.objectives[0].original==="Synthetic student draft before publication").length,1);
+ console.log("PASS_BROWSER_GOAL_DELIBERATION: actual student agreement, teacher publication with learner page open, transient read preserves draft, stale base blocked, deliberate rebase and versioned proposal read-back.");
  console.log("PASS_BROWSER_WORKSPACE: 390x844 and 1440x900, section navigation, headings, draft framework, provenance/review, consent disabled and read-only preview. Synthetic only.");
  }
 }catch(e){console.error(String(e));process.exitCode=1;}

@@ -43,8 +43,9 @@ export function useStudentReport(key:string|null){
   let live=true;
   const visible=()=>{if(live&&document.visibilityState==="visible")void refresh();};
   void Promise.resolve().then(()=>{if(live)void refresh();});
-  window.addEventListener("focus",visible);document.addEventListener("visibilitychange",visible);
-  return()=>{live=false;seq.current++;flight.current?.abort();flight.current=null;window.removeEventListener("focus",visible);document.removeEventListener("visibilitychange",visible);};
+  const goalChanged=()=>{if(live)void refresh(true);};
+  window.addEventListener("focus",visible);document.addEventListener("visibilitychange",visible);window.addEventListener("abdf-goal-published",goalChanged);
+  return()=>{live=false;seq.current++;flight.current?.abort();flight.current=null;window.removeEventListener("focus",visible);document.removeEventListener("visibilitychange",visible);window.removeEventListener("abdf-goal-published",goalChanged);};
  },[key,refresh]);
  const current=key&&state?.key===key?state:null;
  return{view:current?.view??null,checking:current?.checking??Boolean(key),failed:current?.failed??false,refresh};
