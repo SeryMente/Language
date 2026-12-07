@@ -43,6 +43,28 @@ test("corrupted and mislabeled files are never published; invalid range and priv
  await assert.rejects(listPractice(studentId),/privados/);
  mock.objects.get(saved.id).meta.shared=false;
 });
+test("self-consistent truncated WAVE containers never commit; valid padded metadata survives",async()=>{
+ const original=wav(1000),headerOnly=Buffer.from(original.subarray(0,12)),truncated=Buffer.from(original.subarray(0,original.length-1));
+ const badChunk=Buffer.from(original);badChunk.writeUInt32LE(0xffffffff,40);
+ const noData=Buffer.from(original);noData.write("JUNK",36,"ascii");
+ const emptyData=Buffer.from(original.subarray(0,44));emptyData.writeUInt32LE(36,4);emptyData.writeUInt32LE(0,40);
+ const before=await listPractice(studentId);
+ for(const bytes of [headerOnly,truncated,badChunk,noData,emptyData]){
+  assert.equal(supportedAudioHeader(bytes,"audio/wav"),true);
+  const ticket=await beginPractice(init(bytes));
+  await assert.rejects(practiceUploadChunk(ticket.token,studentId,0,bytes),/integridad del contenedor WAV/);
+  await assert.rejects(practiceUploadStatus(ticket.token,studentId),/integridad del contenedor WAV/);
+ }
+ assert.deepEqual(await listPractice(studentId),before);
+ // A legitimate odd-length JUNK metadata chunk plus RIFF padding must not
+ // require the stricter D02 duration gate or change the original bytes.
+ const junk=Buffer.alloc(12);junk.write("JUNK",0,"ascii");junk.writeUInt32LE(3,4);junk.set([1,2,3],8);
+ const augmented=Buffer.concat([original.subarray(0,12),junk,original.subarray(12)]);augmented.writeUInt32LE(augmented.length-8,4);
+ const isolated=randomUUID(),ticket=await beginPractice(init(augmented,randomUUID(),{studentId:isolated,mimeType:"audio/x-wav"}));
+ const saved=(await practiceUploadChunk(ticket.token,isolated,0,augmented)).sample;
+ assert.equal(saved.sha256,sha(augmented));assert.equal(saved.mimeType,"audio/x-wav");
+ assert.deepEqual(Buffer.from(await(await practiceAudio(saved.id,isolated,null)).arrayBuffer()),augmented);
+});
 test("credentials are independent, private and round-trip with revision changes",async()=>{
  assert.equal(await readPilotCredential("student"),null);
  const s={role:"student",studentId,username:"fixture-student",passwordHash:"fixture-only-hash",forcePasswordChange:true};

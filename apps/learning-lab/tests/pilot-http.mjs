@@ -45,6 +45,16 @@ try{
  const b=wav(650000),digest=sha(b),draftId=randomUUID(),init={draftId,mimeType:"audio/wav",sizeBytes:b.length,sha256:digest,noticeVersion:"abdf-pilot-audio-v1",recording:true,storage:true};
  assert.equal((await req("/api/practice/samples",{cookies:student,method:"POST",body:{...init,storage:false}})).status,503);
  assert.equal((await req("/api/practice/samples",{cookies:student,method:"POST",body:{...init,expectedStudentId:randomUUID()}})).status,409);
+ // Integrity of the submitted bytes is not proof of a complete container.
+ const complete=wav(1000),shortWave=Buffer.from(complete.subarray(0,complete.length-1));
+ const badWaveInit={...init,draftId:randomUUID(),sizeBytes:shortWave.length,sha256:sha(shortWave),expectedStudentId:bootstrap.studentId};
+ const badWaveTicket=await expectJSON("/api/practice/samples",{cookies:student,method:"POST",body:badWaveInit});
+ const badWaveResponse=await req("/api/practice/upload",{cookies:student,method:"POST",headers:{"x-abdf-upload":badWaveTicket.token,"x-abdf-offset":"0","Content-Type":"application/octet-stream"},body:shortWave});
+ assert.equal(badWaveResponse.status,503);
+ assert.match((await badWaveResponse.json()).error,/integridad del contenedor WAV/);
+ assert.equal((await req("/api/practice/upload",{cookies:student,method:"POST",headers:{"x-abdf-upload":badWaveTicket.token,"x-abdf-status":"1"}})).status,503);
+ assert.deepEqual((await expectJSON("/api/practice/samples",{cookies:student})).samples,[]);
+ check("self-consistent truncated WAV rejected before publication and on retry");
  const start=await expectJSON("/api/practice/samples",{cookies:student,method:"POST",body:{...init,expectedStudentId:bootstrap.studentId}});assert.equal(start.done,false);
  const part=await expectJSON("/api/practice/upload",{cookies:student,method:"POST",headers:{"x-abdf-upload":start.token,"x-abdf-offset":"0","Content-Type":"application/octet-stream"},body:b.subarray(0,1048576)});assert.equal(part.nextOffset,1048576);
  assert.equal((await expectJSON("/api/practice/samples",{cookies:student})).samples.length,0);

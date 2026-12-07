@@ -38,6 +38,27 @@ export function supportedAudioHeader(b:Buffer,m:string):boolean{
  if(m==="audio/mpeg"||m==="audio/aac")return a(0,3)==="ID3"||(b[0]===255&&(b[1]&0xe0)===0xe0);
  return a(4,8)==="ftyp";
 }
+// A complete RIFF/WAVE container is stronger than a magic header. Do not
+// impose the D02 PCM duration proof on other playable WAVE codecs.
+function completeWaveContainer(b:Buffer):boolean{
+ if(b.length<44)return false;
+ const end=b.readUInt32LE(4)+8;if(end<44||end>b.length)return false;
+ let fmt=false,media=false;
+ const scan=(from:number,to:number,wavl:boolean):boolean=>{
+  for(let p=from;p<to;){
+   if(p+8>to)return false;
+   const tag=b.toString("ascii",p,p+4),n=b.readUInt32LE(p+4),start=p+8,stop=start+n,next=stop+(n%2);
+   if(stop>to||next>to)return false;
+   if(!wavl&&tag==="fmt "){if(fmt||n<16)return false;fmt=true;}
+   if(tag==="data"&&n>0)media=true;
+   if(wavl&&tag==="slnt"&&n===4&&b.readUInt32LE(start)>0)media=true;
+   if(!wavl&&tag==="LIST"&&n>=4&&b.toString("ascii",start,start+4)==="wavl"&&!scan(start+4,stop,true))return false;
+   p=next;
+  }
+  return true;
+ };
+ return scan(12,end,false)&&fmt&&media;
+}
 function env(k:string){const v=process.env[k];if(!v)throw new Error("Falta configuración de almacenamiento privado.");return v;}
 export function pilotDriveConfigured(){return Boolean(process.env.GOOGLE_DRIVE_CLIENT_ID&&process.env.GOOGLE_DRIVE_CLIENT_SECRET&&process.env.GOOGLE_DRIVE_REFRESH_TOKEN&&process.env.GOOGLE_DRIVE_FOLDER_ID&&idOK(process.env.GOOGLE_DRIVE_FOLDER_ID));}
 let cached:{value:string;until:number;key:string}|null=null;
@@ -140,6 +161,7 @@ async function finalize(t:Ticket,m:Meta){
  const r=await request(API+"/files/"+encodeURIComponent(t.id)+"?alt=media");
  const bytes=Buffer.from(await r.arrayBuffer());
  if(bytes.length!==t.sizeBytes||createHash("sha256").update(bytes).digest("hex")!==t.sha256||!supportedAudioHeader(bytes,t.mimeType))throw new Error("No se acreditó integridad o formato de la muestra. No se publicó.");
+ if((t.mimeType==="audio/wav"||t.mimeType==="audio/x-wav")&&!completeWaveContainer(bytes))throw new Error("No se acreditó integridad del contenedor WAV. No se publicó.");
  const after=await(await request(API+"/files/"+encodeURIComponent(t.id)+"?fields="+encodeURIComponent(FIELDS),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({appProperties:{...p,committed:"1"}})})).json() as Meta;
  if(!privateChild(after,t.root))throw new Error("No se acreditó privacidad después de registrar la toma.");
  return {done:true as const,sample:receipt(after)};
