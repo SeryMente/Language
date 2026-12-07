@@ -1274,5 +1274,1426 @@
       "U": 32
     },
     "scope": "F30 histórico; no cambios de E/P/U por mera ampliación de pruebas."
+  },
+  "historicalFeatureBridge": {
+    "status": "HISTORICAL_SOURCE_LOCATORS_AND_NON_AUTHORITATIVE_MACRO_RELATION",
+    "source": {
+      "kind": "Drive historical OCP F30-C01",
+      "fileId": "1x5RWRlArLTQ7klsLvhjhawR-2gCMDm5n",
+      "bytes": 299483,
+      "sha256": "014eba803afcb5bb907d03f1a7d5f034c7f24ce1e59ab619645d306b96c0f289",
+      "modified": "2026-12-04T02:09:53.068Z",
+      "anchorMethod": "1-based split by LF, exact line (including any CR), SHA-256 UTF-8; individually anchored historical feature rows. 79 standard ID rows + FON-10/11 combined ID labels."
+    },
+    "plan": {
+      "ref": "5e2c22c81b813802c7a98cabc4d9138cf1ee9530",
+      "blob": "ff79c43050b103ad2e877363f2ed3572f979703a",
+      "path": "LEARNING-LAB.md",
+      "macros": [
+        {
+          "id": "M-01",
+          "line": 517,
+          "sha256": "2f88dad175190e160c2730433088fdacd28bcb477d57cd70bfec11f524c06946"
+        },
+        {
+          "id": "M-02",
+          "line": 518,
+          "sha256": "a809ad3347a8c79368fcca8f15c7ddf6f8b3814752dff486b2577d1f0ffdd0c4"
+        },
+        {
+          "id": "M-03",
+          "line": 519,
+          "sha256": "f58eef50aaed1d3010202ad5880380d210e00847973b25d40cfb383c35d59818"
+        },
+        {
+          "id": "M-04",
+          "line": 520,
+          "sha256": "f7534c87e01f65f8f59123abcf146952dde3dc4762e3ede95758d108614cd87a"
+        },
+        {
+          "id": "M-05",
+          "line": 521,
+          "sha256": "70af818905b4d9fbc28675b25e7eacf254727b49c7c4213078d558c65a232fbf"
+        },
+        {
+          "id": "M-06",
+          "line": 522,
+          "sha256": "3afc0577ac6591726d956a05eb27d81810f136849efeb496a026765e836a30a8"
+        },
+        {
+          "id": "M-07",
+          "line": 523,
+          "sha256": "47458ff76bacea0e3c1c26b15b0a43ba39ab5a50ce69c733a9be4096817c370d"
+        },
+        {
+          "id": "M-08",
+          "line": 524,
+          "sha256": "4d20aebcff47c0525b4795346edd278252335d4c342903dd6fbeeecb52f94dbf"
+        },
+        {
+          "id": "M-09",
+          "line": 525,
+          "sha256": "1810c7c349fc73bacd2357d42bcfd9e5d36df45e81e7d3da2a8fc84e880733d3"
+        },
+        {
+          "id": "M-10",
+          "line": 526,
+          "sha256": "ec53c9f8298cfe2a515d2cdebbde0dbfefc60df925364614673d0838e9331f52"
+        },
+        {
+          "id": "M-11",
+          "line": 527,
+          "sha256": "f7f4b6387ec66f30bc778e22b1550d94f086058e0ddabad3fd1b46ac87f66556"
+        },
+        {
+          "id": "M-12",
+          "line": 528,
+          "sha256": "dca52eb06047e7db4c10154bdd2cb9e7527003869d103e5a6f9537e1657f8fe2"
+        },
+        {
+          "id": "M-13",
+          "line": 529,
+          "sha256": "aaaea61a274561a6b5c563d8b7bf788a8cdbfed615c9fff2abdf2cc0c5adae1e"
+        },
+        {
+          "id": "M-14",
+          "line": 530,
+          "sha256": "42aba4afb51af10942e7b32180ec1b23315891a7e7d4dc8eb24c357a5e7b2a8c"
+        },
+        {
+          "id": "M-15",
+          "line": 531,
+          "sha256": "8e8f3791a86c1f452733697cb3d9a7fe6c07f6d020de85ff7f7da52d78f50821"
+        },
+        {
+          "id": "M-16",
+          "line": 532,
+          "sha256": "2011050d5251ce7325d1e7e8e56058e784d30971c0e3c90c183b1abb35668208"
+        },
+        {
+          "id": "M-17",
+          "line": 533,
+          "sha256": "779030756d6d71e34c988a27b4e5c47785baa602530b7d321e4c348705421e09"
+        },
+        {
+          "id": "M-18",
+          "line": 534,
+          "sha256": "6e251971b28f518335322d56abf2cc66727c4423a4a45f8b635fbf458d13362e"
+        }
+      ]
+    },
+    "totals": {
+      "features": 81,
+      "anchors": 93,
+      "duplicateRevisionAnchors": 12,
+      "macroIds": 18,
+      "relations": {
+        "adjacent": 40,
+        "proposal": 9,
+        "aligned": 22,
+        "conditional": 1,
+        "no_explicit": 9
+      }
+    },
+    "legend": {
+      "aligned": "Macro text addresses the related core mechanism; not semantic completion or product acceptance.",
+      "adjacent": "Related macro but material specific condition/feature not explicit or not equivalent.",
+      "conditional": "Historical applicability depends on an express condition.",
+      "proposal": "Historical source describes proposal or low-priority candidate, not independent authorization.",
+      "no_explicit": "No explicit matching macro; do not infer scope."
+    },
+    "limits": "Historical bridge only. 81 functional inventory IDs are not 142 N1 units, 226 candidates or final 232 requirements. Relation is an analytical aid based on the two source texts, not ratification, equivalence, terminal classification or proof of construction. No original private text copied.",
+    "rows": [
+      {
+        "id": "VOC-01",
+        "anchors": [
+          {
+            "line": 305,
+            "sha256": "00d5d81871a54a7219821aed1e4b845c1810e632760d5d8b6a150056a6d8f021"
+          },
+          {
+            "line": 354,
+            "sha256": "c47eecfbecad2cb6475777640b4b2854aa088f75224d2320cc9982f11783ff0f"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-02",
+          "M-06",
+          "M-11",
+          "M-13"
+        ],
+        "reason": "Vocabulario como dimensión y práctica/intercambio existentes; lista específica, selección y alta docente no son equivalencias."
+      },
+      {
+        "id": "VOC-02",
+        "anchors": [
+          {
+            "line": 306,
+            "sha256": "c032afdb3626272104f978e6b7274f260cb659c1d00f6d246d0a7fd875f65849"
+          },
+          {
+            "line": 355,
+            "sha256": "17c45b3291821e265eda9be00870fee88125552bb46dffea66abd933c1525577"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-02",
+          "M-06",
+          "M-11",
+          "M-13"
+        ],
+        "reason": "Vocabulario como dimensión y práctica/intercambio existentes; lista específica, selección y alta docente no son equivalencias."
+      },
+      {
+        "id": "VOC-03",
+        "anchors": [
+          {
+            "line": 307,
+            "sha256": "753cf89a4b2fc6f2b0814975ff95568cd26a02bb3c638ed737081dab2e8be4ef"
+          },
+          {
+            "line": 356,
+            "sha256": "51730c8ed9678faa1130746b2623fc41881ab7f5de534ac48bbd1e934526c226"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-02",
+          "M-06",
+          "M-11",
+          "M-13"
+        ],
+        "reason": "Vocabulario como dimensión y práctica/intercambio existentes; lista específica, selección y alta docente no son equivalencias."
+      },
+      {
+        "id": "FON-01",
+        "anchors": [
+          {
+            "line": 308,
+            "sha256": "ba4fd0cc3ac09aade7ab7be65cad84e8003078af8eac74a45d41f7f443970d8a"
+          },
+          {
+            "line": 357,
+            "sha256": "a26f6a31dbef255539f77e5543e24979e903c1c595ea1dd0730313f11f253182"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-08",
+          "M-11",
+          "M-14"
+        ],
+        "reason": "Audio/medición/práctica general; no acredita práctica fonética, referencia ni evaluación acústica específica."
+      },
+      {
+        "id": "FON-02",
+        "anchors": [
+          {
+            "line": 309,
+            "sha256": "797e48ec076d28d2ce4eac80ac8baac1673b773d1a8bb4ea40ab917f2a0f191b"
+          },
+          {
+            "line": 358,
+            "sha256": "4cee2f2792b14db4e1725b3871e7a34b7a2ff94dfe35ec80aba355014f46898e"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-08",
+          "M-11",
+          "M-14"
+        ],
+        "reason": "Audio/medición/práctica general; no acredita práctica fonética, referencia ni evaluación acústica específica."
+      },
+      {
+        "id": "FON-03",
+        "anchors": [
+          {
+            "line": 310,
+            "sha256": "f449fa0b54b1f229f7b1026cbc718191467aa61b467a6a5ddba7010c2e9f9017"
+          },
+          {
+            "line": 359,
+            "sha256": "f3778712a95496ba126eec9ddbf8b972e143cdb20cd8490ee99d6cc4c737f7a8"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-08",
+          "M-11",
+          "M-14"
+        ],
+        "reason": "Audio/medición/práctica general; no acredita práctica fonética, referencia ni evaluación acústica específica."
+      },
+      {
+        "id": "FON-04",
+        "anchors": [
+          {
+            "line": 327,
+            "sha256": "b5cec9f562b49d2ae767d97247640bc61a915fbe4b813d383bd3c66a9184136e"
+          },
+          {
+            "line": 360,
+            "sha256": "4fc085555f780b02de1e0a0e6bf404b88ba072831cad3e54a2292686e2aa1b3d"
+          }
+        ],
+        "relation": "proposal",
+        "macroIds": [
+          "M-06",
+          "M-08",
+          "M-11",
+          "M-12"
+        ],
+        "reason": "OCP F04 declara propuestas pendientes de ratificación; las macros relacionadas no convierten propuestas en alcance."
+      },
+      {
+        "id": "FON-05",
+        "anchors": [
+          {
+            "line": 328,
+            "sha256": "b34b6efcf043aac028453d13f52b8bc67f82b787f05f992531c3310091dc7dd5"
+          },
+          {
+            "line": 361,
+            "sha256": "d92fd8f7e86bfaa8f951a57e22f08b64bb4b442424cae3316ec34d53bc61b498"
+          }
+        ],
+        "relation": "proposal",
+        "macroIds": [
+          "M-06",
+          "M-08",
+          "M-11",
+          "M-12"
+        ],
+        "reason": "OCP F04 declara propuestas pendientes de ratificación; las macros relacionadas no convierten propuestas en alcance."
+      },
+      {
+        "id": "FON-06",
+        "anchors": [
+          {
+            "line": 329,
+            "sha256": "8983a938ea845b8eb49da2e6468808951b5ca0280fcfa3086b450e329a204c9b"
+          },
+          {
+            "line": 362,
+            "sha256": "fa65c11feb96e6b43ae1e926cf9922f893846473ad18080b6a900b019b86c94b"
+          }
+        ],
+        "relation": "proposal",
+        "macroIds": [
+          "M-06",
+          "M-08",
+          "M-11",
+          "M-12"
+        ],
+        "reason": "OCP F04 declara propuestas pendientes de ratificación; las macros relacionadas no convierten propuestas en alcance."
+      },
+      {
+        "id": "FON-07",
+        "anchors": [
+          {
+            "line": 330,
+            "sha256": "c9255ae76e17b640be45ce54b167f0086becffca7625749ec6b6d112104f5ef8"
+          },
+          {
+            "line": 363,
+            "sha256": "066c9774facd4fac805ba7732d37ef332916542ebed4be1f206480aafa8f8a28"
+          }
+        ],
+        "relation": "proposal",
+        "macroIds": [
+          "M-06",
+          "M-08",
+          "M-11",
+          "M-12"
+        ],
+        "reason": "OCP F04 declara propuestas pendientes de ratificación; las macros relacionadas no convierten propuestas en alcance."
+      },
+      {
+        "id": "FON-08",
+        "anchors": [
+          {
+            "line": 331,
+            "sha256": "20be1dcddc14a5f14f920abf46afe8329745ce7facf5bed06bc1168585aaf03e"
+          },
+          {
+            "line": 364,
+            "sha256": "ee1edeac762950ab4195d2c74b83e6fc0830f0e1bd84cc4493262c63feb507c9"
+          }
+        ],
+        "relation": "proposal",
+        "macroIds": [
+          "M-06",
+          "M-08",
+          "M-11",
+          "M-12"
+        ],
+        "reason": "OCP F04 declara propuestas pendientes de ratificación; las macros relacionadas no convierten propuestas en alcance."
+      },
+      {
+        "id": "FON-09",
+        "anchors": [
+          {
+            "line": 332,
+            "sha256": "2c34c6b65b25a99647946635ae5754343e83cccb7f2e25bad9284e3a66053be2"
+          },
+          {
+            "line": 365,
+            "sha256": "fb82d77b977dfc8288e15cef4ac6d88df8331fba473742ca9d8316beeab49ade"
+          }
+        ],
+        "relation": "proposal",
+        "macroIds": [
+          "M-06",
+          "M-08",
+          "M-11",
+          "M-12"
+        ],
+        "reason": "OCP F04 declara propuestas pendientes de ratificación; las macros relacionadas no convierten propuestas en alcance."
+      },
+      {
+        "id": "FON-10",
+        "anchors": [
+          {
+            "line": 390,
+            "sha256": "2fc7706efc41d115a6e03086e3b3e682b36fa9bed96f5304296d0e827c732c4c"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-11",
+          "M-14"
+        ],
+        "reason": "Reproducción/práctica relacionadas; síntesis/referencia docente y comparación fonética dedicada no acreditadas."
+      },
+      {
+        "id": "FON-11",
+        "anchors": [
+          {
+            "line": 391,
+            "sha256": "445b41846030b6903e8e22f8d0d621bf5087b8483d31128951900cc4c8a19688"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-11",
+          "M-14"
+        ],
+        "reason": "Reproducción/práctica relacionadas; síntesis/referencia docente y comparación fonética dedicada no acreditadas."
+      },
+      {
+        "id": "AUT-01",
+        "anchors": [
+          {
+            "line": 411,
+            "sha256": "02e196b45fffd0104ab76effe0f41e3817a1451a726abf290819c7593b1f49d9"
+          }
+        ],
+        "relation": "aligned",
+        "macroIds": [
+          "M-15",
+          "M-18"
+        ],
+        "reason": "Acceso por rol y seguridad; no equipara implementación de proveedor OIDC específico."
+      },
+      {
+        "id": "AUT-02",
+        "anchors": [
+          {
+            "line": 412,
+            "sha256": "4adb295aea288281bad456e73a3e68b8e0d226bd14df8d9bb75a53a5fa8f94a3"
+          }
+        ],
+        "relation": "conditional",
+        "macroIds": [
+          "M-15",
+          "M-18"
+        ],
+        "reason": "LAN-25 aplaza Apple si requiere gasto; alternativa iCloud no equivale a Sign in with Apple."
+      },
+      {
+        "id": "MSG-01",
+        "anchors": [
+          {
+            "line": 413,
+            "sha256": "7b28e91da8aa88114d91bfe86302c31d9935e5b694b71a4b316a036a8f9623a6"
+          }
+        ],
+        "relation": "aligned",
+        "macroIds": [
+          "M-16"
+        ],
+        "reason": "Mensajes, tiempo, historial y no leídos explícitos; no presume asunto o separación de servicios."
+      },
+      {
+        "id": "MSG-02",
+        "anchors": [
+          {
+            "line": 414,
+            "sha256": "855c3029c21cd3494e6fb0c4b6991f5215c15c643b0987812b00e7d7a1aee232"
+          }
+        ],
+        "relation": "aligned",
+        "macroIds": [
+          "M-16"
+        ],
+        "reason": "Mensajes, tiempo, historial y no leídos explícitos; no presume asunto o separación de servicios."
+      },
+      {
+        "id": "NOT-01",
+        "anchors": [
+          {
+            "line": 415,
+            "sha256": "8ccb6077aa861b185772cde07f7281f75bca97244be81a2a4ccf933ff38e7a44"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-16",
+          "M-18"
+        ],
+        "reason": "Correo por mensaje y outbox dedicado no explícitos en M-16; no confundir con recuperación de contraseña."
+      },
+      {
+        "id": "NOT-02",
+        "anchors": [
+          {
+            "line": 416,
+            "sha256": "f380b9c2e1a724528d1dc36aaa121f83f838641f1c10f46d765e2c2b5cf88bb2"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-16",
+          "M-18"
+        ],
+        "reason": "Correo por mensaje y outbox dedicado no explícitos en M-16; no confundir con recuperación de contraseña."
+      },
+      {
+        "id": "CHAT-01",
+        "anchors": [
+          {
+            "line": 439,
+            "sha256": "c3b0b70c6a0374193dc48b6c1e8e732da187071f34f39f241acc935f228faf03"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-16"
+        ],
+        "reason": "Chat privado relacionado; separación de Inbox y actualización inmediata específicas no acreditadas."
+      },
+      {
+        "id": "CHAT-02",
+        "anchors": [
+          {
+            "line": 440,
+            "sha256": "d04e47ee152ba740e23c085418ff92f55902e9994458986d2074efd2ef514ba3"
+          }
+        ],
+        "relation": "aligned",
+        "macroIds": [
+          "M-16"
+        ],
+        "reason": "Composición y conversación privada; mecanismos de texto."
+      },
+      {
+        "id": "CHAT-03",
+        "anchors": [
+          {
+            "line": 441,
+            "sha256": "ceb77884e3567b4b2973571f29217b6ede8c4a099dfc3bb92988fc728851e056"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-09",
+          "M-16",
+          "M-18"
+        ],
+        "reason": "Dictado de mensajes, correo y presupuesto ASR de mensajes específicos no cubiertos por transcripción de sesiones."
+      },
+      {
+        "id": "CHAT-04",
+        "anchors": [
+          {
+            "line": 442,
+            "sha256": "8b3759d1b48adf38f7b501c6c9e654337d49200172d42cea4d41e210db39e52e"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-09",
+          "M-16",
+          "M-18"
+        ],
+        "reason": "Dictado de mensajes, correo y presupuesto ASR de mensajes específicos no cubiertos por transcripción de sesiones."
+      },
+      {
+        "id": "CHAT-05",
+        "anchors": [
+          {
+            "line": 443,
+            "sha256": "ad776c49c253cb62092ee9a3be12fa55ab0706d2851213d3abe31eb28e3dfde7"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-09",
+          "M-16",
+          "M-18"
+        ],
+        "reason": "Dictado de mensajes, correo y presupuesto ASR de mensajes específicos no cubiertos por transcripción de sesiones."
+      },
+      {
+        "id": "CAL-01",
+        "anchors": [
+          {
+            "line": 508,
+            "sha256": "bbb5ae55e86a5600dfa1b79438b4e5696a9e2713813b0966cf5e8a58b1b175f4"
+          }
+        ],
+        "relation": "no_explicit",
+        "macroIds": [],
+        "reason": "No hay macro M01–18 de calendario, reserva, integración ni avisos; confirmar diseño definitivo antes de construir."
+      },
+      {
+        "id": "CAL-02",
+        "anchors": [
+          {
+            "line": 509,
+            "sha256": "b170b3021eb5b4e5f85482361440994f0f0fb728cef6177a3bf0f568a1cef26e"
+          }
+        ],
+        "relation": "no_explicit",
+        "macroIds": [],
+        "reason": "No hay macro M01–18 de calendario, reserva, integración ni avisos; confirmar diseño definitivo antes de construir."
+      },
+      {
+        "id": "CAL-03",
+        "anchors": [
+          {
+            "line": 510,
+            "sha256": "523bdaff8b227b7c08f346e8af1af3f173a896fb619020a907671a1dfed647d5"
+          }
+        ],
+        "relation": "no_explicit",
+        "macroIds": [],
+        "reason": "No hay macro M01–18 de calendario, reserva, integración ni avisos; confirmar diseño definitivo antes de construir."
+      },
+      {
+        "id": "CAL-04",
+        "anchors": [
+          {
+            "line": 511,
+            "sha256": "8b3632ef4119f999ab7282ca03056cf0a46ced5d7865b53e23d2e63b78637fc4"
+          }
+        ],
+        "relation": "no_explicit",
+        "macroIds": [],
+        "reason": "No hay macro M01–18 de calendario, reserva, integración ni avisos; confirmar diseño definitivo antes de construir."
+      },
+      {
+        "id": "CAL-05",
+        "anchors": [
+          {
+            "line": 512,
+            "sha256": "003ead72c1f81c0ea0c395781c17efdeecfc6c13e2228b199a429f433017faa9"
+          }
+        ],
+        "relation": "no_explicit",
+        "macroIds": [],
+        "reason": "No hay macro M01–18 de calendario, reserva, integración ni avisos; confirmar diseño definitivo antes de construir."
+      },
+      {
+        "id": "CAL-06",
+        "anchors": [
+          {
+            "line": 513,
+            "sha256": "eda9c0c83121091a7b1fa71aeade461181eaaa810e9ebab21053cb0510dd23cc"
+          }
+        ],
+        "relation": "no_explicit",
+        "macroIds": [],
+        "reason": "No hay macro M01–18 de calendario, reserva, integración ni avisos; confirmar diseño definitivo antes de construir."
+      },
+      {
+        "id": "DIR-01",
+        "anchors": [
+          {
+            "line": 537,
+            "sha256": "406caacb1046c14b1a721f763710e5bed18c129d56991e7d8660e3c6e9bc88e1"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-02",
+          "M-03",
+          "M-13"
+        ],
+        "reason": "Criterios y expediente; exploración real, explicación y grabación opcional son condiciones distintas."
+      },
+      {
+        "id": "DIR-02",
+        "anchors": [
+          {
+            "line": 538,
+            "sha256": "d547a9104525a93fac89606d51cd3c6f66dfa8f182d0b1ffd2e25b1ec04de07d"
+          }
+        ],
+        "relation": "aligned",
+        "macroIds": [
+          "M-02",
+          "M-03",
+          "M-04",
+          "M-05"
+        ],
+        "reason": "Registro, procedencia, propuesta, deliberación, aprobación e historial relacionados."
+      },
+      {
+        "id": "DIR-03",
+        "anchors": [
+          {
+            "line": 539,
+            "sha256": "4b3fee9c7a8aed8d3d5d80b5a91aabc9dad8617e1cad61e846b89773049fbafc"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-02",
+          "M-03",
+          "M-13"
+        ],
+        "reason": "Criterios y expediente; exploración real, explicación y grabación opcional son condiciones distintas."
+      },
+      {
+        "id": "DIR-04",
+        "anchors": [
+          {
+            "line": 540,
+            "sha256": "52706f95b923a758d44a55767e614028752699eafae1ba5eb6b45728b342c090"
+          }
+        ],
+        "relation": "aligned",
+        "macroIds": [
+          "M-02",
+          "M-03",
+          "M-04",
+          "M-05"
+        ],
+        "reason": "Registro, procedencia, propuesta, deliberación, aprobación e historial relacionados."
+      },
+      {
+        "id": "DIR-05",
+        "anchors": [
+          {
+            "line": 541,
+            "sha256": "cf6639fb1e3137cf93be404e82e76c052bac2d2635998f8bc42f6f22f97cceea"
+          }
+        ],
+        "relation": "aligned",
+        "macroIds": [
+          "M-02",
+          "M-03",
+          "M-04",
+          "M-05"
+        ],
+        "reason": "Registro, procedencia, propuesta, deliberación, aprobación e historial relacionados."
+      },
+      {
+        "id": "COR-01",
+        "anchors": [
+          {
+            "line": 583,
+            "sha256": "3c02090a2df6ab61f681850f15a6acb32ef1646913d9be59fa465a63431e8663"
+          }
+        ],
+        "relation": "aligned",
+        "macroIds": [
+          "M-13",
+          "M-14",
+          "M-18"
+        ],
+        "reason": "Incorporación y custodia de audio/sesiones; consentimiento y aceptación reales separados."
+      },
+      {
+        "id": "COR-02",
+        "anchors": [
+          {
+            "line": 584,
+            "sha256": "688e3ff094f04d09beb1d4fefc5711af858f1bf369fde5d6dd35a3fe4c9bd49e"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-06",
+          "M-11",
+          "M-13",
+          "M-16"
+        ],
+        "reason": "Prácticas/mensajes/corpus relacionados; dudas rápidas, fonética e inclusión de interacciones específicas no demostradas."
+      },
+      {
+        "id": "COR-03",
+        "anchors": [
+          {
+            "line": 585,
+            "sha256": "cec6fe446055ca109134d2bf69b31a3e330a6f089134a023529c05d28225670c"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-06",
+          "M-11",
+          "M-13",
+          "M-16"
+        ],
+        "reason": "Prácticas/mensajes/corpus relacionados; dudas rápidas, fonética e inclusión de interacciones específicas no demostradas."
+      },
+      {
+        "id": "COR-04",
+        "anchors": [
+          {
+            "line": 586,
+            "sha256": "a721c63ff059d22648eb07a79bbc16c3d90d2500d2f58d6e46b78f768c38b1d4"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-06",
+          "M-11",
+          "M-13",
+          "M-16"
+        ],
+        "reason": "Prácticas/mensajes/corpus relacionados; dudas rápidas, fonética e inclusión de interacciones específicas no demostradas."
+      },
+      {
+        "id": "COR-05",
+        "anchors": [
+          {
+            "line": 587,
+            "sha256": "e883ce47a7b4e2ec1432e98c0f1417a758ac409f41e49f8e8d7593f3c9f0a1c6"
+          }
+        ],
+        "relation": "aligned",
+        "macroIds": [
+          "M-06",
+          "M-13",
+          "M-18"
+        ],
+        "reason": "Corpus y contrato de evidencia relacionados; no afirma cobertura de todas las modalidades históricas."
+      },
+      {
+        "id": "COR-06",
+        "anchors": [
+          {
+            "line": 588,
+            "sha256": "20a6f23d44cfb090edd23809356b32fdbc2bad1cd6aea8d89101556ba7b0234a"
+          }
+        ],
+        "relation": "aligned",
+        "macroIds": [
+          "M-06",
+          "M-13",
+          "M-18"
+        ],
+        "reason": "Corpus y contrato de evidencia relacionados; no afirma cobertura de todas las modalidades históricas."
+      },
+      {
+        "id": "MED-01",
+        "anchors": [
+          {
+            "line": 606,
+            "sha256": "282fd200297ca334f59721335605524bf89205b9fa24063df98c81295e3a7a92"
+          }
+        ],
+        "relation": "aligned",
+        "macroIds": [
+          "M-08",
+          "M-12",
+          "M-13"
+        ],
+        "reason": "Medición válida, versiones y comparación; faltan datos reales suficientes."
+      },
+      {
+        "id": "MED-02",
+        "anchors": [
+          {
+            "line": 607,
+            "sha256": "1f8099f17869e6c0ec7e749e0a12d5869f7406cdf3ce961efc5f8163c385c1d3"
+          }
+        ],
+        "relation": "aligned",
+        "macroIds": [
+          "M-08",
+          "M-12",
+          "M-13"
+        ],
+        "reason": "Medición válida, versiones y comparación; faltan datos reales suficientes."
+      },
+      {
+        "id": "MED-03",
+        "anchors": [
+          {
+            "line": 608,
+            "sha256": "55450fc7a9085ddc1a58213c4512a0046f4d40aac03f747699d9dee73186ea26"
+          }
+        ],
+        "relation": "aligned",
+        "macroIds": [
+          "M-08",
+          "M-12",
+          "M-13"
+        ],
+        "reason": "Medición válida, versiones y comparación; faltan datos reales suficientes."
+      },
+      {
+        "id": "AUD-01",
+        "anchors": [
+          {
+            "line": 622,
+            "sha256": "fade1abf5c8be2cf85089995473e9cfe58ae65b1e44f59dbd30503ccf89162c0"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-13",
+          "M-14",
+          "M-18"
+        ],
+        "reason": "M4A/MP3 certificados sintéticamente en historial, otros formatos/códecs y dispositivo real pendientes; cabecera no equivale a decodificación."
+      },
+      {
+        "id": "AOP-01",
+        "anchors": [
+          {
+            "line": 623,
+            "sha256": "1924e3018af2862a73423f8cb897bbfc0e6b282e70b8b490819cc6d9c03eb774"
+          }
+        ],
+        "relation": "aligned",
+        "macroIds": [
+          "M-06",
+          "M-07",
+          "M-08"
+        ],
+        "reason": "Hallazgos específicos/evidencia y relaciones; aceptación algorítmica V1.2 y real separada."
+      },
+      {
+        "id": "AOP-02",
+        "anchors": [
+          {
+            "line": 624,
+            "sha256": "b8fd7ce1bfe6bf77e1c19d3a67ccdaee0daee753f372513d3bed53dd7b2764ef"
+          }
+        ],
+        "relation": "aligned",
+        "macroIds": [
+          "M-06",
+          "M-07",
+          "M-08"
+        ],
+        "reason": "Hallazgos específicos/evidencia y relaciones; aceptación algorítmica V1.2 y real separada."
+      },
+      {
+        "id": "ALG-01",
+        "anchors": [
+          {
+            "line": 654,
+            "sha256": "e7304a6f4170dcbea4078ac9480a1ab31d61d5598c068e7f8b7f1144dfe8244e"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-06",
+          "M-09"
+        ],
+        "reason": "Motor/versionado; precedencia exacta de PAB reservada al diseño aprobado."
+      },
+      {
+        "id": "CAT-01",
+        "anchors": [
+          {
+            "line": 655,
+            "sha256": "d40dcc13ef915f9b86b61b665097aa5026957bcc7138d2c5fe1cc6af765745aa"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-06",
+          "M-09",
+          "M-13"
+        ],
+        "reason": "Taxonomía y publicación relacionadas; catálogo universal, frescura y congelación separada no explícitos."
+      },
+      {
+        "id": "CAT-02",
+        "anchors": [
+          {
+            "line": 656,
+            "sha256": "b457db4fa362348777cdff8bc71d0c0a279a3e18b0db633dfc00c8e1833d6d55"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-06",
+          "M-09",
+          "M-13"
+        ],
+        "reason": "Taxonomía y publicación relacionadas; catálogo universal, frescura y congelación separada no explícitos."
+      },
+      {
+        "id": "CAT-03",
+        "anchors": [
+          {
+            "line": 657,
+            "sha256": "fc29e914cf42c9016b479669666c49253c1a84942ad427717a684f3d6d81c4d1"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-06",
+          "M-09",
+          "M-13"
+        ],
+        "reason": "Taxonomía y publicación relacionadas; catálogo universal, frescura y congelación separada no explícitos."
+      },
+      {
+        "id": "KPI-01",
+        "anchors": [
+          {
+            "line": 682,
+            "sha256": "98a4024d18bcda849047d6a26bf2abc38d708d7c029cc2f257627d7a0f1ac564"
+          }
+        ],
+        "relation": "aligned",
+        "macroIds": [
+          "M-08",
+          "M-12"
+        ],
+        "reason": "Indicadores y comparabilidad; no hay valores reales certificados."
+      },
+      {
+        "id": "KPI-02",
+        "anchors": [
+          {
+            "line": 683,
+            "sha256": "cca79c122661b68ab831038c8d9027767a324f6993a55ab7819a660b33ad55f7"
+          }
+        ],
+        "relation": "aligned",
+        "macroIds": [
+          "M-08",
+          "M-12"
+        ],
+        "reason": "Indicadores y comparabilidad; no hay valores reales certificados."
+      },
+      {
+        "id": "RES-01",
+        "anchors": [
+          {
+            "line": 684,
+            "sha256": "8985c818982b6a0e8f0e7457ec130699e8ef67b35eeea5902767b6ecaeb941c0"
+          }
+        ],
+        "relation": "aligned",
+        "macroIds": [
+          "M-11",
+          "M-12"
+        ],
+        "reason": "Intervención y comprobación por nueva evidencia, no equivalencia a aprendizaje real."
+      },
+      {
+        "id": "RES-02",
+        "anchors": [
+          {
+            "line": 685,
+            "sha256": "2a9d67ddd01da30610b176f70af312b7260ed5d8e3a2c45cef55807df1448f3c"
+          }
+        ],
+        "relation": "aligned",
+        "macroIds": [
+          "M-11",
+          "M-12"
+        ],
+        "reason": "Intervención y comprobación por nueva evidencia, no equivalencia a aprendizaje real."
+      },
+      {
+        "id": "SEG-01",
+        "anchors": [
+          {
+            "line": 707,
+            "sha256": "255f5bfe832dff9e40b4cb3c0474e3b53352ddded4d3e7ba58f73825820f6895"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-11",
+          "M-12"
+        ],
+        "reason": "Seguimiento y regresión del desempeño; prevención y plan específico requieren diseño/validación."
+      },
+      {
+        "id": "SEG-02",
+        "anchors": [
+          {
+            "line": 708,
+            "sha256": "09a297e16fbe9f4a4808dda32597336cf6aff0c6a36de83d0422b709cf3fecc5"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-11",
+          "M-12"
+        ],
+        "reason": "Seguimiento y regresión del desempeño; prevención y plan específico requieren diseño/validación."
+      },
+      {
+        "id": "SEG-03",
+        "anchors": [
+          {
+            "line": 709,
+            "sha256": "f4b745bf751ba863d6516d8837b4a44fab9163ea1eb28d739ba877fd517baedd"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-11",
+          "M-12"
+        ],
+        "reason": "Seguimiento y regresión del desempeño; prevención y plan específico requieren diseño/validación."
+      },
+      {
+        "id": "ONB-01",
+        "anchors": [
+          {
+            "line": 793,
+            "sha256": "e84c0c18543260d6e1ddf6b534f68e45c44be0c3dea205479f19e764e8cb5bbd"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-15",
+          "M-16",
+          "M-18"
+        ],
+        "reason": "Onboarding por hitos y correos reales no explícitos como macro; LAN-103 conserva autorización."
+      },
+      {
+        "id": "ONB-02",
+        "anchors": [
+          {
+            "line": 794,
+            "sha256": "67cabdb73f5a75d3dff7d33566af6a499d464379eef6f9ffb8a8a9d5ce94bf7e"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-15",
+          "M-16",
+          "M-18"
+        ],
+        "reason": "Onboarding por hitos y correos reales no explícitos como macro; LAN-103 conserva autorización."
+      },
+      {
+        "id": "PLA-01",
+        "anchors": [
+          {
+            "line": 795,
+            "sha256": "0a96b052f5ca4c136cfa18f1c884430370ab36284341e1a357d7314b83b55387"
+          }
+        ],
+        "relation": "aligned",
+        "macroIds": [
+          "M-05",
+          "M-08",
+          "M-11",
+          "M-12"
+        ],
+        "reason": "Objetivos, línea base/medición, estrategias y práctica; no autoriza fórmula ni plan inicial ficticio."
+      },
+      {
+        "id": "PLA-02",
+        "anchors": [
+          {
+            "line": 796,
+            "sha256": "af8a24a413c90a39f1335d9e26e3c93b899a01892d02352d1ec11e42a53ffc94"
+          }
+        ],
+        "relation": "aligned",
+        "macroIds": [
+          "M-05",
+          "M-08",
+          "M-11",
+          "M-12"
+        ],
+        "reason": "Objetivos, línea base/medición, estrategias y práctica; no autoriza fórmula ni plan inicial ficticio."
+      },
+      {
+        "id": "SES-01",
+        "anchors": [
+          {
+            "line": 797,
+            "sha256": "9fcbd17218ebeaa2f452dfe86e82aee128b370ca1682869606e168bd44c25fc6"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-13",
+          "M-14",
+          "M-18"
+        ],
+        "reason": "Audio/custodia; captura representativa Safari/Chrome y calidad real pendientes."
+      },
+      {
+        "id": "SES-02",
+        "anchors": [
+          {
+            "line": 798,
+            "sha256": "81ab58e43958d94b7cd562e6bbd114800a32dbeaa2494371348b4838df3400c2"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-13",
+          "M-16"
+        ],
+        "reason": "Recepción de sesiones y comunicación; estado externo, solicitud automática y vínculo exacto no explícitos."
+      },
+      {
+        "id": "SES-03",
+        "anchors": [
+          {
+            "line": 799,
+            "sha256": "6ed1d337bf62f143675d17ea65bc942994ba90d9d5f3a876b6d5fd6899d6094b"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-13",
+          "M-16"
+        ],
+        "reason": "Recepción de sesiones y comunicación; estado externo, solicitud automática y vínculo exacto no explícitos."
+      },
+      {
+        "id": "INF-01",
+        "anchors": [
+          {
+            "line": 800,
+            "sha256": "9424c762f92c4096769829c6621253352b53089abffa321201d1f8bc992c9292"
+          }
+        ],
+        "relation": "aligned",
+        "macroIds": [
+          "M-06",
+          "M-07",
+          "M-08",
+          "M-13"
+        ],
+        "reason": "Informe, evidencia, indicadores y relaciones; sin informe real aceptado."
+      },
+      {
+        "id": "INF-02",
+        "anchors": [
+          {
+            "line": 801,
+            "sha256": "5008f44cf5dd9fadc9c944cc70cbd0c29ddb519b6cc5fa158a747553c25dd83e"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-13",
+          "M-16"
+        ],
+        "reason": "Revisión/publicación y comunicación; aviso por correo real no acreditado."
+      },
+      {
+        "id": "SRV-01",
+        "anchors": [
+          {
+            "line": 802,
+            "sha256": "760136f74178d32a878c5807d34d83a5a89d43d2d6364bb2cd515060719ec1c8"
+          }
+        ],
+        "relation": "proposal",
+        "macroIds": [
+          "M-16"
+        ],
+        "reason": "F19 baja prioridad y procedimiento manual si basta; no crear mesa de tickets."
+      },
+      {
+        "id": "COM-01",
+        "anchors": [
+          {
+            "line": 803,
+            "sha256": "a250573d7ce3d9096a629e0e0726a5e9fa0aada7561f812a575aa34bfd656eb0"
+          }
+        ],
+        "relation": "proposal",
+        "macroIds": [],
+        "reason": "F19 gestión manual, contratación de Walter no se repite; no CRM ni cobros."
+      },
+      {
+        "id": "OFF-01",
+        "anchors": [
+          {
+            "line": 804,
+            "sha256": "414059e8c1e297422148c80a162bec228e95f7ae35ded7b0f10d66a272cf547a"
+          }
+        ],
+        "relation": "proposal",
+        "macroIds": [
+          "M-15",
+          "M-18"
+        ],
+        "reason": "F19 automatización baja prioridad; mínimos de privacidad/seguridad no se eliminan."
+      },
+      {
+        "id": "PWA-01",
+        "anchors": [
+          {
+            "line": 832,
+            "sha256": "ca489b0cf6f28485ceec32d01d458f01018d4759d2f1adb30def51c06c1289c9"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-17",
+          "M-18"
+        ],
+        "reason": "Responsive/seguridad no equivalen a instalación y fiabilidad física iPhone/Android."
+      },
+      {
+        "id": "OBS-01",
+        "anchors": [
+          {
+            "line": 867,
+            "sha256": "8d0daaf93d1aacaed068376312f03657484cdd6661a15ce3cfd9eb210fdf54ef"
+          }
+        ],
+        "relation": "no_explicit",
+        "macroIds": [],
+        "reason": "Consentimiento opt-in, almacenamiento y análisis técnico específicos no son macro M-18; no introducir telemetría sin alcance y permiso."
+      },
+      {
+        "id": "OBS-02",
+        "anchors": [
+          {
+            "line": 868,
+            "sha256": "0404c2d9811a81d142ee81890400ddfff52094c0877b116936a2dc4357794286"
+          }
+        ],
+        "relation": "no_explicit",
+        "macroIds": [],
+        "reason": "Consentimiento opt-in, almacenamiento y análisis técnico específicos no son macro M-18; no introducir telemetría sin alcance y permiso."
+      },
+      {
+        "id": "OBS-03",
+        "anchors": [
+          {
+            "line": 869,
+            "sha256": "c0f42d2111d38cd26989c61ce11d5042aa1f0507fa64d4e4e63ef60b3fc22189"
+          }
+        ],
+        "relation": "no_explicit",
+        "macroIds": [],
+        "reason": "Consentimiento opt-in, almacenamiento y análisis técnico específicos no son macro M-18; no introducir telemetría sin alcance y permiso."
+      },
+      {
+        "id": "OBS-04",
+        "anchors": [
+          {
+            "line": 870,
+            "sha256": "b0cabb87061b5ba428d7d2f79507d60c011d6e198e55705b61f84c79500ee556"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-18"
+        ],
+        "reason": "Regresiones y verificación técnica relacionadas; no sustituye registro integral de incidentes."
+      },
+      {
+        "id": "EJE-01",
+        "anchors": [
+          {
+            "line": 908,
+            "sha256": "d3086281dd75400facb77153bbc304c3e3a6ed15a2ae56c3094218c08dad79ba"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-11",
+          "M-12"
+        ],
+        "reason": "Ejercicios/práctica y evidencia relacionados; originalidad, impresión, modalidades y criterios completos requieren ratificación."
+      },
+      {
+        "id": "EJE-02",
+        "anchors": [
+          {
+            "line": 909,
+            "sha256": "713bd92af857a293ecaf97cb0a4b6a52033cebcdb72240243843249c0dbb7410"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-11",
+          "M-12"
+        ],
+        "reason": "Ejercicios/práctica y evidencia relacionados; originalidad, impresión, modalidades y criterios completos requieren ratificación."
+      },
+      {
+        "id": "EJE-03",
+        "anchors": [
+          {
+            "line": 910,
+            "sha256": "79782e82090a14d63d53789adf13e8e719a6bbd2a4eee1642bf2866d344459e5"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-11",
+          "M-12"
+        ],
+        "reason": "Ejercicios/práctica y evidencia relacionados; originalidad, impresión, modalidades y criterios completos requieren ratificación."
+      },
+      {
+        "id": "VIS-01",
+        "anchors": [
+          {
+            "line": 994,
+            "sha256": "43ef897ba05d446fa1354c3d9340395a4db436447fc6688af0e39c167edffbbe"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-07",
+          "M-08",
+          "M-13",
+          "M-17"
+        ],
+        "reason": "Visualización e indicadores reales relacionados; riqueza gráfica y diseño exacto pendientes."
+      },
+      {
+        "id": "VIS-02",
+        "anchors": [
+          {
+            "line": 995,
+            "sha256": "28a8bd701dc53e6e692774c49f1229a8c15ecd9816dcff88ee645c670b370e49"
+          }
+        ],
+        "relation": "adjacent",
+        "macroIds": [
+          "M-07",
+          "M-08",
+          "M-13",
+          "M-17"
+        ],
+        "reason": "Visualización e indicadores reales relacionados; riqueza gráfica y diseño exacto pendientes."
+      }
+    ]
   }
 }
