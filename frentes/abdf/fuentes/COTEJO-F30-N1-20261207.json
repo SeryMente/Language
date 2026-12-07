@@ -28,8 +28,8 @@
   },
   "counts": {
     "E": 51,
-    "P": 58,
-    "U": 33
+    "P": 59,
+    "U": 32
   },
   "limits": "No es matriz de 232 ni 25; no constituye decisión de alcance, porcentaje de terminación o partición terminal A/B/C. El corte F30 precede a la aprobación del diseño formal. Verificar significado, condiciones, pruebas y aplicabilidad con V1.2 y CDD vigente antes de construir. No contiene datos privados ni literales de correspondencia.",
   "packages": [
@@ -197,10 +197,10 @@
         "R-EJE-MODALIDAD",
         "R-ESTR-GENERAR",
         "R-ESTR-ALUMNO",
-        "R-ESTR-RETROALIMENTACION"
+        "R-ESTR-RETROALIMENTACION",
+        "R-VOC-LISTA"
       ],
       "U": [
-        "R-VOC-LISTA",
         "R-VOC-AUTO",
         "R-VOC-MANUAL",
         "R-FON-PRACTICA",
@@ -211,7 +211,7 @@
         "R-FON-REF-DOCENTE",
         "R-VOC-GRABAR"
       ],
-      "evidence": "M-11/M-12; pilot-plan-core, d02-kernel, PilotD02Panel, INTERVENTION_ATTESTATION, SHARED_REPORT_CUT; vocabulario dedicado y práctica fonética no acreditados"
+      "evidence": "M-11/M-12; pilot-plan-core, d02-kernel, PilotD02Panel, INTERVENTION_ATTESTATION, SHARED_REPORT_CUT; vocabulario dedicado y práctica fonética no acreditados; R-VOC-LISTA parcial: PilotExchangePanel.tsx en af95451 muestra palabras/contexto del alumno y persistencia de intercambio; pilot-http.mjs prueba share, roles, lectura y replay. No se acredita lista didáctica completa con altas docentes y selección automática. Candidato 1729487 agrega protección de confirmación y browser, pendiente de CI."
     },
     {
       "package": "W07",
@@ -268,6 +268,247 @@
       ],
       "U": [],
       "evidence": "M-18; fechas históricas no son fecha de entrega actual ni cumplimiento"
+    }
+  ],
+  "sourceAudit": {
+    "method": "Abrir el tar.gz original solo lectura, comprobar SHA-256 del miembro F30-BASE-SEMANTICA.json, extraer en memoria exclusivamente los miembros sourceEvidence.file bajo Ser y Mente/Language/frentes/abdf/, comprobar SHA-256 de bytes originales, decodificar UTF-8 con BOM opcional y comparar slice por offsetUtf16 y lengthUtf16 en UTF-16LE con literal exacto. Verificar todas las anclas por unidad, no solo presencia del ID.",
+    "archiveSha256": "f02fd6454b29d3815129f89ac2be245630391ee84a7a1b502d7a5e4518594a0e",
+    "baseSha256": "ccc9ccf87fbb1021dc06e83a75e367e311769eb79c0de96f6d9dbbc76e36c3eb",
+    "cddSha256": "84854561f8563bd3cb72bc0843e7f2793c2672cb06f8eb4c1ae05d30a35ba1aa",
+    "files": {
+      "verified": 44,
+      "total": 44
+    },
+    "anchors": {
+      "verified": 262,
+      "total": 262,
+      "n1": 149,
+      "otherPhases": 113
+    },
+    "units": {
+      "verified": 226,
+      "total": 226,
+      "n1": 142,
+      "otherPhases": 84
+    },
+    "originalGap33": {
+      "unitsVerified": 33,
+      "anchorsVerified": 34,
+      "filesVerified": 10
+    },
+    "byPhase": [
+      {
+        "phase": "N1",
+        "units": 131,
+        "anchors": 137,
+        "verified": true
+      },
+      {
+        "phase": "N1_CONDICIONAL",
+        "units": 8,
+        "anchors": 8,
+        "verified": true
+      },
+      {
+        "phase": "N1_MINIMO",
+        "units": 3,
+        "anchors": 4,
+        "verified": true
+      },
+      {
+        "phase": "DISENO",
+        "units": 37,
+        "anchors": 45,
+        "verified": true
+      },
+      {
+        "phase": "PROCESO",
+        "units": 31,
+        "anchors": 49,
+        "verified": true
+      },
+      {
+        "phase": "PROCESO_CONDICIONAL",
+        "units": 12,
+        "anchors": 14,
+        "verified": true
+      },
+      {
+        "phase": "N2",
+        "units": 1,
+        "anchors": 1,
+        "verified": true
+      },
+      {
+        "phase": "N3",
+        "units": 1,
+        "anchors": 1,
+        "verified": true
+      },
+      {
+        "phase": "FUTURO",
+        "units": 1,
+        "anchors": 2,
+        "verified": true
+      },
+      {
+        "phase": "EJECUCION",
+        "units": 1,
+        "anchors": 1,
+        "verified": true
+      }
+    ],
+    "missing": 0,
+    "mismatches": 0,
+    "localVerificationReceiptSha256": "6b408e47c5d72927e8def41fd9084acb658a65495c032285c5857ef158bbd14b",
+    "limits": "El recibo de auditoría local no se sube con textos privados. Reproducible con los originales y localizadores ya existentes en F30. No confundir 262 anclas F30 con las del V1 posterior ni extrapolar 226 a 232."
+  },
+  "priorCounts": {
+    "E": 51,
+    "P": 58,
+    "U": 33
+  },
+  "deltaEvidence": [
+    {
+      "id": "R-VOC-LISTA",
+      "from": "U",
+      "to": "P",
+      "authority": "F30 B05 LAN-18; fuente literal cotejada",
+      "productEvidence": {
+        "ref": "af95451adc9c991f1f52d9cc0e2fe1bb0452253c",
+        "componentBlob": "074988bd5ab781967563b7e296b4d51f97ce7d83",
+        "httpTestBlob": "775025845984a348b602f59acbdf0d65889ecca7",
+        "routeBlob": "817d376bae80753ef6225b6855e63350b655f760",
+        "ci": 47896951442
+      },
+      "remaining": "Listado de trabajo gestionado por docente, selección automática y criterio de aceptación de V1.2; no confundir intercambio de palabras con lista completa.",
+      "candidate": "1729487a9cbea3dab2b8dc614b2b1dfbfba0afaf"
+    }
+  ],
+  "historicalGapReview": [
+    {
+      "ids": [
+        "R-VOC-LISTA",
+        "R-VOC-AUTO",
+        "R-VOC-MANUAL"
+      ],
+      "lan": [
+        18
+      ],
+      "disposition": "Lista del alumno, selección por análisis, alta docente. El intercambio actual solo cubre parte del primero; API explícitamente no autoriza kind word al docente. No incorporar decisiones del algoritmo de selección sin V1.2."
+    },
+    {
+      "ids": [
+        "R-FON-PRACTICA",
+        "R-FON-IA",
+        "R-FON-COMPARA",
+        "R-FON-ESCUCHA",
+        "R-FON-REF-AUTO",
+        "R-FON-REF-DOCENTE",
+        "R-VOC-GRABAR"
+      ],
+      "lan": [
+        19,
+        43
+      ],
+      "disposition": "No confundir grabación oral general o ASR con práctica fonética específica. Referencia automática y alternativa docente son condicionales; análisis acústico y proveedor requieren decisión y viabilidad real."
+    },
+    {
+      "ids": [
+        "R-APPLE-AUTH"
+      ],
+      "lan": [
+        22,
+        25
+      ],
+      "disposition": "Aplazamiento histórico explícito si exige costo adicional; no equivaler correo iCloud a Sign in with Apple ni marcar falta como obligación definitiva sin V1.2 y condición."
+    },
+    {
+      "ids": [
+        "R-PERFIL-FOTO",
+        "R-PERFIL-TELEFONO"
+      ],
+      "lan": [],
+      "disposition": "E05P07 instrucción histórica de campos opcionales; no exigir fotografía ni teléfono para acceder; no SMS. Final pendiente."
+    },
+    {
+      "ids": [
+        "R-NOT-INBOX",
+        "R-CHAT-NOT"
+      ],
+      "lan": [
+        24,
+        26
+      ],
+      "disposition": "Notificaciones por correo a principal verificado, recepción real e idempotencia. Inbox interno y correo de recuperación no equivalen a esa notificación."
+    },
+    {
+      "ids": [
+        "R-CHAT-DICTADO",
+        "R-COSTO-ASR",
+        "R-DICTADO-FIDELIDAD"
+      ],
+      "lan": [
+        27,
+        28
+      ],
+      "disposition": "Captura y transcripción fiel en chat, comparación KHORA, excepción de consumo acotada; no equivale a ASR de sesiones."
+    },
+    {
+      "ids": [
+        "R-CAL-SOLICITUD",
+        "R-CAL-APROBACION",
+        "R-CAL-SYNC",
+        "R-CAL-AVISO",
+        "R-CAL-RECORDATORIO"
+      ],
+      "lan": [
+        31,
+        32
+      ],
+      "disposition": "Solicitud/aprobación, sincronía condicional y avisos; correo de coordinación manual no equivale."
+    },
+    {
+      "ids": [
+        "R-CAT-UNIVERSAL",
+        "R-CAT-FILTRO",
+        "R-CAT-FRESCURA"
+      ],
+      "lan": [
+        51,
+        52
+      ],
+      "disposition": "Base universal separada de evidencia individual, filtro autorizado y frescura medida; taxonomía estática no sustituye catálogo dinámico."
+    },
+    {
+      "ids": [
+        "R-SES-EXTERNA-ESTADO",
+        "R-SES-EXTERNA-SOLICITA"
+      ],
+      "lan": [
+        64
+      ],
+      "disposition": "Pendiente de recepción vinculado a sesión y solicitud autorizada; carga histórica posterior no acredita flujo completo."
+    },
+    {
+      "ids": [
+        "R-OBS-CONSENTIMIENTO",
+        "R-OBS-BACKEND",
+        "R-OBS-NORMALIZA",
+        "R-OBS-ANALIZA"
+      ],
+      "lan": [
+        71,
+        72
+      ],
+      "disposition": "Telemetría opcional revocable, separada del corpus, IA con trazabilidad; no confundir con registros técnicos necesarios ni recolectar sin permiso."
+    },
+    {
+      "ids": [
+        "R-INF-IMPRESION"
+      ],
+      "lan": [],
+      "disposition": "E01P04 instrucción histórica; impresión de informe autorizado y coherente con versión, no dar por satisfecha mediante print genérico."
     }
   ]
 }
