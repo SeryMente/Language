@@ -1,0 +1,133 @@
+{
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "task": "TRN-WHISPER-01",
+  "revision": 26,
+  "date": "2026-12-07",
+  "observed_at": "2026-12-07T17:03:00.226Z",
+  "status": "OPEN_P0_PENDING",
+  "dg": "Transcripción bilingüe simultánea OPI, máxima precisión, mínima latencia y absoluta no interferencia con Signal Interpreter.",
+  "ni": "Obtener diagnóstico de rechazo EN mediante prueba sintética real autorizada de SHA exacto, sin repetir consumo.",
+  "source": {
+    "path": "fuentes/20261207-aprobacion-diagnostico-groq.txt",
+    "sha256": "508243a3cebd869e088470f0b79dbbb7359d09d045ac4bf029472e87959034d1",
+    "literal": "Valor sustituido",
+    "conversation_link": "UNATTESTED"
+  },
+  "continuity": {
+    "F": "PRESERVED",
+    "R4": true,
+    "contract": "0.1.0",
+    "central_revision": "R49-20261207",
+    "document_base": "28c927facec855e0565f9ba102c490eea9bc4a10",
+    "fila4": "DEFERRED",
+    "ipz_current": "UNATTESTED"
+  },
+  "product": {
+    "repo": "SeryMente/signal-interpreter",
+    "pr": 114,
+    "head": "f35416c592b8398914bf47a3ecd044fb5102aab8",
+    "main": "82f2286deaa6f2f025db0da0f6273069cfdb3f26",
+    "draft": true,
+    "merged": false,
+    "runtime_endpoint": "NULL",
+    "ordinary_certification": {
+      "run": 47860006787,
+      "attempt": 1,
+      "tests": "58/58",
+      "failures": 0,
+      "chromium": "PASS_SYNTHETIC",
+      "workflows": "5/5",
+      "credential": "PRESENT",
+      "model_access": "PASS",
+      "real_acceptance": "SKIPPED_NO_EXACT_SHA_APPROVAL"
+    },
+    "independent_gates": {
+      "scope": {
+        "run": 47860018172,
+        "conclusion": "startup_failure",
+        "jobs": 0,
+        "workflow_state": "active",
+        "retry": "HTTP_403"
+      },
+      "version": {
+        "run": 47860020698,
+        "conclusion": "startup_failure",
+        "jobs": 0,
+        "workflow_state": "active",
+        "retry": "HTTP_403"
+      },
+      "maintainer_label": "critical-path-authorized PRESENT",
+      "branch_protection_read": "HTTP_403",
+      "controls_weakened": false
+    },
+    "approved_provider": {
+      "variable": "MSI_TRA_GROQ_APPROVED_SHA",
+      "approved_sha": "f35416c592b8398914bf47a3ecd044fb5102aab8",
+      "approval_reported_by_operator": true,
+      "run": 47860006787,
+      "attempt": 2,
+      "job": 146818287969,
+      "job_status": "in_progress",
+      "conclusion": null,
+      "approval_checkout": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Inspect dedicated MSI key availability and model access without revealing it",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Checkout exact candidate for approved synthetic provider test",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install synthetic speech generator",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "Real Groq functional acceptance (two synthetic windows only)",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Declare blocked or unapproved real provider acceptance",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Post Checkout exact candidate for approved synthetic provider test",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "status": "pending",
+          "conclusion": null
+        }
+      ],
+      "clinical_audio_authorized": false,
+      "real_acceptance": "PENDING",
+      "diagnostics": [],
+      "max_synthetic_windows": 2
+    }
+  },
+  "decisions": [
+    "Preserve diagnostic SHA until evidence is available.",
+    "Rerun only selected provider job once; no new approval implied for future attempts.",
+    "No product code or settings change; independent gates remain mandatory.",
+    "Consolidate unpersisted R26 readback and approved execution; no claimed real acceptance before evidence."
+  ],
+  "next": "Read exact job conclusion and sanitized diagnostic if pending; remove approval after this attempt; correct only demonstrated cause and re-certify. Keep endpoint, processing authority, ZDR/quota, real sources/roles and independent gates open. Reconcile central link with Integridad."
+}
