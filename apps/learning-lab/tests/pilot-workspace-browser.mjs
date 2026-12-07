@@ -135,7 +135,23 @@ try{
   console.log("STAGE_BROWSER_MEASUREMENT: prepare rubric");
   const areas=[{id:"fluency-browser",goalIndex:0,criterion:"Synthetic audible flow",exercise:"Synthetic exercise",relevance:2,practiceUtility:1,taxonomy:"fluency"},{id:"narrative-browser",goalIndex:0,criterion:"Synthetic narrative criterion",exercise:"Synthetic exercise",relevance:2,practiceUtility:1,taxonomy:"narrative"}];
   assert.equal(await evaluate("(async()=>{const ds=(await(await fetch('/api/d02')).json()).state;return (await fetch('/api/d02',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'rubric',requestId:crypto.randomUUID(),expectedHead:ds.head,goalId:ds.goal.id,baseId:null,confirm:true,areas:"+JSON.stringify(areas)+"})})).status})()"),200);
+  assert.equal(await evaluate("(async()=>{const ds=(await(await fetch('/api/d02')).json()).state;return (await fetch('/api/d02',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'rubric-draft',requestId:crypto.randomUUID(),expectedHead:ds.head,goalId:ds.goal.id,baseId:ds.rubric.id,confirm:true,areas:"+JSON.stringify(areas)+"})})).status})()"),200);
   await navigate(base+"/expediente");
+  await until(async()=>await evaluate("Boolean(Array.from(document.querySelectorAll('summary')).find(s=>s.textContent.trim()==='Crear o versionar rúbrica'))"),"rubric editor ready");
+  await evaluate("Array.from(document.querySelectorAll('summary')).find(s=>s.textContent.trim()==='Crear o versionar rúbrica').click()");
+  await click("Preparar revisión");
+  const rubricForm="document.querySelector('[name=rubricReviewed]').form";
+  await until(async()=>await evaluate("Boolean(document.querySelector('[name=rubricReviewed]'))"),"local rubric draft ready");
+  await evaluate("(()=>{const x="+rubricForm+".querySelector('textarea');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(x,'Synthetic local draft to retain');x.dispatchEvent(new Event('input',{bubbles:true}));})()");
+  assert.equal(await evaluate(rubricForm+".closest('details').querySelector('input[type=file]').disabled"),true);
+  assert.equal(await evaluate("Array.from("+rubricForm+".closest('details').querySelectorAll('button')).find(b=>b.textContent.startsWith('Revisar borrador privado')).disabled"),true);
+  assert.equal(await evaluate(rubricForm+".querySelector('textarea').value"),"Synthetic local draft to retain");
+  await evaluate("document.querySelector('[name=rubricReviewed]').click()");
+  await click("Añadir criterio");
+  assert.equal(await evaluate("document.querySelector('[name=rubricReviewed]').checked"),false);
+  await click("Descartar borrador de rúbrica");
+  await until(async()=>await evaluate("!Array.from(document.querySelectorAll('summary')).find(s=>s.textContent.trim()==='Crear o versionar rúbrica').parentElement.querySelector('input[type=file]').disabled"),"explicit discard restores import");
+  console.log("PASS_BROWSER_RUBRIC_DRAFT: active local rubric protected from file import and saved draft replacement; change of criteria invalidates approval.");
   const setFields=async(selector,fields)=>evaluate("(()=>{const f=document.querySelector("+JSON.stringify(selector)+").form;for(const [k,v] of Object.entries("+JSON.stringify(fields)+")){const el=f.elements.namedItem(k);if(!el)throw Error('Missing form field '+k);el.value=v;}return true;})()");
   const fillObservation=async(area,measurement,count)=>{
    await until(async()=>await evaluate("Boolean(document.querySelector('[name=productionId]'))"),"observation form");
@@ -148,6 +164,19 @@ try{
    await setFields("[name=productionId]",{areaId:area,productionId:"fixture-browser-production",taskClass:"narrative",context:"Comparable synthetic narration",modality:"oral",comparisonKey:"fixture-browser-compare",order:"1",startMs:"100",endMs:"1900",language:"Spanish",help:"none",speaker:"student",attribution:"teacher-reviewed",quality:"adequate",coverage:"complete",opportunity:"eligible",outcome:"difficulty",independent:"yes",impact:"1",reason:"Synthetic form fixture only",...(measurement?{"fluency-words":"3","fluency-threshold":"250","fluency-pauses":"800,1100"}:{})});
    if(measurement)await evaluate("document.querySelector('[name=fluency-reviewed]').click()");
    await evaluate("document.querySelector('[name=listened]').click()");
+   if(measurement){
+    const sourceExpr="Array.from(document.querySelector('[name=productionId]').form.querySelectorAll('select')).find(x=>!x.name&&x.closest('label')?.textContent.startsWith('Original verificado'))";
+    const changeSource=async value=>evaluate("(()=>{const s="+sourceExpr+";Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(s,"+JSON.stringify(value)+");s.dispatchEvent(new Event('change',{bubbles:true}));})()");
+    await changeSource("");await changeSource(sample.id);
+    assert.equal(await evaluate("document.querySelector('[name=listened]').checked||document.querySelector('[name=fluency-reviewed]').checked"),false);
+    assert.equal(await evaluate("document.querySelector('[name=productionId]').value"),"fixture-browser-production");
+    await evaluate("document.querySelector('[name=fluency-reviewed]').click();document.querySelector('[name=listened]').click()");
+    await evaluate("(()=>{const x=document.querySelector('[name=endMs]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(x,'1800');x.dispatchEvent(new Event('input',{bubbles:true}));})()");
+    assert.equal(await evaluate("document.querySelector('[name=listened]').checked||document.querySelector('[name=fluency-reviewed]').checked"),false);
+    await setFields("[name=productionId]",{endMs:"1900"});
+    await evaluate("document.querySelector('[name=fluency-reviewed]').click();document.querySelector('[name=listened]').click()");
+    console.log("PASS_BROWSER_OBSERVATION_REVIEW: original and interval changes invalidate listening and fluency attestations without erasing draft fields.");
+   }
    assert.equal(await evaluate("document.querySelector('[name=productionId]').form.checkValidity()"),true,"valid observation form");
    await click("Registrar observación");
    await until(async()=>await evaluate("document.body.innerText.includes("+JSON.stringify(count+" observaciones vigentes")+")"),"saved observation "+count);
@@ -164,7 +193,12 @@ try{
   await evaluate("(()=>{const x=document.querySelector('input[name=relationship]');x.closest('details').querySelector('summary').click();for(const c of document.querySelectorAll('input[name=cohort]'))c.click();x.click();return true;})()");
   await until(async()=>await evaluate("Boolean(document.querySelector('[name=relationship-note-0]'))"),"reviewed interpretation fields");
   await setFields("[name=teacherNote]",{"relationship-note-0":"Synthetic teacher relation only","relationship-limits-0":"Synthetic coobservation is not causality.",teacherNote:"Synthetic reviewed report",nextStep:"Synthetic next action",exercise:"Synthetic exercise",successMeasure:"Synthetic comparable task",objective:"Synthetic objective",rationale:"Synthetic evidence rationale",steps:"Synthetic first step",materials:"None",planEvidence:"Synthetic original",planComparison:"Same task and context"});
-  await evaluate("(()=>{const f=document.querySelector('[name=teacherNote]').form;const c=f.querySelector('input[type=checkbox][required]:not([name])');if(!c)throw Error('Publication confirmation missing');c.click();return true;})()");
+  await evaluate("(()=>{const f=document.querySelector('[name=teacherNote]').form;const c=f.querySelector('[name=publicationReviewed]');if(!c)throw Error('Publication confirmation missing');c.click();return true;})()");
+  await evaluate("(()=>{const x=document.querySelector('#publication-note');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(x,'Synthetic revised report text');x.dispatchEvent(new Event('input',{bubbles:true}));})()");
+  assert.equal(await evaluate("document.querySelector('[name=publicationReviewed]').checked"),false);
+  await setFields("[name=teacherNote]",{teacherNote:"Synthetic reviewed report"});
+  await evaluate("document.querySelector('[name=publicationReviewed]').click()");
+  console.log("PASS_BROWSER_PUBLICATION_REVIEW: changing report text invalidates previous sharing confirmation.");
   assert.equal(await evaluate("document.querySelector('[name=teacherNote]').form.checkValidity()"),true,"valid reviewed publication form");
   await click("Publicar informe revisado");
   await until(async()=>await evaluate("document.body.innerText.includes('Informe revisado publicado y recuperado.')"),"published reviewed report");
