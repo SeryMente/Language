@@ -248,7 +248,7 @@ try{
  const languagePath="/api/d02/language",lReq=(kind,extra={})=>dReq(kind,extra);
  const trans=lReq("language-request",{operation:"transcribe",sourceId:original.id,reviewId:null,rubricId:null,authorizationReference:"Synthetic authorized participants only",externalProcessing:true,supersedes:null,retryConfirmed:false});
  const lng=(body,cookies=owner)=>req(languagePath,{cookies,method:"POST",headers:{Origin:base},body});
- const lngOK=async body=>{const r=await lng(body);assert.equal(r.status,200,await r.clone().text());return r.json();};
+ const lngOK=async body=>{const r=await lng(body);const raw=await r.text();assert.equal(r.status,200,body.operation+"/"+body.kind+": "+raw.slice(0,1000));return JSON.parse(raw);};
  assert.equal((await lng(trans,newStudent)).status,403);assert.equal((await lng({...trans,externalProcessing:false})).status,400);
  assert.equal((await req(d02,{cookies:owner,method:"POST",body:trans})).status,400);
  const tx=await lngOK(trans);ds=tx.state;assert.equal(tx.event.payload.status,"completed");assert.equal(tx.event.payload.algorithmVersion,"whisper-timed-autodetect-v1");assert.match(ds.language.find(e=>e.id===tx.event.payload.attemptId).payload.inputSha256,/^[a-f0-9]{64}$/);assert.equal(tx.event.payload.source.sha256,original.sha256);assert.ok(tx.event.payload.segments.every(s=>s.speaker==="unknown"));
@@ -531,5 +531,5 @@ try{
  await expectJSON("/api/practice/auth",{cookies:newStudent,method:"DELETE"});assert.equal((await req(audioPath,{cookies:newStudent})).status,401);
  await expectJSON("/api/auth/logout",{cookies:owner,method:"POST"});assert.equal((await req(audioPath,{cookies:owner})).status,401);check("both logouts revoke client access");
  console.log(JSON.stringify({status:"PASS_HTTP_SYNTHETIC",checks,scope:"actual compiled Next routes and synthetic Drive only; no real provider/device/production certification"}));
-}catch(e){console.error(String(e));console.error(logs.slice(-4000));process.exitCode=1;}
+}catch(e){console.error(e instanceof Error?e.stack:String(e));console.error(logs.slice(-4000));process.exitCode=1;}
 finally{server.kill();await Promise.race([new Promise(r=>server.once("exit",r)),wait(2000)]);}
