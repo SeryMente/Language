@@ -21,28 +21,22 @@
       47906538804,
       47907099734,
       47936284542,
-      47937016937
+      47937016937,
+      47938025855
     ],
     "latestIntegrated": {
-      "sha": "e5b68e02a9407322d5b48c279ebd08d744cd5f10",
+      "sha": "7d272ae02385b1c7bc5288d928590182b276f504",
       "pr": 29,
-      "commits": 54,
+      "commits": 56,
       "draft": true
     },
     "latestCertified": {
-      "sha": "e5b68e02a9407322d5b48c279ebd08d744cd5f10",
-      "run": 47937016937,
-      "job": 147040265833,
-      "stepsPassed": 22,
-      "stepsTotal": 22,
-      "scope": "synthetic-only; no production or physical devices"
-    },
-    "pendingCandidate": {
       "sha": "7d272ae02385b1c7bc5288d928590182b276f504",
       "run": 47938025855,
       "job": 147043834752,
-      "status": "in_progress_at_documentary_cut",
-      "scope": "RIFF/WAVE structural completeness; no full decode or new format acceptance"
+      "stepsPassed": 22,
+      "stepsTotal": 22,
+      "scope": "synthetic-only; no production or physical devices"
     }
   },
   "legend": {
@@ -150,7 +144,7 @@
         "R-SES-EXTERNA-ESTADO",
         "R-SES-EXTERNA-SOLICITA"
       ],
-      "evidence": "M-06/M-09/M-10/M-13/M-14; PilotWorkspace, PilotHistoryPanel, PilotLanguagePanel, PilotTranscriptReview, NATIVE_HISTORY, TRANSCRIPT_SYNC, LONG_TRANSCRIPT_REVIEW, PRACTICE_PROVENANCE; proveedor/originales reales pendientes; 5e2c22c CI 47907099734: M4A/MP3 importados sin extensión, bytes íntegros, PCM no silencioso decodificado y reproducción efectiva en ambos roles. Mantener P para multiformato integral/dispositivos reales.; e5b68e0 CI 47937016937: comentario histórico editado invalida revisión de escucha/atribución; prueba de reatestación y readback por ambos roles."
+      "evidence": "M-06/M-09/M-10/M-13/M-14; PilotWorkspace, PilotHistoryPanel, PilotLanguagePanel, PilotTranscriptReview, NATIVE_HISTORY, TRANSCRIPT_SYNC, LONG_TRANSCRIPT_REVIEW, PRACTICE_PROVENANCE; proveedor/originales reales pendientes; 5e2c22c CI 47907099734: M4A/MP3 importados sin extensión, bytes íntegros, PCM no silencioso decodificado y reproducción efectiva en ambos roles. Mantener P para multiformato integral/dispositivos reales.; e5b68e0 CI 47937016937: comentario histórico editado invalida revisión de escucha/atribución; prueba de reatestación y readback por ambos roles.; 7d272ae CI 47938025855: integridad estructural WAV antes de publicación/retry, fixtures inválidos con SHA coherente rechazados, metadato con padding preservado; no decodificación integral."
     },
     {
       "package": "W04",
@@ -665,9 +659,9 @@
     "source": "F30-PAQUETES.json",
     "sourceSha256": "03132690224295a99fcca09cca4d5902e1c02236932d34ba08364b95a0e610c4",
     "baseSha256": "ccc9ccf87fbb1021dc06e83a75e367e311769eb79c0de96f6d9dbbc76e36c3eb",
-    "productSha": "e5b68e02a9407322d5b48c279ebd08d744cd5f10",
-    "ci": 47937016937,
-    "job": 147040265833,
+    "productSha": "7d272ae02385b1c7bc5288d928590182b276f504",
+    "ci": 47938025855,
+    "job": 147043834752,
     "legend": {
       "I": "Mecanismo directo cotejado en prueba aislada, no aceptación real.",
       "P": "Correspondencia parcial, evidencia documental o precondición pendiente.",
@@ -680,7 +674,7 @@
     },
     "unitReferences": 596,
     "n1References": 271,
-    "markerMatches": 99,
+    "markerMatches": 103,
     "limits": "54/54 familias examinadas, no 54 PASS. Una familia puede relacionar múltiples unidades. T01-04 existe en fuente aunque no tenga referencias individuales. No sustituye los oráculos definitivos de V1.2 ni A/B/C.",
     "rows": [
       {
@@ -697,7 +691,7 @@
         "unitRefs": 43,
         "n1Refs": 1,
         "markers": [],
-        "remaining": "PR29 draft releída, 54 commits y SHA e5b68e0 certificado 22/22; faltan bundle final y permisos efectivos de producción."
+        "remaining": "PR29 draft releída, 56 commits y SHA 7d272ae certificado 22/22; faltan bundle final y permisos efectivos de producción."
       },
       {
         "id": "T00-03",
@@ -852,9 +846,11 @@
           "corrupted and mislabeled files are never published",
           "historical owner-only import, consent, original and multipart native sessions",
           "PASS_BROWSER_HISTORY_DECODE_OWNER",
-          "PASS_BROWSER_HISTORY_DECODE_STUDENT"
+          "PASS_BROWSER_HISTORY_DECODE_STUDENT",
+          "self-consistent truncated WAVE containers never commit; valid padded metadata survives",
+          "self-consistent truncated WAV rejected before publication and on retry"
         ],
-        "remaining": "Bytes sintéticos reales de M4A/MP3, lectura y rechazo; no originales del estudiante. M4A/MP3 decodificados y reproducidos desde almacenamiento sintético por ambos roles; sin certificación física."
+        "remaining": "Bytes sintéticos reales de M4A/MP3, lectura y rechazo; no originales del estudiante. M4A/MP3 decodificados y reproducidos desde almacenamiento sintético por ambos roles; sin certificación física. Estructura RIFF/WAVE íntegra exigida antes de publicar o reintentar; fixtures truncados con SHA coherente rechazados, padding válido preservado. No prueba decodificación integral ni formatos adicionales."
       },
       {
         "id": "T03-02",
@@ -863,9 +859,11 @@
         "n1Refs": 3,
         "markers": [
           "desktop Chromium MediaRecorder Opus (synthetic oscillator) matches decoded samples",
-          "two-chunk upload, interruption/resume"
+          "two-chunk upload, interruption/resume",
+          "self-consistent truncated WAVE containers never commit; valid padded metadata survives",
+          "self-consistent truncated WAV rejected before publication and on retry"
         ],
-        "remaining": "Captura sintética y reanudación; falta dispositivo móvil, calidad real y permisos."
+        "remaining": "Captura sintética y reanudación; falta dispositivo móvil, calidad real y permisos. Estructura RIFF/WAVE íntegra exigida antes de publicar o reintentar; fixtures truncados con SHA coherente rechazados, padding válido preservado. No prueba decodificación integral ni formatos adicionales."
       },
       {
         "id": "T03-03",
@@ -1226,7 +1224,7 @@
           "pedagogical ledger: two writers, immutable prefix, exact retry and response loss",
           "D02 atomic slot: competing writers, identical replay, failures, stale index and historical prefix"
         ],
-        "remaining": "Fallas y retry probados; e5b68e0 certificado 22/22, 95/95 referencias anteriores en log y dos marcadores nuevos; falta aceptación externa y matriz V1.2."
+        "remaining": "Fallas y retry probados; 7d272ae certificado 22/22, 99/99 referencias anteriores en log y dos marcadores nuevos WAV; falta aceptación externa y matriz V1.2."
       },
       {
         "id": "T09-04",
@@ -1254,10 +1252,10 @@
       }
     ],
     "priorCertification": {
-      "productSha": "5e2c22c81b813802c7a98cabc4d9138cf1ee9530",
-      "ci": 47907099734,
-      "job": 146934421373,
-      "markerMatches": 95
+      "productSha": "e5b68e02a9407322d5b48c279ebd08d744cd5f10",
+      "ci": 47937016937,
+      "job": 147040265833,
+      "markerMatches": 99
     }
   },
   "cycle24Delta": {
@@ -2725,8 +2723,18 @@
     },
     "proofReferences": {
       "before": 95,
-      "after": 99,
-      "newDistinctMarkers": 2
+      "after": 103,
+      "newDistinctMarkers": 4,
+      "stages": [
+        {
+          "sha": "e5b68e02a9407322d5b48c279ebd08d744cd5f10",
+          "references": 99
+        },
+        {
+          "sha": "7d272ae02385b1c7bc5288d928590182b276f504",
+          "references": 103
+        }
+      ]
     },
     "n1": {
       "before": {
@@ -2742,6 +2750,18 @@
       "residual": 88
     },
     "final232Recovered": 0,
-    "decisions": "No inferir alcance a partir de propuestas históricas, condicionales o ausencia de macro; no modificar E/P/U sin oráculo y evidencia suficientes."
+    "decisions": "No inferir alcance a partir de propuestas históricas, condicionales o ausencia de macro; no modificar E/P/U sin oráculo y evidencia suficientes.",
+    "certifiedFixes": [
+      {
+        "scope": "M13/M14/M18: reatestación de devolución histórica",
+        "sha": "e5b68e02a9407322d5b48c279ebd08d744cd5f10",
+        "run": 47937016937
+      },
+      {
+        "scope": "M18: rechazo de WAV truncado con SHA coherente",
+        "sha": "7d272ae02385b1c7bc5288d928590182b276f504",
+        "run": 47938025855
+      }
+    ]
   }
 }
