@@ -26,18 +26,21 @@
       47938650067,
       47940313251,
       47941400068,
-      47942058458
+      47942058458,
+      47942614728,
+      47942635602,
+      47943127468
     ],
     "latestIntegrated": {
-      "sha": "70b3cb797cee2823733b78aa2877e3baad1aba4e",
+      "sha": "5b4e5d099f0425bf05fd95ce7a89e537faff85a1",
       "pr": 29,
-      "commits": 58,
+      "commits": 60,
       "draft": true
     },
     "latestCertified": {
-      "sha": "70b3cb797cee2823733b78aa2877e3baad1aba4e",
-      "run": 47942058458,
-      "job": 147057835070,
+      "sha": "5b4e5d099f0425bf05fd95ce7a89e537faff85a1",
+      "run": 47943127468,
+      "job": 147061532294,
       "stepsPassed": 22,
       "stepsTotal": 22,
       "scope": "synthetic-only; no production or physical devices"
@@ -259,7 +262,7 @@
       "U": [
         "R-INF-IMPRESION"
       ],
-      "evidence": "M-07/M-08/M-17; PilotReportPanel, PilotNarrativeRelationships, PUBLICATION_REVIEW, WITHDRAWAL_SCOPE, REPORT_REVALIDATION, brand-palette; activos finales/impresión sin cotejo; R-INF-ANOTACIONES: teacherNote/nextStep vinculados a corrida, versión y publicación revisada; no afirma herramienta de anotación libre sobre PDF."
+      "evidence": "M-07/M-08/M-17; PilotReportPanel, PilotNarrativeRelationships, PUBLICATION_REVIEW, WITHDRAWAL_SCOPE, REPORT_REVALIDATION, brand-palette; activos finales/impresión sin cotejo; R-INF-ANOTACIONES: teacherNote/nextStep vinculados a corrida, versión y publicación revisada; no afirma herramienta de anotación libre sobre PDF.; 5b4e5d0 CI 47943127468: 7/12 iconos propios existentes reutilizados; 26/26 activos intactos, controles de contraste y nombres accesibles, 390/1440 Chromium. No acreditar paquete final, 16 iconos Astra ni dispositivo físico."
     },
     {
       "package": "W08",
@@ -663,9 +666,9 @@
     "source": "F30-PAQUETES.json",
     "sourceSha256": "03132690224295a99fcca09cca4d5902e1c02236932d34ba08364b95a0e610c4",
     "baseSha256": "ccc9ccf87fbb1021dc06e83a75e367e311769eb79c0de96f6d9dbbc76e36c3eb",
-    "productSha": "70b3cb797cee2823733b78aa2877e3baad1aba4e",
-    "ci": 47942058458,
-    "job": 147057835070,
+    "productSha": "5b4e5d099f0425bf05fd95ce7a89e537faff85a1",
+    "ci": 47943127468,
+    "job": 147061532294,
     "legend": {
       "I": "Mecanismo directo cotejado en prueba aislada, no aceptación real.",
       "P": "Correspondencia parcial, evidencia documental o precondición pendiente.",
@@ -678,7 +681,7 @@
     },
     "unitReferences": 596,
     "n1References": 271,
-    "markerMatches": 115,
+    "markerMatches": 120,
     "limits": "54/54 familias examinadas, no 54 PASS. Una familia puede relacionar múltiples unidades. T01-04 existe en fuente aunque no tenga referencias individuales. No sustituye los oráculos definitivos de V1.2 ni A/B/C.",
     "rows": [
       {
@@ -695,7 +698,7 @@
         "unitRefs": 43,
         "n1Refs": 1,
         "markers": [],
-        "remaining": "PR29 draft, 58 commits, SHA 70b3cb7 certificado 22/22; falta bundle final y permiso efectivo de producción."
+        "remaining": "PR29 draft, 60 commits, SHA 5b4e5d0 certificado 22/22; falta bundle final y permiso efectivo de producción."
       },
       {
         "id": "T00-03",
@@ -976,9 +979,10 @@
         "n1Refs": 8,
         "markers": [
           "PASS_BROWSER_WORKSPACE",
-          "Multi-student read-only teacher preview: exact A/B parity"
+          "Multi-student read-only teacher preview: exact A/B parity",
+          "PASS_BROWSER_BRAND_GLYPHS"
         ],
-        "remaining": "Navegación y contenido por rol comprobados; selección final de flujo y dispositivos pendientes."
+        "remaining": "Navegación y contenido por rol comprobados; selección final de flujo y dispositivos pendientes. Identidad visual en controles existentes, sin cambiar navegación o alcance."
       },
       {
         "id": "T05-01",
@@ -1158,9 +1162,11 @@
         "markers": [
           "PASS_BROWSER_WORKSPACE",
           "PASS_BROWSER_MEDIA_ACCESSIBLE_NAME",
-          "navy text and main control colors satisfy 4.5:1 contrast"
+          "navy text and main control colors satisfy 4.5:1 contrast",
+          "PASS_BROWSER_BRAND_GLYPHS",
+          "ABDF uses its existing own iconography without changing labels or warm neutral notices"
         ],
-        "remaining": "Responsive y controles de contraste específicos, no WCAG integral ni dispositivo físico/activos finales."
+        "remaining": "Responsive y controles de contraste específicos, no WCAG integral ni dispositivo físico/activos finales. Siete iconos propios existentes activos; nombres AX/contraste y tamaños en Chromium aislado; no aceptación final Astra."
       },
       {
         "id": "T08-01",
@@ -1238,9 +1244,11 @@
           "PASS_BROWSER_PRACTICE_RECEIPT_SCOPE",
           "practice receipts and catalog reject mismatched provider identity or MIME",
           "PASS_BROWSER_HISTORY_AUTHORIZATION_SCOPE",
-          "historical receipts reject altered scope and duration, preserve exact authorized retry"
+          "historical receipts reject altered scope and duration, preserve exact authorized retry",
+          "PASS_BROWSER_BRAND_GLYPHS",
+          "ABDF uses its existing own iconography without changing labels or warm neutral notices"
         ],
-        "remaining": "CI del mismo SHA 22/22 tras primer timeout de arranque Chromium. 103/103 referencias anteriores, tres marcadores distintos nuevos; falta aceptación externa y matriz V1.2. Autorización y comprobante históricos regresión certificada en 70b3cb7."
+        "remaining": "CI del mismo SHA 22/22 tras primer timeout de arranque Chromium. 103/103 referencias anteriores, tres marcadores distintos nuevos; falta aceptación externa y matriz V1.2. Autorización y comprobante históricos regresión certificada en 70b3cb7. Regresión de nombre accesible detectada en 5309b25 y corregida, 5b4e5d0 22/22."
       },
       {
         "id": "T09-04",
@@ -1268,10 +1276,10 @@
       }
     ],
     "priorCertification": {
-      "productSha": "fa70f9a5d097f21836c56b37b6da49f463b7d9c1",
-      "ci": 47940313251,
-      "job": 147052948262,
-      "markerMatches": 109
+      "productSha": "70b3cb797cee2823733b78aa2877e3baad1aba4e",
+      "ci": 47942058458,
+      "job": 147057835070,
+      "markerMatches": 115
     }
   },
   "cycle24Delta": {
@@ -4339,7 +4347,7 @@
     ]
   },
   "cycle27Delta": {
-    "status": "HISTORICAL_FIX_CERTIFIED_AND_BRAND_CANDIDATE_PENDING",
+    "status": "HISTORICAL_AND_BRAND_CERTIFIED_BASE_SCHEMA_TEST_PENDING",
     "historicalFix": {
       "sha": "70b3cb797cee2823733b78aa2877e3baad1aba4e",
       "run": 47942058458,
@@ -4357,8 +4365,8 @@
     },
     "proofReferences": {
       "before": 109,
-      "after": 115,
-      "newDistinctMarkers": 2
+      "after": 120,
+      "newDistinctMarkers": 4
     },
     "individualTrace": {
       "beforeResidualRows": 88,
@@ -4369,10 +4377,17 @@
       "notScopeOrClosureMetric": true
     },
     "candidate": {
-      "sha": "5309b25f9563f88732a2776284b8c6ecb52b22ad",
-      "base": "70b3cb797cee2823733b78aa2877e3baad1aba4e",
-      "scope": "existing brand icons and matte navy notices; no new functionality",
-      "status": "pending CI"
+      "sha": "7346cd14adb257bc8beabf631eb9550f9ec540a3",
+      "base": "5b4e5d099f0425bf05fd95ce7a89e537faff85a1",
+      "scope": "test-only base authentication without optional contact migration",
+      "status": "pending CI",
+      "runs": [
+        {
+          "id": 47943671970,
+          "status": "in_progress",
+          "conclusion": null
+        }
+      ]
     },
     "n1": {
       "before": {
@@ -4407,8 +4422,14 @@
         "sha": "5b4e5d099f0425bf05fd95ce7a89e537faff85a1",
         "run": 47943127468,
         "job": 147061532294,
-        "status": "in_progress",
-        "changes": "Explicit accessible name equal to visible heading; AX whitespace normalization only and diagnostics."
+        "status": "success",
+        "changes": "Explicit accessible name equal to visible heading; AX whitespace normalization only and diagnostics.",
+        "steps": 22,
+        "unit": 115,
+        "postgres": 10,
+        "http": 29,
+        "integrated": true,
+        "prCommits": 60
       },
       "assetAudit": {
         "base": "06edc5ad2b58d19dbdc48fab001dbbc1a9ececff",
@@ -4445,7 +4466,8 @@
       "branch": "br-withered-mountain-bb9tb4o0",
       "database": "abdf_auth",
       "pgVersion": 17,
-      "region": "aws-us-east-1"
+      "region": "aws-us-east-1",
+      "plan": "free"
     },
     "catalog": {
       "runtimeLogin": false,
@@ -4481,7 +4503,14 @@
     "candidateBaseOnly": {
       "sha": "7346cd14adb257bc8beabf631eb9550f9ec540a3",
       "parent": "5b4e5d099f0425bf05fd95ce7a89e537faff85a1",
-      "status": "detached; test-only, not yet certified"
+      "status": "isolated candidate ref; CI pending",
+      "runs": [
+        {
+          "id": 47943671970,
+          "status": "in_progress",
+          "conclusion": null
+        }
+      ]
     }
   }
 }
