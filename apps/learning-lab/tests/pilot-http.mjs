@@ -120,7 +120,19 @@ try{
  assert.equal((await req(history+"/audio/"+parts[2].id)).status,401);
  assert.equal((await req("/api/practice/audio/"+parts[2].id,{cookies:newStudent})).status,404);
  assert.equal((await expectJSON("/api/practice/samples",{cookies:newStudent})).samples.length,1);
- check("historical owner-only import, consent, two original sessions, exact combined proof, assigned playback and independent practice");
+ // Two extensionless ISO BMFF originals, no unsupported M4A->MP3 equivalence.
+ const nativeParts=[formalM4a(),Buffer.concat([formalM4a(),Buffer.from([0,0,0,8,102,114,101,101])])];
+ const nativeAssets=[{...await put(3,"original-1",nativeParts[0],"audio/mp4"),name:"Synthetic native part 1"},{...await put(3,"original-2",nativeParts[1],"audio/mp4"),name:"Synthetic native part 2"}];
+ const nativeCommit={...commit,sequence:3,title:"Synthetic native two-part session",assets:nativeAssets};
+ assert.equal((await req(history,{cookies:owner,method:"POST",body:{...nativeCommit,assets:[nativeAssets[1],nativeAssets[0]]}})).status,400);
+ assert.equal((await req(history,{cookies:owner,method:"POST",body:{...nativeCommit,assets:[nativeAssets[0],{...nativeAssets[1],sha256:nativeAssets[0].sha256}]}})).status,400);
+ assert.equal((await req(history,{cookies:newStudent,method:"POST",body:nativeCommit})).status,401);
+ const native=await expectJSON(history,{cookies:owner,method:"POST",body:nativeCommit});
+ assert.deepEqual(native.session.proof,{method:"original-preserved"});assert.deepEqual(native.session.assets.map(a=>a.name),nativeAssets.map(a=>a.name));
+ assert.equal((await expectJSON(history,{cookies:owner,method:"POST",body:nativeCommit})).session.id,native.session.id);
+ const nativeRead=(await expectJSON(history,{cookies:newStudent})).sessions.find(s=>s.id===native.session.id);assert.deepEqual(nativeRead,native.session);
+ for(let i=0;i<nativeAssets.length;i++){const a=nativeAssets[i],response=await req(history+"/audio/"+a.id,{cookies:newStudent});assert.equal(response.status,200);assert.equal(sha(Buffer.from(await response.arrayBuffer())),sha(nativeParts[i]));}
+ check("historical owner-only import, consent, original and multipart native sessions, exact combined MP3 proof, assigned playback and independent practice");
 
  const original=parts[0],historicalNote={kind:"history-feedback",requestId:randomUUID(),sampleId:original.id,history:{sessionId:two.session.id,sequence:2,sha256:original.sha256,startMs:0,endMs:Math.min(100,original.durationMs),speaker:"student",attribution:"teacher-listened"},reviewed:true,observation:"Synthetic original reviewed.",nextStep:"Retell a new example.",action:"continue",share:true};
  assert.equal((await req(exchange,{cookies:newStudent,method:"POST",body:historicalNote})).status,403);
@@ -190,7 +202,8 @@ try{
  assert.equal((await req(d02)).status,401);
  assert.equal((await req(d02,{cookies:newStudent})).status,403);
  let ds=(await expectJSON(d02,{cookies:owner})).state;
- assert.equal(ds.goal.id,gv.event.id);assert.equal(ds.rubric,null);assert.equal(ds.sources.length,3);
+ assert.equal(ds.goal.id,gv.event.id);assert.equal(ds.rubric,null);assert.equal(ds.sources.length,5);
+ assert.deepEqual(ds.sources.filter(a=>a.sessionId===native.session.id).map(a=>a.sha256),nativeAssets.map(a=>a.sha256));
  const dReq=(kind,extra={})=>({kind,requestId:randomUUID(),expectedHead:ds.head,goalId:ds.goal.id,confirm:true,...extra});
  const rubricReq=dReq("rubric",{baseId:null,areas:[{id:"narrative-area",goalIndex:0,criterion:"Synthetic observable criterion",exercise:"Synthetic original practice",relevance:2,practiceUtility:1}]});
  assert.equal((await req(d02,{cookies:newStudent,method:"POST",body:rubricReq})).status,403);

@@ -301,6 +301,23 @@ try{
  assert.equal(proposal.status,200);
  await navigate(base+"/expediente");await until(async()=>await evaluate("document.body.innerText.includes('Revisada · en deliberación')"),"reviewed provenance rendered");
  assert.ok(await evaluate("document.body.innerText.includes('Synthetic documented source')"));await fit("teacher desktop");
+ const {formalM4a}=await import("./fixtures/history-media.mjs");
+ const nativeParts=[formalM4a(),Buffer.concat([formalM4a(),Buffer.from([0,0,0,8,102,114,101,101])])];
+ const names=["Synthetic native first","Synthetic native second"];
+ await evaluate("Array.from(document.querySelectorAll('summary')).find(s=>s.textContent.trim()==='Incorporar sesión formal').click()");
+ const historyForm="document.querySelector('#history-title').closest('form')";
+ await evaluate("(()=>{const f="+historyForm+";const input=f.querySelector('#history-title');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'Synthetic native historical session');input.dispatchEvent(new Event('input',{bubbles:true}));const a=f.querySelector('#history-auth');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(a,'Synthetic authorized recordings');a.dispatchEvent(new Event('input',{bubbles:true}));Array.from(f.querySelectorAll('input[type=checkbox]')).forEach(c=>c.click());return true;})()");
+ for(let i=0;i<2;i++){
+  const id="#history-original-"+(i+1),encoded=nativeParts[i].toString("base64");
+  await until(async()=>await evaluate("Boolean(document.querySelector("+JSON.stringify(id)+")&&!document.querySelector("+JSON.stringify(id)+").disabled)"),"original input enabled");
+  await evaluate("(()=>{const bytes=Uint8Array.from(atob("+JSON.stringify(encoded)+"),c=>c.charCodeAt(0));const f=new File([bytes],"+JSON.stringify(names[i])+",{type:''});const transfer=new DataTransfer();transfer.items.add(f);const input=document.querySelector("+JSON.stringify(id)+");input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}));return true;})()");
+  await until(async()=>await evaluate("(()=>{const el=document.querySelector("+JSON.stringify(id)+");const a=el.parentElement.querySelector('audio');return a?.readyState>=1&&!el.disabled;})()"),"native original local playback metadata");
+ }
+ await click("Registrar sesión con originales");
+ await until(async()=>await evaluate("document.body.innerText.includes('Sesión histórica recibida y comprobada.')&&document.querySelectorAll('.pilot-history-session audio').length===2"),"multipart original register and both players");
+ const nativeSession=await evaluate("(async()=>{const r=await fetch('/api/history',{cache:'no-store'});const d=await r.json();return d.sessions[0]})()");
+ assert.deepEqual(nativeSession.assets.map(a=>a.sha256),nativeParts.map(sha));assert.deepEqual(nativeSession.assets.map(a=>a.name),names);assert.deepEqual(nativeSession.proof,{method:"original-preserved"});
+ console.log("PASS_BROWSER_NATIVE_HISTORY: actual extensionless audio File selection, browser metadata, two original receipts and separate players without fabricated MP3 equivalence.");
  await click("Ver como estudiante");await click("Consultar vista");
  await until(async()=>await evaluate("document.body.innerText.includes('Solo consulta · Comprobante')&&Boolean(document.querySelector('#goals-heading'))"),"read-only student preview");
  assert.equal(await evaluate("Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Grabar mi relato'))?.disabled"),true);

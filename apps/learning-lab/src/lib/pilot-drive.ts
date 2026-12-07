@@ -482,10 +482,11 @@ async function historicalBytes(a:HistoryAsset){
 function normalizedHistoryInput(value:unknown){
  if(!value||typeof value!=="object")throw new ExchangeInvalid("Sesión inválida.");
  const x=value as Record<string,unknown>;
- if(!historySequenceOK(x.sequence)||x.recording!==true||x.storage!==true||!Array.isArray(x.assets)||![1,3].includes(x.assets.length))throw new ExchangeInvalid("Sesión o autorización inválidas.");
- const expected:HistorySlot[]=x.assets.length===1?["original-1"]:["original-1","original-2","playback"];
+ if(!historySequenceOK(x.sequence)||x.recording!==true||x.storage!==true||!Array.isArray(x.assets)||![1,2,3].includes(x.assets.length))throw new ExchangeInvalid("Sesión o autorización inválidas.");
+ const expected:HistorySlot[]=x.assets.length===1?["original-1"]:x.assets.length===2?["original-1","original-2"]:["original-1","original-2","playback"];
  const assets=x.assets.map((a,i)=>{if(!a||typeof a!=="object"||a.slot!==expected[i]||typeof a.id!=="string"||!idOK(a.id)||typeof a.sha256!=="string"||!hashOK(a.sha256))throw new ExchangeInvalid("Orden de originales o identificadores inválidos.");return{id:a.id as string,slot:expected[i],sha256:a.sha256 as string,name:historyAssetName(a.name)};});
  if(new Set(assets.map(a=>a.id)).size!==assets.length)throw new ExchangeInvalid("No se reutiliza el mismo objeto como partes distintas.");
+ if(assets.length===2&&assets[0].sha256===assets[1].sha256)throw new ExchangeInvalid("Las dos partes originales no pueden ser copias idénticas.");
  return{sequence:x.sequence,title:boundedText(x.title,2,120),recordedAt:historyDate(x.recordedAt),authorizationReference:historyAuthorization(x.authorizationReference),assets};
 }
 async function checkedHistoryAssets(input:ReturnType<typeof normalizedHistoryInput>,root:string,studentId:string){
@@ -510,7 +511,7 @@ async function readHistoryManifest(m:Meta,root:string,studentId:string):Promise<
  if(bytes.length!==size||createHash("sha256").update(bytes).digest("hex")!==p.sha256||(m.sha256Checksum!==undefined&&m.sha256Checksum!==p.sha256))throw new Error("Integridad del manifiesto no acreditada.");
  const data=JSON.parse(bytes.toString("utf8")) as HistoryContent;
  const input=normalizedHistoryInput(data);
- if(String(input.sequence)!==p.sequence||data.externalProcessing!==false||data.proof?.method!==(data.assets.length===1?"original-preserved":"exact-coded-mp3-frames"))throw new Error("Manifiesto incompatible.");
+ if(String(input.sequence)!==p.sequence||data.externalProcessing!==false||data.proof?.method!==(data.assets.length===3?"exact-coded-mp3-frames":"original-preserved"))throw new Error("Manifiesto incompatible.");
  const assets=await checkedHistoryAssets(input,root,studentId);
  if(JSON.stringify(assets)!==JSON.stringify(data.assets))throw new Error("Los originales del manifiesto cambiaron.");
  if(assets.length===3&&(!hashOK(data.proof.payloadSha256||"")||!Number.isSafeInteger(data.proof.frameCount)||Number(data.proof.frameCount)<1))throw new Error("Prueba de derivación inválida.");
@@ -536,7 +537,7 @@ export async function publishHistory(studentId:string,value:unknown){
  }
  let proof:HistoryProof={method:"original-preserved"};
  if(assets.length===3){
-  if(assets.some(a=>a.mimeType!=="audio/mpeg"))throw new ExchangeInvalid("Para dos partes usa los originales MP3 y el derivado MP3 sin recodificar.");
+  if(assets.some(a=>a.mimeType!=="audio/mpeg"))throw new ExchangeInvalid("Para acreditar un derivado combinado se requieren dos originales MP3 y el derivado MP3 sin recodificar.");
   const combined=createHash("sha256");
   const first=mp3Payload(await historicalBytes(assets[0]),combined),second=mp3Payload(await historicalBytes(assets[1]),combined),derived=mp3Payload(await historicalBytes(assets[2]));
   const expected=combined.digest("hex");
