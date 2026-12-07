@@ -1,0 +1,99 @@
+{
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "task": "TRN-WHISPER-01",
+  "revision": 37,
+  "date": "2026-12-07",
+  "document_base": "825de6ae039e6b62a6684544d6b317017b50725a",
+  "source": {
+    "path": "fuentes/20261207-continuacion-r37.txt",
+    "sha256": "c2d3cfe477fc6d2cb061be79788080296a84ade20bf9afe7e839c52520078380"
+  },
+  "authority": {
+    "F": "PRESERVED",
+    "R4": true,
+    "contract": "0.1.0",
+    "rule": "TRN-06 reiterada; preservar TRN-11 y capacidad efectiva, sin garantía de duración artificial."
+  },
+  "product": {
+    "pr": 115,
+    "version": "0.10.63",
+    "head": "a006829710896416c870f41e2e70a26c3042a130",
+    "draft": true,
+    "base": "5928889f3085dcd51149eb16b8e4c04e71c9d070",
+    "paths": [
+      ".github/workflows/extension-package.yml",
+      "extension/tra-opi/capture.mjs",
+      "extension/tra-opi/engine.mjs",
+      "payload-sha256.json",
+      "tools/tra-opi/README.md",
+      "tools/tra-opi/engine.test.mjs",
+      "tools/tra-opi/relay.test.mjs"
+    ],
+    "steps": [
+      {
+        "sha": "7d7daf293ffd8de42b567d9fa4aba466bb0951a0",
+        "run": 47940857507,
+        "job": 147053681234,
+        "synthetic": "63/63",
+        "inventory": "70/70",
+        "browser": "NOT_RUN",
+        "failure": "ubuntu-latest resolved to Ubuntu 26.04 unsupported by pinned Playwright"
+      },
+      {
+        "sha": "e4b6f179bb5ab6ca23ba50e8f12be05442bea2b3",
+        "run": 47941131423,
+        "job": 147054623295,
+        "installation": "PASS Ubuntu 24.04",
+        "browser": "FAIL peer-connect before ASR"
+      },
+      {
+        "sha": "b354cf43b8f93654f4d9571024b351d87b51581d",
+        "run": 47941483827,
+        "job": 147055856973,
+        "synthetic": "65/65",
+        "fail": 0,
+        "peer_connect": "PASS",
+        "browser": "FAIL baseline-signal before ASR",
+        "optimization": "indexed adjacent-window lookup and detached cached dialogue projection; exact reference equivalence and cache invalidation regression PASS"
+      },
+      {
+        "sha": "f0b2d507be38c4551fc0853be473a0e30407c55c",
+        "run": 47941789628,
+        "job": 147056912938,
+        "browser": "IN_PROGRESS",
+        "change": "separate receiver context, muted media playout and sanitized baseline diagnostics"
+      },
+      {
+        "sha": "a006829710896416c870f41e2e70a26c3042a130",
+        "run": 47941979483,
+        "job": 147057561572,
+        "change": "fail closed on unsuccessful resume, suspended derivative context or processorerror; preserve original tracks; update fixtures and inventory",
+        "browser": "PENDING",
+        "synthetic_step": "SUCCESS observed before harness install; exact counts pending job log"
+      }
+    ],
+    "inventory_hashes": {
+      "engine": "0CB260E78E24631DD2993E855CB8F1300682686B54067757174B60910A84FC4B",
+      "capture": "83C1FD936E3B9CE1281A28CC1F3E36152DDA12E733BABF322A237AE49B27E400"
+    },
+    "independent_scope": 47941974621,
+    "independent_version": 47941977360,
+    "independent": "startup_failure",
+    "audit": 47941979441,
+    "audit_status": "pending exact observation; prior audit failed",
+    "integrity": 47941979546,
+    "real_audio": false,
+    "provider_requests": 0,
+    "activation": false,
+    "release": false
+  },
+  "pending": {
+    "P0_before": 11,
+    "P0_after": 11,
+    "P1_before": 2,
+    "P1_after": 2,
+    "NI_open": 8
+  },
+  "handoff": "OCP-44/INT-35 a propietario Signal Interpreter e Integridad: PR #115 draft, HEAD a006829710896416c870f41e2e70a26c3042a130. Reconciliar auditoría OBS fuera de allowedPaths sin eliminar cobertura; restituir ejecución independiente genuina de Scope Lock y Version Consistency, no eximir. Acreditar IPZ vivo, vínculo y FILA4. TRA conserva autoridad y cierre bilateral, sin activación productiva.",
+  "next": "Leer conclusión exacta y logs de ambas pruebas Chromium; corregir fixture o aislamiento sin suavizar criterios. Continuar pruebas de fuentes y rol, aceptación sintética real del proveedor sólo con autorización SHA exacta, endpoint y cuota/privacidad acreditados. No declarar NI-08 por continuidad de tonos aislada."
+}
