@@ -17,7 +17,7 @@
   "product": {
     "pr": 115,
     "version": "0.10.63",
-    "head": "a006829710896416c870f41e2e70a26c3042a130",
+    "head": "ab3f67cc3075666a0537430ec6e74d9d8ae035d6",
     "draft": true,
     "base": "5928889f3085dcd51149eb16b8e4c04e71c9d070",
     "paths": [
@@ -27,7 +27,8 @@
       "payload-sha256.json",
       "tools/tra-opi/README.md",
       "tools/tra-opi/engine.test.mjs",
-      "tools/tra-opi/relay.test.mjs"
+      "tools/tra-opi/relay.test.mjs",
+      "tools/tra-opi/source-context.test.mjs"
     ],
     "steps": [
       {
@@ -60,32 +61,251 @@
         "sha": "f0b2d507be38c4551fc0853be473a0e30407c55c",
         "run": 47941789628,
         "job": 147056912938,
-        "browser": "IN_PROGRESS",
-        "change": "separate receiver context, muted media playout and sanitized baseline diagnostics"
+        "browser": "PASS 1/1",
+        "change": "separate receiver context, muted media playout and sanitized baseline diagnostics",
+        "synthetic": "65/65",
+        "inventory": "70/70",
+        "package": "PASS"
       },
       {
         "sha": "a006829710896416c870f41e2e70a26c3042a130",
         "run": 47941979483,
         "job": 147057561572,
         "change": "fail closed on unsuccessful resume, suspended derivative context or processorerror; preserve original tracks; update fixtures and inventory",
-        "browser": "PENDING",
-        "synthetic_step": "SUCCESS observed before harness install; exact counts pending job log"
+        "browser": "PASS 1/1",
+        "synthetic": "66/66",
+        "inventory": "70/70",
+        "package": "PASS",
+        "zip_sha256": "96147bfed39981ae7f76c937fbb50289e204c0dea9aba941c9094d54aa8816d6"
+      },
+      {
+        "sha": "dfc912388e7c7ff014bbe3b78da44c7552b9ce65",
+        "run": 47942370881,
+        "job": 147058915879,
+        "synthetic": "66/66",
+        "bilateral": "PASS",
+        "document": "FAIL chrome.storage undefined from non-target service worker",
+        "package": "SKIPPED"
+      },
+      {
+        "sha": "ab3f67cc3075666a0537430ec6e74d9d8ae035d6",
+        "run": 47942765410,
+        "job": 147060253280,
+        "synthetic": "66/66",
+        "fail": 0,
+        "browser": "PASS 2/2",
+        "document": "PASS",
+        "inventory": "70/70",
+        "package": "PASS",
+        "zip_sha256": "3d6ba94d1567f90016be0ca369842f9dbaac2891b75d7279c3fb9a4eb63e614b",
+        "artifact_id": 16113478857,
+        "change": "positively identified packaged extension control document replaces ambiguous serviceworker event"
       }
     ],
     "inventory_hashes": {
       "engine": "0CB260E78E24631DD2993E855CB8F1300682686B54067757174B60910A84FC4B",
       "capture": "83C1FD936E3B9CE1281A28CC1F3E36152DDA12E733BABF322A237AE49B27E400"
     },
-    "independent_scope": 47941974621,
-    "independent_version": 47941977360,
+    "independent_scope": 47942761462,
+    "independent_version": 47942763615,
     "independent": "startup_failure",
-    "audit": 47941979441,
-    "audit_status": "pending exact observation; prior audit failed",
-    "integrity": 47941979546,
+    "audit": 47942765520,
+    "audit_status": "failure; retired Live Caption references, outside exact allowedPaths",
+    "integrity": 47942765532,
     "real_audio": false,
     "provider_requests": 0,
     "activation": false,
-    "release": false
+    "release": false,
+    "integrity_jobs": [
+      {
+        "name": "version-consistency",
+        "conclusion": "success"
+      },
+      {
+        "name": "scope-guard",
+        "conclusion": "success"
+      },
+      {
+        "name": "package-integrity",
+        "conclusion": "success"
+      }
+    ],
+    "final_bilateral": {
+      "continuity": true,
+      "originalTracksPreserved": true,
+      "asrOnlyRevoked": true,
+      "frequencyBinHz": 11.71875,
+      "providerRequests": 0,
+      "phases": [
+        {
+          "label": "OFF-A",
+          "lanes": [
+            {
+              "samples": 10,
+              "minRms": 0.08387389373485896,
+              "maxRms": 0.1424072809879485,
+              "peakBins": [
+                64
+              ],
+              "delta": {
+                "packetsReceived": 100,
+                "packetsLost": 0,
+                "totalSamplesReceived": 96000,
+                "concealedSamples": 0,
+                "totalAudioEnergy": 0,
+                "totalSamplesDuration": 1.9999999999999998,
+                "jitterBufferDelay": 4032,
+                "jitterBufferEmittedCount": 96000
+              }
+            },
+            {
+              "samples": 10,
+              "minRms": 0.08455880358133654,
+              "maxRms": 0.14225406787931788,
+              "peakBins": [
+                32
+              ],
+              "delta": {
+                "packetsReceived": 100,
+                "packetsLost": 0,
+                "totalSamplesReceived": 96000,
+                "concealedSamples": 0,
+                "totalAudioEnergy": 0,
+                "totalSamplesDuration": 1.9999999999999998,
+                "jitterBufferDelay": 3955.2,
+                "jitterBufferEmittedCount": 96000
+              }
+            }
+          ]
+        },
+        {
+          "label": "OFF-B",
+          "lanes": [
+            {
+              "samples": 10,
+              "minRms": 0.14215975033668826,
+              "maxRms": 0.1422559474564276,
+              "peakBins": [
+                64
+              ],
+              "delta": {
+                "packetsReceived": 101,
+                "packetsLost": 0,
+                "totalSamplesReceived": 96480,
+                "concealedSamples": 0,
+                "totalAudioEnergy": 0,
+                "totalSamplesDuration": 2.0099999999999576,
+                "jitterBufferDelay": 2620.8,
+                "jitterBufferEmittedCount": 96000
+              }
+            },
+            {
+              "samples": 10,
+              "minRms": 0.14197592232041606,
+              "maxRms": 0.1422373949742366,
+              "peakBins": [
+                32
+              ],
+              "delta": {
+                "packetsReceived": 101,
+                "packetsLost": 0,
+                "totalSamplesReceived": 96480,
+                "concealedSamples": 0,
+                "totalAudioEnergy": 0,
+                "totalSamplesDuration": 2.0099999999999576,
+                "jitterBufferDelay": 2611.2,
+                "jitterBufferEmittedCount": 96000
+              }
+            }
+          ]
+        },
+        {
+          "label": "ON-provider-stalled",
+          "lanes": [
+            {
+              "samples": 40,
+              "minRms": 0.14204249046147807,
+              "maxRms": 0.14223622993844326,
+              "peakBins": [
+                64
+              ],
+              "delta": {
+                "packetsReceived": 407,
+                "packetsLost": 0,
+                "totalSamplesReceived": 385440,
+                "concealedSamples": 0,
+                "totalAudioEnergy": 0,
+                "totalSamplesDuration": 8.029999999999829,
+                "jitterBufferDelay": 11097.600000000002,
+                "jitterBufferEmittedCount": 385920
+              }
+            },
+            {
+              "samples": 40,
+              "minRms": 0.14188619996252952,
+              "maxRms": 0.1422776073162082,
+              "peakBins": [
+                32
+              ],
+              "delta": {
+                "packetsReceived": 407,
+                "packetsLost": 0,
+                "totalSamplesReceived": 385440,
+                "concealedSamples": 0,
+                "totalAudioEnergy": 0,
+                "totalSamplesDuration": 8.029999999999829,
+                "jitterBufferDelay": 11068.800000000001,
+                "jitterBufferEmittedCount": 385920
+              }
+            }
+          ]
+        },
+        {
+          "label": "OFF-after-revocation",
+          "lanes": [
+            {
+              "samples": 10,
+              "minRms": 0.14210211900922368,
+              "maxRms": 0.1422005991813203,
+              "peakBins": [
+                64
+              ],
+              "delta": {
+                "packetsReceived": 100,
+                "packetsLost": 0,
+                "totalSamplesReceived": 96000,
+                "concealedSamples": 0,
+                "totalAudioEnergy": 0,
+                "totalSamplesDuration": 1.9999999999999574,
+                "jitterBufferDelay": 2544,
+                "jitterBufferEmittedCount": 96000
+              }
+            },
+            {
+              "samples": 10,
+              "minRms": 0.14188614264738889,
+              "maxRms": 0.14223901292251814,
+              "peakBins": [
+                32
+              ],
+              "delta": {
+                "packetsReceived": 100,
+                "packetsLost": 0,
+                "totalSamplesReceived": 96480,
+                "concealedSamples": 0,
+                "totalAudioEnergy": 0,
+                "totalSamplesDuration": 2.009999999999957,
+                "jitterBufferDelay": 2534.399999999998,
+                "jitterBufferEmittedCount": 96000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "final_document": "PASS exact source objects, MIC fail-closed, no capture/role authority, unconfigured provider, missing-reference and lab-lock denial; synthetic only",
+    "certification": "66/66 synthetic + 2/2 Chromium; 70/70 inventory; package success; no production acceptance",
+    "main_version": "0.10.53"
   },
   "pending": {
     "P0_before": 11,
@@ -94,6 +314,13 @@
     "P1_after": 2,
     "NI_open": 8
   },
-  "handoff": "OCP-44/INT-35 a propietario Signal Interpreter e Integridad: PR #115 draft, HEAD a006829710896416c870f41e2e70a26c3042a130. Reconciliar auditoría OBS fuera de allowedPaths sin eliminar cobertura; restituir ejecución independiente genuina de Scope Lock y Version Consistency, no eximir. Acreditar IPZ vivo, vínculo y FILA4. TRA conserva autoridad y cierre bilateral, sin activación productiva.",
-  "next": "Leer conclusión exacta y logs de ambas pruebas Chromium; corregir fixture o aislamiento sin suavizar criterios. Continuar pruebas de fuentes y rol, aceptación sintética real del proveedor sólo con autorización SHA exacta, endpoint y cuota/privacidad acreditados. No declarar NI-08 por continuidad de tonos aislada."
+  "handoff": "OCP-44/INT-35 a propietario Signal Interpreter e Integridad: PR #115 draft, HEAD ab3f67cc3075666a0537430ec6e74d9d8ae035d6, versión 0.10.63. Reconciliar auditoría OBS 47942765520 fuera de allowedPaths sin eliminar cobertura; restituir ejecución independiente genuina de Scope Lock 47942761462 y Version Consistency 47942763615 (startup_failure, sin exención). Acreditar IPZ vivo, vínculo y FILA4. TRA conserva autoridad y cierre bilateral; no activar.",
+  "next": "Mantener certificado sintético exacto; resolver aceptación Groq EN/ES con SHA exacto y acceso efectivo, cuota/coste, privacidad, autoridad y endpoint propios; prueba controlada no productiva de fuentes reales, roles y NI-01–08 completos. Integración live/TAB y liberación condicionadas a todos los controles. No reiterar ensayos ya válidos sin delta; no inventar autorizaciones ni duración fija.",
+  "document_checkpoint": "4bc3a7ee6af7542ce68d6dbf55387e69d014b26b",
+  "limitations": [
+    "Ningún P0 integral cerrado; 11 P0, 2 P1 y 8 NI abiertos; continuidad de tonos sintéticos no certifica equivalencia acústica clínica.",
+    "Candidato final sin proveedor, activación, merge, release ni instalación; ningún dato real ni nueva solicitud Groq.",
+    "Variable no escrita; no inferir gasto, permisos, cuota efectiva ni ZDR.",
+    "IPZ vigente, enlace y FILA4 aún pendientes; R4 conservada."
+  ]
 }
