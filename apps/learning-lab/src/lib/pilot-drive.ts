@@ -115,7 +115,7 @@ async function list(root:string,filters:string[]):Promise<Meta[]>{
 async function newDriveId(){const d=await(await request(API+"/files/generateIds?count=1&space=drive&type=files")).json() as {ids?:string[]};const id=d.ids?.[0];if(!id||!idOK(id))throw new Error("No se pudo reservar identificador de Drive.");return id;}
 function receipt(m:Meta):Sample{
  const p=m.appProperties||{};const size=Number(m.size);
- if(p.abdfKind!==KIND||p.committed!=="1"||!practiceBindingOK(p.task||"",p.planAgreementId)||p.notice!==NOTICE||!uuidOK(p.studentId||"")||!uuidOK(p.draftId||"")||!hashOK(p.sha256||"")||(m.sha256Checksum!==undefined&&m.sha256Checksum!==p.sha256)||!normalizeAudioMime(m.mimeType)||!Number.isSafeInteger(size)||size<=0||size>PILOT_MAX||!m.createdTime)throw new Error("Recibo de evidencia inválido.");
+ if(!idOK(m.id)||p.abdfKind!==KIND||p.committed!=="1"||!practiceBindingOK(p.task||"",p.planAgreementId)||p.notice!==NOTICE||!uuidOK(p.studentId||"")||!uuidOK(p.draftId||"")||!hashOK(p.sha256||"")||(m.sha256Checksum!==undefined&&m.sha256Checksum!==p.sha256)||!normalizeAudioMime(m.mimeType)||!Number.isSafeInteger(size)||size<=0||size>PILOT_MAX||!m.createdTime)throw new Error("Recibo de evidencia inválido.");
  return {id:m.id,draftId:p.draftId,studentId:p.studentId,mimeType:m.mimeType,sizeBytes:size,sha256:p.sha256,createdAt:m.createdTime,task:p.task,...(p.planAgreementId?{planAgreementId:p.planAgreementId}:{})};
 }
 function urlOK(location:string){
@@ -142,7 +142,7 @@ export async function beginPractice(x:Init){
  const root=await privateRoot();
  const matches=await list(root,[prop("abdfKind",KIND),prop("studentId",x.studentId),prop("draftId",x.draftId),prop("committed","1")]);
  if(matches.length>1)throw new Error("Hay recibos duplicados; se requiere revisión del expediente.");
- if(matches.length===1){const r=receipt(matches[0]);if(r.sha256!==x.sha256||r.sizeBytes!==x.sizeBytes||r.mimeType!==x.mimeType||r.task!==task||r.planAgreementId!==x.planAgreementId)throw new Error("La toma existente no corresponde al reintento.");return {done:true as const,sample:r};}
+ if(matches.length===1){const r=receipt(matches[0]);if(r.studentId!==x.studentId||r.draftId!==x.draftId||r.sha256!==x.sha256||r.sizeBytes!==x.sizeBytes||r.mimeType!==x.mimeType||r.task!==task||r.planAgreementId!==x.planAgreementId)throw new Error("La toma existente no corresponde al reintento.");return {done:true as const,sample:r};}
  if(task!==TASK){
   const {state}=await d02Snapshot(x.studentId,root),report=studentD02Report(state);
   if(report.status!=="published"||!("planId" in report)||"plan-"+report.planId!==task||state.planDecision?.decision!=="agree"||!practiceAgreementOK(x.planAgreementId)||state.planDecision.id!==x.planAgreementId)throw new Error("La práctica requiere el acuerdo vigente exacto; no reasignes una toma anterior.");
@@ -154,16 +154,20 @@ export async function beginPractice(x:Init){
  if(!location||!urlOK(location))throw new Error("Drive no devolvió una sesión de carga válida.");
  return {done:false as const,token:seal({id,root,location,studentId:x.studentId,draftId:x.draftId,mimeType:x.mimeType,sizeBytes:x.sizeBytes,sha256:x.sha256,exp:Date.now()+2*60*60*1000,task,...(x.planAgreementId?{planAgreementId:x.planAgreementId}:{})}),nextOffset:0,chunkBytes:PILOT_CHUNK};
 }
-async function finalize(t:Ticket,m:Meta){
+function assertPracticeTicket(t:Ticket,m:Meta){
  const p=m.appProperties||{};
  if(m.id!==t.id||!privateChild(m,t.root)||p.abdfKind!==KIND||p.studentId!==t.studentId||p.draftId!==t.draftId||p.sha256!==t.sha256||p.task!==(t.task??TASK)||p.planAgreementId!==t.planAgreementId||p.notice!==NOTICE||m.mimeType!==t.mimeType||Number(m.size)!==t.sizeBytes)throw new Error("La evidencia recibida no corresponde a la toma autorizada.");
+ return p;
+}
+async function finalize(t:Ticket,m:Meta){
+ const p=assertPracticeTicket(t,m);
  if(p.committed==="1")return {done:true as const,sample:receipt(m)};
  const r=await request(API+"/files/"+encodeURIComponent(t.id)+"?alt=media");
  const bytes=Buffer.from(await r.arrayBuffer());
  if(bytes.length!==t.sizeBytes||createHash("sha256").update(bytes).digest("hex")!==t.sha256||!supportedAudioHeader(bytes,t.mimeType))throw new Error("No se acreditó integridad o formato de la muestra. No se publicó.");
  if((t.mimeType==="audio/wav"||t.mimeType==="audio/x-wav")&&!completeWaveContainer(bytes))throw new Error("No se acreditó integridad del contenedor WAV. No se publicó.");
  const after=await(await request(API+"/files/"+encodeURIComponent(t.id)+"?fields="+encodeURIComponent(FIELDS),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({appProperties:{...p,committed:"1"}})})).json() as Meta;
- if(!privateChild(after,t.root))throw new Error("No se acreditó privacidad después de registrar la toma.");
+ assertPracticeTicket(t,after);
  return {done:true as const,sample:receipt(after)};
 }
 function offset(r:Response,total:number){
@@ -195,13 +199,14 @@ export async function listPractice(studentId:string){
  const root=await privateRoot();
  const rows=await list(root,[prop("abdfKind",KIND),prop("studentId",studentId),prop("committed","1")]);
  const samples=rows.map(receipt);
+ if(samples.some(s=>s.studentId!==studentId))throw new Error("La evidencia recuperada no pertenece al expediente autorizado.");
  if(new Set(samples.map(s=>s.draftId)).size!==samples.length)throw new Error("Expediente con duplicados; requiere revisión.");
  return samples;
 }
 export async function practiceAudio(id:string,studentId:string,range:string|null){
  if(!uuidOK(studentId))return new Response(null,{status:404});
  const root=await privateRoot();const m=await meta(id);
- if(!m||!privateChild(m,root)||m.appProperties?.studentId!==studentId||m.appProperties?.abdfKind!==KIND||m.appProperties?.committed!=="1")return new Response(null,{status:404});
+ if(!m||m.id!==id||!privateChild(m,root)||m.appProperties?.studentId!==studentId||m.appProperties?.abdfKind!==KIND||m.appProperties?.committed!=="1")return new Response(null,{status:404});
  const s=receipt(m);const headers:Record<string,string>={};if(range){if(!/^bytes=(?:\d+-\d*|-\d+)$/.test(range))return new Response(null,{status:416});headers.Range=range;}
  const r=await request(API+"/files/"+encodeURIComponent(s.id)+"?alt=media",{headers},[416]);
  const out=new Headers({"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","Content-Type":s.mimeType,"Content-Disposition":"inline","Accept-Ranges":"bytes"});

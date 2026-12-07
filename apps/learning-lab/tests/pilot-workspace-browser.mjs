@@ -729,6 +729,37 @@ try{
  assert.equal(revision.baseId,publishedGoal.id);assert.equal(revision.derivedFrom,null);assert.equal(revision.content.objectives[0].provenance.reference,"Synthetic documented source");
  console.log("PASS_BROWSER_GOAL_REVISION_BASE: published content reused in existing form, exact publication base, provenance retained, active draft protected, explicit proposal without implicit approval.");
  console.log("PASS_BROWSER_GOAL_DELIBERATION: actual student agreement, teacher publication with learner page open, transient read preserves draft, stale base blocked, deliberate rebase and versioned proposal read-back.");
+
+ // Reuse native fixture audio from the historical import in student practice.
+ const learnerFormats=[{bytes:formalM4a(),mime:"audio/mp4",field:"studentId",wrong:"11111111-1111-4111-8111-111111111111"},{bytes:formalPart1(),mime:"audio/mpeg",field:"mimeType",wrong:"audio/wav"}];
+ const learnerId=await evaluate("(async()=>{const r=await fetch('/api/practice/auth',{cache:'no-store'});return (await r.json()).studentId})()");
+ const learnerFile="document.querySelector('#practice-evidence input[type=file]')";
+ const importLearner=async(bytes,name,type)=>evaluate("(()=>{const input="+learnerFile+";const tr=new DataTransfer();tr.items.add(new File([Uint8Array.from(atob("+JSON.stringify(bytes.toString("base64"))+"),c=>c.charCodeAt(0))],"+JSON.stringify(name)+",{type:"+JSON.stringify(type)+"}));input.files=tr.files;input.dispatchEvent(new Event('change',{bubbles:true}));})()");
+ for(const f of learnerFormats){
+  await evaluate("(()=>{const p=document.querySelector('#practice-evidence');p.querySelectorAll('input[type=checkbox]').forEach(c=>{if(!c.checked)c.click()});})()");
+  await until(async()=>await evaluate("!"+learnerFile+".disabled"),"student import available");
+  await importLearner(f.bytes,"Synthetic native recording","");
+  await until(async()=>await evaluate("Boolean(document.querySelector('.pilot-draft audio')?.readyState>=1&&Array.from(document.querySelectorAll('button')).some(b=>!b.disabled&&b.textContent.trim()==='Compartir con mi docente'))"),"extensionless student audio opened");
+  const originalURL=await evaluate("document.querySelector('.pilot-draft audio').src");
+  await importLearner(Buffer.from("invalid audio"),"bad.wav","audio/wav");
+  await until(async()=>await evaluate("document.body.innerText.includes('No se sustituyó la toma anterior')&&!"+learnerFile+".disabled"),"unplayable replacement preserves old recording");
+  assert.equal(await evaluate("document.querySelector('.pilot-draft audio').src"),originalURL);
+  await evaluate("(()=>{const prior=window.fetch;window.fetch=async function(input,init){const r=await prior.call(this,input,init);if(new URL(typeof input==='string'?input:input.url,location.href).pathname==='/api/practice/upload'&&r.ok){const d=await r.clone().json();if(d.done&&d.sample){window.fetch=prior;d.sample["+JSON.stringify(f.field)+"]="+JSON.stringify(f.wrong)+";return new Response(JSON.stringify(d),{status:r.status,headers:{'Content-Type':'application/json'}});}}return r;};})()");
+  await click("Compartir con mi docente");
+  await until(async()=>await evaluate("document.body.innerText.includes('No se recibió un comprobante coincidente')&&Boolean(document.querySelector('.pilot-draft audio'))"),"mismatched receipt refused; draft preserved");
+  assert.equal(await evaluate("document.querySelector('.pilot-draft audio').src"),originalURL);
+  await click("Compartir con mi docente");
+  await until(async()=>await evaluate("document.body.innerText.includes('Muestra recibida y comprobada')&&!document.querySelector('.pilot-draft audio')"),"exact receipt recovered");
+  const digest=sha(f.bytes);
+  const received=await evaluate("(async()=>{const r=await fetch('/api/practice/samples',{cache:'no-store'});if(!r.ok)throw Error('samples '+r.status);return (await r.json()).samples.filter(s=>s.sha256==="+JSON.stringify(digest)+")})()");
+  assert.equal(received.length,1);const sample=received[0];assert.equal(sample.studentId,learnerId);assert.equal(sample.mimeType,f.mime);assert.equal(sample.sizeBytes,f.bytes.length);
+  const decoded=await evaluate("(async()=>{const r=await fetch('/api/practice/audio/'+"+JSON.stringify(sample.id)+",{cache:'no-store'});if(!r.ok)throw Error('audio '+r.status);const bytes=await r.arrayBuffer();const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');const ctx=new AudioContext();try{const pcm=await ctx.decodeAudioData(bytes);return {digest,signal:pcm.getChannelData(0).some(v=>Math.abs(v)>0.001),length:pcm.length};}finally{await ctx.close();}})()");
+  assert.equal(decoded.digest,digest);assert.ok(decoded.length>0&&decoded.signal);
+  const teacherRead=await fetch(base+"/api/practice/audio/"+encodeURIComponent(sample.id),{headers:teacherGoalHeaders});assert.equal(teacherRead.status,200);assert.equal(sha(Buffer.from(await teacherRead.arrayBuffer())),digest);
+ }
+ console.log("PASS_BROWSER_NATIVE_STUDENT_IMPORT: extensionless M4A/MP3 recognized in existing practice, unplayable replacement preserves prior take, exact bytes and decoded non-silent samples retrieved; synthetic only.");
+ console.log("PASS_BROWSER_PRACTICE_RECEIPT_SCOPE: wrong learner or MIME in response refuses confirmation, draft preserved, exact retry yields one persisted receipt and assigned teacher readback; synthetic only.");
+
  // A transient authentication read must hide private data without destroying a
  // same-session draft. A different learner or revoked cookie must clear it.
  await editGoal("document.querySelector('#goal-0-original')","Synthetic private A draft");

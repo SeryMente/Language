@@ -65,6 +65,37 @@ test("self-consistent truncated WAVE containers never commit; valid padded metad
  assert.equal(saved.sha256,sha(augmented));assert.equal(saved.mimeType,"audio/x-wav");
  assert.deepEqual(Buffer.from(await(await practiceAudio(saved.id,isolated,null)).arrayBuffer()),augmented);
 });
+test("practice receipts and catalog reject mismatched provider identity or MIME",async()=>{
+ const bytes=wav(2400),scope=randomUUID(),body=init(bytes,randomUUID(),{studentId:scope}),prior=globalThis.fetch;
+ const ticket=await beginPractice(body);
+ try{
+  globalThis.fetch=async(input,opts={})=>{
+   const r=await prior(input,opts);
+   if(opts.method==="PATCH"&&r.ok&&JSON.parse(opts.body).appProperties?.abdfKind==="abdf-practice-v1"){
+    const m=await r.json();return Response.json({...m,mimeType:"audio/mpeg",appProperties:{...m.appProperties,studentId:otherId}});
+   }
+   return r;
+  };
+  await assert.rejects(practiceUploadChunk(ticket.token,scope,0,bytes),/no corresponde/);
+ }finally{globalThis.fetch=prior;}
+ const saved=(await practiceUploadStatus(ticket.token,scope)).sample;
+ assert.equal(saved.studentId,scope);assert.equal(saved.mimeType,"audio/wav");assert.equal(saved.sha256,sha(bytes));
+ assert.deepEqual((await beginPractice(body)).sample,saved);
+ const before=await listPractice(studentId);
+ try{
+  globalThis.fetch=async(input,opts={})=>{
+   const r=await prior(input,opts),u=new URL(typeof input==="string"?input:input.url);
+   if((!opts.method||opts.method==="GET")&&u.pathname==="/drive/v3/files"&&(u.searchParams.get("q")||"").includes("abdf-practice-v1"))return Response.json({files:[mock.objects.get(saved.id).meta]});
+   return r;
+  };
+  await assert.rejects(listPractice(studentId),/no pertenece/);
+  await assert.rejects(beginPractice({...body,studentId}),/no corresponde/);
+ }finally{globalThis.fetch=prior;}
+ assert.deepEqual(await listPractice(studentId),before);
+ assert.deepEqual(await listPractice(scope),[saved]);
+ assert.equal((await practiceAudio(saved.id,studentId,null)).status,404);
+ assert.deepEqual(Buffer.from(await(await practiceAudio(saved.id,scope,null)).arrayBuffer()),bytes);
+});
 test("credentials are independent, private and round-trip with revision changes",async()=>{
  assert.equal(await readPilotCredential("student"),null);
  const s={role:"student",studentId,username:"fixture-student",passwordHash:"fixture-only-hash",forcePasswordChange:true};
