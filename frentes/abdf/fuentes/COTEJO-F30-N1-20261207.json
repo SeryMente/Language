@@ -19,21 +19,30 @@
       47893232778,
       47896257572,
       47906538804,
-      47907099734
+      47907099734,
+      47936284542,
+      47937016937
     ],
     "latestIntegrated": {
-      "sha": "5e2c22c81b813802c7a98cabc4d9138cf1ee9530",
+      "sha": "e5b68e02a9407322d5b48c279ebd08d744cd5f10",
       "pr": 29,
-      "commits": 53,
+      "commits": 54,
       "draft": true
     },
     "latestCertified": {
-      "sha": "5e2c22c81b813802c7a98cabc4d9138cf1ee9530",
-      "run": 47907099734,
-      "job": 146934421373,
+      "sha": "e5b68e02a9407322d5b48c279ebd08d744cd5f10",
+      "run": 47937016937,
+      "job": 147040265833,
       "stepsPassed": 22,
       "stepsTotal": 22,
       "scope": "synthetic-only; no production or physical devices"
+    },
+    "pendingCandidate": {
+      "sha": "7d272ae02385b1c7bc5288d928590182b276f504",
+      "run": 47938025855,
+      "job": 147043834752,
+      "status": "in_progress_at_documentary_cut",
+      "scope": "RIFF/WAVE structural completeness; no full decode or new format acceptance"
     }
   },
   "legend": {
@@ -141,7 +150,7 @@
         "R-SES-EXTERNA-ESTADO",
         "R-SES-EXTERNA-SOLICITA"
       ],
-      "evidence": "M-06/M-09/M-10/M-13/M-14; PilotWorkspace, PilotHistoryPanel, PilotLanguagePanel, PilotTranscriptReview, NATIVE_HISTORY, TRANSCRIPT_SYNC, LONG_TRANSCRIPT_REVIEW, PRACTICE_PROVENANCE; proveedor/originales reales pendientes; 5e2c22c CI 47907099734: M4A/MP3 importados sin extensión, bytes íntegros, PCM no silencioso decodificado y reproducción efectiva en ambos roles. Mantener P para multiformato integral/dispositivos reales."
+      "evidence": "M-06/M-09/M-10/M-13/M-14; PilotWorkspace, PilotHistoryPanel, PilotLanguagePanel, PilotTranscriptReview, NATIVE_HISTORY, TRANSCRIPT_SYNC, LONG_TRANSCRIPT_REVIEW, PRACTICE_PROVENANCE; proveedor/originales reales pendientes; 5e2c22c CI 47907099734: M4A/MP3 importados sin extensión, bytes íntegros, PCM no silencioso decodificado y reproducción efectiva en ambos roles. Mantener P para multiformato integral/dispositivos reales.; e5b68e0 CI 47937016937: comentario histórico editado invalida revisión de escucha/atribución; prueba de reatestación y readback por ambos roles."
     },
     {
       "package": "W04",
@@ -227,7 +236,7 @@
         "R-FON-REF-DOCENTE",
         "R-VOC-GRABAR"
       ],
-      "evidence": "M-11/M-12; pilot-plan-core, d02-kernel, PilotD02Panel, INTERVENTION_ATTESTATION, SHARED_REPORT_CUT; vocabulario dedicado y práctica fonética no acreditados; R-VOC-LISTA parcial: PilotExchangePanel.tsx en af95451 muestra palabras/contexto del alumno y persistencia de intercambio; pilot-http.mjs prueba share, roles, lectura y replay. No se acredita lista didáctica completa con altas docentes y selección automática. Regresión integrada en 5e2c22c: consentimiento invalidado al cambiar palabra/contexto o devolución y evidencia; confirmación nueva, persistencia y lectura por ambos roles. Mantener P para lista/retroalimentación integral.; R-ESTR-ALUMNO: PilotPlanDecision acepta request-change y comentario necesario, linaje exacto y estado revision-requested; no ratifica todas las variantes didácticas."
+      "evidence": "M-11/M-12; pilot-plan-core, d02-kernel, PilotD02Panel, INTERVENTION_ATTESTATION, SHARED_REPORT_CUT; vocabulario dedicado y práctica fonética no acreditados; R-VOC-LISTA parcial: PilotExchangePanel.tsx en af95451 muestra palabras/contexto del alumno y persistencia de intercambio; pilot-http.mjs prueba share, roles, lectura y replay. No se acredita lista didáctica completa con altas docentes y selección automática. Regresión integrada en 5e2c22c: consentimiento invalidado al cambiar palabra/contexto o devolución y evidencia; confirmación nueva, persistencia y lectura por ambos roles. Mantener P para lista/retroalimentación integral.; R-ESTR-ALUMNO: PilotPlanDecision acepta request-change y comentario necesario, linaje exacto y estado revision-requested; no ratifica todas las variantes didácticas.; devolución histórica con nueva reatestación certificada en e5b68e0; no equivale a lista didáctica integral ni a fonética."
     },
     {
       "package": "W07",
@@ -656,9 +665,9 @@
     "source": "F30-PAQUETES.json",
     "sourceSha256": "03132690224295a99fcca09cca4d5902e1c02236932d34ba08364b95a0e610c4",
     "baseSha256": "ccc9ccf87fbb1021dc06e83a75e367e311769eb79c0de96f6d9dbbc76e36c3eb",
-    "productSha": "5e2c22c81b813802c7a98cabc4d9138cf1ee9530",
-    "ci": 47907099734,
-    "job": 146934421373,
+    "productSha": "e5b68e02a9407322d5b48c279ebd08d744cd5f10",
+    "ci": 47937016937,
+    "job": 147040265833,
     "legend": {
       "I": "Mecanismo directo cotejado en prueba aislada, no aceptación real.",
       "P": "Correspondencia parcial, evidencia documental o precondición pendiente.",
@@ -671,7 +680,7 @@
     },
     "unitReferences": 596,
     "n1References": 271,
-    "markerMatches": 95,
+    "markerMatches": 99,
     "limits": "54/54 familias examinadas, no 54 PASS. Una familia puede relacionar múltiples unidades. T01-04 existe en fuente aunque no tenga referencias individuales. No sustituye los oráculos definitivos de V1.2 ni A/B/C.",
     "rows": [
       {
@@ -688,7 +697,7 @@
         "unitRefs": 43,
         "n1Refs": 1,
         "markers": [],
-        "remaining": "PR29 draft releída, 53 commits y SHA 5e2c22c certificado 22/22; faltan bundle final y permisos efectivos de producción."
+        "remaining": "PR29 draft releída, 54 commits y SHA e5b68e0 certificado 22/22; faltan bundle final y permisos efectivos de producción."
       },
       {
         "id": "T00-03",
@@ -912,9 +921,11 @@
           "PASS_BROWSER_LONG_TRANSCRIPT_REVIEW",
           "Multi-student read-only teacher preview: exact A/B parity, unaffiliated C denied",
           "PASS_BROWSER_HISTORY_DECODE_OWNER",
-          "PASS_BROWSER_HISTORY_DECODE_STUDENT"
+          "PASS_BROWSER_HISTORY_DECODE_STUDENT",
+          "PASS_BROWSER_HISTORICAL_FEEDBACK_REATTEST",
+          "PASS_BROWSER_HISTORICAL_FEEDBACK_READBACK"
         ],
-        "remaining": "Reproducción WAV y seek real sintético, lectura extensa y aislamiento de fuentes. M4A/MP3 decodificados y reproducidos desde almacenamiento sintético por ambos roles; sin certificación física."
+        "remaining": "Reproducción WAV y seek real sintético, lectura extensa y aislamiento de fuentes. M4A/MP3 decodificados y reproducidos desde almacenamiento sintético por ambos roles; sin certificación física. Reatestación al cambiar comentario/hablante/intervalo; readback exacto de devolución histórica sintética por roles asignados."
       },
       {
         "id": "T04-01",
@@ -1047,9 +1058,11 @@
           "Private messages and exact agreement lineage",
           "plan-bound practice cannot prove a different or unverified agreement",
           "PASS_BROWSER_SHARED_REPORT_CUT",
-          "PASS_BROWSER_FEEDBACK_SHARE_SCOPE"
+          "PASS_BROWSER_FEEDBACK_SHARE_SCOPE",
+          "PASS_BROWSER_HISTORICAL_FEEDBACK_REATTEST",
+          "PASS_BROWSER_HISTORICAL_FEEDBACK_READBACK"
         ],
-        "remaining": "Sugerencias/decisión/plan y práctica probados; falta modalidad física/imprimible y propuestas IA reales. Devolución con reconfirmación y lectura exacta probada."
+        "remaining": "Sugerencias/decisión/plan y práctica probados; falta modalidad física/imprimible y propuestas IA reales. Devolución con reconfirmación y lectura exacta probada. Reatestación al cambiar comentario/hablante/intervalo; readback exacto de devolución histórica sintética por roles asignados."
       },
       {
         "id": "T06-03",
@@ -1213,7 +1226,7 @@
           "pedagogical ledger: two writers, immutable prefix, exact retry and response loss",
           "D02 atomic slot: competing writers, identical replay, failures, stale index and historical prefix"
         ],
-        "remaining": "Fallas y retry probados; 5e2c22c certificado 22/22 y 85/85 marcadores previos localizados. Falta aceptación externa y matriz V1.2; CI de integración adicional 47936284542 en curso al cotejo."
+        "remaining": "Fallas y retry probados; e5b68e0 certificado 22/22, 95/95 referencias anteriores en log y dos marcadores nuevos; falta aceptación externa y matriz V1.2."
       },
       {
         "id": "T09-04",
@@ -1241,10 +1254,10 @@
       }
     ],
     "priorCertification": {
-      "productSha": "af95451adc9c991f1f52d9cc0e2fe1bb0452253c",
-      "ci": 47896951442,
-      "job": 146902006318,
-      "markerMatches": 85
+      "productSha": "5e2c22c81b813802c7a98cabc4d9138cf1ee9530",
+      "ci": 47907099734,
+      "job": 146934421373,
+      "markerMatches": 95
     }
   },
   "cycle24Delta": {
@@ -2695,5 +2708,40 @@
         "reason": "Visualización e indicadores reales relacionados; riqueza gráfica y diseño exacto pendientes."
       }
     ]
+  },
+  "cycle25Delta": {
+    "historicalBridge": {
+      "functionalIds": 81,
+      "indexed": 81,
+      "occurrences": 93,
+      "macroIds": 18,
+      "relations": {
+        "adjacent": 40,
+        "proposal": 9,
+        "aligned": 22,
+        "conditional": 1,
+        "no_explicit": 9
+      }
+    },
+    "proofReferences": {
+      "before": 95,
+      "after": 99,
+      "newDistinctMarkers": 2
+    },
+    "n1": {
+      "before": {
+        "E": 54,
+        "P": 56,
+        "U": 32
+      },
+      "after": {
+        "E": 54,
+        "P": 56,
+        "U": 32
+      },
+      "residual": 88
+    },
+    "final232Recovered": 0,
+    "decisions": "No inferir alcance a partir de propuestas históricas, condicionales o ausencia de macro; no modificar E/P/U sin oráculo y evidencia suficientes."
   }
 }
