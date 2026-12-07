@@ -102,3 +102,23 @@ R33: se acredita CI documental de R32 (run 47887406001, success), candidato exac
 Retorno a propietario Signal Interpreter e Integridad (OCP-44/INT-35). TRA `local:signal-interpreter/transcripcion`, F preservada, contrato 0.1.0, R33 documental, candidato exacto becda6c1f7b85c89287dd25b1e1f24c68b15c43c, PR #114 draft, main 82f2286deaa6f2f025db0da0f6273069cfdb3f26. (A) Diagnosticar el startup_failure compartido de Scope Lock y Version Consistency en eventos pull_request_target: 68 TRA y 2 OBS de los últimos 100, primer par OBS 47455072883/47455071014, último par exitoso 46957513679/46957513647, workflow blobs idénticos; R31 47885249370/47885251939 sin jobs y rerun 403. Restituir ejecución genuina de ambas verificaciones sobre HEAD exacto sin cambiar protecciones ni tratar el job interno como equivalente. (B) Proporcionar vía autorizada con permiso Variables:write de ese repositorio y lectura de vuelta, no credenciales en chat ni ampliación unilateral; gestión delegada TRN-06 R32. Verificar autorización de cuota/coste del ensayo sintético limitado, SHA exacto y no consumo; ejecutar únicamente job 146860467031 una vez y retirar aprobación cuando se consuma, mediante vía autorizada; no volver a ejecutar diagnóstico R30. (C) Acreditar ruta HTTPS propia, origen CSP, credencial canónica, autoridad independiente de grants/revocación, cuota de organización y ZDR real, sin usar OBS/Khora ni datos clínicos. Cotejar fuentes y roles antes de activar. (D) Integridad debe reconciliar exclusivamente entrada R49 existente, IPZ vigente y URL activa con Language PR #22, sin declarar canon total ni nuevas F. Retornar evidencia reproducible y saldo; no cerrar por inferencia.
 
 [Literal](../../fuentes/20261207-continuacion-r33.txt), [recibo](RECIBO-CICLO-R33-20261207.json).
+
+## R35 — Matriz vinculante de cierre de la actualización
+
+Mandato de Interprete del 07/12/2026. [TRN-11 y NI-01–08](../../CORPUS-DIRECTRICES.md); [literal](../../fuentes/20261207-no-interferencia-audio.txt); [recibo](RECIBO-CICLO-R35-20261207.json). Esta matriz precisa los once P0 vigentes, sin crear nuevas funciones ni añadir ocho P0 al saldo. OCP/CDD prevalecen sobre el diseño histórico. Candidato acumulativo 0.10.63, PR #115, HEAD 54bf1d35edf61686ff4fb7c7295cae1695fb12e4; no aceptación ni modificación de producto por esta revisión.
+
+| P0 | Requerimiento | Criterio de cierre | Estado inicial |
+|---|---|---|---|
+| 1 | Negación EN | Aceptación Groq real sintética del SHA final: negaciones críticas, cifras, unidades/dosis y orden preservados. | ABIERTO |
+| 2 | Fidelidad bilingüe | EN/ES literal, cambio de idioma, turnos, solapamiento, sin pérdidas ni duplicaciones; todos los criterios funcionales aprobados. | ABIERTO |
+| 3 | Scope Lock | Control independiente genuino PASS sobre candidato final. | ABIERTO |
+| 4 | Version Consistency | Control independiente genuino PASS sobre candidato final. | ABIERTO |
+| 5 | Cuota efectiva Groq | Cuota, límites y coste efectivo acreditados para topología autorizada; sin gasto inferido. | ABIERTO |
+| 6 | Privacidad y autoridad | ZDR, autorización de tratamiento, credencial dedicada, permisos, minimización y no persistencia acreditados. | ABIERTO |
+| 7 | Endpoint MSI | HTTPS/CSP, relay y autoridad de grants/revocación propios acreditados; sin dependencia de Khora/OBS. | ABIERTO |
+| 8 | Fuentes reales | Identidad exacta de sesión/pestaña/documento y fuentes autorizadas mediante interfaces no invasivas, NI-03/04; ninguna captura laboral como prueba. | ABIERTO |
+| 9 | Tres roles OPI | Cliente, LEP, Intérprete atribuidos con evidencia; incertidumbre explícita, no inferir por idioma. | ABIERTO |
+| 10 | Latencia y aislamiento | NI-01–08 íntegros PASS, no interferencia bilateral, pruebas de fallo y regresiones del producto; latencia ASR funcional sin degradar llamada. | ABIERTO |
+| 11 | Integración y liberación | Consolidado, live/TAB, auditoría OBS, empaque, controles oficiales y aceptación final sobre SHA exacto; merge/liberación/instalación sólo bajo flujo y autoridad aplicables. | ABIERTO |
+
+No liberar por promedio ni por éxito de ASR aislado. Requerir evidencia bilateral OFF/ON, entorno controlado no productivo, fuentes autorizadas, metodología y resolución previa, exactitud de SHA, trazabilidad de resultados PASS/FAIL/NO ACREDITADO y aceptación de Interprete. No comprometer las llamadas de trabajo ni modificar la plataforma. Si no se dispone de vía no invasiva, mantener TRA deshabilitada. Aplicar fail-closed sólo a TRA. Las ocho subcompuertas NI-01–08 permanecen abiertas hasta prueba; no repetir pruebas válidas sin delta o justificación.
