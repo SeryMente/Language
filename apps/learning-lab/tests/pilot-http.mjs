@@ -260,7 +260,8 @@ try{
  assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...publish,runId:rr2.event.id}})).status,400);
  assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...publish,cohorts:["unknown group"]}})).status,400);
  const published=await expectJSON(d02,{cookies:owner,method:"POST",body:publish});ds=published.state;
- const shared=(await expectJSON(reportPath,{cookies:newStudent})).report;
+ const initialView=await expectJSON(reportPath,{cookies:newStudent});assert.equal(initialView.planDecision,null);assert.equal(initialView.writeMode,"atomic-v2");
+ const shared=initialView.report;
  assert.equal(shared.status,"published");assert.equal(shared.items.length,1);assert.equal(shared.items[0].denominator,2);assert.equal(shared.teacherNote,publish.teacherNote);assert.equal(shared.nextStep,publish.nextStep);assert.equal(shared.exercise,publish.exercise);assert.equal(shared.successMeasure,publish.successMeasure);assert.deepEqual(shared.plan,publish.plan);assert.equal(shared.items[0].series.length,4);assert.equal(shared.items[0].series.filter(x=>x.phase==="base").reduce((n,x)=>n+x.denominator,0),2);
  assert.ok(!("runId" in shared)&&!("resultSha256" in shared)&&!("trace" in shared)&&!("input" in shared)&&!("cohort" in shared.items[0])&&!JSON.stringify(shared).includes("transcriptionReviewId"));
  assert.equal((await expectJSON(d02,{cookies:owner,method:"POST",body:publish})).event.id,published.event.id);
@@ -328,7 +329,9 @@ try{
  const agreementRace=await Promise.all(raceRequests.map(body=>req(exchange,{cookies:newStudent,method:"POST",body})));
  assert.deepEqual(agreementRace.map(r=>r.status).sort(),[200,409]);
  const winning=(await agreementRace.find(r=>r.status===200).json()).item;
- if(winning.decision==="request-change")await expectJSON(exchange,{cookies:newStudent,method:"POST",body:{...agreement,requestId:randomUUID(),baseDecisionId:winning.id}});
+ const exactAgreement=winning.decision==="request-change"?(await expectJSON(exchange,{cookies:newStudent,method:"POST",body:{...agreement,requestId:randomUUID(),baseDecisionId:winning.id}})).item:winning;
+ const agreedView=await expectJSON(reportPath,{cookies:newStudent});assert.equal(agreedView.report.planId,shared.planId);assert.deepEqual(agreedView.planDecision,{id:exactAgreement.id,planId:exactAgreement.planId,decision:exactAgreement.decision,note:exactAgreement.note,requestId:exactAgreement.requestId});
+ assert.equal(Object.keys(agreedView).sort().join(","),"planDecision,report,writeMode");
  const sameMessage={kind:"message",requestId:randomUUID(),text:"Synthetic concurrent identical message",share:true};
  const retries=await Promise.all([expectJSON(exchange,{cookies:newStudent,method:"POST",body:sameMessage}),expectJSON(exchange,{cookies:newStudent,method:"POST",body:sameMessage})]);
  assert.equal(retries[0].item.id,retries[1].item.id);
@@ -356,7 +359,7 @@ try{
  const aView=await reqPreview(idA,requestId);assert.equal(aView.actor,"owner");assert.equal(aView.mode,"read-only-preview");assert.equal(aView.studentId,idA);
  const bView=await reqPreview(idB);
  for(const k of ["samples","goals","items","sessions"]){assert.deepEqual(aView[k],aBefore[k]);assert.deepEqual(bView[k],bBefore[k]);}
- assert.deepEqual(aView.report,shared);assert.ok(!JSON.stringify(aView).includes("PRIVATE corrected note")&&!JSON.stringify(aView).includes("sourceNoteHistory"));assert.deepEqual((await expectJSON(reportPath,{cookies:freshB})).report,{status:"empty"});assert.deepEqual((await expectJSON(reportPath,{cookies:fixtureC})).report,{status:"empty"});assert.deepEqual(bView.report,{status:"empty"});assert.equal((await req(exchange,{cookies:freshB,method:"POST",body:{kind:"read-receipt",requestId:randomUUID(),messageIds:[reply.item.id],share:true}})).status,400);assert.equal((await req(exchange,{cookies:freshB,method:"POST",body:{...agreement,requestId:randomUUID()}})).status,409);
+ assert.deepEqual(aView.report,shared);assert.deepEqual(aView.planDecision,agreedView.planDecision);assert.equal(bView.planDecision,null);assert.ok(!JSON.stringify(aView).includes("PRIVATE corrected note")&&!JSON.stringify(aView).includes("sourceNoteHistory"));assert.deepEqual((await expectJSON(reportPath,{cookies:freshB})).report,{status:"empty"});assert.deepEqual((await expectJSON(reportPath,{cookies:fixtureC})).report,{status:"empty"});assert.deepEqual(bView.report,{status:"empty"});assert.equal((await req(exchange,{cookies:freshB,method:"POST",body:{kind:"read-receipt",requestId:randomUUID(),messageIds:[reply.item.id],share:true}})).status,400);assert.equal((await req(exchange,{cookies:freshB,method:"POST",body:{...agreement,requestId:randomUUID()}})).status,409);
  assert.equal((await reqPreview(idA,requestId)).auditId,aView.auditId);
  assert.equal((await req(previewPath,{cookies:owner,method:"POST",headers:{Origin:base},body:{studentId:idB,requestId}})).status,503);
  assert.equal((await req(previewPath,{cookies:owner,method:"POST",headers:{Origin:base},body:{studentId:idC,requestId:randomUUID()}})).status,404);
@@ -385,7 +388,7 @@ try{
  const withdraw=dReq("withdraw-publication",{rubricId:dr.event.id,baseId:published.event.id});
  assert.equal((await req(d02,{cookies:newStudent,method:"POST",body:withdraw})).status,403);
  const withdrawn=await expectJSON(d02,{cookies:owner,method:"POST",body:withdraw});ds=withdrawn.state;
- assert.deepEqual((await expectJSON(reportPath,{cookies:newStudent})).report,{status:"empty"});
+ const withdrawnView=await expectJSON(reportPath,{cookies:newStudent});assert.deepEqual(withdrawnView.report,{status:"empty"});assert.equal(withdrawnView.planDecision,null);
  assert.equal((await req(d02,{cookies:owner,method:"POST",body:dReq("withdraw-publication",{rubricId:dr.event.id,baseId:published.event.id})})).status,409);
  assert.deepEqual((await reqPreview(idA)).report,{status:"empty"});
  assert.equal((await req("/api/practice/samples",{cookies:newStudent,method:"POST",body:{...practiceInit,draftId:randomUUID()}})).status,503);

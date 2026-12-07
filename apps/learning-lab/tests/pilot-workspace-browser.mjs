@@ -185,6 +185,18 @@ try{
   await viewport(390,844);await fit("student relation mobile");await viewport(1440,900);await fit("student relation desktop");
   await click("Compartir mi decisión");
   await until(async()=>await evaluate("document.body.innerText.includes('Plan acordado.')&&Array.from(document.querySelectorAll('option')).some(o=>o.textContent==='Práctica acordada')"),"student agreed practice available");
+  // Same student session, second isolated caller changes the agreement while UI stays open.
+  const studentPlanCookies=await call("Network.getCookies",{urls:[base]});
+  const studentPlanHeaders={Cookie:studentPlanCookies.cookies.map(c=>c.name+"="+c.value).join("; "),Origin:base,"Content-Type":"application/json"};
+  const agreedView=await(await fetch(base+"/api/practice/report",{headers:studentPlanHeaders})).json();
+  assert.equal(agreedView.planDecision.decision,"agree");assert.equal(agreedView.planDecision.planId,report.planId);
+  const adjust=await fetch(base+"/api/practice/exchange",{method:"POST",headers:studentPlanHeaders,body:JSON.stringify({kind:"plan-decision",requestId:crypto.randomUUID(),sampleId:null,planId:report.planId,baseDecisionId:agreedView.planDecision.id,decision:"request-change",note:"Synthetic changed agreement",share:true})});assert.equal(adjust.status,200);
+  await evaluate("window.dispatchEvent(new Event('focus'))");
+  await until(async()=>await evaluate("document.body.innerText.includes('Has solicitado revisar el plan.')&&!Array.from(document.querySelectorAll('option')).some(o=>o.textContent==='Práctica acordada')"),"same-cut adjustment removes agreed practice");
+  await click("Compartir mi decisión");
+  await until(async()=>await evaluate("document.body.innerText.includes('Plan acordado.')&&Array.from(document.querySelectorAll('option')).some(o=>o.textContent==='Práctica acordada')"),"re-agreement uses updated exact base");
+  const afterAgree=await(await fetch(base+"/api/practice/report",{headers:studentPlanHeaders})).json();assert.equal(afterAgree.planDecision.decision,"agree");assert.notEqual(afterAgree.planDecision.id,agreedView.planDecision.id);
+  console.log("PASS_BROWSER_SHARED_REPORT_CUT: one coordinated read for report, exact current decision and practice; other caller adjusts then UI re-agrees from fresh base.");
   const teacherState=await fetch(base+"/api/d02",{headers:teacherHeaders});assert.equal(teacherState.status,200);
   const ts=(await teacherState.json()).state;
   const withdraw=await fetch(base+"/api/d02",{method:"POST",headers:teacherHeaders,body:JSON.stringify({kind:"withdraw-publication",requestId:crypto.randomUUID(),expectedHead:ts.head,goalId:ts.goal.id,rubricId:ts.rubric.id,baseId:ts.publication.id,confirm:true})});

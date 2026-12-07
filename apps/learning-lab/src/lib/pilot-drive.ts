@@ -219,6 +219,7 @@ export type ExchangeInput=
  |{kind:"read-receipt";requestId:string;sampleId:null;reader:"owner"|"student";messageIds:string[]}
  |{kind:"plan-decision";requestId:string;sampleId:null;planId:string;baseDecisionId:string|null;decision:"agree"|"request-change";note:string};
 export type Exchange=ExchangeInput&{id:string;studentId:string;createdAt:string};
+export type PublishedPlanDecision=Pick<Extract<Exchange,{kind:"plan-decision"}>,"id"|"planId"|"decision"|"note"|"requestId">;
 export class ExchangeConflict extends Error{}
 export class ExchangeInvalid extends Error{}
 const boundedText=(v:unknown,min:number,max:number):string=>{
@@ -915,7 +916,7 @@ async function d02Snapshot(studentId:string,root:string){
   const resolved=resolveD02(ledger.events,goals.current,sources,practice);
   const plan=resolved.publication?.request.kind==="publication"&&resolved.publication.request.reportFormat==="longitudinal-v1"?resolved.publication:null;
   const planDecision=plan?currentPlanDecision(pedagogy.items,plan.id):null;
-  return{...ledger,state:{...resolved,planDecision,writeMode:ledger.writeMode,languageEnabled:process.env.ABDF_PILOT_LANGUAGE_ENABLED==="1"&&Boolean(process.env.GROQ_API_KEY)}};
+  return{...ledger,pedagogyWriteMode:pedagogy.writeMode,state:{...resolved,planDecision,writeMode:ledger.writeMode,languageEnabled:process.env.ABDF_PILOT_LANGUAGE_ENABLED==="1"&&Boolean(process.env.GROQ_API_KEY)}};
  }
  throw new D02Conflict("El expediente cambió durante la consulta; actualiza. No se devuelve un corte mezclado.");
 }
@@ -939,6 +940,15 @@ export async function readPilotLanguageOriginal(studentId:string,expected:PilotL
 export async function listPublishedD02(studentId:string){
  if(!uuidOK(studentId))throw new D02Invalid("Asignación inválida.");
  return studentD02Report((await d02Snapshot(studentId,await privateRoot())).state);
+}
+// Read the report and its exact agreement at the same already coordinated
+// cut. Return only the student-facing fields, never the D02 or pedagogy ledger.
+export async function listStudentReportView(studentId:string){
+ if(!uuidOK(studentId))throw new D02Invalid("Asignación inválida.");
+ const snapshot=await d02Snapshot(studentId,await privateRoot()),report=studentD02Report(snapshot.state);
+ const d=report.status==="published"&&"planId" in report&&snapshot.state.planDecision?.planId===report.planId?snapshot.state.planDecision:null;
+ const planDecision:PublishedPlanDecision|null=d?{id:d.id,planId:d.planId,decision:d.decision,note:d.note,requestId:d.requestId}:null;
+ return{report,planDecision,writeMode:snapshot.pedagogyWriteMode};
 }
 // Reserve only an unused Drive ID: no rubric, observation, credential or media is written.
 export async function reserveD02Anchor(studentId:string,expectedHead:string){

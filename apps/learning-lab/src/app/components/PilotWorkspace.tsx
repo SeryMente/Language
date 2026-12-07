@@ -5,9 +5,8 @@ import {PilotExchangePanel} from "./PilotExchangePanel";
 import {PilotHistoryPanel} from "./PilotHistoryPanel";
 import {PilotGoalsPanel,type ObjectiveCoverage} from "./PilotGoalsPanel";
 import {PilotD02Panel} from "./PilotD02Panel";
-import {PilotReportPanel,type Report} from "./PilotReportPanel";
-import type {Exchange} from "@/lib/pilot-drive";
-import {currentPlanDecision} from "@/lib/pilot-conversation.mjs";
+import {PilotReportPanel,useStudentReport,type Report,type StudentReportView} from "./PilotReportPanel";
+import type {PublishedPlanDecision} from "@/lib/pilot-drive";
 import {PilotContactPanel} from "./PilotContactPanel";
 import {PilotStudentPreview} from "./PilotStudentPreview";
 import {AudioLines,CheckCircle2,FileAudio,LogOut,Mic,Square,Upload,RefreshCw,ArrowLeft,ShieldCheck} from "lucide-react";
@@ -17,9 +16,8 @@ type Sample={id:string;draftId:string;mimeType:string;sizeBytes:number;sha256:st
 type PracticeTask={id:string;title:string;instruction:string;steps?:string[];materials?:string;success?:string;planAgreementId?:string};
 const taskKey=(t:PracticeTask)=>t.id+(t.planAgreementId?":"+t.planAgreementId:"");
 const initialTask:PracticeTask={id:"john4-well-v1",title:"¿Cómo contarías la escena del pozo?",instruction:"Cuenta con tus propias palabras qué ocurrió en el encuentro de Jesús con la mujer en el pozo (Juan 4). ¿Qué la sorprendió y qué pasó después?"};
-function agreedTask(report:Report,items:Exchange[]):PracticeTask|null{
- if(report.status!=="published"||!report.planId||!report.exercise)return null;
- const decision=currentPlanDecision(items,report.planId);if(decision?.decision!=="agree")return null;
+function agreedTask(report:Report,decision:PublishedPlanDecision|null):PracticeTask|null{
+ if(report.status!=="published"||!report.planId||!report.exercise||decision?.planId!==report.planId||decision.decision!=="agree")return null;
  return {id:"plan-"+report.planId,planAgreementId:decision.id,title:"Tu práctica acordada",instruction:report.exercise,steps:report.plan?.steps,materials:report.plan?.materials,success:report.successMeasure};
 }
 type Draft={blob:Blob;id:string;mimeType:string;task:PracticeTask};
@@ -51,10 +49,10 @@ export function SampleList({samples,loading,error,onRefresh,audioURL}:{samples:S
   </article>)}
  </section>;
 }
-export function Capture({onSaved,readOnly=false,previewReport,previewItems}:{onSaved:()=>Promise<void>;readOnly?:boolean;previewReport?:Report;previewItems?:Exchange[]}){
- const [available,setAvailable]=useState<PracticeTask|null>(null),[chosen,setChosen]=useState<PracticeTask>(initialTask),[planError,setPlanError]=useState("");
- useEffect(()=>{if(readOnly)return;let live=true,seq=0,reading=false;const refresh=async()=>{const n=++seq;reading=true;try{const [a,b]=await Promise.all([json<{report:Report}>("/api/practice/report"),json<{items:Exchange[]}>("/api/practice/exchange")]);const task=agreedTask(a.report,b.items);if(live&&n===seq){setAvailable(task);setPlanError("");}}catch{if(live&&n===seq){setAvailable(null);setPlanError("No se confirmó el plan acordado. Actualiza la página para consultarlo.");}}finally{if(n===seq)reading=false;}};const visible=()=>{if(document.visibilityState==="visible"&&!reading)void refresh();};void refresh();window.addEventListener("abdf-exchange-updated",refresh);window.addEventListener("focus",visible);document.addEventListener("visibilitychange",visible);return()=>{live=false;window.removeEventListener("abdf-exchange-updated",refresh);window.removeEventListener("focus",visible);document.removeEventListener("visibilitychange",visible);};},[readOnly]);
- const plan=readOnly&&previewReport?agreedTask(previewReport,previewItems??[]):available;
+export function Capture({onSaved,readOnly=false,reportView=null,reportChecking=false,reportFailed=false}:{onSaved:()=>Promise<void>;readOnly?:boolean;reportView?:StudentReportView|null;reportChecking?:boolean;reportFailed?:boolean}){
+ const [chosen,setChosen]=useState<PracticeTask>(initialTask);
+ const plan=reportView&&!reportChecking&&!reportFailed?agreedTask(reportView.report,reportView.planDecision):null;
+ const planError=reportFailed?"No se confirmó el plan acordado. Actualiza el informe para consultarlo.":"";
  const [recordingConsent,setRecordingConsent]=useState(false),[storageConsent,setStorageConsent]=useState(false);
  const [draft,setDraft]=useState<Draft|null>(null),[preview,setPreview]=useState(""),[previewOK,setPreviewOK]=useState(false);
  const [recording,setRecording]=useState(false),[busy,setBusy]=useState(false),[elapsed,setElapsed]=useState(0);
@@ -128,7 +126,7 @@ export function Capture({onSaved,readOnly=false,previewReport,previewItems}:{onS
   <div className="pilot-panel-head"><div><span className="eyebrow">Práctica oral</span><h2 className="pilot-task-title">{task.title}</h2></div>{task.id===initialTask.id?<span className="pilot-status"><AudioLines size={18}/> 1 minuto aprox.</span>:null}</div>
   {plan||chosen.id!==initialTask.id?<label>Actividad<select value={taskKey(chosen)} disabled={readOnly||!!draft||recording||busy} onChange={e=>setChosen(e.target.value===initialTask.id?initialTask:plan&&e.target.value===taskKey(plan)?plan:chosen)}><option value={initialTask.id}>Relato inicial</option>{plan?<option value={taskKey(plan)}>Práctica acordada</option>:null}{chosen.id!==initialTask.id&&(!plan||taskKey(chosen)!==taskKey(plan))?<option value={taskKey(chosen)}>Acuerdo anterior</option>:null}</select></label>:null}
   <p className="pilot-intro">{task.instruction}</p>{task.steps?.length?<ol>{task.steps.map((s,i)=><li key={i}>{s}</li>)}</ol>:null}{task.materials?<p>Materiales: {task.materials}</p>:null}{task.success?<p>Qué observar: {task.success}</p>:null}
-  {task.id===initialTask.id?<p className="pilot-muted" lang="en">Tell the story in your own Spanish. Try a short retelling, listen to it, and share the take you want your teacher to hear.</p>:null}{planError?<p className="pilot-muted" role="status">{planError}</p>:null}{staleTask?<p className="notice">El plan ya no está confirmado como vigente. Conserva la toma; no se reasignará a otra actividad.</p>:null}
+  {task.id===initialTask.id?<p className="pilot-muted" lang="en">Tell the story in your own Spanish. Try a short retelling, listen to it, and share the take you want your teacher to hear.</p>:null}{planError?<p className="pilot-muted" role="status">{planError}</p>:null}{staleTask?<p className="notice">{reportChecking?"Verificando el acuerdo de esta práctica.":"El plan ya no está confirmado como vigente. Conserva la toma; no se reasignará a otra actividad."}</p>:null}
   <div className="pilot-consent"><ShieldCheck size={20}/><div><strong>Tú decides qué compartir.</strong><p>La grabación se guardará de forma privada y solo estará disponible para tu cuenta y tu docente. Esta práctica no envía audio a IA. Puedes escucharla antes de compartirla.</p></div></div>
   {readOnly?<p className="notice">Vista de consulta: la toma privada local solo existe en la sesión del estudiante.</p>:null}
   <label className="pilot-check"><input type="checkbox" checked={recordingConsent} disabled={readOnly||recording||busy} onChange={e=>setRecordingConsent(e.target.checked)}/> Autorizo grabar mi voz o compartir una grabación que tengo derecho a utilizar.</label>
@@ -151,6 +149,7 @@ export function PilotWorkspace({role}:{role:Role}){
  const [username,setUsername]=useState(""),[password,setPassword]=useState(""),[next,setNext]=useState(""),[confirm,setConfirm]=useState("");
  const [error,setError]=useState(""),[samples,setSamples]=useState<Sample[]|null>(null),[sampleError,setSampleError]=useState(""),[loading,setLoading]=useState(false);
  const generation=useRef(0);const [previewOpen,setPreviewOpen]=useState(false),[coverage,setCoverage]=useState<ObjectiveCoverage|null>(null);
+ const studentReport=useStudentReport(isStudent&&me&&!me.forcePasswordChange?(me.studentId??me.username):null);
  const load=useCallback(async()=>{
   const epoch=generation.current;setLoading(true);setSampleError("");
   try{const d=await json<{samples:Sample[];role:Role}>("/api/practice/samples");if(d.role!==role)throw new Error("La sesión activa corresponde a otro rol.");if(generation.current===epoch)setSamples(d.samples);}
@@ -181,12 +180,12 @@ export function PilotWorkspace({role}:{role:Role}){
   <h1 className="pilot-workspace-title">{isStudent?"Tu laboratorio personal":"Expediente de aprendizaje"}</h1>
   <nav aria-label="Secciones de aprendizaje" className="pilot-section-nav"><a href="#goals-heading">Objetivos</a><a href="#practice-evidence">Prácticas y grabaciones</a><a href="#exchange-heading">Conversación</a><a href="#history-heading">Sesiones</a><a href={isStudent?"#report-heading":"#d02-heading"}>{isStudent?"Informe":"Evaluación"}</a></nav>
   <PilotGoalsPanel key={"goals:"+role+":"+me.username} role={role} coverage={isStudent?null:coverage}/>
-  <div id="practice-evidence">{isStudent?<Capture onSaved={load}/>:<section className="pilot-panel"><div className="eyebrow">Docente · Expediente</div><h2>Grabaciones y evidencia</h2><button className="button-secondary" onClick={()=>setPreviewOpen(true)}>Ver como estudiante</button><p>La evidencia oral compartida por el alumno asignado. Las muestras se pueden escuchar sin fabricar puntuaciones o comparaciones.</p><div className="pilot-consent"><FileAudio size={20}/><div><strong>Evidencia de aprendizaje</strong><p>El expediente recibe las tomas compartidas. El laboratorio D02 permite revisar evidencia, rúbricas y resultados privados; no se generan diagnósticos sin revisión.</p></div></div></section>}
+  <div id="practice-evidence">{isStudent?<Capture onSaved={load} reportView={studentReport.view} reportChecking={studentReport.checking} reportFailed={studentReport.failed}/>:<section className="pilot-panel"><div className="eyebrow">Docente · Expediente</div><h2>Grabaciones y evidencia</h2><button className="button-secondary" onClick={()=>setPreviewOpen(true)}>Ver como estudiante</button><p>La evidencia oral compartida por el alumno asignado. Las muestras se pueden escuchar sin fabricar puntuaciones o comparaciones.</p><div className="pilot-consent"><FileAudio size={20}/><div><strong>Evidencia de aprendizaje</strong><p>El expediente recibe las tomas compartidas. El laboratorio D02 permite revisar evidencia, rúbricas y resultados privados; no se generan diagnósticos sin revisión.</p></div></div></section>}
   <SampleList samples={samples} loading={loading} error={sampleError} onRefresh={()=>void load()}/></div>
   
   <PilotExchangePanel key={role+":"+me.username} role={role} samples={samples}/>
   <PilotHistoryPanel key={"history:"+role+":"+me.username} role={role}/>
-  {isStudent?<PilotReportPanel key={"report:"+me.username}/>:<PilotD02Panel key={"d02:"+me.username} onCoverage={setCoverage}/> }
+  {isStudent?<PilotReportPanel key={"report:"+me.username} view={studentReport.view} checking={studentReport.checking} failed={studentReport.failed} onRefresh={studentReport.refresh}/>:<PilotD02Panel key={"d02:"+me.username} onCoverage={setCoverage}/> }
   <PilotContactPanel key={"contact:"+role+":"+me.username}/>
   </>}
   <footer className="pilot-muted">ABDF Language Lab · Evidencia antes de medición · Acceso privado</footer>
