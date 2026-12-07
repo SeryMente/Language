@@ -4387,6 +4387,101 @@
       },
       "residual": 88
     },
-    "final232Recovered": 0
+    "final232Recovered": 0,
+    "priorIntegrationHistory": {
+      "sha": "70b3cb797cee2823733b78aa2877e3baad1aba4e",
+      "run": 47942614728,
+      "job": 147059734738,
+      "steps": 22,
+      "status": "success"
+    },
+    "brand": {
+      "initial": {
+        "sha": "5309b25f9563f88732a2776284b8c6ecb52b22ad",
+        "run": 47942635602,
+        "job": 147059807669,
+        "status": "failure",
+        "failure": "Workspace Chromium Accessible name missing: Objetivos de aprendizaje; 115 units, 10 PG, build and 29 HTTP passed; no promotion"
+      },
+      "fixed": {
+        "sha": "5b4e5d099f0425bf05fd95ce7a89e537faff85a1",
+        "run": 47943127468,
+        "job": 147061532294,
+        "status": "in_progress",
+        "changes": "Explicit accessible name equal to visible heading; AX whitespace normalization only and diagnostics."
+      },
+      "assetAudit": {
+        "base": "06edc5ad2b58d19dbdc48fab001dbbc1a9ececff",
+        "identicalAssets": 26,
+        "customAssets": 12,
+        "reusedGlyphs": [
+          "objetivo",
+          "grabar",
+          "muestras",
+          "mensajes",
+          "expediente",
+          "vocabulario",
+          "publicar"
+        ],
+        "protectedRoutePagePackageFilesUnchanged": 49,
+        "noticeContrast": 13,
+        "warningContrast": 10.27,
+        "css": "ea5b44488f4326d7128740c48b8a73405f2d68a6",
+        "limit": "No final 16-icon Astra package or visual device acceptance."
+      }
+    },
+    "newRecovery": {
+      "archiveVerified": "R11 SHA256 unchanged; no original V1.2 or final Astra package in inspected inventory",
+      "rdc": "PC8 only online; authorized Fila4/PC10 unavailable; no new device use",
+      "recentMail": "Narrow subject/date search after 2026-12-06 returned 0; does not prove no replies under other subjects or lack of consent globally. No mail sent or changed."
+    }
+  },
+  "releaseGateAuditCycle27": {
+    "status": "LIVE_CATALOG_READ_ONLY_BASE_PRESENT_CONTACT_NOT_INSTALLED",
+    "project": {
+      "id": "crimson-dawn-47782778",
+      "name": "abdf-auth",
+      "org": "org-noisy-voice-29274254",
+      "branch": "br-withered-mountain-bb9tb4o0",
+      "database": "abdf_auth",
+      "pgVersion": 17,
+      "region": "aws-us-east-1"
+    },
+    "catalog": {
+      "runtimeLogin": false,
+      "credentialColumns": 8,
+      "contactColumnsPresent": 0,
+      "contactColumnsExpected": 7,
+      "runtimeContactUpdateColumns": 0,
+      "contactConstraint": false,
+      "contactUniqueIndex": false,
+      "installations": 0,
+      "credentials": 0,
+      "budgetRows": 0
+    },
+    "usageSnapshot": {
+      "computeTimeSeconds": 281,
+      "dataTransferBytes": 14139,
+      "historyRetentionSeconds": 21600,
+      "consumptionPeriodStart": "2026-12-01T00:00:00Z",
+      "consumptionPeriodEnd": "2027-01-01T00:00:00Z",
+      "limits": "Not full cost/quota certification; read-only project metadata, no credentials."
+    },
+    "source": {
+      "ref": "5b4e5d099f0425bf05fd95ce7a89e537faff85a1",
+      "contactSQL": "c8dd4940ae6db86d424dd52d04d5e59fa7950d7d",
+      "contactGrants": "35d69f8abb945321a474275e1f0871c7e8160bbc",
+      "baseSQL": "b9ff5708a5af4e36b72f2ca871c079a1b65a2dd6",
+      "authState": "7f5f9f11dc67f41ddd0f983a5b4e7d4f3bba8bd9",
+      "contactService": "14adee432f83365cb4a5ec39cc3afad78ff53121",
+      "envExample": "b5b673395ff0e9bbcd97841dcc0ac40b320eb07c",
+      "release": "9cbd54ff5cf0d53d809d73f469f713fc55bd6284"
+    },
+    "decision": "Mantener ABDF_CONTACT_CHANGE_ENABLED=0. Es una compuerta de cambio de correo; el lector base usa to_jsonb(c) para campos opcionales. No atribuir bloqueo universal a la ausencia de esta migración ni certificar base operativa mientras no existan identidades, runtime LOGIN, bootstrap y TLS. Prueba base-only aislada preparada, no certificada al corte. No ejecutar DDL, grants, activar LOGIN, copiar secretos ni enviar correo.",
+    "candidateBaseOnly": {
+      "sha": "7346cd14adb257bc8beabf631eb9550f9ec540a3",
+      "parent": "5b4e5d099f0425bf05fd95ce7a89e537faff85a1",
+      "status": "detached; test-only, not yet certified"
+    }
   }
 }
