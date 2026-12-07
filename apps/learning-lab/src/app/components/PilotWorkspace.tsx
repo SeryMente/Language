@@ -148,7 +148,12 @@ export function PilotWorkspace({role}:{role:Role}){
  const [me,setMe]=useState<Me|null>(null),[checking,setChecking]=useState(true),[busy,setBusy]=useState(false);
  const [username,setUsername]=useState(""),[password,setPassword]=useState(""),[next,setNext]=useState(""),[confirm,setConfirm]=useState("");
  const [error,setError]=useState(""),[samples,setSamples]=useState<Sample[]|null>(null),[sampleError,setSampleError]=useState(""),[loading,setLoading]=useState(false);
- const generation=useRef(0);const [previewOpen,setPreviewOpen]=useState(false),[coverage,setCoverage]=useState<ObjectiveCoverage|null>(null);
+ const generation=useRef(0),accessFlight=useRef<AbortController|null>(null);const [previewOpen,setPreviewOpen]=useState(false),[coverage,setCoverage]=useState<ObjectiveCoverage|null>(null);
+ const [access,setAccess]=useState<"verified"|"checking"|"unavailable">("verified");
+ const clearAccess=useCallback((message="")=>{
+  generation.current++;accessFlight.current?.abort();accessFlight.current=null;
+  setPreviewOpen(false);setCoverage(null);setMe(null);setSamples(null);setSampleError("");setLoading(false);setUsername("");setPassword("");setNext("");setConfirm("");setAccess("verified");setError(message);
+ },[]);
  const studentReport=useStudentReport(isStudent&&me&&!me.forcePasswordChange?(me.studentId??me.username):null);
  const load=useCallback(async()=>{
   const epoch=generation.current;setLoading(true);setSampleError("");
@@ -157,6 +162,36 @@ export function PilotWorkspace({role}:{role:Role}){
   finally{if(generation.current===epoch)setLoading(false);}
  },[role]);
  useEffect(()=>{let live=true;json<Me>(authPath).then(d=>{if(live&&d.role===role){setMe(d);if(!d.forcePasswordChange)void load();}}).catch(()=>{}).finally(()=>{if(live)setChecking(false);});return()=>{live=false;generation.current++;};},[authPath,role,load]);
+ // A cookie can be revoked or replaced by another assigned learner in a
+ // different tab. Never attach that session's data to an old workspace.
+ const revalidateAccess=useCallback(async()=>{
+  if(!me||busy||accessFlight.current)return;
+  const epoch=generation.current,controller=new AbortController();accessFlight.current=controller;setAccess("checking");
+  try{
+   const r=await fetch(authPath,{cache:"no-store",credentials:"same-origin",signal:controller.signal});
+   if(generation.current!==epoch||controller.signal.aborted)return;
+   if(r.status===401||r.status===403){clearAccess("La sesión ya no está autorizada. Vuelve a iniciar sesión.");return;}
+   if(!r.ok)throw Error("No se confirmó el acceso.");
+   const current=await r.json() as Me;
+   if(generation.current!==epoch||controller.signal.aborted)return;
+   if(current.role!==me.role||current.username!==me.username||current.studentId!==me.studentId||current.forcePasswordChange!==me.forcePasswordChange){
+    clearAccess("La sesión activa cambió. Vuelve a iniciar sesión para abrir el expediente correcto.");return;
+   }
+   setAccess("verified");
+  }catch{
+   if(generation.current===epoch&&!controller.signal.aborted){
+    document.querySelectorAll<HTMLMediaElement>(".pilot-shell audio, .pilot-shell video").forEach(a=>a.pause());
+    setAccess("unavailable");
+   }
+  }finally{if(accessFlight.current===controller)accessFlight.current=null;}
+ },[authPath,busy,clearAccess,me]);
+ useEffect(()=>{
+  if(!me||me.forcePasswordChange)return;
+  const visible=()=>{if(document.visibilityState==="visible")void revalidateAccess();};
+  window.addEventListener("focus",visible);document.addEventListener("visibilitychange",visible);window.addEventListener("pageshow",visible);
+  return()=>{window.removeEventListener("focus",visible);document.removeEventListener("visibilitychange",visible);window.removeEventListener("pageshow",visible);};
+ },[me,revalidateAccess]);
+ useEffect(()=>()=>{accessFlight.current?.abort();accessFlight.current=null;},[]);
  const login=async()=>{
   setBusy(true);setError("");try{await post(loginPath,{username,password});setPassword("");const d=await json<Me>(authPath);if(d.role!==role)throw new Error("El acceso no corresponde a este rol.");setMe(d);if(!d.forcePasswordChange)void load();}catch(e){setError(e instanceof Error?e.message:"No se pudo iniciar sesión.");}finally{setBusy(false);}
  };
@@ -164,7 +199,7 @@ export function PilotWorkspace({role}:{role:Role}){
   setBusy(true);setError("");try{if(next.length<8||next!==confirm)throw new Error("Usa al menos 8 caracteres y confirma la contraseña.");await post(isStudent?"/api/practice/auth/change":"/api/auth/change-password",{newPassword:next});setNext("");setConfirm("");const d=await json<Me>(authPath);if(d.role!==role||d.forcePasswordChange)throw new Error("El cambio no está confirmado.");setMe(d);void load();}catch(e){setError(e instanceof Error?e.message:"No se confirmó el cambio.");}finally{setBusy(false);}
  };
  const logout=async()=>{
-  setBusy(true);setError("");try{await json(isStudent?"/api/practice/auth":"/api/auth/logout",{method:isStudent?"DELETE":"POST"});generation.current++;setPreviewOpen(false);setCoverage(null);setMe(null);setSamples(null);setSampleError("");setLoading(false);setUsername("");}catch{setError("No se pudo cerrar la sesión.");}finally{setBusy(false);}
+  setBusy(true);setError("");try{await json(isStudent?"/api/practice/auth":"/api/auth/logout",{method:isStudent?"DELETE":"POST"});clearAccess();}catch{setError("No se pudo cerrar la sesión.");}finally{setBusy(false);}
  };
  if(checking)return <main className="login-screen"><section className="login-card"><Brand/><p role="status">Comprobando acceso…</p></section></main>;
  if(!me||me.forcePasswordChange)return <main className="login-screen"><section className="login-card">
@@ -174,7 +209,7 @@ export function PilotWorkspace({role}:{role:Role}){
   {!me?<Link className="pilot-back" href={"/recuperar?role="+role}>Olvidé mi contraseña</Link>:null}
   {error?<p className="notice error" role="alert">{error}</p>:null}
  </section></main>;
- return <main className="pilot-shell"><header className="pilot-top"><Brand/><div className="pilot-actions"><span className="pilot-muted">{isStudent?"Estudiante":"Docente"} · {me.username}</span>{!isStudent&&<a className="button-secondary" href="/entrega/crear">Entrega segura</a>}<button className="button-secondary" disabled={busy} onClick={logout}><LogOut size={16}/> Salir</button></div></header>
+ return <><main className="pilot-shell" style={access==="verified"?undefined:{display:"none"}} inert={access!=="verified"}><header className="pilot-top"><Brand/><div className="pilot-actions"><span className="pilot-muted">{isStudent?"Estudiante":"Docente"} · {me.username}</span>{!isStudent&&<a className="button-secondary" href="/entrega/crear">Entrega segura</a>}<button className="button-secondary" disabled={busy} onClick={logout}><LogOut size={16}/> Salir</button></div></header>
   {error?<p className="notice error">{error}</p>:null}
   {!isStudent&&previewOpen?<PilotStudentPreview onExit={()=>setPreviewOpen(false)}/>:<>
   <h1 className="pilot-workspace-title">{isStudent?"Tu laboratorio personal":"Expediente de aprendizaje"}</h1>
@@ -189,5 +224,5 @@ export function PilotWorkspace({role}:{role:Role}){
   <PilotContactPanel key={"contact:"+role+":"+me.username}/>
   </>}
   <footer className="pilot-muted">ABDF Language Lab · Evidencia antes de medición · Acceso privado</footer>
- </main>;
+ </main>{access!=="verified"?<main className="login-screen"><section className="login-card"><Brand/><p role="status">{access==="checking"?"Comprobando vigencia de la sesión…":"No se pudo revalidar la sesión. El expediente queda oculto hasta confirmar el acceso."}</p>{access==="unavailable"?<button className="button-primary" disabled={busy} onClick={()=>void revalidateAccess()}>Reintentar verificación</button>:null}<button className="button-secondary" disabled={busy} onClick={()=>void logout()}>Cerrar sesión</button>{error?<p role="alert" className="notice error">{error}</p>:null}</section></main>:null}</>;
 }

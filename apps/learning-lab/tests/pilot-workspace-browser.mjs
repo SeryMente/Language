@@ -378,6 +378,25 @@ try{
  assert.equal(revision.baseId,publishedGoal.id);assert.equal(revision.derivedFrom,null);assert.equal(revision.content.objectives[0].provenance.reference,"Synthetic documented source");
  console.log("PASS_BROWSER_GOAL_REVISION_BASE: published content reused in existing form, exact publication base, provenance retained, active draft protected, explicit proposal without implicit approval.");
  console.log("PASS_BROWSER_GOAL_DELIBERATION: actual student agreement, teacher publication with learner page open, transient read preserves draft, stale base blocked, deliberate rebase and versioned proposal read-back.");
+ // A transient authentication read must hide private data without destroying a
+ // same-session draft. A different learner or revoked cookie must clear it.
+ await editGoal("document.querySelector('#goal-0-original')","Synthetic private A draft");
+ await evaluate("(()=>{const prior=window.fetch;window.fetch=function(input,init){if(new URL(typeof input==='string'?input:input.url,location.href).pathname==='/api/practice/auth'&&(!init?.method||init.method==='GET')){window.fetch=prior;return Promise.resolve(new Response(JSON.stringify({error:'Synthetic session lookup unavailable'}),{status:503,headers:{'Content-Type':'application/json'}}));}return prior.call(this,input,init);};return true;})()");
+ await evaluate("window.dispatchEvent(new Event('focus'))");
+ await until(async()=>await evaluate("document.body.innerText.includes('No se pudo revalidar la sesión')&&getComputedStyle(document.querySelector('.pilot-shell')).display==='none'&&document.querySelector('.pilot-shell').inert"),"private workspace withheld on unconfirmed auth");
+ assert.equal(await evaluate("document.querySelector('#goal-0-original').value"),"Synthetic private A draft");
+ await click("Reintentar verificación");
+ await until(async()=>await evaluate("getComputedStyle(document.querySelector('.pilot-shell')).display!=='none'&&document.querySelector('#goal-0-original').value==='Synthetic private A draft'"),"same learner draft restored after auth read");
+ assert.equal(await evaluate("(async()=>{const h={'Content-Type':'application/json'};const a=await fetch('/api/practice/auth',{method:'POST',headers:h,body:JSON.stringify({username:'fixture-student-b',password:'synthetic-student-b-42'})});if(!a.ok)return a.status;return (await fetch('/api/practice/auth/change',{method:'POST',headers:h,body:JSON.stringify({newPassword:'synthetic-student-b-42-rotated'})})).status;})()"),200);
+ await evaluate("window.dispatchEvent(new Event('focus'))");
+ await until(async()=>await evaluate("Boolean(document.querySelector('#username'))&&document.body.innerText.includes('La sesión activa cambió')&&!document.querySelector('.pilot-shell')&&!document.querySelector('#goal-0-original')"),"different learner clears previous workspace and draft");
+ await navigate(base+"/practica");
+ await until(async()=>await evaluate("document.body.innerText.includes('Fixture B published narrative goal')&&document.body.innerText.includes('fixture-student-b')"),"separate authenticated learner view");
+ assert.equal(await evaluate("document.body.innerText.includes('Synthetic narrative objective')||document.body.innerText.includes('Synthetic private A draft')"),false);
+ assert.equal(await evaluate("(async()=>{const r=await fetch('/api/practice/auth',{method:'DELETE'});return r.status})()"),200);
+ await evaluate("window.dispatchEvent(new Event('focus'))");
+ await until(async()=>await evaluate("Boolean(document.querySelector('#username'))&&document.body.innerText.includes('La sesión ya no está autorizada')&&!document.querySelector('.pilot-shell')"),"revoked session removes private workspace");
+ console.log("PASS_BROWSER_SESSION_REVALIDATION: temporary auth failure withholds view and preserves same-session draft; second learner cookie and logout clear old workspace without navigation.");
  console.log("PASS_BROWSER_WORKSPACE: 390x844 and 1440x900, section navigation, headings, draft framework, provenance/review, consent disabled and read-only preview. Synthetic only.");
  }
 }catch(e){console.error(String(e));process.exitCode=1;}
