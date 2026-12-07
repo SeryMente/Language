@@ -454,6 +454,29 @@ try{
  assert.equal(await evaluate("Boolean(document.querySelector('label[for=goal-0-original]'))"),true);
  await fit("student goal editor mobile");
  await viewport(1440,900);await fit("student desktop");
+ // Existing contextual vocabulary exchange, not a new vocabulary module.
+ const wordForm="document.querySelector('#exchange-word').form";
+ const wordShare=wordForm+".elements.namedItem('exchangeShare')";
+ const editWord=async(id,value)=>evaluate("(()=>{const x=document.getElementById("+JSON.stringify(id)+");Object.getOwnPropertyDescriptor(Object.getPrototypeOf(x),'value').set.call(x,"+JSON.stringify(value)+");x.dispatchEvent(new Event('input',{bubbles:true}));return true;})()");
+ await until(async()=>await evaluate("Boolean(document.querySelector('#exchange-word')&&!document.querySelector('#exchange-word').disabled)"),"vocabulary exchange ready");
+ await editWord("exchange-word","Synthetic initial word");await editWord("exchange-context","Synthetic initial context");
+ await evaluate(wordShare+".click()");
+ assert.equal(await evaluate(wordShare+".checked"),true);
+ await editWord("exchange-context","Synthetic corrected context");
+ assert.equal(await evaluate(wordShare+".checked"),false);
+ assert.equal(await evaluate(wordForm+".querySelector('button[type=submit],button.button-primary').disabled"),true);
+ await evaluate(wordShare+".click()");
+ await editWord("exchange-word","Synthetic final word");
+ assert.equal(await evaluate(wordShare+".checked"),false);
+ await evaluate(wordShare+".click()");
+ await click("Compartir palabra");
+ await until(async()=>await evaluate("document.body.innerText.includes('Palabra compartida y recuperada.')&&document.querySelector('#exchange-word').value===''"),"confirmed vocabulary write");
+ const wordReadback=await evaluate("(async()=>{const d=await(await fetch('/api/practice/exchange')).json();return d.items.filter(x=>x.kind==='word')})()");
+ assert.equal(wordReadback.length,1);assert.equal(wordReadback[0].word,"Synthetic final word");assert.equal(wordReadback[0].context,"Synthetic corrected context");assert.equal(wordReadback[0].sampleId,null);
+ await navigate(base+"/practica");
+ await until(async()=>await evaluate("document.querySelector('#exchange-heading').closest('section').innerText.includes('Synthetic final word')&&document.querySelector('#exchange-heading').closest('section').innerText.includes('Synthetic corrected context')"),"student vocabulary recovered after reload");
+ console.log("PASS_BROWSER_CONTEXTUAL_VOCABULARY: editing word/context clears previous consent, explicit reconfirmation persists one exact entry, read-back and student reload; synthetic only.");
+
  const chatSummary="Array.from(document.querySelectorAll('summary')).find(s=>s.textContent.includes('Conversación privada'))";
  const chatPanel="("+chatSummary+").parentElement";
  const editMessage=async(value)=>evaluate("(()=>{const el="+chatPanel+".querySelector('textarea');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(el,"+JSON.stringify(value)+");el.dispatchEvent(new Event('input',{bubbles:true}));return true;})()");
@@ -476,6 +499,12 @@ try{
  await navigate(base+"/expediente");await until(async()=>await evaluate("Boolean(document.querySelector('#d02-heading'))"),"owner workspace");
  await until(async()=>await evaluate("document.body.innerText.includes('Sin objetivo acordado publicado')"),"owner goal state");
  await until(async()=>await evaluate(chatSummary+".textContent.includes('1 sin leer')"),"teacher unread summary");
+ await until(async()=>await evaluate("document.querySelector('#exchange-heading').closest('section').innerText.includes('Synthetic final word')&&document.querySelector('#exchange-heading').closest('section').innerText.includes('Synthetic corrected context')"),"teacher reads exact shared vocabulary");
+ const teacherWord=await evaluate("(async()=>{const d=await(await fetch('/api/practice/exchange')).json();return d.items.filter(x=>x.kind==='word')})()");
+ assert.deepEqual(teacherWord,wordReadback);
+ assert.equal(await evaluate("document.querySelector('#exchange-word')===null"),true,"teacher has feedback form, not student word form");
+ console.log("PASS_BROWSER_VOCABULARY_ROLE_READBACK: same shared word and context recovered by assigned teacher; no automatic selection or teacher vocabulary-list authoring claimed.");
+
  // New message arrives from the still valid isolated student session while chat is closed.
  const second=await fetch(base+"/api/practice/exchange",{method:"POST",headers:{Cookie:studentHeader,Origin:base,"Content-Type":"application/json"},body:JSON.stringify({kind:"message",requestId:crypto.randomUUID(),text:"Synthetic second student message",share:true})});
  assert.equal(second.status,200);
