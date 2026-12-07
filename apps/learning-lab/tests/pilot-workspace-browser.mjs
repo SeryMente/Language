@@ -277,6 +277,27 @@ try{
   await click("Calcular y conservar corrida privada");
   await until(async()=>await evaluate("document.querySelectorAll('input[name=cohort]').length===2&&Boolean(document.querySelector('input[name=relationship]'))"),"two comparable cohorts and relationship");
   await until(async()=>await evaluate("document.querySelector('#goals-heading').closest('section').innerText.includes('Criterios y evidencia · Evidencia calculada para el corte vigente')"),"objective coverage visible at start of expediente");
+  // Exercise the existing read-only algorithm laboratory from the actual UI.
+  // Its experimental thresholds must not alter evidence, stored rules, or publication.
+  const experiment='document.querySelector("#d02-experiment-heading").parentElement';
+  const experimentState=()=>evaluate("(async()=>{const s=(await(await fetch('/api/d02')).json()).state;return {head:s.head,run:s.runs.at(-1),publication:s.publication,observations:s.observations,interventions:s.interventions}})()");
+  const referenceCut=await experimentState();assert.ok(referenceCut.run?.payload?.inputSha256);
+  const changeThreshold=async value=>evaluate("(()=>{const x="+experiment+".querySelector('select');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(x,"+JSON.stringify(value)+");x.dispatchEvent(new Event('change',{bubbles:true}));return true;})()");
+  await until(async()=>await evaluate("Boolean(document.querySelector('#d02-experiment-heading'))"),"local algorithm experiment");
+  await changeThreshold("1");
+  await click("Comparar variante con referencia");
+  await until(async()=>await evaluate(experiment+".innerText.includes('Evidencia y denominadores sin cambios.')&&"+experiment+".innerText.includes('Producciones para corroborar: 2 → 1')"),"variant compared without changing evidence");
+  assert.ok(await evaluate(experiment+".innerText.includes("+JSON.stringify(referenceCut.run.payload.inputSha256)+")&&"+experiment+".innerText.includes("+JSON.stringify(referenceCut.run.payload.resultSha256)+")"));
+  assert.equal(await evaluate("Array.from("+experiment+".querySelectorAll('tbody tr')).filter(r=>r.innerText.includes('Cambió la decisión')).length"),2);
+  assert.deepEqual(await experimentState(),referenceCut,"experimental comparison must not persist");
+  await changeThreshold("3");
+  assert.equal(await evaluate(experiment+".querySelector('[role=status]')===null"),true);
+  await click("Restaurar referencia");
+  await until(async()=>await evaluate(experiment+".innerText.includes('ninguno; se restauró la referencia.')"),"reference restored");
+  assert.equal(await evaluate(experiment+".querySelector('select').value"),"2");
+  assert.deepEqual(await experimentState(),referenceCut,"reference restoration must not persist");
+  console.log("PASS_BROWSER_ALGORITHM_EXPERIMENT: variant changes two decisions without altering evidence, reference hashes, ledger, or publication; restoring reference preserves all stored state; synthetic only.");
+
   await evaluate("(()=>{const x=document.querySelector('input[name=relationship]');x.closest('details').querySelector('summary').click();for(const c of document.querySelectorAll('input[name=cohort]'))c.click();x.click();return true;})()");
   await until(async()=>await evaluate("Boolean(document.querySelector('[name=relationship-note-0]'))"),"reviewed interpretation fields");
   await setFields("[name=teacherNote]",{"relationship-note-0":"Synthetic teacher relation only","relationship-limits-0":"Synthetic coobservation is not causality.",teacherNote:"Synthetic reviewed report",nextStep:"Synthetic next action",exercise:"Synthetic exercise",successMeasure:"Synthetic comparable task",objective:"Synthetic objective",rationale:"Synthetic evidence rationale",steps:"Synthetic first step",materials:"None",planEvidence:"Synthetic original",planComparison:"Same task and context"});
