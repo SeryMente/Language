@@ -75,3 +75,7 @@ Las especificaciones de métricas, modos de fallo y fronteras del OCP son concre
 ### Adenda TRN-02 — Credencial canónica de Signal Interpreter (07/12/2026)
 - Estado: vigente por mandato expreso, sin nueva autorización de captura. La nueva credencial dedicada Groq es la canónica para procesamiento RPC del frente; la anterior queda deprecada, sin presumir revocación. Custodiarla fuera del repositorio, conversación y extensión; `MSI_GROQ_API_KEY` es el identificador técnico del secreto de CI. No reutilizar claves ajenas ni transferir contenido real sin autoridad, ZDR y cuota acreditados. La prueba de acceso al modelo no sustituye aceptación ASR.
 - Fuente: Interprete, [literal](fuentes/20261207-groq-canonica.txt) «Entonces esa clave va a quedar deprecada y te voy a dar una nueva para que ya sea la llave canónica para procesamiento vía RPC.»
+
+### Adenda TRN-06 — Aprobación exacta de ensayo Groq (07/12/2026)
+- Estado: vigente para TRN-WHISPER-01. Interprete actualiza personalmente `MSI_TRA_GROQ_APPROVED_SHA`; el asistente no modifica su valor. Una confirmación explícita del SHA vigente se registra y verifica mediante el control exacto existente; no volver a pedirla para el mismo ensayo. No repetir consumo de una aprobación ya utilizada ni inferir autorización de otro SHA, llamadas reales, gasto o cambios de alcance. Si la confirmación no coincide con el SHA de ejecución, bloquear solamente el ensayo dependiente.
+- Fuente: [literal](fuentes/20261207-aprobacion-r30-groq.txt).

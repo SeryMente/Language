@@ -1,0 +1,1 @@
+SSHA es el que ya está. No puedes estar tú actualizando ese valor porque cada turno lo estoy actualizando. Ahorita lo acabo de actualizar. Es el valor que corresponde a la variable en este momento.
