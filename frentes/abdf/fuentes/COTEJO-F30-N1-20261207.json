@@ -24,18 +24,20 @@
       47937016937,
       47938025855,
       47938650067,
-      47940313251
+      47940313251,
+      47941400068,
+      47942058458
     ],
     "latestIntegrated": {
-      "sha": "fa70f9a5d097f21836c56b37b6da49f463b7d9c1",
+      "sha": "70b3cb797cee2823733b78aa2877e3baad1aba4e",
       "pr": 29,
-      "commits": 57,
+      "commits": 58,
       "draft": true
     },
     "latestCertified": {
-      "sha": "fa70f9a5d097f21836c56b37b6da49f463b7d9c1",
-      "run": 47940313251,
-      "job": 147052948262,
+      "sha": "70b3cb797cee2823733b78aa2877e3baad1aba4e",
+      "run": 47942058458,
+      "job": 147057835070,
       "stepsPassed": 22,
       "stepsTotal": 22,
       "scope": "synthetic-only; no production or physical devices"
@@ -146,7 +148,7 @@
         "R-SES-EXTERNA-ESTADO",
         "R-SES-EXTERNA-SOLICITA"
       ],
-      "evidence": "M-06/M-09/M-10/M-13/M-14; PilotWorkspace, PilotHistoryPanel, PilotLanguagePanel, PilotTranscriptReview, NATIVE_HISTORY, TRANSCRIPT_SYNC, LONG_TRANSCRIPT_REVIEW, PRACTICE_PROVENANCE; proveedor/originales reales pendientes; 5e2c22c CI 47907099734: M4A/MP3 importados sin extensión, bytes íntegros, PCM no silencioso decodificado y reproducción efectiva en ambos roles. Mantener P para multiformato integral/dispositivos reales.; e5b68e0 CI 47937016937: comentario histórico editado invalida revisión de escucha/atribución; prueba de reatestación y readback por ambos roles.; 7d272ae CI 47938025855: integridad estructural WAV antes de publicación/retry, fixtures inválidos con SHA coherente rechazados, metadato con padding preservado; no decodificación integral.; fa70f9a CI 47940313251: importación del alumno de M4A/MP3 sin extensión, preservación de toma previa, recibos acotados, retry exacto y lectura de bytes reales sintéticos por docente asignado. Mantener P hasta oráculo completo y evidencia real."
+      "evidence": "M-06/M-09/M-10/M-13/M-14; PilotWorkspace, PilotHistoryPanel, PilotLanguagePanel, PilotTranscriptReview, NATIVE_HISTORY, TRANSCRIPT_SYNC, LONG_TRANSCRIPT_REVIEW, PRACTICE_PROVENANCE; proveedor/originales reales pendientes; 5e2c22c CI 47907099734: M4A/MP3 importados sin extensión, bytes íntegros, PCM no silencioso decodificado y reproducción efectiva en ambos roles. Mantener P para multiformato integral/dispositivos reales.; e5b68e0 CI 47937016937: comentario histórico editado invalida revisión de escucha/atribución; prueba de reatestación y readback por ambos roles.; 7d272ae CI 47938025855: integridad estructural WAV antes de publicación/retry, fixtures inválidos con SHA coherente rechazados, metadato con padding preservado; no decodificación integral.; fa70f9a CI 47940313251: importación del alumno de M4A/MP3 sin extensión, preservación de toma previa, recibos acotados, retry exacto y lectura de bytes reales sintéticos por docente asignado. Mantener P hasta oráculo completo y evidencia real.; 70b3cb7 CI 47942058458: autorización de sesión histórica vinculada a original, fecha, título, secuencia y referencia; recibo exacto cotejado antes/después de persistencia y leído de vuelta, scope/duración alterados rechazados."
     },
     {
       "package": "W04",
@@ -661,9 +663,9 @@
     "source": "F30-PAQUETES.json",
     "sourceSha256": "03132690224295a99fcca09cca4d5902e1c02236932d34ba08364b95a0e610c4",
     "baseSha256": "ccc9ccf87fbb1021dc06e83a75e367e311769eb79c0de96f6d9dbbc76e36c3eb",
-    "productSha": "fa70f9a5d097f21836c56b37b6da49f463b7d9c1",
-    "ci": 47940313251,
-    "job": 147052948262,
+    "productSha": "70b3cb797cee2823733b78aa2877e3baad1aba4e",
+    "ci": 47942058458,
+    "job": 147057835070,
     "legend": {
       "I": "Mecanismo directo cotejado en prueba aislada, no aceptación real.",
       "P": "Correspondencia parcial, evidencia documental o precondición pendiente.",
@@ -676,7 +678,7 @@
     },
     "unitReferences": 596,
     "n1References": 271,
-    "markerMatches": 109,
+    "markerMatches": 115,
     "limits": "54/54 familias examinadas, no 54 PASS. Una familia puede relacionar múltiples unidades. T01-04 existe en fuente aunque no tenga referencias individuales. No sustituye los oráculos definitivos de V1.2 ni A/B/C.",
     "rows": [
       {
@@ -693,7 +695,7 @@
         "unitRefs": 43,
         "n1Refs": 1,
         "markers": [],
-        "remaining": "PR29 draft, 57 commits, SHA fa70f9a certificado 22/22; falta bundle final y permiso efectivo de producción."
+        "remaining": "PR29 draft, 58 commits, SHA 70b3cb7 certificado 22/22; falta bundle final y permiso efectivo de producción."
       },
       {
         "id": "T00-03",
@@ -764,9 +766,10 @@
           "D02 atomic slot: competing writers, identical replay, failures, stale index and historical prefix",
           "two-chunk upload, interruption/resume, receipt and replay deduplication",
           "PASS_BROWSER_PRACTICE_RECEIPT_SCOPE",
-          "practice receipts and catalog reject mismatched provider identity or MIME"
+          "practice receipts and catalog reject mismatched provider identity or MIME",
+          "historical receipts reject altered scope and duration, preserve exact authorized retry"
         ],
-        "remaining": "Transacción, reintento, checksum y cotejo de recibo/identidad/MIME antes y después de commit; readback ajeno rechazado; falta respaldo productivo."
+        "remaining": "Transacción, reintento, checksum y cotejo de recibo/identidad/MIME antes y después de commit; readback ajeno rechazado; falta respaldo productivo. Recibo histórico compara ámbito, duración y lectura exacta."
       },
       {
         "id": "T01-05",
@@ -853,9 +856,10 @@
           "PASS_BROWSER_HISTORY_DECODE_STUDENT",
           "self-consistent truncated WAVE containers never commit; valid padded metadata survives",
           "self-consistent truncated WAV rejected before publication and on retry",
-          "PASS_BROWSER_NATIVE_STUDENT_IMPORT"
+          "PASS_BROWSER_NATIVE_STUDENT_IMPORT",
+          "historical receipts reject altered scope and duration, preserve exact authorized retry"
         ],
-        "remaining": "Bytes sintéticos reales de M4A/MP3, lectura y rechazo; no originales del estudiante. M4A/MP3 decodificados y reproducidos desde almacenamiento sintético por ambos roles; sin certificación física. Estructura RIFF/WAVE íntegra exigida antes de publicar o reintentar; fixtures truncados con SHA coherente rechazados, padding válido preservado. No prueba decodificación integral ni formatos adicionales. Importación del alumno sin extensión M4A/MP3 y rechazo de sustituto no reproducible, readback exacto; sintético."
+        "remaining": "Bytes sintéticos reales de M4A/MP3, lectura y rechazo; no originales del estudiante. M4A/MP3 decodificados y reproducidos desde almacenamiento sintético por ambos roles; sin certificación física. Estructura RIFF/WAVE íntegra exigida antes de publicar o reintentar; fixtures truncados con SHA coherente rechazados, padding válido preservado. No prueba decodificación integral ni formatos adicionales. Importación del alumno sin extensión M4A/MP3 y rechazo de sustituto no reproducible, readback exacto; sintético. Rechazo de comprobante histórico alterado; reintento exacto."
       },
       {
         "id": "T03-02",
@@ -899,9 +903,11 @@
           "PASS_BROWSER_NATIVE_HISTORY",
           "formal historical sessions preserve separate originals, exact derivative and explicit permission",
           "PASS_BROWSER_HISTORY_DECODE_OWNER",
-          "PASS_BROWSER_HISTORY_DECODE_STUDENT"
+          "PASS_BROWSER_HISTORY_DECODE_STUDENT",
+          "PASS_BROWSER_HISTORY_AUTHORIZATION_SCOPE",
+          "historical receipts reject altered scope and duration, preserve exact authorized retry"
         ],
-        "remaining": "Multipart y derivado sintéticos; falta verificar los originales reales de sesión 2 y su orden. M4A/MP3 decodificados y reproducidos desde almacenamiento sintético por ambos roles; sin certificación física."
+        "remaining": "Multipart y derivado sintéticos; falta verificar los originales reales de sesión 2 y su orden. M4A/MP3 decodificados y reproducidos desde almacenamiento sintético por ambos roles; sin certificación física. Reautorización al editar procedencia/originales, comprobantes acotados y lectura exacta."
       },
       {
         "id": "T03-06",
@@ -1230,9 +1236,11 @@
           "pedagogical ledger: two writers, immutable prefix, exact retry and response loss",
           "D02 atomic slot: competing writers, identical replay, failures, stale index and historical prefix",
           "PASS_BROWSER_PRACTICE_RECEIPT_SCOPE",
-          "practice receipts and catalog reject mismatched provider identity or MIME"
+          "practice receipts and catalog reject mismatched provider identity or MIME",
+          "PASS_BROWSER_HISTORY_AUTHORIZATION_SCOPE",
+          "historical receipts reject altered scope and duration, preserve exact authorized retry"
         ],
-        "remaining": "CI del mismo SHA 22/22 tras primer timeout de arranque Chromium. 103/103 referencias anteriores, tres marcadores distintos nuevos; falta aceptación externa y matriz V1.2."
+        "remaining": "CI del mismo SHA 22/22 tras primer timeout de arranque Chromium. 103/103 referencias anteriores, tres marcadores distintos nuevos; falta aceptación externa y matriz V1.2. Autorización y comprobante históricos regresión certificada en 70b3cb7."
       },
       {
         "id": "T09-04",
@@ -1260,10 +1268,10 @@
       }
     ],
     "priorCertification": {
-      "productSha": "7d272ae02385b1c7bc5288d928590182b276f504",
-      "ci": 47938025855,
-      "job": 147043834752,
-      "markerMatches": 103
+      "productSha": "fa70f9a5d097f21836c56b37b6da49f463b7d9c1",
+      "ci": 47940313251,
+      "job": 147052948262,
+      "markerMatches": 109
     }
   },
   "cycle24Delta": {
@@ -3608,5 +3616,777 @@
       },
       "residual": 88
     }
+  },
+  "individualEvidenceLedger": {
+    "status": "INDIVIDUAL_MECHANISM_TRACE_HISTORICAL_NOT_FINAL_ACCEPTANCE",
+    "baseBlob": "c66609b4587844dbe4830fde62cd2546445152ac",
+    "productSha": "70b3cb797cee2823733b78aa2877e3baad1aba4e",
+    "ci": 47942058458,
+    "job": 147057835070,
+    "scope": "Relación analítica de cada E histórico con mecanismo y texto literal presente en log exacto. No sustituye el criterio literal V1.2 ni demuestra cierre E2E de requisitos; E significa evidencia de mecanismo relacionado, no cumplimiento total.",
+    "counts": {
+      "rows": 54,
+      "specificMechanism": 49,
+      "relatedProxy": 5,
+      "markerAssociations": 109,
+      "distinctMarkers": 74,
+      "allMarkersFound": true
+    },
+    "rows": [
+      {
+        "id": "R-DOS-ROLES",
+        "package": "W01",
+        "family": "T01-01",
+        "kind": "specific-mechanism",
+        "markers": [
+          "student token is not an owner session, and owner token is not a student session",
+          "PASS_BROWSER_WORKSPACE"
+        ],
+        "observed": "Dos roles con espacios diferenciados y sesión asignada.",
+        "limit": "Solo roles y fixtures; cuentas finales y dispositivo pendientes.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-AUTH",
+        "package": "W01",
+        "family": "T01-02",
+        "kind": "specific-mechanism",
+        "markers": [
+          "strict HTTPS verified role binding and canonical stable installation scope",
+          "bootstrap token permits password rotation but denies protected resources",
+          "fresh connections read same baseline; existing account identities and role separation preserved"
+        ],
+        "observed": "Credencial ligada a rol, acceso inicial acotado y persistencia en PostgreSQL aislado.",
+        "limit": "No acredita acceso productivo.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-AUTH-NO-PAGO",
+        "package": "W01",
+        "family": "T01-06",
+        "kind": "related-mechanism-not-complete-oracle",
+        "markers": [
+          "new credentials use a stronger versioned scrypt profile with random independent salts",
+          "non-fixture databases and unverified production TLS are refused before connection"
+        ],
+        "observed": "Ruta de credenciales propia, sin exigir SSO en los mecanismos probados; protección de conexión.",
+        "limit": "No es prueba de cero costo, cupo ni decisión Apple. Mantener el control de costo real.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-AUTH-ROTACION",
+        "package": "W01",
+        "family": "T01-02",
+        "kind": "specific-mechanism",
+        "markers": [
+          "rotation invalidates old session; new credential can access",
+          "normal rotation competes with recovery and cannot use obsolete credential"
+        ],
+        "observed": "Rotación invalida sesión anterior y concurre con recuperación atómica.",
+        "limit": "Fixture y BD aislada; no cambio real de credencial.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-PERFIL-EMAIL",
+        "package": "W01",
+        "family": "T01-03",
+        "kind": "specific-mechanism",
+        "markers": [
+          "verified contact change is atomic, requires both proofs, preserves username and invalidates reset"
+        ],
+        "observed": "Cambio de correo verifica ambos buzones, conserva identidad e invalida reset.",
+        "limit": "Buzones sintéticos; aceptación real pendiente.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-RBAC-RELACION",
+        "package": "W01",
+        "family": "T01-01",
+        "kind": "specific-mechanism",
+        "markers": [
+          "student session is bound to the assigned resource",
+          "PASS_BROWSER_CATALOG_ACTOR",
+          "Multi-student read-only teacher preview: exact A/B parity, unaffiliated C denied"
+        ],
+        "observed": "Aislamiento por asignación y vista de docente sin escrituras.",
+        "limit": "No verifica usuarios productivos.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-SEGURIDAD-CUSTODIA",
+        "package": "W01",
+        "family": "T01-04",
+        "kind": "specific-mechanism",
+        "markers": [
+          "provider root must be private, and consent and MIME must be explicit",
+          "practice receipts and catalog reject mismatched provider identity or MIME",
+          "PASS_BROWSER_PWA_PUBLIC_CACHE"
+        ],
+        "observed": "Almacenamiento privado, comprobante acotado y exclusión de datos privados del caché.",
+        "limit": "No sustituye respaldo/restauración ni auditoría de producción.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-INBOX",
+        "package": "W02",
+        "family": "T02-01",
+        "kind": "specific-mechanism",
+        "markers": [
+          "PASS_BROWSER_PRIVATE_INBOX"
+        ],
+        "observed": "Conversación privada con historial, no leídos, recibos y retry.",
+        "limit": "No prueba notificaciones por correo ni inbox/chat separados.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-CHAT-TEXTO",
+        "package": "W02",
+        "family": "T02-01",
+        "kind": "specific-mechanism",
+        "markers": [
+          "PASS_BROWSER_PRIVATE_INBOX"
+        ],
+        "observed": "Formularios de mensaje escrito y respuesta de ambos roles, persistencia y lectura.",
+        "limit": "Solo composición escrita y mecanismo compartido.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-COR-AUTONOMO",
+        "package": "W03",
+        "family": "T03-02",
+        "kind": "specific-mechanism",
+        "markers": [
+          "capture, encrypted ticket, resumable chunk, receipt and both read paths",
+          "PASS_BROWSER_NATIVE_STUDENT_IMPORT"
+        ],
+        "observed": "Muestras de práctica autónoma con consentimiento, importación y recibo.",
+        "limit": "No prueba desempeño humano ni calidad de captura física.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-COR-SESIONES",
+        "package": "W03",
+        "family": "T03-05",
+        "kind": "specific-mechanism",
+        "markers": [
+          "formal historical sessions preserve separate originals, exact derivative and explicit permission",
+          "PASS_BROWSER_HISTORY_AUTHORIZATION_SCOPE"
+        ],
+        "observed": "Expediente de sesiones formales distinto de prácticas autónomas.",
+        "limit": "Originales sesión 2 no recuperados.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-COR-PRACTICA",
+        "package": "W03",
+        "family": "T03-02",
+        "kind": "specific-mechanism",
+        "markers": [
+          "plan-bound practice cannot prove a different or unverified agreement",
+          "PASS_BROWSER_PRACTICE_RECEIPT_SCOPE"
+        ],
+        "observed": "Práctica ligada a acuerdo y recibo exactos.",
+        "limit": "No prueba ejecución del alumno real.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-COR-ORDEN",
+        "package": "W03",
+        "family": "T03-05",
+        "kind": "specific-mechanism",
+        "markers": [
+          "formal historical sessions preserve separate originals, exact derivative and explicit permission",
+          "an unrelated derivative cannot establish a historical session"
+        ],
+        "observed": "Orden de partes y derivado comprobado por frames exactos.",
+        "limit": "No acredita orden efectivo de sesión real.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-SES-ASR-POST",
+        "package": "W03",
+        "family": "T03-06",
+        "kind": "specific-mechanism",
+        "markers": [
+          "private language flow reserves explicit authorization, verifies time and speaker, and rejects fabricated model findings",
+          "PASS_BROWSER_ANALYSIS_AUTHORIZATION_SCOPE"
+        ],
+        "observed": "Flujo posterior de lenguaje con autorización explícita y control de original/revisión.",
+        "limit": "Proveedor simulado; no mide fidelidad ASR.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-SES-CARGA-DOCENTE",
+        "package": "W03",
+        "family": "T03-05",
+        "kind": "specific-mechanism",
+        "markers": [
+          "historical owner-only import, consent, original and multipart native sessions",
+          "PASS_BROWSER_NATIVE_HISTORY",
+          "PASS_BROWSER_HISTORY_AUTHORIZATION_SCOPE"
+        ],
+        "observed": "Importación docente de originales y reconfirmación al cambiar datos.",
+        "limit": "Sin carga de originales reales.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-SES-PARTES",
+        "package": "W03",
+        "family": "T03-05",
+        "kind": "specific-mechanism",
+        "markers": [
+          "formal historical sessions preserve separate originals, exact derivative and explicit permission",
+          "PASS_BROWSER_HISTORY_SELECTION"
+        ],
+        "observed": "Originales separados y sustitución inválida no habilita el previo.",
+        "limit": "Prueba sintética multipart; pendiente orden sesión 2.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-SES-REPRODUCIR",
+        "package": "W03",
+        "family": "T03-07",
+        "kind": "specific-mechanism",
+        "markers": [
+          "PASS_BROWSER_HISTORY_DECODE_OWNER",
+          "PASS_BROWSER_HISTORY_DECODE_STUDENT"
+        ],
+        "observed": "Bytes exactos decodificados y reproducidos por roles asignados.",
+        "limit": "No certifica todos los códecs ni dispositivos físicos.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-SES-COBERTURA-TEXTO",
+        "package": "W03",
+        "family": "T03-06",
+        "kind": "specific-mechanism",
+        "markers": [
+          "reviewed transcript partitions every eligible segment exactly once and context never becomes scored evidence",
+          "All 203 reviewed student segments in three exact blocks"
+        ],
+        "observed": "Cobertura de segmentos elegibles por bloques sin convertir contexto en evidencia puntuada.",
+        "limit": "Solo muestras de prueba; revisión real pendiente.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-SES-CONTROLES-PLAYER",
+        "package": "W03",
+        "family": "T03-07",
+        "kind": "specific-mechanism",
+        "markers": [
+          "PASS_BROWSER_TRANSCRIPT_SYNC",
+          "PASS_BROWSER_MEDIA_ACCESSIBLE_NAME"
+        ],
+        "observed": "Reproductor nativo, seek y nombre accesible comprobados.",
+        "limit": "No prueba todas las interacciones de dispositivo objetivo.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-TRANS-SEGMENTOS",
+        "package": "W03",
+        "family": "T03-06",
+        "kind": "specific-mechanism",
+        "markers": [
+          "PASS_BROWSER_LONG_TRANSCRIPT_REVIEW",
+          "audio position highlights exact timestamp intervals without inventing pauses or speakers"
+        ],
+        "observed": "Segmentos paginados, edición/revisión y posición exacta.",
+        "limit": "Transcripción sintética; no precisión de ASR real.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-TRANS-SINCRONIA",
+        "package": "W03",
+        "family": "T03-07",
+        "kind": "specific-mechanism",
+        "markers": [
+          "PASS_BROWSER_TRANSCRIPT_SYNC",
+          "audio position highlights exact timestamp intervals without inventing pauses or speakers"
+        ],
+        "observed": "Sincronía audio/segmento y tratamiento de límites, solapes y huecos.",
+        "limit": "WAV sintético; prueba física y corpus real pendiente.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-TRANS-VERSIONES",
+        "package": "W03",
+        "family": "T03-06",
+        "kind": "specific-mechanism",
+        "markers": [
+          "linguistic contract versions and exact input fingerprints preserve legacy replay",
+          "PASS_BROWSER_ANALYSIS_DRAFT"
+        ],
+        "observed": "Versionado y huella de entrada; borrador protegido de cambio de fuente/revisión.",
+        "limit": "No acredita versión final del análisis real.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-OBJ-MANUAL",
+        "package": "W04",
+        "family": "T04-02",
+        "kind": "specific-mechanism",
+        "markers": [
+          "PASS_BROWSER_GOAL_DELIBERATION",
+          "learning goals retain original proposals, exact agreements and immutable published versions"
+        ],
+        "observed": "Edición manual y propuesta, acuerdo y publicación separados.",
+        "limit": "Objetivos del piloto no publicados por inferencia.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-OBJ-PUBLICADOS",
+        "package": "W04",
+        "family": "T04-02",
+        "kind": "specific-mechanism",
+        "markers": [
+          "goal workflow distinguishes proposal, review, agreement, rejection and superseded publication",
+          "PASS_BROWSER_GOAL_REVISION_BASE"
+        ],
+        "observed": "Publicación acordada y revisión con base exacta, sin aprobación implícita.",
+        "limit": "Sin ratificación real del estudiante.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-OBJ-SUGERENCIA",
+        "package": "W04",
+        "family": "T04-02",
+        "kind": "specific-mechanism",
+        "markers": [
+          "PASS_BROWSER_GOAL_DELIBERATION",
+          "PASS_BROWSER_PROPOSAL_DRAFT_PROTECTION"
+        ],
+        "observed": "Propuesta estudiantil/docente y protección de borrador.",
+        "limit": "No certifica variantes automáticas no ratificadas.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-OBJ-PROMINENCIA",
+        "package": "W04",
+        "family": "T04-04",
+        "kind": "specific-mechanism",
+        "markers": [
+          "PASS_BROWSER_WORKSPACE"
+        ],
+        "observed": "El navegador comprueba jerarquía, objetivos antes de práctica y navegación a secciones.",
+        "limit": "No es aceptación visual final Astra.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-OBJ-CONDUCTUAL",
+        "package": "W04",
+        "family": "T04-03",
+        "kind": "specific-mechanism",
+        "markers": [
+          "objective coverage connects active agreed goals to reviewed evidence without pooling cohorts or exposing an old run as current",
+          "learning goals retain original proposals, exact agreements and immutable published versions"
+        ],
+        "observed": "Criterios operacionales y enlace a evidencia revisada.",
+        "limit": "Definición/objetivos reales pendientes.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-OBJ-PROCEDENCIA",
+        "package": "W04",
+        "family": "T04-03",
+        "kind": "specific-mechanism",
+        "markers": [
+          "PASS_BROWSER_GOAL_REVISION_BASE",
+          "goal workflow distinguishes proposal, review, agreement, rejection and superseded publication"
+        ],
+        "observed": "Fuente/procedencia conservada al reutilizar versión vigente.",
+        "limit": "No sustituye acuerdo con el alumno ni referencia original real.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-OBJ-VERSIONES",
+        "package": "W04",
+        "family": "T04-02",
+        "kind": "specific-mechanism",
+        "markers": [
+          "learning goals retain original proposals, exact agreements and immutable published versions",
+          "PASS_BROWSER_GOAL_DELIBERATION"
+        ],
+        "observed": "Linaje inmutable, rebase explícito, publicación previa intacta.",
+        "limit": "Fixture, no objetivos reales modificados.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-EXPEDIENTE",
+        "package": "W04",
+        "family": "T04-04",
+        "kind": "specific-mechanism",
+        "markers": [
+          "PASS_BROWSER_WORKSPACE",
+          "Multi-student read-only teacher preview: exact A/B parity, unaffiliated C denied"
+        ],
+        "observed": "Expediente por rol con navegación y vista de consulta asignada.",
+        "limit": "No acredita expediente completo del piloto.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-LENGUAS",
+        "package": "W05",
+        "family": "T05-02",
+        "kind": "related-mechanism-not-complete-oracle",
+        "markers": [
+          "unknown speaker, teacher, language, help, independence and audio quality cannot establish learner performance",
+          "PASS_BROWSER_GOAL_DELIBERATION"
+        ],
+        "observed": "Reglas de exclusión por lengua/atribución y objetivo con lenguas explícitas en fixtures.",
+        "limit": "No valida desempeño bilingüe ni todas las combinaciones de lenguas.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-ALG-OBJETIVOS",
+        "package": "W05",
+        "family": "T05-01",
+        "kind": "specific-mechanism",
+        "markers": [
+          "no approved goal means no measurements or actions",
+          "objective coverage connects active agreed goals to reviewed evidence without pooling cohorts or exposing an old run as current"
+        ],
+        "observed": "Medición y acciones condicionadas a objetivos publicados y fuente revisada.",
+        "limit": "Cascada definitiva del algoritmo V1.2 no recuperada.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-MED-BASE",
+        "package": "W05",
+        "family": "T05-05",
+        "kind": "specific-mechanism",
+        "markers": [
+          "PASS_BROWSER_REVIEWED_MEASUREMENT",
+          "binary denominator and exclusions, no manufactured opportunities"
+        ],
+        "observed": "Cálculo reproducible sobre oportunidades elegibles con denominador explícito.",
+        "limit": "No acredita baseline real de Walter.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-MED-COMPARA",
+        "package": "W05",
+        "family": "T05-05",
+        "kind": "specific-mechanism",
+        "markers": [
+          "different comparable contexts and assistance remain distinct",
+          "longitudinal evidence excludes ambiguous chronological follow-ups and reports no invented progress"
+        ],
+        "observed": "Comparabilidad de contexto/ayuda y exclusión de seguimiento ambiguo.",
+        "limit": "Sin datos comparables de dos sesiones reales.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-AOP-EVIDENCIA",
+        "package": "W05",
+        "family": "T05-03",
+        "kind": "specific-mechanism",
+        "markers": [
+          "taxonomy and co-reviewed evidence preserve context without making causal or diagnostic claims",
+          "same production multiple errors do not corroborate; independent comparable errors do"
+        ],
+        "observed": "Hallazgos ligados a evidencia y corroboración independiente.",
+        "limit": "No generalizar áreas a partir del tono sintético.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-AOP-ESPECIFICIDAD",
+        "package": "W05",
+        "family": "T05-03",
+        "kind": "related-mechanism-not-complete-oracle",
+        "markers": [
+          "different comparable contexts and assistance remain distinct",
+          "taxonomy and co-reviewed evidence preserve context without making causal or diagnostic claims"
+        ],
+        "observed": "Contextos comparables separados, taxonomía conserva evidencia.",
+        "limit": "No acredita criterio final de máxima especificidad del catálogo.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-ALG-ATRIBUCION",
+        "package": "W05",
+        "family": "T05-02",
+        "kind": "specific-mechanism",
+        "markers": [
+          "unknown speaker, teacher, language, help, independence and audio quality cannot establish learner performance",
+          "PASS_BROWSER_HISTORICAL_FEEDBACK_REATTEST"
+        ],
+        "observed": "Revisión de atribución y abstención cuando hablante desconocido.",
+        "limit": "No certifica identificación automática ni atribución humana real.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-RES-TRAZA",
+        "package": "W06",
+        "family": "T06-05",
+        "kind": "specific-mechanism",
+        "markers": [
+          "every new success or refusal has a transition trace",
+          "D02 private rubric draft, authenticated practice-source proof, intervention, transfer, retention, relapse and replay"
+        ],
+        "observed": "Transiciones y prueba de fuente/revisión reproducibles.",
+        "limit": "No evolución humana demostrada.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-RES-VERIFICA",
+        "package": "W06",
+        "family": "T06-05",
+        "kind": "specific-mechanism",
+        "markers": [
+          "two new independent, unaided successes only after intervention establish provisional resolution",
+          "unknown/partial/insufficient outcome cannot count as successful transfer"
+        ],
+        "observed": "Resolución provisional exige evidencia independiente posterior.",
+        "limit": "No verifica transferencia real ni umbrales definitivos.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-SEG-CONSOLIDA",
+        "package": "W06",
+        "family": "T06-05",
+        "kind": "specific-mechanism",
+        "markers": [
+          "same session followup cannot establish retention; later session can",
+          "documented regression reopens area"
+        ],
+        "observed": "Retención exige sesión posterior; recaída reabre área.",
+        "limit": "No prueba consolidación de aprendizaje humano.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-SEG-MIDE",
+        "package": "W06",
+        "family": "T06-05",
+        "kind": "specific-mechanism",
+        "markers": [
+          "longitudinal report preserves reviewed counts, separates phases and publishes only selected fields",
+          "longitudinal evidence excludes ambiguous chronological follow-ups and reports no invented progress"
+        ],
+        "observed": "Seguimiento con fases, denominadores y exclusiones longitudinales.",
+        "limit": "Sin medición posterior real.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-EJE-AOP",
+        "package": "W06",
+        "family": "T06-01",
+        "kind": "related-mechanism-not-complete-oracle",
+        "markers": [
+          "teacher report is a selected immutable projection and rejects unmeasured groups",
+          "plan lifecycle distinguishes actual agreement, performed intervention and comparable reviewed evaluation"
+        ],
+        "observed": "Plan/ejercicio vinculados a grupos medidos y evaluación revisada.",
+        "limit": "No acredita originalidad ni generación completa de ejercicios por IA.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-ESTR-DECISION",
+        "package": "W06",
+        "family": "T06-01",
+        "kind": "specific-mechanism",
+        "markers": [
+          "conversation read receipts and strategy decisions require exact peer and predecessor",
+          "PASS_BROWSER_SHARED_REPORT_CUT"
+        ],
+        "observed": "Decisión ligada a publicación y predecesor exactos.",
+        "limit": "Sin decisión real del alumno/docente.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-ESTR-CONTRATO",
+        "package": "W06",
+        "family": "T06-01",
+        "kind": "specific-mechanism",
+        "markers": [
+          "plan lifecycle distinguishes actual agreement, performed intervention and comparable reviewed evaluation",
+          "plan-bound practice cannot prove a different or unverified agreement"
+        ],
+        "observed": "Contrato de práctica/acuerdo/intervención vinculado a versión correcta.",
+        "limit": "No sustituye contrato pedagógico definitivo.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-ESTR-ALUMNO",
+        "package": "W06",
+        "family": "T06-02",
+        "kind": "specific-mechanism",
+        "markers": [
+          "Private messages and exact agreement lineage",
+          "PASS_BROWSER_SHARED_REPORT_CUT"
+        ],
+        "observed": "Alumno puede pedir ajuste y renovar acuerdo sobre base fresca.",
+        "limit": "No todas las variantes didácticas ratificadas.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-INFORMES",
+        "package": "W07",
+        "family": "T07-01",
+        "kind": "specific-mechanism",
+        "markers": [
+          "PASS_BROWSER_REVIEWED_MEASUREMENT",
+          "Explicit reviewed report publication, private run isolation, exact retry and student-only projection"
+        ],
+        "observed": "Informe publicado y proyección seleccionada para estudiante.",
+        "limit": "No informe real ni impresión aprobada.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-EMPIRIA-HONESTA",
+        "package": "W07",
+        "family": "T05-02",
+        "kind": "specific-mechanism",
+        "markers": [
+          "empty cohort does not turn no estimate into 0 percent",
+          "binary denominator and exclusions, no manufactured opportunities"
+        ],
+        "observed": "Insuficiencia no convertida en cero ni oportunidades inventadas.",
+        "limit": "Métricas reales aún no calculadas.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-DATOS-DOCUMENTA",
+        "package": "W07",
+        "family": "T07-03",
+        "kind": "specific-mechanism",
+        "markers": [
+          "longitudinal report preserves reviewed counts, separates phases and publishes only selected fields",
+          "reviewed coverage yields explicit numerator, denominator and exclusions"
+        ],
+        "observed": "Numerador, denominador, exclusiones y cortes documentados.",
+        "limit": "No garantiza todas las visualizaciones finales.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-INF-GATE",
+        "package": "W07",
+        "family": "T06-01",
+        "kind": "specific-mechanism",
+        "markers": [
+          "no approved goal means no measurements or actions",
+          "PASS_BROWSER_PUBLICATION_REVIEW",
+          "teacher report is a selected immutable projection and rejects unmeasured groups"
+        ],
+        "observed": "Publicación exige revisión, objetivos y grupos medidos.",
+        "limit": "Aceptación del informe real pendiente.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-INF-ESTADO-REV",
+        "package": "W07",
+        "family": "T07-02",
+        "kind": "specific-mechanism",
+        "markers": [
+          "PASS_BROWSER_REPORT_REVALIDATION",
+          "PASS_BROWSER_WITHDRAWAL_SCOPE"
+        ],
+        "observed": "Retirada/revisión invalida acciones obsoletas y se revalida al recuperar foco.",
+        "limit": "No certifica todas las condiciones productivas.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-INF-REGENERAR",
+        "package": "W07",
+        "family": "T05-04",
+        "kind": "specific-mechanism",
+        "markers": [
+          "Published cut remains readable after new evidence, pauses after correction and resumes only after explicit reviewed republication",
+          "published report keeps its immutable cut but pauses on material corrections and unavailable provenance"
+        ],
+        "observed": "Conservación de corte y nueva publicación explícita tras corrección.",
+        "limit": "No acredita nueva generación real mediante Groq.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-INF-UNICO",
+        "package": "W07",
+        "family": "T07-01",
+        "kind": "related-mechanism-not-complete-oracle",
+        "markers": [
+          "PASS_BROWSER_SHARED_REPORT_CUT",
+          "Explicit reviewed report publication, private run isolation, exact retry and student-only projection"
+        ],
+        "observed": "Corte coordinado de informe, decisión y práctica, proyección asignada.",
+        "limit": "No prueba todas las reglas finales de unificación.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-INF-VERSIONES",
+        "package": "W07",
+        "family": "T07-02",
+        "kind": "specific-mechanism",
+        "markers": [
+          "published report keeps its immutable cut but pauses on material corrections and unavailable provenance",
+          "linguistic contract versions and exact input fingerprints preserve legacy replay"
+        ],
+        "observed": "Cortes inmutables y contratos reproducibles versionados.",
+        "limit": "Sin versionado de informe final real.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-INF-ANOTACIONES",
+        "package": "W07",
+        "family": "T07-02",
+        "kind": "specific-mechanism",
+        "markers": [
+          "PASS_BROWSER_PUBLICATION_REVIEW",
+          "Explicit reviewed report publication, private run isolation, exact retry and student-only projection"
+        ],
+        "observed": "Nota docente y siguiente paso asociados a publicación revisada.",
+        "limit": "No herramienta de anotación libre sobre PDF.",
+        "status": "E-historical"
+      }
+    ]
+  },
+  "cycle27Delta": {
+    "status": "HISTORICAL_FIX_CERTIFIED_AND_BRAND_CANDIDATE_PENDING",
+    "historicalFix": {
+      "sha": "70b3cb797cee2823733b78aa2877e3baad1aba4e",
+      "run": 47942058458,
+      "job": 147057835070,
+      "steps": 22,
+      "unit": 114,
+      "postgres": 10,
+      "http": 29
+    },
+    "priorIntegration": {
+      "sha": "fa70f9a5d097f21836c56b37b6da49f463b7d9c1",
+      "run": 47941400068,
+      "job": 147055559846,
+      "steps": 22
+    },
+    "proofReferences": {
+      "before": 109,
+      "after": 115,
+      "newDistinctMarkers": 2
+    },
+    "individualTrace": {
+      "beforeResidualRows": 88,
+      "addedEvidenceRows": 54,
+      "totalIndividualRows": 142,
+      "individualGapBefore": 54,
+      "individualGapAfter": 0,
+      "notScopeOrClosureMetric": true
+    },
+    "candidate": {
+      "sha": "5309b25f9563f88732a2776284b8c6ecb52b22ad",
+      "base": "70b3cb797cee2823733b78aa2877e3baad1aba4e",
+      "scope": "existing brand icons and matte navy notices; no new functionality",
+      "status": "pending CI"
+    },
+    "n1": {
+      "before": {
+        "E": 54,
+        "P": 56,
+        "U": 32
+      },
+      "after": {
+        "E": 54,
+        "P": 56,
+        "U": 32
+      },
+      "residual": 88
+    },
+    "final232Recovered": 0
   }
 }
