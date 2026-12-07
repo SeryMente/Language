@@ -1,9 +1,9 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import type {Exchange,ExchangeInput} from "@/lib/pilot-drive";
-import {conversationState} from "@/lib/pilot-conversation.mjs";
+import {conversationState,exchangeReceiptMatches} from "@/lib/pilot-conversation.mjs";
 type Role="owner"|"student";
-export function PilotConversationPanel({role,expectedActor,items,reading,readOnly,disabled,onRefresh}:{role:Role;expectedActor?:string;items:Exchange[]|null;reading:boolean;readOnly:boolean;disabled:boolean;onRefresh:(force?:boolean)=>Promise<void>}){
+export function PilotConversationPanel({role,expectedActor,expectedStudentId,items,reading,readOnly,disabled,onRefresh}:{role:Role;expectedActor?:string;expectedStudentId?:string;items:Exchange[]|null;reading:boolean;readOnly:boolean;disabled:boolean;onRefresh:(force?:boolean)=>Promise<void>}){
  const [open,setOpen]=useState(false),[text,setText]=useState(""),[busy,setBusy]=useState(false),[pending,setPending]=useState<ExchangeInput|null>(null),[error,setError]=useState("");
  const lock=useRef(false),projection=conversationState(items??[],role);
  const messages=projection.messages as (Extract<Exchange,{kind:"message"}>&{read:boolean})[];
@@ -16,9 +16,9 @@ export function PilotConversationPanel({role,expectedActor,items,reading,readOnl
   return()=>{if(timer!==null)window.clearInterval(timer);window.removeEventListener("focus",refresh);document.removeEventListener("visibilitychange",refresh);};
  },[readOnly,open,onRefresh]);
  const send=async(input:ExchangeInput)=>{
-  if(readOnly||disabled||reading||lock.current)return;
+  if(readOnly||disabled||reading||!expectedStudentId||lock.current)return;
   lock.current=true;setBusy(true);setPending(input);setError("");
-  try{const r=await fetch("/api/practice/exchange",{method:"POST",headers:{"Content-Type":"application/json",...(expectedActor?{"x-abdf-expected-actor":expectedActor}:{})},cache:"no-store",credentials:"same-origin",body:JSON.stringify({...input,share:true})});const d=await r.json();if(!r.ok||d.item?.requestId!==input.requestId||d.item?.kind!==input.kind)throw Error(d.error||"No se confirmó la publicación.");setPending(null);if(input.kind==="message")setText("");await onRefresh(true);}
+  try{const r=await fetch("/api/practice/exchange",{method:"POST",headers:{"Content-Type":"application/json",...(expectedActor?{"x-abdf-expected-actor":expectedActor}:{}),"x-abdf-expected-student":expectedStudentId},cache:"no-store",credentials:"same-origin",body:JSON.stringify({...input,share:true})});const d=await r.json();if(!r.ok)throw Error(d.error||"No se confirmó la publicación.");if(!exchangeReceiptMatches(input,d.item,expectedStudentId))throw Error("No se recibió un comprobante coincidente. Conserva el texto y reintenta.");setPending(null);if(input.kind==="message")setText("");await onRefresh(true);}
   catch(e){setError(e instanceof Error?e.message:"No se confirmó la publicación.");}
   finally{setBusy(false);lock.current=false;}
  };

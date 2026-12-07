@@ -22,3 +22,25 @@ export function conversationState(items,role){
  }
  return{messages:messages.map(m=>({...m,read:m.sender===role?peer.has(m.id):mine.has(m.id)})),unread:messages.filter(m=>m.sender!==role&&!mine.has(m.id)).map(m=>m.id)};
 }
+
+
+// Browser-safe exact receipt comparison. The server canonicalizes read IDs as
+// a sorted set. Do not trust an HTTP 200 or clear drafts on a different record.
+export const exchangeStudentIdOK=v=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+const recordIdOK=v=>typeof v==="string"&&/^[A-Za-z0-9_-]{5,200}$/.test(v);
+export function exchangeReceiptMatches(input,item,expectedStudentId){
+ if(!input||!item||typeof item!=="object"||Array.isArray(item)||!exchangeStudentIdOK(expectedStudentId)||item.studentId!==expectedStudentId||!recordIdOK(item.id)||typeof item.createdAt!=="string"||!Number.isFinite(Date.parse(item.createdAt))||item.requestId!==input.requestId||item.kind!==input.kind||item.sampleId!==input.sampleId)return false;
+ const same=fields=>fields.every(key=>item[key]===input[key]);
+ switch(input.kind){
+  case "word":return same(["word","context"]);
+  case "feedback":return same(["observation","nextStep","action"]);
+  case "history-feedback":return item.reviewed===true&&input.reviewed===true&&same(["observation","nextStep","action"])&&!!item.history&&!!input.history&&["sessionId","sequence","sha256","startMs","endMs","speaker","attribution"].every(key=>item.history[key]===input.history[key]);
+  case "message":return same(["sender","text"]);
+  case "plan-decision":return same(["planId","baseDecisionId","decision","note"]);
+  case "read-receipt":{
+   if(!same(["reader"])||!Array.isArray(item.messageIds)||!Array.isArray(input.messageIds)||item.messageIds.length!==input.messageIds.length||new Set(item.messageIds).size!==item.messageIds.length)return false;
+   const ids=[...input.messageIds].sort();return item.messageIds.every((id,i)=>id===ids[i]);
+  }
+  default:return false;
+ }
+}

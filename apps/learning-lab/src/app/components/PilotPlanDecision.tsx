@@ -2,12 +2,13 @@
 import {useRef,useState} from "react";
 import type {PublishedPlanDecision,ExchangeInput} from "@/lib/pilot-drive";
 import type {StudentReportView} from "./PilotReportPanel";
+import {exchangeReceiptMatches,exchangeStudentIdOK} from "@/lib/pilot-conversation.mjs";
 export function PilotPlanDecision({planId,expectedActor,current,readOnly,checking,writable,onRefresh}:{planId:string;expectedActor?:string;current:PublishedPlanDecision|null;readOnly:boolean;checking:boolean;writable:boolean;onRefresh?:(force?:boolean)=>Promise<StudentReportView|null>}){
  const [note,setNote]=useState(""),[choice,setChoice]=useState<"agree"|"request-change">("agree"),[busy,setBusy]=useState(false),[pending,setPending]=useState<Extract<ExchangeInput,{kind:"plan-decision"}>|null>(null),[error,setError]=useState("");
- const lock=useRef(false);
+ const lock=useRef(false),studentScope=expectedActor?.startsWith("student:")?expectedActor.slice(8):null;
  const send=async(input:Extract<ExchangeInput,{kind:"plan-decision"}>)=>{
-  if(readOnly||checking||!writable||!onRefresh||lock.current)return;lock.current=true;setBusy(true);setPending(input);setError("");
-  try{const r=await fetch("/api/practice/exchange",{method:"POST",cache:"no-store",credentials:"same-origin",headers:{"Content-Type":"application/json",...(expectedActor?{"x-abdf-expected-actor":expectedActor}:{})},body:JSON.stringify({...input,share:true})});const d=await r.json();if(!r.ok||d.item?.requestId!==input.requestId||d.item?.kind!==input.kind||d.item?.planId!==input.planId||d.item?.decision!==input.decision)throw Error(d.error||"No se confirmó la decisión.");setPending(null);setNote("");window.dispatchEvent(new Event("abdf-exchange-updated"));if(!await onRefresh(true))setError("Registro confirmado. Actualiza el informe para recuperar la decisión vigente.");}
+  if(readOnly||checking||!writable||!onRefresh||!studentScope||!exchangeStudentIdOK(studentScope)||lock.current)return;lock.current=true;setBusy(true);setPending(input);setError("");
+  try{const r=await fetch("/api/practice/exchange",{method:"POST",cache:"no-store",credentials:"same-origin",headers:{"Content-Type":"application/json",...(expectedActor?{"x-abdf-expected-actor":expectedActor}:{}),"x-abdf-expected-student":studentScope},body:JSON.stringify({...input,share:true})});const d=await r.json();if(!r.ok)throw Error(d.error||"No se confirmó la decisión.");if(!exchangeReceiptMatches(input,d.item,studentScope))throw Error("No se recibió un comprobante coincidente. Conserva el comentario y reintenta.");setPending(null);setNote("");window.dispatchEvent(new Event("abdf-exchange-updated"));if(!await onRefresh(true))setError("Registro confirmado. Actualiza el informe para recuperar la decisión vigente.");}
   catch(e){setError(e instanceof Error?e.message:"No se confirmó la decisión.");}
   finally{lock.current=false;setBusy(false);}
  };

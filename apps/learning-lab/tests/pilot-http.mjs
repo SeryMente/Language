@@ -83,7 +83,11 @@ try{
 
  const exchange="/api/practice/exchange";
  assert.equal((await req(exchange)).status,401);
- const initialExchange=await expectJSON(exchange,{cookies:newStudent});assert.deepEqual(initialExchange.items,[]);assert.equal(initialExchange.writeMode,"atomic-v2");assert.deepEqual(Object.keys(initialExchange).sort(),["items","role","writeMode"]);
+ const initialExchange=await expectJSON(exchange,{cookies:newStudent});assert.deepEqual(initialExchange.items,[]);assert.equal(initialExchange.writeMode,"atomic-v2");assert.deepEqual(Object.keys(initialExchange).sort(),["items","role","studentId","writeMode"]);assert.match(initialExchange.studentId,/^[0-9a-f-]{36}$/i);
+ const wrongExchangeScope="33333333-3333-4333-8333-333333333333";assert.notEqual(initialExchange.studentId,wrongExchangeScope);
+ assert.equal((await req(exchange,{cookies:newStudent,headers:{"x-abdf-expected-student":wrongExchangeScope}})).status,409);
+ assert.equal((await req(exchange,{cookies:owner,method:"POST",headers:{Origin:base,"x-abdf-expected-student":wrongExchangeScope},body:{kind:"message",requestId:randomUUID(),sampleId:null,text:"synthetic wrong scope",share:true}})).status,409);
+ assert.deepEqual((await expectJSON(exchange,{cookies:newStudent,headers:{"x-abdf-expected-student":initialExchange.studentId}})).items,[]);check("exchange catalog and writes reject a different expected learner before mutation");
  const word={kind:"word",requestId:randomUUID(),sampleId:done.sample.id,word:"well",context:"the place",share:true};
  assert.equal((await req(exchange,{cookies:newStudent,method:"POST",body:{...word,share:false}})).status,400);
  assert.equal((await req(exchange,{cookies:owner,method:"POST",body:word})).status,403);

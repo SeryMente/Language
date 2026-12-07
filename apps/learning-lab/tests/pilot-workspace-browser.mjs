@@ -31,6 +31,9 @@ async function evaluate(expression){
  if(res.exceptionDetails)throw Error("Browser evaluation failed.");
  return res.result.value;
 }
+async function corruptExchangeReceipt(kind,field,value){
+ return evaluate("(()=>{const prior=window.fetch;window.fetch=async function(input,init){const r=await prior.call(this,input,init);if(new URL(typeof input==='string'?input:input.url,location.href).pathname==='/api/practice/exchange'&&init?.method==='POST'&&r.ok){const d=await r.clone().json();if(d.item?.kind==="+JSON.stringify(kind)+"){window.fetch=prior;const keys="+JSON.stringify(field.split("."))+";let target=d.item;for(const k of keys.slice(0,-1))target=target[k];target[keys.at(-1)]="+JSON.stringify(value)+";return new Response(JSON.stringify(d),{status:r.status,headers:{'Content-Type':'application/json'}});}}return r;};return true;})()");
+}
 // Inspect the actual accessibility tree, not just the HTML attribute.
 async function accessibleName(selector,expected){
  const root=await call("DOM.getDocument");
@@ -361,8 +364,15 @@ try{
   assert.equal(await evaluate("document.body.innerText.includes('Medición manual:')"),false);
   assert.equal(await evaluate("document.body.innerText.includes('Criterios y evidencia · Evidencia calculada')"),false);
   await viewport(390,844);await fit("student relation mobile");await viewport(1440,900);await fit("student relation desktop");
+  await corruptExchangeReceipt("plan-decision","note","Synthetic altered note");
   await click("Compartir mi decisión");
+  await until(async()=>await evaluate("document.body.innerText.includes('No se recibió un comprobante coincidente')"),"altered decision note rejected");
+  await corruptExchangeReceipt("plan-decision","baseDecisionId","fixture_wrong_base");
+  await click("Reintentar misma decisión");
+  await until(async()=>await evaluate("document.body.innerText.includes('No se recibió un comprobante coincidente')"),"altered decision predecessor rejected");
+  await click("Reintentar misma decisión");
   await until(async()=>await evaluate("document.body.innerText.includes('Plan acordado.')&&Array.from(document.querySelectorAll('option')).some(o=>o.textContent==='Práctica acordada')"),"student agreed practice available");
+  console.log("PASS_BROWSER_PLAN_RECEIPT_SCOPE: altered note and decision predecessor refused; exact retry recovers the persisted agreement.");
   // Same student session, second isolated caller changes the agreement while UI stays open.
   const studentPlanCookies=await call("Network.getCookies",{urls:[base]});
   const studentPlanHeaders={Cookie:studentPlanCookies.cookies.map(c=>c.name+"="+c.value).join("; "),Origin:base,"Content-Type":"application/json"};
@@ -500,7 +510,10 @@ try{
  await editWord("exchange-word","Synthetic final word");
  assert.equal(await evaluate(wordShare+".checked"),false);
  await evaluate(wordShare+".click()");
+ await corruptExchangeReceipt("word","context","Synthetic altered receipt");
  await click("Compartir palabra");
+ await until(async()=>await evaluate("document.body.innerText.includes('No se recibió un comprobante coincidente')&&document.querySelector('#exchange-word').value==='Synthetic final word'&&document.querySelector('#exchange-context').value==='Synthetic corrected context'"),"wrong vocabulary receipt preserves draft");
+ await click("Reintentar misma publicación");
  await until(async()=>await evaluate("document.body.innerText.includes('Palabra compartida y recuperada.')&&document.querySelector('#exchange-word').value===''"),"confirmed vocabulary write");
  const wordReadback=await evaluate("(async()=>{const d=await(await fetch('/api/practice/exchange')).json();return d.items.filter(x=>x.kind==='word')})()");
  assert.equal(wordReadback.length,1);assert.equal(wordReadback[0].word,"Synthetic final word");assert.equal(wordReadback[0].context,"Synthetic corrected context");assert.equal(wordReadback[0].sampleId,null);
@@ -554,7 +567,10 @@ try{
  await until(async()=>await evaluate(chatPanel+".innerText.includes('Synthetic second student message')&&"+chatPanel+".querySelector('textarea').value==='Synthetic teacher draft'&&!"+chatPanel+".querySelector('textarea').disabled"),"recover inbox and preserve draft");
  await click("Marcar 2 mensajes recibidos como leídos");
  await until(async()=>await evaluate("!"+chatSummary+".textContent.includes('sin leer')&&"+chatPanel+".querySelector('[aria-label=\"Historial de conversación\"]').innerText.split('Leído').length===3"),"explicit read receipts");
+ await corruptExchangeReceipt("message","sender","student");
  await click("Enviar al estudiante");
+ await until(async()=>await evaluate(chatPanel+".innerText.includes('No se recibió un comprobante coincidente')&&"+chatPanel+".querySelector('textarea').value==='Synthetic teacher draft'"),"wrong sender preserves teacher draft");
+ await click("Reintentar misma operación");
  await until(async()=>await evaluate(chatPanel+".querySelector('[aria-label=\"Historial de conversación\"]').innerText.includes('Synthetic teacher draft')&&"+chatPanel+".querySelector('textarea').value===''"),"teacher reply from UI");
  const inbox=await fetch(base+"/api/practice/exchange",{headers:{Cookie:studentHeader}});assert.equal(inbox.status,200);
  const inboxItems=(await inbox.json()).items;assert.equal(inboxItems.filter(x=>x.kind==="message").length,3);assert.equal(inboxItems.filter(x=>x.kind==="read-receipt"&&x.reader==="owner").length,1);
@@ -681,8 +697,12 @@ try{
  await editHistorical("exchange-end",String(Math.floor(fragmentEnd/2)/1000));
  await evaluate(historyReviewed+".click()");await evaluate(historyShare+".click()");
  await until(async()=>await evaluate("!"+historyPublish+".disabled"),"fresh review for final source interval");
+ await corruptExchangeReceipt("history-feedback","history.sha256","0".repeat(64));
  await click("Publicar devolución");
+ await until(async()=>await evaluate("document.body.innerText.includes('No se recibió un comprobante coincidente')&&document.querySelector('#exchange-observation').value==='Synthetic revised historical observation'"),"wrong historical source receipt preserves draft");
+ await click("Reintentar misma publicación");
  await until(async()=>await evaluate("document.body.innerText.includes('Devolución publicada y recuperada.')&&document.querySelector('#exchange-observation').value===''"),"historical feedback confirmed");
+ console.log("PASS_BROWSER_EXCHANGE_RECEIPT_SCOPE: altered vocabulary context, message sender and original SHA refused; exact retry recovers each single record.");
  const historicalFeedback=await evaluate("(async()=>{const r=await fetch('/api/practice/exchange',{cache:'no-store'});if(!r.ok)throw Error('exchange '+r.status);return (await r.json()).items.filter(x=>x.kind==='history-feedback'&&x.sampleId==="+JSON.stringify(historicalAsset.id)+")})()");
  assert.equal(historicalFeedback.length,1);
  assert.deepEqual(historicalFeedback[0].history,{sessionId:nativeSession.id,sequence:nativeSession.sequence,sha256:historicalAsset.sha256,startMs:0,endMs:Math.floor(fragmentEnd/2),speaker:"unknown",attribution:"unresolved"});

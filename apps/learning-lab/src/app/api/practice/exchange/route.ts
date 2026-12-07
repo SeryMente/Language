@@ -3,6 +3,7 @@ import {currentUser,isOwner} from "@/lib/security";
 import {configuredStudentId,practiceStudent,sameOrigin,pilotActorMatches} from "@/lib/pilot-student";
 import {appendExchange,pedagogyView,ExchangeConflict,ExchangeInvalid} from "@/lib/pilot-drive";
 const headers={"Cache-Control":"private, no-store"};
+function scopeMatches(request:Request,id:string){const expected=request.headers.get("x-abdf-expected-student");return expected===null||expected===id;}
 async function actor(){
  const [owner,student]=await Promise.all([currentUser(),practiceStudent()]);
  if(isOwner(owner)&&student)return null;
@@ -12,15 +13,15 @@ async function actor(){
 export async function GET(request:Request){
  try{
   const a=await actor();if(!a)return NextResponse.json({error:"Acceso no autorizado."},{status:401,headers});
-  if(!pilotActorMatches(request,a.role,a.id))return NextResponse.json({error:"La sesión activa no corresponde al expediente abierto."},{status:409,headers});
-  const v=await pedagogyView(a.id);return NextResponse.json({role:a.role,items:v.items,writeMode:v.writeMode},{headers});
+  if(!pilotActorMatches(request,a.role,a.id)||!scopeMatches(request,a.id))return NextResponse.json({error:"La sesión activa no corresponde al expediente abierto."},{status:409,headers});
+  const v=await pedagogyView(a.id);return NextResponse.json({role:a.role,studentId:a.id,items:v.items,writeMode:v.writeMode},{headers});
  }catch{return NextResponse.json({error:"No se pudo consultar el intercambio privado."},{status:503,headers});}
 }
 export async function POST(request:Request){
  if(!sameOrigin(request))return NextResponse.json({error:"Origen no autorizado."},{status:403,headers});
  try{
   const a=await actor();if(!a)return NextResponse.json({error:"Acceso no autorizado."},{status:401,headers});
-  if(!pilotActorMatches(request,a.role,a.id))return NextResponse.json({error:"La sesión activa no corresponde al expediente abierto."},{status:409,headers});
+  if(!pilotActorMatches(request,a.role,a.id)||!scopeMatches(request,a.id))return NextResponse.json({error:"La sesión activa no corresponde al expediente abierto."},{status:409,headers});
   const length=Number(request.headers.get("content-length")||0);
   if(length>16384)return NextResponse.json({error:"Contenido demasiado grande."},{status:413,headers});
   const raw=await request.text();if(Buffer.byteLength(raw)>16384)return NextResponse.json({error:"Contenido demasiado grande."},{status:413,headers});

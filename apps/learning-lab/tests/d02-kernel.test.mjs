@@ -428,3 +428,30 @@ test("objective coverage connects active agreed goals to reviewed evidence witho
  assert.equal(objectiveCoverage({...state,goal:null}),null);
  assert.equal(objectiveCoverage({...state,rubric:null}).status,"no-rubric");
 });
+
+
+test("private exchange receipts require exact learner, payload, historical source and decision predecessor",async()=>{
+ const {exchangeReceiptMatches}=await import("../src/lib/pilot-conversation.mjs");
+ const studentId="11111111-1111-4111-8111-111111111111",requestId="22222222-2222-4222-8222-222222222222",common={requestId,sampleId:null};
+ const examples=[
+  {...common,kind:"word",word:"synthetic",context:"synthetic context"},
+  {...common,kind:"feedback",sampleId:"fixture_sample",observation:"observed",nextStep:"next",action:"continue"},
+  {...common,kind:"history-feedback",sampleId:"fixture_original",reviewed:true,history:{sessionId:"fixture_session",sequence:1,sha256:"a".repeat(64),startMs:0,endMs:100,speaker:"student",attribution:"teacher-listened"},observation:"observed",nextStep:"next",action:"continue"},
+  {...common,kind:"message",sender:"student",text:"synthetic message"},
+  {...common,kind:"read-receipt",reader:"owner",messageIds:["fixture_z","fixture_a"]},
+  {...common,kind:"plan-decision",planId:"fixture_plan",baseDecisionId:"fixture_base",decision:"request-change",note:"synthetic difficulty"}
+ ];
+ for(const input of examples){
+  const expected={...structuredClone(input),id:"fixture_receipt",studentId,createdAt:"2026-12-07T00:00:00.000Z"};
+  if(input.kind==="read-receipt")expected.messageIds.sort();
+  assert.equal(exchangeReceiptMatches(input,expected,studentId),true,input.kind);
+  assert.equal(exchangeReceiptMatches(input,expected,null),false);
+  for(const [field,value] of [["studentId","33333333-3333-4333-8333-333333333333"],["requestId","other"],["sampleId","fixture_other"],["id",""],["createdAt","invalid"],["kind","other"]])assert.equal(exchangeReceiptMatches(input,{...expected,[field]:value},studentId),false,input.kind+":"+field);
+  for(const field of Object.keys(input).filter(k=>!["requestId","sampleId","kind"].includes(k))){
+   const altered=structuredClone(expected);
+   if(field==="history"){for(const key of Object.keys(input.history)){const copy=structuredClone(expected);copy.history[key]=null;assert.equal(exchangeReceiptMatches(input,copy,studentId),false,key);}continue;}
+   altered[field]=null;assert.equal(exchangeReceiptMatches(input,altered,studentId),false,input.kind+":"+field);
+  }
+  if(input.kind==="read-receipt")assert.equal(exchangeReceiptMatches(input,{...expected,messageIds:["fixture_a","fixture_a"]},studentId),false);
+ }
+});
