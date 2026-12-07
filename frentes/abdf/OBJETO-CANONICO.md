@@ -822,3 +822,33 @@ Retoma O/R4 condicionada, local:Language/default, control generación 1 intacto.
 M-04/M-13/M-18: inspección detecta que confirmación de retirada de informe podía permanecer marcada si se sustituye la publicación concurrentemente. Commit cd16474256ac696fa74487c2f916bbc8330cca8f vincula formulario a ID exacto y exige confirmación explícita en submit. Candidato [c5bd1b4](https://github.com/SeryMente/Language/commit/c5bd1b4953c143e1f0c1cf6e8b00413c4ea234b6) añade prueba Chromium: marcar retirada, publicar revisión concurrente sintética, refrescar, confirmar checkbox desmarcado y nueva publicación intacta. Dos commits adelante, cero atrás, dos archivos existentes; relectura de blobs 8e7230536f297a124951d2b61a51aa320e5d67c4 y 5ae0aab9cf435371a39a6cc0b9a8308956166d26. CI al corte [{"id":47889045463,"status":"in_progress","conclusion":null}]; no acredita aún PASS ni reproducción dinámica en base. Mantener PR29 en 965fb77 hasta PASS 22/22 y PASS_BROWSER_WITHDRAWAL_SCOPE, regresiones de intervención, procedencia, autorización y HTTP. No se modificó producción, correo, cuentas ni datos reales. No ampliación funcional.
 
 Pendientes: certificar candidato y PR; agotar únicamente brechas acreditadas materiales, reconciliar 25/232, diseño y activos Codex, CDD/SAM/filiación/IPZ, originales sesión 2, Vercel y precondiciones productivas, correo autorizado, consentimiento, informe/aceptación real, accesibilidad física y transferencia. IF01 continuar ordinario en GitHub nube. Siguiente: cierre del candidato y consolidación de construcción acreditada, sin perfeccionamiento por inercia.
+
+
+### Consolidación ciclo 21 · corte de construcción acreditada (2026-12-07)
+
+Retoma O/R4 condicionada, local:Language/default, generación 1 intacta. Mandato literal «Continua agotando los requerimientos que tenemod sispoinibles.» DG fidelidad al diseño Codex sin bloating; NI agotar construcción acreditada y mitigar brecha documental. M-04/M-13/M-18: [CI 47889045463](https://github.com/SeryMente/Language/actions/runs/47889045463), job 146873990870, SUCCESS 22/22 en c5bd1b4953c143e1f0c1cf6e8b00413c4ea234b6; logs PASS_BROWSER_WITHDRAWAL_SCOPE, PASS_BROWSER_INTERVENTION_ATTESTATION, PASS_BROWSER_PRACTICE_PROVENANCE (dos modos), PASS_BROWSER_ANALYSIS_AUTHORIZATION_SCOPE y PASS_BROWSER_ANALYSIS_DRAFT. CI PR anterior 47888916767 SUCCESS 22/22. Avance rápido con lease exacta 965fb77 a c5bd1b4, PR29 releída 48 commits draft; nueva revalidación 47893232778 en progreso. 111/111 unitarias, 10/10 PostgreSQL aislado, 28/28 HTTP, 7/7 recuperación HTTP, 10/10 escritorio recuperación. Sin merge, despliegue, correo, cuenta real ni tratamiento de audios reales.
+
+**Cotejo consolidado de macrorequisitos** (actualiza la matriz de §22.5 de LEARNING-LAB.md, blob 291c9efc9bfdfefc606b97b3938d6148a7b0cd5b; evidencia del job anterior, no sustituye los 232 individuales):
+
+| ID | Mecanismo acreditado por pruebas aisladas | Pendiente material |
+|---|---|---|
+| M-01 | Build Next/TS, dependencias fijadas, proveedor Drive simulado, bootstrap verificado | Infraestructura efectiva y permisos |
+| M-02 | Cinco dimensiones editables, objetivo vigente visible, objective coverage | Acreditar objetivos efectivos y prioridades de Walter |
+| M-03 | Procedencia, propuesta/revisión/acuerdo, borrador protegido | Citas, fechas y fuentes reales |
+| M-04 | Versiones inmutables, escritura atómica, reintento, retirada ligada a ID exacto | Anclas y persistencia real |
+| M-05 | Criterios operacionales, acuerdo exacto antes de publicar | Definición acordada real |
+| M-06 | D02, originales acreditados, exclusiones, vínculo a hallazgos | Evaluación real revisada |
+| M-07 | Relaciones narrativas por coobservación, proyección revisada | Interpretación con evidencia real |
+| M-08 | Denominadores, DF-01–05, pausas/velocidad manuales revisadas y comparabilidad | Medición humana; no inferir automatización acústica no documentada |
+| M-09 | Intentos versionados y autorización de alcance exacto | Consentimiento y proveedor real |
+| M-10 | Partición completa, contexto no puntuable, revisión 65 segmentos | Cobertura de transcripción real extensa |
+| M-11 | Plan revisado/acordado, intervención con confirmación renovada | Deliberación y ejercicio real |
+| M-12 | Transferencia, seguimiento, recaída y retención probados sintéticamente | Producciones longitudinales reales |
+| M-13 | Expediente, notas privadas, SHA, procedencia, historial | Originales y fechas reales, sesión 2 |
+| M-14 | Audio, sincronía, saltos y etiquetas accesibles | Originales reales, formatos y dispositivos |
+| M-15 | Aislamiento de roles, recuperación y revocación, PostgreSQL | Cuenta de prueba autorizada y configuración real |
+| M-16 | Inbox, recibos, reintento exacto y cadena atómica | Proveedor/ancla real |
+| M-17 | Responsive Chromium, caché público aislado, jerarquía, marca aprobada previa | Paquete visual Astra y prueba física |
+| M-18 | CI, privacidad, controles de escritura, recuperación y Secure Delivery | Smoke, seguridad, retención, respaldo/rollback reales y autorización |
+
+Resultado: los 18 macrorequisitos tienen mecanismos comprobables en el alcance conocido, sin identificar en este cotejo una función nueva inequívocamente exigida que pueda construirse sin inventar diseño. No equivale a 18 requisitos aceptados ni cobertura de 232. Se recomienda detener perfeccionamiento especulativo y mantener candidato estable mientras se recuperan fuentes; NI permanece vigente, no se sustituye unilateralmente. Próxima acción independiente: certificar CI de PR y preparar reconciliación exacta. Al restablecer FILA4: conservar originales, identificar versión y SHA, cruzar 25/232 con CDD, código y pruebas, construir solo diferencias acreditadas. P0 fuentes y CDD/SAM/filiación/IPZ; Vercel original, permisos/entorno/anclas/rollback; consentimiento y originales sesión 2; recuperación real autorizada; informe revisado; entrega/aceptación. P1 activos definitivos, pruebas físicas, práctica/transferencia longitudinal. No publicar ni actuar sobre cuentas reales sin acreditación. IF01 continuar ordinario, GitHub nube.
