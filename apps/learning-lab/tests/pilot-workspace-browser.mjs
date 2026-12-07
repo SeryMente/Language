@@ -327,6 +327,52 @@ try{
   assert.equal(await evaluate("Array.from(document.querySelectorAll('button')).some(b=>b.textContent.trim()==='Compartir mi decisión')"),false);
   console.log("PASS_BROWSER_REVIEWED_MEASUREMENT: actual observation and publication forms, exact manual calculation, narrative relationship and student-only projection; synthetic evidence only.");
   console.log("PASS_BROWSER_REPORT_REVALIDATION: real teacher withdrawal with student page left open, focus refresh removes withdrawn report, practice and decision controls.");
+  // After report withdrawal, establish a second non-overlapping synthetic
+  // production in the narrative cohort. This tests the intervention form,
+  // not a real pedagogical judgment or an actual learner.
+  const beforeIntervention=(await(await fetch(base+"/api/d02",{headers:teacherHeaders})).json()).state;
+  const firstNarrative=beforeIntervention.observations.find(o=>o.payload.areaId==="narrative-browser");assert.ok(firstNarrative);
+  const second=await fetch(base+"/api/d02",{method:"POST",headers:teacherHeaders,body:JSON.stringify({...firstNarrative.request,requestId:crypto.randomUUID(),logicalId:crypto.randomUUID(),baseId:null,expectedHead:beforeIntervention.head,productionId:"fixture-browser-second-production",order:2,startMs:0,endMs:100,reason:"Synthetic second independent production"})});
+  assert.equal(second.status,200,"second synthetic observation");
+  const withSecond=(await second.json()).state;
+  const calculated=await fetch(base+"/api/d02",{method:"POST",headers:teacherHeaders,body:JSON.stringify({kind:"run",requestId:crypto.randomUUID(),expectedHead:withSecond.head,goalId:withSecond.goal.id,rubricId:withSecond.rubric.id,confirm:true})});
+  assert.equal(calculated.status,200,"updated private calculation");
+  const newRun=(await calculated.json()).event;
+  const target=newRun.payload.result.candidates.find(c=>c.areaId==="narrative-browser"&&c.state==="corroborated");assert.ok(target,"corroborated synthetic cohort");
+  await call("Network.clearBrowserCookies");
+  await navigate(base+"/expediente");
+  assert.equal(await evaluate("(async()=> (await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'fixture-owner',password:'synthetic-owner-rotated-42'})})).status)()"),200);
+  await navigate(base+"/expediente");
+  const performed="document.querySelector('[name=performed]')";
+  const interventionForm=performed+".form";
+  await until(async()=>await evaluate("Boolean("+performed+")"),"eligible intervention form");
+  const changeIntervention=async(name,value)=>evaluate("(()=>{const el="+interventionForm+".elements.namedItem("+JSON.stringify(name)+");Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el),'value').set.call(el,"+JSON.stringify(value)+");el.dispatchEvent(new Event(el instanceof HTMLSelectElement?'change':'input',{bubbles:true}));return true;})()");
+  await changeIntervention("cohort",target.cohort);
+  await changeIntervention("order",String(newRun.payload.input.cut+1));
+  await changeIntervention("performedDate","2026-12-07");
+  await changeIntervention("strategy","Synthetic strategy");
+  await changeIntervention("exercise","Synthetic exercise");
+  await changeIntervention("newTask","Synthetic task");
+  await changeIntervention("effort","Synthetic preliminary effort");
+  await evaluate(performed+".click()");
+  assert.equal(await evaluate(performed+".checked"),true);
+  await changeIntervention("effort","Synthetic revised effort");
+  assert.equal(await evaluate(performed+".checked"),false);
+  await evaluate(performed+".click()");
+  await changeIntervention("performedDate","2026-12-06");
+  assert.equal(await evaluate(performed+".checked"),false);
+  await changeIntervention("performedDate","2026-12-07");
+  await evaluate(performed+".click()");
+  await changeIntervention("cohort","");
+  assert.equal(await evaluate(performed+".checked"),false);
+  await changeIntervention("cohort",target.cohort);
+  assert.equal(await evaluate(performed+".checked"),false);
+  await evaluate(performed+".click()");
+  await click("Conservar intervención realizada");
+  await until(async()=>await evaluate("document.body.innerText.includes('Intervención revisada')&&document.body.innerText.includes('Synthetic revised effort')"),"intervention read-back");
+  const savedIntervention=await evaluate("(async()=>{const s=(await(await fetch('/api/d02')).json()).state;return s.interventions.at(-1).payload})()");
+  assert.equal(savedIntervention.cohort,target.cohort);assert.equal(savedIntervention.effort,"Synthetic revised effort");assert.equal(savedIntervention.performedDate,"2026-12-07");assert.equal(savedIntervention.performed,true);
+  console.log("PASS_BROWSER_INTERVENTION_ATTESTATION: edits to evidence, date and cohort invalidate performed confirmation; explicit reconfirmation and exact private read-back; synthetic only.");
 
   }
  }else if(process.env.ABDF_TEST_PEDAGOGY_PAUSED==="1"){
