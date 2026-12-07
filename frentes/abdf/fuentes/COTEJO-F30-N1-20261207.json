@@ -22,18 +22,20 @@
       47907099734,
       47936284542,
       47937016937,
-      47938025855
+      47938025855,
+      47938650067,
+      47940313251
     ],
     "latestIntegrated": {
-      "sha": "7d272ae02385b1c7bc5288d928590182b276f504",
+      "sha": "fa70f9a5d097f21836c56b37b6da49f463b7d9c1",
       "pr": 29,
-      "commits": 56,
+      "commits": 57,
       "draft": true
     },
     "latestCertified": {
-      "sha": "7d272ae02385b1c7bc5288d928590182b276f504",
-      "run": 47938025855,
-      "job": 147043834752,
+      "sha": "fa70f9a5d097f21836c56b37b6da49f463b7d9c1",
+      "run": 47940313251,
+      "job": 147052948262,
       "stepsPassed": 22,
       "stepsTotal": 22,
       "scope": "synthetic-only; no production or physical devices"
@@ -144,7 +146,7 @@
         "R-SES-EXTERNA-ESTADO",
         "R-SES-EXTERNA-SOLICITA"
       ],
-      "evidence": "M-06/M-09/M-10/M-13/M-14; PilotWorkspace, PilotHistoryPanel, PilotLanguagePanel, PilotTranscriptReview, NATIVE_HISTORY, TRANSCRIPT_SYNC, LONG_TRANSCRIPT_REVIEW, PRACTICE_PROVENANCE; proveedor/originales reales pendientes; 5e2c22c CI 47907099734: M4A/MP3 importados sin extensión, bytes íntegros, PCM no silencioso decodificado y reproducción efectiva en ambos roles. Mantener P para multiformato integral/dispositivos reales.; e5b68e0 CI 47937016937: comentario histórico editado invalida revisión de escucha/atribución; prueba de reatestación y readback por ambos roles.; 7d272ae CI 47938025855: integridad estructural WAV antes de publicación/retry, fixtures inválidos con SHA coherente rechazados, metadato con padding preservado; no decodificación integral."
+      "evidence": "M-06/M-09/M-10/M-13/M-14; PilotWorkspace, PilotHistoryPanel, PilotLanguagePanel, PilotTranscriptReview, NATIVE_HISTORY, TRANSCRIPT_SYNC, LONG_TRANSCRIPT_REVIEW, PRACTICE_PROVENANCE; proveedor/originales reales pendientes; 5e2c22c CI 47907099734: M4A/MP3 importados sin extensión, bytes íntegros, PCM no silencioso decodificado y reproducción efectiva en ambos roles. Mantener P para multiformato integral/dispositivos reales.; e5b68e0 CI 47937016937: comentario histórico editado invalida revisión de escucha/atribución; prueba de reatestación y readback por ambos roles.; 7d272ae CI 47938025855: integridad estructural WAV antes de publicación/retry, fixtures inválidos con SHA coherente rechazados, metadato con padding preservado; no decodificación integral.; fa70f9a CI 47940313251: importación del alumno de M4A/MP3 sin extensión, preservación de toma previa, recibos acotados, retry exacto y lectura de bytes reales sintéticos por docente asignado. Mantener P hasta oráculo completo y evidencia real."
     },
     {
       "package": "W04",
@@ -659,9 +661,9 @@
     "source": "F30-PAQUETES.json",
     "sourceSha256": "03132690224295a99fcca09cca4d5902e1c02236932d34ba08364b95a0e610c4",
     "baseSha256": "ccc9ccf87fbb1021dc06e83a75e367e311769eb79c0de96f6d9dbbc76e36c3eb",
-    "productSha": "7d272ae02385b1c7bc5288d928590182b276f504",
-    "ci": 47938025855,
-    "job": 147043834752,
+    "productSha": "fa70f9a5d097f21836c56b37b6da49f463b7d9c1",
+    "ci": 47940313251,
+    "job": 147052948262,
     "legend": {
       "I": "Mecanismo directo cotejado en prueba aislada, no aceptación real.",
       "P": "Correspondencia parcial, evidencia documental o precondición pendiente.",
@@ -674,7 +676,7 @@
     },
     "unitReferences": 596,
     "n1References": 271,
-    "markerMatches": 103,
+    "markerMatches": 109,
     "limits": "54/54 familias examinadas, no 54 PASS. Una familia puede relacionar múltiples unidades. T01-04 existe en fuente aunque no tenga referencias individuales. No sustituye los oráculos definitivos de V1.2 ni A/B/C.",
     "rows": [
       {
@@ -691,7 +693,7 @@
         "unitRefs": 43,
         "n1Refs": 1,
         "markers": [],
-        "remaining": "PR29 draft releída, 56 commits y SHA 7d272ae certificado 22/22; faltan bundle final y permisos efectivos de producción."
+        "remaining": "PR29 draft, 57 commits, SHA fa70f9a certificado 22/22; falta bundle final y permiso efectivo de producción."
       },
       {
         "id": "T00-03",
@@ -760,9 +762,11 @@
         "n1Refs": 0,
         "markers": [
           "D02 atomic slot: competing writers, identical replay, failures, stale index and historical prefix",
-          "two-chunk upload, interruption/resume, receipt and replay deduplication"
+          "two-chunk upload, interruption/resume, receipt and replay deduplication",
+          "PASS_BROWSER_PRACTICE_RECEIPT_SCOPE",
+          "practice receipts and catalog reject mismatched provider identity or MIME"
         ],
-        "remaining": "Transacción, reintento y checksum; falta restauración de respaldo productivo."
+        "remaining": "Transacción, reintento, checksum y cotejo de recibo/identidad/MIME antes y después de commit; readback ajeno rechazado; falta respaldo productivo."
       },
       {
         "id": "T01-05",
@@ -848,9 +852,10 @@
           "PASS_BROWSER_HISTORY_DECODE_OWNER",
           "PASS_BROWSER_HISTORY_DECODE_STUDENT",
           "self-consistent truncated WAVE containers never commit; valid padded metadata survives",
-          "self-consistent truncated WAV rejected before publication and on retry"
+          "self-consistent truncated WAV rejected before publication and on retry",
+          "PASS_BROWSER_NATIVE_STUDENT_IMPORT"
         ],
-        "remaining": "Bytes sintéticos reales de M4A/MP3, lectura y rechazo; no originales del estudiante. M4A/MP3 decodificados y reproducidos desde almacenamiento sintético por ambos roles; sin certificación física. Estructura RIFF/WAVE íntegra exigida antes de publicar o reintentar; fixtures truncados con SHA coherente rechazados, padding válido preservado. No prueba decodificación integral ni formatos adicionales."
+        "remaining": "Bytes sintéticos reales de M4A/MP3, lectura y rechazo; no originales del estudiante. M4A/MP3 decodificados y reproducidos desde almacenamiento sintético por ambos roles; sin certificación física. Estructura RIFF/WAVE íntegra exigida antes de publicar o reintentar; fixtures truncados con SHA coherente rechazados, padding válido preservado. No prueba decodificación integral ni formatos adicionales. Importación del alumno sin extensión M4A/MP3 y rechazo de sustituto no reproducible, readback exacto; sintético."
       },
       {
         "id": "T03-02",
@@ -861,9 +866,10 @@
           "desktop Chromium MediaRecorder Opus (synthetic oscillator) matches decoded samples",
           "two-chunk upload, interruption/resume",
           "self-consistent truncated WAVE containers never commit; valid padded metadata survives",
-          "self-consistent truncated WAV rejected before publication and on retry"
+          "self-consistent truncated WAV rejected before publication and on retry",
+          "PASS_BROWSER_PRACTICE_RECEIPT_SCOPE"
         ],
-        "remaining": "Captura sintética y reanudación; falta dispositivo móvil, calidad real y permisos. Estructura RIFF/WAVE íntegra exigida antes de publicar o reintentar; fixtures truncados con SHA coherente rechazados, padding válido preservado. No prueba decodificación integral ni formatos adicionales."
+        "remaining": "Captura sintética y reanudación; falta dispositivo móvil, calidad real y permisos. Estructura RIFF/WAVE íntegra exigida antes de publicar o reintentar; fixtures truncados con SHA coherente rechazados, padding válido preservado. No prueba decodificación integral ni formatos adicionales. Confirmación de toma exige identidad y MIME exactos; borrador conservado ante respuesta alterada."
       },
       {
         "id": "T03-03",
@@ -1222,9 +1228,11 @@
         "n1Refs": 1,
         "markers": [
           "pedagogical ledger: two writers, immutable prefix, exact retry and response loss",
-          "D02 atomic slot: competing writers, identical replay, failures, stale index and historical prefix"
+          "D02 atomic slot: competing writers, identical replay, failures, stale index and historical prefix",
+          "PASS_BROWSER_PRACTICE_RECEIPT_SCOPE",
+          "practice receipts and catalog reject mismatched provider identity or MIME"
         ],
-        "remaining": "Fallas y retry probados; 7d272ae certificado 22/22, 99/99 referencias anteriores en log y dos marcadores nuevos WAV; falta aceptación externa y matriz V1.2."
+        "remaining": "CI del mismo SHA 22/22 tras primer timeout de arranque Chromium. 103/103 referencias anteriores, tres marcadores distintos nuevos; falta aceptación externa y matriz V1.2."
       },
       {
         "id": "T09-04",
@@ -1252,10 +1260,10 @@
       }
     ],
     "priorCertification": {
-      "productSha": "e5b68e02a9407322d5b48c279ebd08d744cd5f10",
-      "ci": 47937016937,
-      "job": 147040265833,
-      "markerMatches": 99
+      "productSha": "7d272ae02385b1c7bc5288d928590182b276f504",
+      "ci": 47938025855,
+      "job": 147043834752,
+      "markerMatches": 103
     }
   },
   "cycle24Delta": {
@@ -2763,5 +2771,842 @@
         "run": 47938025855
       }
     ]
+  },
+  "residualClosureLedger": {
+    "status": "PLAN_DE_COTEJO_HISTORICO_NO_RATIFICACION_V1_2",
+    "sourceBasis": {
+      "matrixBlob": "e9dda934a755da77da9b62ca751bc57315a0a824",
+      "historicalBridge": 81,
+      "macroIds": 18
+    },
+    "counts": {
+      "rows": 88,
+      "priorGroupedReview": 33,
+      "additionalIndividualDispositions": 55,
+      "gates": {
+        "release": 1,
+        "conditional": 3,
+        "physical": 7,
+        "visual": 4,
+        "real": 23,
+        "manual": 3,
+        "historical": 2,
+        "source": 45
+      }
+    },
+    "meaning": "Compuerta primaria y próxima evidencia por ID; no reclassifica P/U, no autoriza gasto, despliegue, tratamiento externo o nuevas prestaciones. Múltiples compuertas pueden coexistir.",
+    "rows": [
+      {
+        "id": "R-COSTO-CERO",
+        "status": "P",
+        "package": "W00",
+        "gate": "release",
+        "nextEvidence": "Medir cuotas y consumos efectivos de proveedor, almacenamiento, despliegue y BD del proyecto original; recibos de cero costo incremental y límite aplicado.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-APPLE-CORREO",
+        "status": "P",
+        "package": "W01",
+        "gate": "real",
+        "nextEvidence": "Acreditar recepción real autorizada con cuenta iCloud/Apple, enlace válido y confirmación; no SSO.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-PWA-SIN-TIENDA",
+        "status": "P",
+        "package": "W01",
+        "gate": "physical",
+        "nextEvidence": "Instalación desde navegador en dispositivo real, sin tienda, con evidencia de plataforma y versión.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-PWA-INSTALABLE",
+        "status": "P",
+        "package": "W01",
+        "gate": "physical",
+        "nextEvidence": "Manifest/service worker más instalación y apertura real desde icono en dispositivo objetivo.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-PWA-FIABLE",
+        "status": "P",
+        "package": "W01",
+        "gate": "physical",
+        "nextEvidence": "Verificar sesión, reanudación, red/estado interrumpido y almacenamiento en PWA real; sin perder datos.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-RESPONSIVE",
+        "status": "P",
+        "package": "W01",
+        "gate": "visual",
+        "nextEvidence": "Prototipo final y dispositivos/ancho objetivos; cotejar capturas reales sin obstrucción ni pérdida de operación.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-PERFIL-BASICO",
+        "status": "P",
+        "package": "W01",
+        "gate": "source",
+        "nextEvidence": "Recuperar campos obligatorios/optativos exactos de V1.2 y comparar edición, acceso y persistencia existentes.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-APPLE-AUTH",
+        "status": "U",
+        "package": "W01",
+        "gate": "conditional",
+        "nextEvidence": "Recuperar condición LAN25 y decisión V1.2: acreditar elegibilidad/costo Apple; si exige costo adicional, no activar; iCloud no equivale SSO.",
+        "priorGroupedReview": true
+      },
+      {
+        "id": "R-PERFIL-FOTO",
+        "status": "U",
+        "package": "W01",
+        "gate": "source",
+        "nextEvidence": "Ratificar opcionalidad histórica y alcance final; solo entonces probar carga/lectura/privacidad si corresponde.",
+        "priorGroupedReview": true
+      },
+      {
+        "id": "R-PERFIL-TELEFONO",
+        "status": "U",
+        "package": "W01",
+        "gate": "source",
+        "nextEvidence": "Ratificar campo opcional y ausencia de SMS; probar validación/acceso según alcance final.",
+        "priorGroupedReview": true
+      },
+      {
+        "id": "R-CHAT",
+        "status": "P",
+        "package": "W02",
+        "gate": "source",
+        "nextEvidence": "Distinguir inbox existente de conversación exigida por V1.2; cotejar roles, hilos y persistencia exactos.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-NOT-INBOX",
+        "status": "U",
+        "package": "W02",
+        "gate": "source",
+        "nextEvidence": "Ratificar evento, destinatario verificado y mecanismo permitido; comprobar idempotencia y recepción real cuando se autorice.",
+        "priorGroupedReview": true
+      },
+      {
+        "id": "R-CHAT-NOT",
+        "status": "U",
+        "package": "W02",
+        "gate": "source",
+        "nextEvidence": "Ratificar eventos y alcance de avisos; no equiparar con correo de recuperación.",
+        "priorGroupedReview": true
+      },
+      {
+        "id": "R-CHAT-DICTADO",
+        "status": "U",
+        "package": "W02",
+        "gate": "source",
+        "nextEvidence": "Recuperar contrato del dictado en chat, no ASR de sesión; cotejar fidelidad y aceptación.",
+        "priorGroupedReview": true
+      },
+      {
+        "id": "R-COSTO-ASR",
+        "status": "U",
+        "package": "W02",
+        "gate": "source",
+        "nextEvidence": "Recuperar excepción presupuestaria y tope; comprobar consumo y bloqueo real sin gasto no autorizado.",
+        "priorGroupedReview": true
+      },
+      {
+        "id": "R-DICTADO-FIDELIDAD",
+        "status": "U",
+        "package": "W02",
+        "gate": "source",
+        "nextEvidence": "Recuperar criterio KHORA/dictado ABDF; cotejar original autorizado con literal y correcciones, sin confundir traducción.",
+        "priorGroupedReview": true
+      },
+      {
+        "id": "R-CAL-SOLICITUD",
+        "status": "U",
+        "package": "W02",
+        "gate": "source",
+        "nextEvidence": "Recuperar flujo de solicitud y estados autorizados, roles y fechas.",
+        "priorGroupedReview": true
+      },
+      {
+        "id": "R-CAL-APROBACION",
+        "status": "U",
+        "package": "W02",
+        "gate": "source",
+        "nextEvidence": "Recuperar autoridad y estados de aprobación, conflicto e idempotencia requeridos.",
+        "priorGroupedReview": true
+      },
+      {
+        "id": "R-CAL-SYNC",
+        "status": "U",
+        "package": "W02",
+        "gate": "source",
+        "nextEvidence": "Ratificar condición de sincronización y proveedor legítimo, cuentas/permisos; no activar calendario.",
+        "priorGroupedReview": true
+      },
+      {
+        "id": "R-CAL-AVISO",
+        "status": "U",
+        "package": "W02",
+        "gate": "source",
+        "nextEvidence": "Recuperar disparadores, destinatarios y canal autorizado; prueba de evento y recepción.",
+        "priorGroupedReview": true
+      },
+      {
+        "id": "R-CAL-RECORDATORIO",
+        "status": "U",
+        "package": "W02",
+        "gate": "source",
+        "nextEvidence": "Ratificar cadencia, consentimiento y cancelación; prueba de recordatorio sin envío real no autorizado.",
+        "priorGroupedReview": true
+      },
+      {
+        "id": "R-DUDAS-RAPIDAS",
+        "status": "P",
+        "package": "W03",
+        "gate": "source",
+        "nextEvidence": "Recuperar modalidad de duda rápida y contrato de respuesta; cotejar inbox antes de construir.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-DUDAS-RECEPCION",
+        "status": "P",
+        "package": "W03",
+        "gate": "source",
+        "nextEvidence": "Recuperar recepción/confirmación de duda, destinatario y estado requerido; no equiparar intercambio genérico.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-COR-INTERACCIONES",
+        "status": "P",
+        "package": "W03",
+        "gate": "source",
+        "nextEvidence": "Recuperar taxonomía de interacción y reglas de inclusión en corpus; cotejar registros existentes.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-COR-INTEGRAL",
+        "status": "P",
+        "package": "W03",
+        "gate": "source",
+        "nextEvidence": "Recuperar inventario completo del corpus, cobertura por fuentes y exclusiones; no declarar integral con muestras parciales.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-AUDIO-FORMATOS",
+        "status": "P",
+        "package": "W03",
+        "gate": "physical",
+        "nextEvidence": "Oráculo V1.2 de formatos y dispositivos, originales autorizados y corpus representativo; M4A/MP3 y WAV sintéticos no agotan formatos.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-SES-GRABAR-WEB",
+        "status": "P",
+        "package": "W03",
+        "gate": "physical",
+        "nextEvidence": "Registro real web/micrófono autorizado en entorno objetivo, permisos y duración; fixtures no acreditan dispositivo.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-SES-CALIDAD",
+        "status": "P",
+        "package": "W03",
+        "gate": "physical",
+        "nextEvidence": "Validar calidad de captura con original autorizado, escucha humana y medidas definidas; no inferir por PCM sintético.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-PWA-AUDIO",
+        "status": "P",
+        "package": "W03",
+        "gate": "physical",
+        "nextEvidence": "Grabar, importar, reproducir y recuperar toma en PWA real; permiso y bytes intactos.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-SES-ASR",
+        "status": "P",
+        "package": "W03",
+        "gate": "real",
+        "nextEvidence": "Original autorizado, proveedor/cupo/consentimiento y transcripción real con revisión; no equivaler fixture.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-SES-ASR-BILINGUE",
+        "status": "P",
+        "package": "W03",
+        "gate": "real",
+        "nextEvidence": "Corpus bilingüe autorizado, proveedor operativo y cotejo de segmentos/idioma por revisión.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-TRANS-LECTURA",
+        "status": "P",
+        "package": "W03",
+        "gate": "real",
+        "nextEvidence": "Transcripción real con sincronía y lectura de revisión, con referencia temporal al original autorizado.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-SES-EXTERNA-ESTADO",
+        "status": "U",
+        "package": "W03",
+        "gate": "source",
+        "nextEvidence": "Recuperar estado pendiente de original externo vinculado a sesión, transición y autorización.",
+        "priorGroupedReview": true
+      },
+      {
+        "id": "R-SES-EXTERNA-SOLICITA",
+        "status": "U",
+        "package": "W03",
+        "gate": "source",
+        "nextEvidence": "Recuperar quién solicita original, canal permitido y evidencia de solicitud; no enviar mensajes por inferencia.",
+        "priorGroupedReview": true
+      },
+      {
+        "id": "R-EXPLORACION",
+        "status": "P",
+        "package": "W04",
+        "gate": "real",
+        "nextEvidence": "Realizar exploración con alumno y registrar evidencia/acta autorizada, no poblar como hecho.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-EXPLICA-METODO",
+        "status": "P",
+        "package": "W04",
+        "gate": "real",
+        "nextEvidence": "Explicar método al alumno y acreditar comprensión/acuerdo, con versión y recepción.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-OBJ-RECOLECCION",
+        "status": "P",
+        "package": "W04",
+        "gate": "real",
+        "nextEvidence": "Recuperar objetivos reales acordados, fecha, evidencia y revisión bilateral.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-EXPLORACION-REC",
+        "status": "P",
+        "package": "W04",
+        "gate": "conditional",
+        "nextEvidence": "Confirmar necesidad y alcance de grabación de exploración; original y autorización específicos o acta manual permitida.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-MED-TEMPRANA",
+        "status": "P",
+        "package": "W05",
+        "gate": "real",
+        "nextEvidence": "Primera medición sobre originales y objetivos autorizados, con revisión y fecha; no puntaje simulado.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-AOP-ABSTRACCION",
+        "status": "P",
+        "package": "W05",
+        "gate": "real",
+        "nextEvidence": "Abstracción fundada en hallazgos reales revisados; comprobar trazabilidad y no inventar contenido.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-CAT-IA",
+        "status": "P",
+        "package": "W05",
+        "gate": "source",
+        "nextEvidence": "Recuperar definición del catálogo generado/revisado por IA y oráculo exacto; no equiparar motor estático.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-CAT-INCREMENTAL",
+        "status": "P",
+        "package": "W05",
+        "gate": "source",
+        "nextEvidence": "Recuperar regla de actualización incremental, conflicto, versión y nueva evidencia.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-CAT-CALIDAD",
+        "status": "P",
+        "package": "W05",
+        "gate": "source",
+        "nextEvidence": "Recuperar criterios de calidad, revisión y corrección del catálogo; medir contra casos autorizados.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-CAT-PUBLICACION",
+        "status": "P",
+        "package": "W05",
+        "gate": "source",
+        "nextEvidence": "Recuperar autoridad de publicación, visibilidad y control de versiones; cotejar flujo existente.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-CAT-REPUBLICAR",
+        "status": "P",
+        "package": "W05",
+        "gate": "source",
+        "nextEvidence": "Recuperar condiciones de republicación, revisión y linaje; no reemplazar historia.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-KPI-DERIVACION",
+        "status": "P",
+        "package": "W05",
+        "gate": "real",
+        "nextEvidence": "Derivar indicadores del objetivo/hallazgo real revisado y reglas aprobadas; unidad y fuente.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-KPI-VALORES",
+        "status": "P",
+        "package": "W05",
+        "gate": "real",
+        "nextEvidence": "Medir valores reales comparables, baseline y contexto; no completar por inferencia.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-CAT-UNIVERSAL",
+        "status": "U",
+        "package": "W05",
+        "gate": "source",
+        "nextEvidence": "Recuperar contrato de base universal y separación de alumno; no inferir a partir de taxonomía local.",
+        "priorGroupedReview": true
+      },
+      {
+        "id": "R-CAT-FILTRO",
+        "status": "U",
+        "package": "W05",
+        "gate": "source",
+        "nextEvidence": "Recuperar filtro por atributos autorizados y prueba de segregación; no exponer datos entre alumnos.",
+        "priorGroupedReview": true
+      },
+      {
+        "id": "R-CAT-FRESCURA",
+        "status": "U",
+        "package": "W05",
+        "gate": "source",
+        "nextEvidence": "Recuperar umbral y procedencia de frescura; medir antigüedad/actualización contra fuente real.",
+        "priorGroupedReview": true
+      },
+      {
+        "id": "R-SEG-PLAN",
+        "status": "P",
+        "package": "W06",
+        "gate": "real",
+        "nextEvidence": "Plan acordado sobre evidencia real con acciones, plazo y seguimiento, linaje y revisión.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-SEG-PREVIENE",
+        "status": "P",
+        "package": "W06",
+        "gate": "real",
+        "nextEvidence": "Verificar condiciones de prevención/alerta sobre casos autorizados, criterio y aceptación del docente.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-PLAN-LINEA-BASE",
+        "status": "P",
+        "package": "W06",
+        "gate": "real",
+        "nextEvidence": "Baseline real verificable, vinculada a plan, objetivos y evidencias revisadas.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-SIN-CURRICULO-LIBRO",
+        "status": "P",
+        "package": "W06",
+        "gate": "source",
+        "nextEvidence": "Cotejar prohibición y alcance metodológico final, evidencia de ejercicio original y ausencia de currículo de libro.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-EJE-ORIGINAL",
+        "status": "P",
+        "package": "W06",
+        "gate": "real",
+        "nextEvidence": "Ejercicio original autorizado, congruente con hallazgos y objetivo, criterio de revisión; no reutilizar libro sin permiso.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-EJE-MODALIDAD",
+        "status": "P",
+        "package": "W06",
+        "gate": "source",
+        "nextEvidence": "Recuperar modalidades de ejercicio autorizadas y criterios de selección/aceptación.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-ESTR-GENERAR",
+        "status": "P",
+        "package": "W06",
+        "gate": "real",
+        "nextEvidence": "Generación fundada en observación real, reglas aprobadas y revisión docente; sin inventar rendimiento.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-ESTR-RETROALIMENTACION",
+        "status": "P",
+        "package": "W06",
+        "gate": "real",
+        "nextEvidence": "Devolución real revisada con evidencias y objetivos, recepción y confirmación de ambos roles.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-VOC-LISTA",
+        "status": "P",
+        "package": "W06",
+        "gate": "source",
+        "nextEvidence": "Recuperar contrato de lista didáctica, visibilidad y procedencia; cotejar intercambio parcial existente.",
+        "priorGroupedReview": true
+      },
+      {
+        "id": "R-VOC-AUTO",
+        "status": "U",
+        "package": "W06",
+        "gate": "source",
+        "nextEvidence": "Recuperar regla de selección a partir de análisis y revisión autorizada; no implementar por intuición.",
+        "priorGroupedReview": true
+      },
+      {
+        "id": "R-VOC-MANUAL",
+        "status": "U",
+        "package": "W06",
+        "gate": "source",
+        "nextEvidence": "Recuperar atribuciones de alta docente y cambio; contrastar API que hoy restringe kind word.",
+        "priorGroupedReview": true
+      },
+      {
+        "id": "R-FON-PRACTICA",
+        "status": "U",
+        "package": "W06",
+        "gate": "source",
+        "nextEvidence": "Recuperar ejercicio fonético específico, origen y criterio; no equivaler grabación oral general.",
+        "priorGroupedReview": true
+      },
+      {
+        "id": "R-FON-IA",
+        "status": "U",
+        "package": "W06",
+        "gate": "source",
+        "nextEvidence": "Recuperar análisis acústico y proveedor/consentimiento admitidos; no inventar puntuación.",
+        "priorGroupedReview": true
+      },
+      {
+        "id": "R-FON-COMPARA",
+        "status": "U",
+        "package": "W06",
+        "gate": "source",
+        "nextEvidence": "Recuperar referencia y método de comparación, unidades y revisión; prueba con muestras autorizadas.",
+        "priorGroupedReview": true
+      },
+      {
+        "id": "R-FON-ESCUCHA",
+        "status": "U",
+        "package": "W06",
+        "gate": "source",
+        "nextEvidence": "Recuperar escucha específica de referencia/toma fonética y prueba de reproducción válida.",
+        "priorGroupedReview": true
+      },
+      {
+        "id": "R-FON-REF-AUTO",
+        "status": "U",
+        "package": "W06",
+        "gate": "conditional",
+        "nextEvidence": "Resolver TTS legítimo, disponibilidad, costo, consentimiento y referencia aprobada; no asumir servicio.",
+        "priorGroupedReview": true
+      },
+      {
+        "id": "R-FON-REF-DOCENTE",
+        "status": "U",
+        "package": "W06",
+        "gate": "source",
+        "nextEvidence": "Recuperar alternativa de referencia docente, autoría, consentimiento y reproducción.",
+        "priorGroupedReview": true
+      },
+      {
+        "id": "R-VOC-GRABAR",
+        "status": "U",
+        "package": "W06",
+        "gate": "source",
+        "nextEvidence": "Recuperar vínculo exacto palabra/ejercicio/toma; no equivaler práctica oral general.",
+        "priorGroupedReview": true
+      },
+      {
+        "id": "R-ESTETICA-ALTA",
+        "status": "P",
+        "package": "W07",
+        "gate": "visual",
+        "nextEvidence": "Cotejar activos y criterios originales Astra más evidencia de revisión visual comparativa; no confundir presencia de marca con excelencia acreditada.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-ESTETICA-MATE",
+        "status": "P",
+        "package": "W07",
+        "gate": "visual",
+        "nextEvidence": "Cotejar paleta mate azul marino, tipografía, contraste y estados con sistema final y capturas; registrar discrepancias.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-DATOS-DIFERENCIACION",
+        "status": "P",
+        "package": "W07",
+        "gate": "real",
+        "nextEvidence": "Medir en evidencia real las distinciones requeridas, procedencia y criterio de comparación.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-VIS-N1",
+        "status": "P",
+        "package": "W07",
+        "gate": "visual",
+        "nextEvidence": "Identificar gráficas N1 autorizadas y comprobar datos, unidad, lectura, accesibilidad y utilidad decisional; no agregar gráficas ornamentales.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-INF-GROQ",
+        "status": "P",
+        "package": "W07",
+        "gate": "real",
+        "nextEvidence": "Acreditar proveedor Groq operativo, consentimiento y cupo; informe real revisado, sin enviar datos sin autorización.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-INF-IMPRESION",
+        "status": "U",
+        "package": "W07",
+        "gate": "source",
+        "nextEvidence": "Recuperar requisito E01P04 y plantilla autorizada, versión, lectura/impresión fiel; no print genérico.",
+        "priorGroupedReview": true
+      },
+      {
+        "id": "R-ONBOARDING",
+        "status": "P",
+        "package": "W08",
+        "gate": "real",
+        "nextEvidence": "Comprobar recorrido de incorporación real, titularidad, acceso y aceptación del alumno.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-ONB-CORREOS",
+        "status": "P",
+        "package": "W08",
+        "gate": "real",
+        "nextEvidence": "Acreditar correos autorizados, envío/recepción y contenido correcto; no usar simulación como entrega.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-SOPORTE",
+        "status": "P",
+        "package": "W08",
+        "gate": "manual",
+        "nextEvidence": "Cotejar proceso de soporte existente, canal y evidencia de atención autorizada; no crear nuevo sistema por defecto.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-COMERCIAL",
+        "status": "P",
+        "package": "W08",
+        "gate": "manual",
+        "nextEvidence": "Cotejar gestión comercial humana, términos vigentes y comprobante autorizado; no construir CRM ni cobrar.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-OFFBOARD",
+        "status": "P",
+        "package": "W08",
+        "gate": "manual",
+        "nextEvidence": "Cotejar procedimiento de salida, solicitud, entrega/retención autorizada y evidencia; no ejecutar borrado.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-OBS-MEJORA",
+        "status": "P",
+        "package": "W08",
+        "gate": "source",
+        "nextEvidence": "Recuperar objetivos y mecanismos autorizados de mejora/observabilidad; distinguir registros técnicos necesarios de telemetría voluntaria.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-ONB-FECHA",
+        "status": "P",
+        "package": "W08",
+        "gate": "historical",
+        "nextEvidence": "Recuperar fecha histórica, vigencia y decisión actual; no convertir en compromiso ni cumplimiento automático.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-ONB-COORDINA",
+        "status": "P",
+        "package": "W08",
+        "gate": "real",
+        "nextEvidence": "Acreditar coordinación humana efectivamente acordada y recepción, sin duplicar agenda ni enviar sin permiso.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-ONB-VALOR",
+        "status": "P",
+        "package": "W08",
+        "gate": "real",
+        "nextEvidence": "Acreditar explicación de valor y recepción/aceptación real, sin sustituir por presencia de pantalla.",
+        "priorGroupedReview": false
+      },
+      {
+        "id": "R-OBS-CONSENTIMIENTO",
+        "status": "U",
+        "package": "W08",
+        "gate": "source",
+        "nextEvidence": "Recuperar consentimiento voluntario revocable, alcance y segregación; no activar recolección.",
+        "priorGroupedReview": true
+      },
+      {
+        "id": "R-OBS-BACKEND",
+        "status": "U",
+        "package": "W08",
+        "gate": "source",
+        "nextEvidence": "Recuperar contrato de telemetría backend, minimización, acceso y retención autorizados.",
+        "priorGroupedReview": true
+      },
+      {
+        "id": "R-OBS-NORMALIZA",
+        "status": "U",
+        "package": "W08",
+        "gate": "source",
+        "nextEvidence": "Recuperar reglas de normalización y procedencia para telemetría autorizada; prueba con sintéticos.",
+        "priorGroupedReview": true
+      },
+      {
+        "id": "R-OBS-ANALIZA",
+        "status": "U",
+        "package": "W08",
+        "gate": "source",
+        "nextEvidence": "Recuperar finalidad y trazabilidad del análisis/IA de telemetría; no transferir datos reales.",
+        "priorGroupedReview": true
+      },
+      {
+        "id": "R-N1-FECHA",
+        "status": "P",
+        "package": "W09",
+        "gate": "historical",
+        "nextEvidence": "Cotejar fecha histórica con horizonte actual y aceptación efectiva; no marcar cumplido por fecha.",
+        "priorGroupedReview": false
+      }
+    ]
+  },
+  "astraAdendaAudit": {
+    "status": "MANDATO_ORIGINAL_RECUPERADO_NO_PAQUETE_FINAL",
+    "archive": {
+      "name": "OCP-EXPEDIENTE-CONTINUIDAD-R11-20261206.zip",
+      "bytes": 756734,
+      "sha256": "feefc0105c76ed046856fd4f81b00c60b2bfde14429319a19c9eaf8ce5c9d57b",
+      "manifestSha256": "b023a29b6c6211f14f6768eb2249aa42d3157f2e98fc2d094887e4e977914dfa",
+      "verifiedMembers": 69
+    },
+    "source": {
+      "member": "fuentes/ChatGPT-INTEGRIDAD-20261206-0921.md",
+      "sha256": "65c70683533255addb25ead8f544a415e152af6599ba02257f4ebed0d585af22",
+      "lines": [
+        10169,
+        10238
+      ],
+      "date": "2026-12-04",
+      "deliveryReportLines": [
+        10465,
+        10469
+      ]
+    },
+    "mandateSummary": [
+      "Solo branding, estética y UI/UX sin variar diseño pedagógico ni alcance.",
+      "Cero bloat; identidad original, variantes, iconografía propia, sistema tipográfico/cromático/compositivo.",
+      "Azul marino mate, serio y analítico; evitar ornamentación, saturación y exceso de interacciones.",
+      "Jerarquía, fricción y divulgación progresiva; visualizaciones útiles; legibilidad, contraste, alineación, escala e interacción.",
+      "Retorno consolidado de activos, sistema, recorridos, especificaciones y evidencia de verificación desktop."
+    ],
+    "observed": {
+      "productSha": "fa70f9a5d097f21836c56b37b6da49f463b7d9c1",
+      "brandFiles": 26,
+      "customIcons": 12,
+      "pilotComponentsReviewed": 16,
+      "explicitIconosReferences": 0,
+      "cssBlob": "a9ec03db0a799e2f71562d69c7cb01bc5f349e9a",
+      "brandTestBlob": "e8fc9bf2b29559c6b010e2ee2c20334e60db0a5c"
+    },
+    "limits": "No se recupera paquete final de Astra ni 16 iconos originales definitivos. No declara conformidad estética ni incorpora conversación privada al repositorio."
+  },
+  "governanceRecoveryCycle26": {
+    "directory": "R49-20261207",
+    "directoryBlob": "232874ea0f96bcbc441a13b8b99c30ec01d40edd",
+    "front": "local:Language/default",
+    "mode": "R4_CONDICIONADA",
+    "ocpBlob": "b24c47dec5d0489c7f4f9c61381cc667d10f0472",
+    "cddBlob": "f0f414e1cb04823095791156320373c2c16dd",
+    "controlBlob": "593ebd5e5c24d91fbb054f5419c2121b77725fe9",
+    "historicalIPZ": "RETORNO-IPZ-R08-20261206.md: N17 no actualizado, control interno H/SAM si falta; no cotejo de contrato vivo",
+    "historicalCDD": {
+      "member": "fuentes/ChatGPT-INTEGRIDAD-20261206-0921.md",
+      "lines": [
+        11379,
+        11455
+      ],
+      "status": "reconciliación reportada históricamente; recibo y cotejo final no presentes en árbol main revisado; corpus y filiación vigentes pendientes"
+    }
+  },
+  "cycle26Delta": {
+    "certifiedFix": {
+      "sha": "fa70f9a5d097f21836c56b37b6da49f463b7d9c1",
+      "run": 47940313251,
+      "job": 147052948262,
+      "firstJob": 147051792080,
+      "firstJobResult": "timeout isolated Chromium startup before workspace; 113 unit and HTTP PASS",
+      "retry": "22/22 PASS, 113 unit, 10 PG isolated, 29 HTTP; same SHA"
+    },
+    "proofReferences": {
+      "before": 103,
+      "after": 109,
+      "newDistinctMarkers": 3
+    },
+    "residualPlan": {
+      "rows": 88,
+      "priorGroupedReview": 33,
+      "additionalIndividualDispositions": 55,
+      "gates": {
+        "release": 1,
+        "conditional": 3,
+        "physical": 7,
+        "visual": 4,
+        "real": 23,
+        "manual": 3,
+        "historical": 2,
+        "source": 45
+      }
+    },
+    "sourceRecovery": {
+      "archiveMembersVerified": 69,
+      "originalAstraMandates": 1,
+      "finalAstraPackage": 0,
+      "final232Recovered": 0
+    },
+    "n1": {
+      "before": {
+        "E": 54,
+        "P": 56,
+        "U": 32
+      },
+      "after": {
+        "E": 54,
+        "P": 56,
+        "U": 32
+      },
+      "residual": 88
+    }
   }
 }
