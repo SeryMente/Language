@@ -81,6 +81,17 @@ try{
    await selectPage(1);await until(async()=>await evaluate("Boolean(document.querySelector('[name=text-segment-25]'))"),"second page");
    await edit(25,"Synthetic corrected twenty fifth","teacher");
    await selectPage(0);await until(async()=>await evaluate("document.querySelector('[name=text-segment-1]')?.value==='Synthetic corrected first'&&document.querySelector('[name=speaker-segment-1]')?.value==='student'"),"retained first page draft");
+   // One transient read failure, without altering the synthetic server or any data.
+   await evaluate("(()=>{const prior=window.fetch;window.fetch=function(input,init){if(new URL(typeof input==='string'?input:input.url,location.href).pathname==='/api/d02'&&(!init?.method||init.method==='GET')){window.fetch=prior;return Promise.resolve(new Response(JSON.stringify({error:'Synthetic temporary read failure'}),{status:503,headers:{'Content-Type':'application/json'}}));}return prior.call(this,input,init);};return true;})()");
+   await click("Actualizar evaluación");
+   await until(async()=>await evaluate("document.body.innerText.includes('Último corte consultado, sin revalidar')&&document.body.innerText.includes('Synthetic temporary read failure')"),"temporary read failure is explicit");
+   assert.equal(await evaluate("document.querySelector('[name=text-segment-1]')?.value"),"Synthetic corrected first");
+   assert.equal(await evaluate("document.querySelector('[name=text-segment-1]')?.disabled"),true);
+   assert.equal(await evaluate("Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==='Conservar revisión docente')?.disabled"),true);
+   await click("Actualizar evaluación");
+   await until(async()=>await evaluate("!document.body.innerText.includes('Último corte consultado, sin revalidar')&&document.querySelector('[name=text-segment-1]')?.value==='Synthetic corrected first'&&!document.querySelector('[name=text-segment-1]').disabled"),"verified refresh restores editing without losing draft");
+   await selectPage(1);await until(async()=>await evaluate("document.querySelector('[name=text-segment-25]')?.value==='Synthetic corrected twenty fifth'&&document.querySelector('[name=speaker-segment-25]')?.value==='teacher'"),"off-page draft preserved across read failure");
+   console.log("PASS_BROWSER_DRAFT_REVALIDATION: transient 503 preserves the in-memory transcript draft, disables writes, then re-enables after verified read.");
    await evaluate("(()=>{const a="+audioExpr+";a.pause();a.currentTime=1.925;})()");
    await click("Ubicar segmento actual");
    await until(async()=>await evaluate("document.querySelector('#pilot-language-segment-segment-65')?.getAttribute('aria-current')==='true'"),"locate off-page segment");
