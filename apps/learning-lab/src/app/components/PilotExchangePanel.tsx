@@ -26,29 +26,44 @@ export function PilotExchangePanel({role,samples,previewItems,historyAudioURL}:{
  const historicalValid=!!selected&&listened&&Number.isSafeInteger(seconds(start))&&Number.isSafeInteger(seconds(end))&&seconds(start)>=0&&seconds(end)>seconds(start)&&seconds(end)<=selected.asset.durationMs;
  const chosenAction=selected&&speaker!=="student"?"more-evidence":action;
  const chooseSample=(v:string)=>{setSample(v);setStart("");setEnd("");setSpeaker("unknown");setListened(false);};
- const lock=useRef(false),epoch=useRef(0);
- const load=useCallback(async()=>{
-  if(readOnly)return;const e=++epoch.current;setReading(true);setReadError("");
-  const messages=call<{role:Role;items:Exchange[];writeMode?:string}>();
-  const sources=role==="owner"?fetch("/api/history",{cache:"no-store",credentials:"same-origin"}).then(async r=>{if(!r.ok)throw new Error("No se confirmó el catálogo histórico.");const d=await r.json() as {role:Role;sessions:HistorySession[]};if(d.role!==role||!Array.isArray(d.sessions))throw new Error("Catálogo histórico incorrecto.");return d.sessions;}):Promise.resolve([]);
-  const [m,h]=await Promise.allSettled([messages,sources]);
-  if(e!==epoch.current)return;
-  if(m.status==="fulfilled"&&m.value.role===role){setItems(m.value.items);setWritable(m.value.writeMode==="atomic-v2");}else{setItems(null);setWritable(false);setReadError("No se pudo recuperar el intercambio del rol activo.");}
-  if(h.status==="fulfilled"){setHistories(h.value);setHistoryError("");}else{setHistories([]);setHistoryError("No se pudieron cargar los originales históricos. Puedes seguir usando las prácticas autónomas.");}
-  setReading(false);
+ const lock=useRef(false),epoch=useRef(0),historyEpoch=useRef(0),readingRef=useRef(false);
+ // Chat polling must not reload historical audio metadata. The two reads are
+ // independent; a delayed reply cannot replace a newer verified snapshot.
+ const loadMessages=useCallback(async(force=false)=>{
+  if(readOnly||readingRef.current&&!force)return;
+  const e=++epoch.current;readingRef.current=true;setReading(true);setReadError("");
+  try{
+   const m=await call<{role:Role;items:Exchange[];writeMode?:string}>();
+   if(m.role!==role||!Array.isArray(m.items))throw Error("Intercambio de rol incorrecto.");
+   if(e===epoch.current){setItems(m.items);setWritable(m.writeMode==="atomic-v2");}
+  }catch{
+   if(e===epoch.current){setItems(null);setWritable(false);setReadError("No se pudo recuperar el intercambio del rol activo.");}
+  }finally{if(e===epoch.current){readingRef.current=false;setReading(false);}}
  },[role,readOnly]);
- useEffect(()=>{let live=true;void Promise.resolve().then(()=>{if(live)return load();});return()=>{live=false;epoch.current++;};},[load]);
- useEffect(()=>{const refresh=()=>void load();window.addEventListener("abdf-exchange-updated",refresh);if(owner)window.addEventListener("abdf-history-updated",refresh);return()=>{window.removeEventListener("abdf-exchange-updated",refresh);if(owner)window.removeEventListener("abdf-history-updated",refresh);};},[owner,load]);
- const valid=!readOnly&&writable&&share&&(owner?(selected?historicalValid:!!samples?.some(s=>s.id===sample))&&!!observation.trim()&&!!nextStep.trim():!!word.trim());
+ const loadHistory=useCallback(async()=>{
+  if(readOnly||role!=="owner")return;
+  const e=++historyEpoch.current;
+  try{
+   const r=await fetch("/api/history",{cache:"no-store",credentials:"same-origin"});
+   if(!r.ok)throw Error("No se confirmó el catálogo histórico.");
+   const d=await r.json() as {role:Role;sessions:HistorySession[]};
+   if(d.role!==role||!Array.isArray(d.sessions))throw Error("Catálogo histórico incorrecto.");
+   if(e===historyEpoch.current){setHistories(d.sessions);setHistoryError("");}
+  }catch{if(e===historyEpoch.current){setHistories([]);setHistoryError("No se pudieron cargar los originales históricos. Puedes seguir usando las prácticas autónomas.");}}
+ },[role,readOnly]);
+ const load=useCallback(async()=>{await Promise.all([loadMessages(true),loadHistory()]);},[loadMessages,loadHistory]);
+ useEffect(()=>{let live=true;void Promise.resolve().then(()=>{if(live)return load();});return()=>{live=false;epoch.current++;historyEpoch.current++;readingRef.current=false;};},[load]);
+ useEffect(()=>{const refresh=()=>void loadMessages(true),history=()=>void loadHistory();window.addEventListener("abdf-exchange-updated",refresh);if(owner)window.addEventListener("abdf-history-updated",history);return()=>{window.removeEventListener("abdf-exchange-updated",refresh);if(owner)window.removeEventListener("abdf-history-updated",history);};},[owner,loadMessages,loadHistory]);
+ const valid=!readOnly&&!reading&&writable&&share&&(owner?(selected?historicalValid:!!samples?.some(s=>s.id===sample))&&!!observation.trim()&&!!nextStep.trim():!!word.trim());
  const send=async()=>{
-  if(readOnly||lock.current||(!pending&&!valid))return;
+  if(readOnly||reading||!writable||lock.current||(!pending&&!valid))return;
   const requestId=crypto.randomUUID();
   const input:ExchangeInput=pending||(owner?(selected?{kind:"history-feedback",requestId,sampleId:selected.asset.id,history:{sessionId:selected.session.id,sequence:selected.session.sequence,sha256:selected.asset.sha256,startMs:seconds(start),endMs:seconds(end),speaker,attribution:speaker==="unknown"?"unresolved":"teacher-listened"},reviewed:true,observation:observation.trim(),nextStep:nextStep.trim(),action:chosenAction}:{kind:"feedback",requestId,sampleId:sample,observation:observation.trim(),nextStep:nextStep.trim(),action}):{kind:"word",requestId,sampleId:sample||null,word:word.trim(),context:context.trim()});
   lock.current=true;setPending(input);setSaving(true);setError("");setNotice("");
   try{
    const r=await call<{item:Exchange}>({method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...input,share:true})});
    if(r.item.requestId!==input.requestId||r.item.kind!==input.kind)throw new Error("No se recibió un comprobante coincidente.");
-   setPending(null);chooseSample("");setWord("");setContext("");setObservation("");setNextStep("");setShare(false);setNotice(owner?"Devolución publicada y recuperada.":"Palabra compartida y recuperada.");await load();
+   setPending(null);chooseSample("");setWord("");setContext("");setObservation("");setNextStep("");setShare(false);setNotice(owner?"Devolución publicada y recuperada.":"Palabra compartida y recuperada.");await loadMessages(true);
   }catch(e){setError(e instanceof Error?e.message:"No se confirmó. Reintenta la misma publicación.");}
   finally{setSaving(false);lock.current=false;}
  };
@@ -70,13 +85,13 @@ export function PilotExchangePanel({role,samples,previewItems,historyAudioURL}:{
    </div>:null}
    {owner?<><div className="field"><label htmlFor="exchange-observation">Comentario sobre lo que escuchaste</label><textarea id="exchange-observation" disabled={disabled} value={observation} onChange={e=>setObservation(e.target.value)} maxLength={1800} required/></div><div className="field"><label htmlFor="exchange-action">Siguiente decisión</label><select id="exchange-action" disabled={disabled||!!selected&&speaker!=="student"} value={chosenAction} onChange={e=>setAction(e.target.value as "continue"|"more-evidence")}><option value="continue">Acordar siguiente práctica</option><option value="more-evidence">Solicitar más evidencia</option></select></div><div className="field"><label htmlFor="exchange-next">Próximo paso concreto</label><textarea id="exchange-next" disabled={disabled} value={nextStep} onChange={e=>setNextStep(e.target.value)} maxLength={600} required/></div></>:<><div className="field"><label htmlFor="exchange-word">Palabra o expresión (español o inglés)</label><input id="exchange-word" disabled={disabled} value={word} onChange={e=>setWord(e.target.value)} maxLength={120} required/></div><div className="field"><label htmlFor="exchange-context">¿Qué querías decir? (opcional)</label><textarea id="exchange-context" disabled={disabled} value={context} onChange={e=>setContext(e.target.value)} maxLength={500}/></div></>}
    <label className="pilot-check"><input type="checkbox" disabled={disabled} checked={share} onChange={e=>setShare(e.target.checked)}/>{owner?"Confirmo que quiero publicar este comentario para el estudiante.":"Quiero compartir esta palabra y su contexto con mi docente."}</label>
-   <div className="pilot-actions"><button className="button-primary" disabled={readOnly||saving||(!pending&&!valid)}><MessageSquare size={17}/>{saving?"Comprobando…":pending?"Reintentar misma publicación":owner?"Publicar devolución":"Compartir palabra"}</button></div>
+   <div className="pilot-actions"><button className="button-primary" disabled={readOnly||reading||saving||!writable||(!pending&&!valid)}><MessageSquare size={17}/>{saving?"Comprobando…":pending?"Reintentar misma publicación":owner?"Publicar devolución":"Compartir palabra"}</button></div>
   </form>
   {pending&&!saving?<p className="pilot-muted">Se conserva el mismo identificador para evitar publicaciones repetidas. No edites el texto hasta confirmar el resultado.</p>:null}
   {error?<p role="alert" className="notice error">{error}</p>:null}{notice?<p role="status" className="notice success"><CheckCircle2 size={17}/> {notice}</p>:null}
   {reading?<p role="status">Consultando mensajes compartidos…</p>:null}{readError?<p className="notice error" role="alert">{readError}</p>:null}
   {items?.length===0&&!reading?<p className="notice">Todavía no hay palabras ni devoluciones compartidas.</p>:null}
-  <PilotConversationPanel role={role} items={items??[]} readOnly={readOnly} disabled={saving||!!pending||!writable} onRefresh={load}/>
+  <PilotConversationPanel role={role} items={previewItems??items} reading={reading} readOnly={readOnly} disabled={saving||!!pending||!writable} onRefresh={loadMessages}/>
   {items?.filter(x=>x.kind==="word"||x.kind==="feedback"||x.kind==="history-feedback").map(x=><article className="pilot-sample pilot-exchange-item" key={x.id}><div className="pilot-panel-head"><strong>{x.kind==="word"?<><BookOpen size={17}/> Palabra del estudiante</>:<><MessageSquare size={17}/> Devolución del docente</>}</strong><span className="pilot-muted">{new Date(x.createdAt).toLocaleString("es-MX")}</span></div>{x.kind==="word"?<><h3>{x.word}</h3>{x.context?<p>{x.context}</p>:null}</>:<><p>{x.observation}</p><strong>{x.action==="more-evidence"?"Más evidencia":"Siguiente práctica"}</strong><p>{x.nextStep}</p></>}{x.kind==="history-feedback"?<><p className="pilot-muted">Sesión formal {x.history.sequence} · {clock(x.history.startMs)}–{clock(x.history.endMs)} · {speakerLabel[x.history.speaker]} · revisión docente, sin puntuación automática.</p><audio controls preload="none" src={(historyAudioURL?historyAudioURL(x.sampleId):"/api/history/audio/"+encodeURIComponent(x.sampleId))+"#t="+x.history.startMs/1000+","+x.history.endMs/1000} aria-label={"Original vinculado, sesión "+x.history.sequence}/><details><summary>Procedencia del fragmento</summary><code className="pilot-hash">{x.history.sha256}</code><p>Intervalo relativo al original; no al combinado.</p></details></>:<p className="pilot-muted">{linked(x.sampleId)}</p>}</article>)}
  </section>;
 }
