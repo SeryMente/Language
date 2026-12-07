@@ -113,38 +113,8 @@ try{
    const review=await evaluate("(async()=>{const x=(await(await fetch('/api/d02')).json()).state.language.filter(e=>e.request.kind==='language-review').at(-1);return x.payload.segments;})()");
    assert.equal(review.length,65);assert.equal(review[0].text,"Synthetic corrected first");assert.equal(review[0].speaker,"student");assert.equal(review[24].text,"Synthetic corrected twenty fifth");assert.equal(review[24].speaker,"teacher");assert.equal(review[64].speaker,"unknown");assert.equal(review[64].startMs,1920);
    console.log("PASS_BROWSER_LONG_TRANSCRIPT_REVIEW: bounded pages, persistent in-memory draft, off-page playback locate, protected unsaved changes, mobile fit and complete 65-segment reviewed read-back; synthetic only.");
-  }else{
-  const current=()=>evaluate("Array.from(document.querySelectorAll('[data-audio-current=true]')).map(e=>e.id.replace('pilot-language-segment-',''))");
-  const mediaState=()=>evaluate("(()=>{const a="+audioExpr+";return {ready:a.readyState,network:a.networkState,seeking:a.seeking,paused:a.paused,time:a.currentTime,error:a.error?.code??null,playError:a.dataset.fixturePlayError??null,buffered:Array.from({length:a.buffered.length},(_,i)=>[a.buffered.start(i),a.buffered.end(i)])}})()");
-  // Exercise the native decoder before seeking. Metadata-only preload does not
-  // guarantee that a paused seek can complete in headless Chromium.
-  console.log("STAGE_BROWSER_TRANSCRIPT_SYNC: actual playback before seek");
-  try{
-   await evaluate("(()=>{const a="+audioExpr+";a.preload='auto';a.muted=true;void a.play().catch(e=>{a.dataset.fixturePlayError=e.name});return true})()");
-   await until(async()=>{const a=await mediaState();return a.error===null&&a.playError===null&&!a.paused&&a.time>=0.12&&a.ready>=2;},"actual progressing playback");
-   await until(async()=>{const a=await mediaState();return a.time>=0.65&&a.time<1.3&&(await current()).some(x=>x==="segment-2"||x==="segment-3");},"playback updates cue");
-   assert.equal((await mediaState()).playError,null);
-   await evaluate(audioExpr+".pause()");
-   const seek=async(ms,expected)=>{
-    await evaluate("(()=>{const a="+audioExpr+";a.pause();a.currentTime="+(ms/1000)+";return true;})()");
-    await until(async()=>{const a=await mediaState();return !a.seeking&&a.ready>=2&&a.error===null&&Math.abs(a.time-ms/1000)<0.01;},"settled actual WAV seek at "+ms+" ms");
-    await until(async()=>JSON.stringify(await current())===JSON.stringify(expected),"current segment at "+ms+" ms");
-   };
-   await seek(300,["segment-1"]);await seek(600,["segment-2"]);await seek(950,["segment-2","segment-3"]);await seek(1400,[]);await seek(1600,["segment-4"]);
-   await click("Ubicar segmento actual");
-   assert.equal(await evaluate("document.querySelector('#pilot-language-segment-segment-4').getAttribute('aria-current')"),"true");
-   await seek(950,["segment-2","segment-3"]);
-  }catch(e){console.error("SYNTHETIC_MEDIA_DIAGNOSTIC",JSON.stringify(await mediaState()));throw e;}
-  await viewport(390,844);await fit("active transcript mobile");
-  await evaluate("(()=>{const s="+audioExpr+".closest('details').querySelector('select');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(s,'');s.dispatchEvent(new Event('change',{bubbles:true}));})()");
-  await until(async()=>!(await evaluate("Boolean("+audioExpr+")"))&&(await current()).length===0,"source change clears cue");
-  console.log("PASS_BROWSER_TRANSCRIPT_SYNC: compiled app, real synthetic WAV playback, exact boundary/overlap/gap, explicit locate, mobile fit and source reset; no ASR or learner certification.");
-  // Independent form-level acceptance of the new reviewed measurements.
-  console.log("STAGE_BROWSER_MEASUREMENT: prepare rubric");
-  const areas=[{id:"fluency-browser",goalIndex:0,criterion:"Synthetic audible flow",exercise:"Synthetic exercise",relevance:2,practiceUtility:1,taxonomy:"fluency"},{id:"narrative-browser",goalIndex:0,criterion:"Synthetic narrative criterion",exercise:"Synthetic exercise",relevance:2,practiceUtility:1,taxonomy:"narrative"}];
-  assert.equal(await evaluate("(async()=>{const ds=(await(await fetch('/api/d02')).json()).state;return (await fetch('/api/d02',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'rubric',requestId:crypto.randomUUID(),expectedHead:ds.head,goalId:ds.goal.id,baseId:null,confirm:true,areas:"+JSON.stringify(areas)+"})})).status})()"),200);
-  assert.equal(await evaluate("(async()=>{const ds=(await(await fetch('/api/d02')).json()).state;return (await fetch('/api/d02',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'rubric-draft',requestId:crypto.randomUUID(),expectedHead:ds.head,goalId:ds.goal.id,baseId:ds.rubric.id,confirm:true,areas:"+JSON.stringify(areas)+"})})).status})()"),200);
-  if(process.env.ABDF_TEST_TRANSCRIPT_REVIEW==="1"){
+   const areas=[{id:"fluency-browser",goalIndex:0,criterion:"Synthetic audible flow",exercise:"Synthetic exercise",relevance:2,practiceUtility:1,taxonomy:"fluency"},{id:"narrative-browser",goalIndex:0,criterion:"Synthetic narrative criterion",exercise:"Synthetic exercise",relevance:2,practiceUtility:1,taxonomy:"narrative"}];
+   assert.equal(await evaluate("(async()=>{const ds=(await(await fetch('/api/d02')).json()).state;return (await fetch('/api/d02',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'rubric',requestId:crypto.randomUUID(),expectedHead:ds.head,goalId:ds.goal.id,baseId:null,confirm:true,areas:"+JSON.stringify(areas)+"})})).status})()"),200);
    const analysisResult=await evaluate("(async()=>{const s=(await(await fetch('/api/d02')).json()).state,rev=s.language.filter(e=>e.request.kind==='language-review'&&e.request.operation==='transcribe').at(-1);const r=await fetch('/api/d02/language',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'language-request',operation:'analyze',requestId:crypto.randomUUID(),expectedHead:s.head,goalId:s.goal.id,confirm:true,sourceId:"+JSON.stringify(sample.id)+",reviewId:rev.id,rubricId:s.rubric.id,blockIndex:0,authorizationReference:'Synthetic review fixture only',externalProcessing:true,supersedes:null,retryConfirmed:false})});if(!r.ok)throw Error('fixture analysis '+r.status);return (await r.json()).event;})()");
    assert.equal(analysisResult.payload.status,"completed");assert.equal(analysisResult.payload.findings.length,1);
    await navigate(base+"/expediente");
@@ -179,7 +149,38 @@ try{
    assert.deepEqual(verified,[{base:null,note:"Synthetic concurrent reviewed interpretation"},{base:concurrent,note:"Synthetic explicit revised interpretation"}]);
    await sourceSelect("");await until(async()=>await evaluate("!"+note),"saved review permits source switch");
    console.log("PASS_BROWSER_ANALYSIS_DRAFT: source change and concurrent review cannot erase or overwrite an unsaved analysis; changed text invalidates approval; explicit new revision preserves history.");
-  }
+  }else{
+  const current=()=>evaluate("Array.from(document.querySelectorAll('[data-audio-current=true]')).map(e=>e.id.replace('pilot-language-segment-',''))");
+  const mediaState=()=>evaluate("(()=>{const a="+audioExpr+";return {ready:a.readyState,network:a.networkState,seeking:a.seeking,paused:a.paused,time:a.currentTime,error:a.error?.code??null,playError:a.dataset.fixturePlayError??null,buffered:Array.from({length:a.buffered.length},(_,i)=>[a.buffered.start(i),a.buffered.end(i)])}})()");
+  // Exercise the native decoder before seeking. Metadata-only preload does not
+  // guarantee that a paused seek can complete in headless Chromium.
+  console.log("STAGE_BROWSER_TRANSCRIPT_SYNC: actual playback before seek");
+  try{
+   await evaluate("(()=>{const a="+audioExpr+";a.preload='auto';a.muted=true;void a.play().catch(e=>{a.dataset.fixturePlayError=e.name});return true})()");
+   await until(async()=>{const a=await mediaState();return a.error===null&&a.playError===null&&!a.paused&&a.time>=0.12&&a.ready>=2;},"actual progressing playback");
+   await until(async()=>{const a=await mediaState();return a.time>=0.65&&a.time<1.3&&(await current()).some(x=>x==="segment-2"||x==="segment-3");},"playback updates cue");
+   assert.equal((await mediaState()).playError,null);
+   await evaluate(audioExpr+".pause()");
+   const seek=async(ms,expected)=>{
+    await evaluate("(()=>{const a="+audioExpr+";a.pause();a.currentTime="+(ms/1000)+";return true;})()");
+    await until(async()=>{const a=await mediaState();return !a.seeking&&a.ready>=2&&a.error===null&&Math.abs(a.time-ms/1000)<0.01;},"settled actual WAV seek at "+ms+" ms");
+    await until(async()=>JSON.stringify(await current())===JSON.stringify(expected),"current segment at "+ms+" ms");
+   };
+   await seek(300,["segment-1"]);await seek(600,["segment-2"]);await seek(950,["segment-2","segment-3"]);await seek(1400,[]);await seek(1600,["segment-4"]);
+   await click("Ubicar segmento actual");
+   assert.equal(await evaluate("document.querySelector('#pilot-language-segment-segment-4').getAttribute('aria-current')"),"true");
+   await seek(950,["segment-2","segment-3"]);
+  }catch(e){console.error("SYNTHETIC_MEDIA_DIAGNOSTIC",JSON.stringify(await mediaState()));throw e;}
+  await viewport(390,844);await fit("active transcript mobile");
+  await evaluate("(()=>{const s="+audioExpr+".closest('details').querySelector('select');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(s,'');s.dispatchEvent(new Event('change',{bubbles:true}));})()");
+  await until(async()=>!(await evaluate("Boolean("+audioExpr+")"))&&(await current()).length===0,"source change clears cue");
+  console.log("PASS_BROWSER_TRANSCRIPT_SYNC: compiled app, real synthetic WAV playback, exact boundary/overlap/gap, explicit locate, mobile fit and source reset; no ASR or learner certification.");
+  // Independent form-level acceptance of the new reviewed measurements.
+  console.log("STAGE_BROWSER_MEASUREMENT: prepare rubric");
+  const areas=[{id:"fluency-browser",goalIndex:0,criterion:"Synthetic audible flow",exercise:"Synthetic exercise",relevance:2,practiceUtility:1,taxonomy:"fluency"},{id:"narrative-browser",goalIndex:0,criterion:"Synthetic narrative criterion",exercise:"Synthetic exercise",relevance:2,practiceUtility:1,taxonomy:"narrative"}];
+  assert.equal(await evaluate("(async()=>{const ds=(await(await fetch('/api/d02')).json()).state;return (await fetch('/api/d02',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'rubric',requestId:crypto.randomUUID(),expectedHead:ds.head,goalId:ds.goal.id,baseId:null,confirm:true,areas:"+JSON.stringify(areas)+"})})).status})()"),200);
+  assert.equal(await evaluate("(async()=>{const ds=(await(await fetch('/api/d02')).json()).state;return (await fetch('/api/d02',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'rubric-draft',requestId:crypto.randomUUID(),expectedHead:ds.head,goalId:ds.goal.id,baseId:ds.rubric.id,confirm:true,areas:"+JSON.stringify(areas)+"})})).status})()"),200);
+
   await navigate(base+"/expediente");
   await until(async()=>await evaluate("Boolean(Array.from(document.querySelectorAll('summary')).find(s=>s.textContent.trim()==='Crear o versionar rúbrica'))"),"rubric editor ready");
   await evaluate("Array.from(document.querySelectorAll('summary')).find(s=>s.textContent.trim()==='Crear o versionar rúbrica').click()");
