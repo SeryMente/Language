@@ -595,6 +595,32 @@ try{
  const nativeSession=await evaluate("(async()=>{const r=await fetch('/api/history',{cache:'no-store'});const d=await r.json();return d.sessions[0]})()");
  assert.deepEqual(nativeSession.assets.map(a=>a.sha256),nativeParts.map(sha));assert.deepEqual(nativeSession.assets.map(a=>a.name),names);assert.deepEqual(nativeSession.proof,{method:"original-preserved"});
  console.log("PASS_BROWSER_NATIVE_HISTORY: actual extensionless audio File selection, browser metadata, two original receipts and separate players without fabricated MP3 equivalence.");
+ // Exercise both formats through the existing historical-import UI and the
+ // persisted, authenticated media player, not just the local metadata probe.
+ const {formalPart1}=await import("./fixtures/history-media.mjs");
+ const mp3= formalPart1(),mp3Name="Synthetic native MP3";
+ await evaluate("(()=>{const f="+historyForm+";const boxes=f.querySelectorAll('input[type=checkbox]');boxes[0].click();const n=f.querySelector('#history-sequence');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(n,'2');n.dispatchEvent(new Event('input',{bubbles:true}));const title=f.querySelector('#history-title');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(title,'Synthetic MP3 historical session');title.dispatchEvent(new Event('input',{bubbles:true}));const auth=f.querySelector('#history-auth');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(auth,'Synthetic authorized MP3');auth.dispatchEvent(new Event('input',{bubbles:true}));boxes[1].click();boxes[2].click();return true;})()");
+ await until(async()=>await evaluate("Boolean(document.querySelector('#history-original-1')&&!document.querySelector('#history-original-2')&&!document.querySelector('#history-original-1').disabled)"),"single MP3 import ready");
+ await evaluate("(()=>{const bytes=Uint8Array.from(atob("+JSON.stringify(mp3.toString("base64"))+"),c=>c.charCodeAt(0));const tr=new DataTransfer();tr.items.add(new File([bytes],"+JSON.stringify(mp3Name)+",{type:''}));const input=document.querySelector('#history-original-1');input.files=tr.files;input.dispatchEvent(new Event('change',{bubbles:true}));})()");
+ await until(async()=>await evaluate("document.querySelector('#history-original-1').parentElement.querySelector('audio')?.readyState>=1"),"extensionless MP3 metadata");
+ await click("Registrar sesión con originales");
+ await until(async()=>await evaluate("document.body.innerText.includes('Sesión histórica recibida y comprobada.')&&document.querySelectorAll('.pilot-history-session').length===2"),"MP3 session persisted");
+ const persistedMP3=await evaluate("(async()=>{const r=await fetch('/api/history',{cache:'no-store'});if(!r.ok)throw Error('history '+r.status);return (await r.json()).sessions.find(s=>s.sequence===2)})()");
+ assert.equal(persistedMP3.assets.length,1);assert.equal(persistedMP3.assets[0].sha256,sha(mp3));assert.equal(persistedMP3.assets[0].mimeType,"audio/mpeg");assert.equal(persistedMP3.assets[0].name,mp3Name);
+ const verifyHistoricalPlayback=async(asset)=>{
+  const route="/api/history/audio/"+encodeURIComponent(asset.id);
+  const player="Array.from(document.querySelectorAll('.pilot-history-session audio')).find(a=>new URL(a.src).pathname==="+JSON.stringify(route)+")";
+  await until(async()=>await evaluate("Boolean("+player+")"),"persisted historical player "+asset.mimeType);
+  const decoded=await evaluate("(async()=>{const a="+player+";const r=await fetch(a.src,{cache:'no-store'});if(!r.ok)throw Error('media '+r.status);const bytes=await r.arrayBuffer();const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');const ctx=new AudioContext();try{const pcm=await ctx.decodeAudioData(bytes);const signal=pcm.getChannelData(0).some(v=>Math.abs(v)>0.001);return {digest,length:pcm.length,channels:pcm.numberOfChannels,signal};}finally{await ctx.close();}})()");
+  assert.equal(decoded.digest,asset.sha256);assert.ok(decoded.length>0&&decoded.channels>0&&decoded.signal,"decoded synthetic non-silent audio "+asset.mimeType);
+  await evaluate("(async()=>{const a="+player+";a.muted=true;await a.play();return true;})()");
+  await until(async()=>await evaluate("(()=>{const a="+player+";return a&&!a.error&&a.currentTime>0;})()"),"actual playback "+asset.mimeType);
+  await evaluate("(()=>{const a="+player+";a.pause();a.currentTime=0;return true;})()");
+ };
+ const historicalFormats=[nativeSession.assets[0],persistedMP3.assets[0]];
+ for(const asset of historicalFormats)await verifyHistoricalPlayback(asset);
+ console.log("PASS_BROWSER_HISTORY_DECODE_OWNER: M4A and MP3 imported through existing forms, exact persisted bytes, non-silent decoded PCM and real media playback; synthetic originals only.");
+
  await click("Ver como estudiante");await click("Consultar vista");
  await until(async()=>await evaluate("document.body.innerText.includes('Solo consulta · Comprobante')&&Boolean(document.querySelector('#goals-heading'))"),"read-only student preview");
  assert.equal(await evaluate("Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Grabar mi relato'))?.disabled"),true);
@@ -610,6 +636,9 @@ try{
  assert.equal(await evaluate("(async()=>{const r=await fetch('/api/practice/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'fixture-student',password:'synthetic-student-rotated-42'})});return r.status})()"),200);
  await navigate(base+"/practica");
  await until(async()=>await evaluate("document.body.innerText.includes('Revisada · en deliberación')"),"student reviewed proposal");
+ for(const asset of historicalFormats)await verifyHistoricalPlayback(asset);
+ console.log("PASS_BROWSER_HISTORY_DECODE_STUDENT: assigned learner retrieves exact M4A and MP3 bytes and decodes/plays both in existing historical players; synthetic only.");
+
  await evaluate("Array.from(document.querySelectorAll('summary')).find(e=>e.textContent.includes('Sugerir o modificar objetivos')).click()");
  const editGoal=async(expr,value)=>evaluate("(()=>{const el="+expr+";Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(el,"+JSON.stringify(value)+");el.dispatchEvent(new Event('input',{bubbles:true}));return true;})()");
  await editGoal("document.querySelector('#goal-0-original')","Synthetic student draft before publication");
