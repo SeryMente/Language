@@ -29,18 +29,20 @@
       47942058458,
       47942614728,
       47942635602,
-      47943127468
+      47943127468,
+      47943648419,
+      47943671970
     ],
     "latestIntegrated": {
-      "sha": "5b4e5d099f0425bf05fd95ce7a89e537faff85a1",
+      "sha": "7346cd14adb257bc8beabf631eb9550f9ec540a3",
       "pr": 29,
-      "commits": 60,
+      "commits": 61,
       "draft": true
     },
     "latestCertified": {
-      "sha": "5b4e5d099f0425bf05fd95ce7a89e537faff85a1",
-      "run": 47943127468,
-      "job": 147061532294,
+      "sha": "7346cd14adb257bc8beabf631eb9550f9ec540a3",
+      "run": 47943671970,
+      "job": 147063426555,
       "stepsPassed": 22,
       "stepsTotal": 22,
       "scope": "synthetic-only; no production or physical devices"
@@ -92,7 +94,7 @@
         "R-PERFIL-FOTO",
         "R-PERFIL-TELEFONO"
       ],
-      "evidence": "M-15/M-17/M-18; auth-state-postgres, recovery-browser, HTTP, PWA_PUBLIC_CACHE, SESSION_REVALIDATION; dispositivos reales pendientes"
+      "evidence": "M-15/M-17/M-18; auth-state-postgres, recovery-browser, HTTP, PWA_PUBLIC_CACHE, SESSION_REVALIDATION; dispositivos reales pendientes; 7346cd1 CI 47943671970: base auth schema supports rotation and recovery before optional contact migration; change fails closed. 11 PG aisladas; no acreditar runtime real."
     },
     {
       "package": "W02",
@@ -666,9 +668,9 @@
     "source": "F30-PAQUETES.json",
     "sourceSha256": "03132690224295a99fcca09cca4d5902e1c02236932d34ba08364b95a0e610c4",
     "baseSha256": "ccc9ccf87fbb1021dc06e83a75e367e311769eb79c0de96f6d9dbbc76e36c3eb",
-    "productSha": "5b4e5d099f0425bf05fd95ce7a89e537faff85a1",
-    "ci": 47943127468,
-    "job": 147061532294,
+    "productSha": "7346cd14adb257bc8beabf631eb9550f9ec540a3",
+    "ci": 47943671970,
+    "job": 147063426555,
     "legend": {
       "I": "Mecanismo directo cotejado en prueba aislada, no aceptación real.",
       "P": "Correspondencia parcial, evidencia documental o precondición pendiente.",
@@ -681,7 +683,7 @@
     },
     "unitReferences": 596,
     "n1References": 271,
-    "markerMatches": 120,
+    "markerMatches": 123,
     "limits": "54/54 familias examinadas, no 54 PASS. Una familia puede relacionar múltiples unidades. T01-04 existe en fuente aunque no tenga referencias individuales. No sustituye los oráculos definitivos de V1.2 ni A/B/C.",
     "rows": [
       {
@@ -698,7 +700,7 @@
         "unitRefs": 43,
         "n1Refs": 1,
         "markers": [],
-        "remaining": "PR29 draft, 60 commits, SHA 5b4e5d0 certificado 22/22; falta bundle final y permiso efectivo de producción."
+        "remaining": "PR29 draft, 61 commits, SHA 7346cd1 certificado 22/22; falta bundle final y permiso efectivo de producción."
       },
       {
         "id": "T00-03",
@@ -746,9 +748,10 @@
         "markers": [
           "rotation invalidates old session; new credential can access",
           "fresh connections read same baseline; existing account identities and role separation preserved",
-          "normal first-access rotation uses shared atomic journal for both roles"
+          "normal first-access rotation uses shared atomic journal for both roles",
+          "base auth schema supports rotation and recovery before optional contact migration; change fails closed"
         ],
-        "remaining": "Rotación y persistencia de prueba; aceptación real pendiente."
+        "remaining": "Rotación y persistencia de prueba; aceptación real pendiente.; base-only aislado 7346cd1: rotación y recuperación funcionan antes de migrar contacto; escritura opcional falla cerrada. Sin autenticación productiva acreditada."
       },
       {
         "id": "T01-03",
@@ -756,9 +759,10 @@
         "unitRefs": 4,
         "n1Refs": 4,
         "markers": [
-          "verified contact change is atomic, requires both proofs, preserves username and invalidates reset"
+          "verified contact change is atomic, requires both proofs, preserves username and invalidates reset",
+          "base auth schema supports rotation and recovery before optional contact migration; change fails closed"
         ],
-        "remaining": "Cambio de correo demostrado; foto/teléfono no acreditados."
+        "remaining": "Cambio de correo demostrado; foto/teléfono no acreditados.; base-only aislado 7346cd1: rotación y recuperación funcionan antes de migrar contacto; escritura opcional falla cerrada. Sin autenticación productiva acreditada."
       },
       {
         "id": "T01-04",
@@ -1246,9 +1250,10 @@
           "PASS_BROWSER_HISTORY_AUTHORIZATION_SCOPE",
           "historical receipts reject altered scope and duration, preserve exact authorized retry",
           "PASS_BROWSER_BRAND_GLYPHS",
-          "ABDF uses its existing own iconography without changing labels or warm neutral notices"
+          "ABDF uses its existing own iconography without changing labels or warm neutral notices",
+          "base auth schema supports rotation and recovery before optional contact migration; change fails closed"
         ],
-        "remaining": "CI del mismo SHA 22/22 tras primer timeout de arranque Chromium. 103/103 referencias anteriores, tres marcadores distintos nuevos; falta aceptación externa y matriz V1.2. Autorización y comprobante históricos regresión certificada en 70b3cb7. Regresión de nombre accesible detectada en 5309b25 y corregida, 5b4e5d0 22/22."
+        "remaining": "CI del mismo SHA 22/22 tras primer timeout de arranque Chromium. 103/103 referencias anteriores, tres marcadores distintos nuevos; falta aceptación externa y matriz V1.2. Autorización y comprobante históricos regresión certificada en 70b3cb7. Regresión de nombre accesible detectada en 5309b25 y corregida, 5b4e5d0 22/22.; base-only aislado 7346cd1: rotación y recuperación funcionan antes de migrar contacto; escritura opcional falla cerrada. Sin autenticación productiva acreditada."
       },
       {
         "id": "T09-04",
@@ -1276,10 +1281,10 @@
       }
     ],
     "priorCertification": {
-      "productSha": "70b3cb797cee2823733b78aa2877e3baad1aba4e",
-      "ci": 47942058458,
-      "job": 147057835070,
-      "markerMatches": 115
+      "productSha": "5b4e5d099f0425bf05fd95ce7a89e537faff85a1",
+      "ci": 47943127468,
+      "job": 147061532294,
+      "markerMatches": 120
     }
   },
   "cycle24Delta": {
@@ -4347,7 +4352,7 @@
     ]
   },
   "cycle27Delta": {
-    "status": "HISTORICAL_AND_BRAND_CERTIFIED_BASE_SCHEMA_TEST_PENDING",
+    "status": "HISTORICAL_BRAND_BASE_SCHEMA_CERTIFIED",
     "historicalFix": {
       "sha": "70b3cb797cee2823733b78aa2877e3baad1aba4e",
       "run": 47942058458,
@@ -4365,8 +4370,8 @@
     },
     "proofReferences": {
       "before": 109,
-      "after": 120,
-      "newDistinctMarkers": 4
+      "after": 123,
+      "newDistinctMarkers": 5
     },
     "individualTrace": {
       "beforeResidualRows": 88,
@@ -4380,14 +4385,22 @@
       "sha": "7346cd14adb257bc8beabf631eb9550f9ec540a3",
       "base": "5b4e5d099f0425bf05fd95ce7a89e537faff85a1",
       "scope": "test-only base authentication without optional contact migration",
-      "status": "pending CI",
+      "status": "success",
       "runs": [
         {
           "id": 47943671970,
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         }
-      ]
+      ],
+      "run": 47943671970,
+      "job": 147063426555,
+      "steps": 22,
+      "unit": 115,
+      "postgres": 11,
+      "http": 29,
+      "integrated": true,
+      "prCommits": 61
     },
     "n1": {
       "before": {
@@ -4449,6 +4462,12 @@
         "warningContrast": 10.27,
         "css": "ea5b44488f4326d7128740c48b8a73405f2d68a6",
         "limit": "No final 16-icon Astra package or visual device acceptance."
+      },
+      "integration": {
+        "run": 47943648419,
+        "job": 147063345202,
+        "steps": 22,
+        "status": "success"
       }
     },
     "newRecovery": {
@@ -4499,18 +4518,23 @@
       "envExample": "b5b673395ff0e9bbcd97841dcc0ac40b320eb07c",
       "release": "9cbd54ff5cf0d53d809d73f469f713fc55bd6284"
     },
-    "decision": "Mantener ABDF_CONTACT_CHANGE_ENABLED=0. Es una compuerta de cambio de correo; el lector base usa to_jsonb(c) para campos opcionales. No atribuir bloqueo universal a la ausencia de esta migración ni certificar base operativa mientras no existan identidades, runtime LOGIN, bootstrap y TLS. Prueba base-only aislada preparada, no certificada al corte. No ejecutar DDL, grants, activar LOGIN, copiar secretos ni enviar correo.",
+    "decision": "Mantener ABDF_CONTACT_CHANGE_ENABLED=0. Prueba PostgreSQL aislada de esquema base antes de migración opcional certificada en 7346cd1: autenticación/rotación/recuperación base funcionan en fixtures; escritura opcional falla cerrada, transacción revertida y migración posterior normal. No atribuir bloqueo universal a ausencia de migración opcional. Catálogo real solo lectura: sin identidades, runtime LOGIN, bootstrap ni TLS operativo acreditado. No ejecutar DDL, grants, activar LOGIN, copiar secretos ni enviar correo.",
     "candidateBaseOnly": {
       "sha": "7346cd14adb257bc8beabf631eb9550f9ec540a3",
       "parent": "5b4e5d099f0425bf05fd95ce7a89e537faff85a1",
-      "status": "isolated candidate ref; CI pending",
+      "status": "certified and integrated; test-only",
       "runs": [
         {
           "id": 47943671970,
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         }
-      ]
+      ],
+      "run": 47943671970,
+      "job": 147063426555,
+      "steps": 22,
+      "postgres": 11,
+      "marker": "base auth schema supports rotation and recovery before optional contact migration; change fails closed"
     }
   }
 }
