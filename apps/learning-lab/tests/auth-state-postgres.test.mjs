@@ -3,14 +3,42 @@ import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {makeAuthState,seedAuthState,parseAuthStateConfig} from "../src/lib/auth-state.ts";
 import {createAuthPool} from "../src/lib/auth-db.ts";
-import {initializeFixture,secret,owner,student,studentKey,config,scope,fixtureRuntimePool} from "./fixtures/auth-db-fixture.mjs";
+import {initializeFixture,installContactFixture,secret,owner,student,studentKey,config,scope,fixtureRuntimePool} from "./fixtures/auth-db-fixture.mjs";
 const hash=n=>"scrypt2$"+"1".repeat(32)+"$"+String(n).repeat(128);
 let pool,runtime,other;
-before(async()=>{pool=await initializeFixture();runtime=fixtureRuntimePool();other=fixtureRuntimePool();});
+before(async()=>{pool=await initializeFixture({includeContact:false});runtime=fixtureRuntimePool();other=fixtureRuntimePool();});
 after(async()=>{await other?.end();await runtime?.end();await pool?.end();});
 const state=()=>makeAuthState(runtime,config,secret);
 const secondary=()=>makeAuthState(other,config,secret);
 async function resetBudgets(){await pool.query("DELETE FROM abdf_auth_v2.budget WHERE scope_tag=$1",[scope]);}
+test("base auth schema supports rotation and recovery before optional contact migration; change fails closed",async()=>{
+ // This fixture intentionally mirrors the base schema without the optional
+ // contact columns. All transient credential changes occur inside a rolled-back
+ // isolated test transaction; the later contact tests use the normal migration.
+ const client=await runtime.connect();
+ try{
+  const cols=await pool.query("SELECT count(*)::int AS n FROM information_schema.columns WHERE table_schema='abdf_auth_v2' AND table_name='credential' AND column_name LIKE 'contact_%'");
+  assert.equal(cols.rows[0].n,0);
+  await client.query("BEGIN");
+  const s=makeAuthState(client,config,secret);
+  assert.equal(await s.contact("owner"),owner.email);
+  assert.equal((await s.resolveEffective("student","student@example.test")).key,studentKey);
+  assert.equal(await s.allow("login","192.0.2.91",owner.username,"owner"),true);
+  const t=await s.issue("owner",owner);assert.ok(t?.token);
+  assert.equal((await s.find(t.token)).key,"owner");
+  const rotated=await s.rotate("owner",owner,owner,hash(9),t.token);
+  assert.equal(rotated.passwordHash,hash(9));assert.equal(rotated.forcePasswordChange,false);
+  assert.equal(await s.find(t.token),null);
+  await assert.rejects(s.issueContact("owner",owner,rotated,"new-owner@example.test"),e=>e?.code==="42703");
+ }finally{
+  try{await client.query("ROLLBACK");}finally{client.release();}
+  await installContactFixture(pool);
+ }
+ assert.deepEqual(await secondary().active("owner",owner),owner);
+ assert.equal(await secondary().contact("owner"),owner.email);
+ const cols=await pool.query("SELECT count(*)::int AS n FROM information_schema.columns WHERE table_schema='abdf_auth_v2' AND table_name='credential' AND column_name LIKE 'contact_%'");
+ assert.equal(cols.rows[0].n,7);
+});
 test("fresh connections read same baseline; existing account identities and role separation preserved",async()=>{
  assert.deepEqual(await state().active("owner",owner),owner);
  assert.deepEqual(await secondary().active(studentKey,student),student);
