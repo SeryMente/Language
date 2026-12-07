@@ -33,9 +33,11 @@ export function PilotHistoryPanel({role,expectedActor,previewSessions,historyAud
  const load=useCallback(async()=>{if(readOnly)return;const e=++epoch.current;setLoading(true);setReadError("");try{const d=await call<{sessions:HistorySession[];role:Role}>("/api/history",{headers:expectedActor?{"x-abdf-expected-actor":expectedActor}:{}});if(d.role!==role)throw new Error("Rol incorrecto.");if(epoch.current===e)setItems(d.sessions);}catch(err){if(epoch.current===e){setItems(null);setReadError(err instanceof Error?err.message:"No se pudo leer.");}}finally{if(epoch.current===e)setLoading(false);}},[role,readOnly,expectedActor]);
  useEffect(()=>{let live=true;void Promise.resolve().then(()=>{if(live)return load();});return()=>{live=false;epoch.current++;};},[load]);
  useEffect(()=>{const map=urls.current;return()=>{selectionEpoch.current++;Object.values(map).forEach(u=>{if(u)URL.revokeObjectURL(u);});};},[]);
+ // Attest the exact selection and provenance, never carry approval to a different original.
+ const invalidateAuthorization=()=>{setRecording(false);setStorage(false);};
  const select=async(slot:Slot,f?:File)=>{
   if(!f||lock.current||readOnly)return;
-  const n=++selectionEpoch.current;lock.current=true;setBusy(true);setError("");setNotice("");
+  invalidateAuthorization();const n=++selectionEpoch.current;lock.current=true;setBusy(true);setError("");setNotice("");
   try{
    if(!f.size||f.size>MAX)throw Error("Selecciona un M4A o MP3 válido de hasta 25 MiB.");
    const mimeType=await historyMime(f);if(n!==selectionEpoch.current)return;
@@ -51,21 +53,22 @@ export function PilotHistoryPanel({role,expectedActor,previewSessions,historyAud
   }}
   finally{if(n===selectionEpoch.current){lock.current=false;setBusy(false);}}
  };
- const removeDerivative=()=>{if(urls.current.playback)URL.revokeObjectURL(urls.current.playback);delete urls.current.playback;setSelections(prev=>{const next={...prev};delete next.playback;return next;});};
- const clear=()=>{selectionEpoch.current++;for(const slot of Object.keys(urls.current) as Slot[]){if(urls.current[slot])URL.revokeObjectURL(urls.current[slot]!);delete urls.current[slot];}setSelections({});tickets.current.clear();};
- const valid=Number.isInteger(sequence)&&sequence>0&&title.trim().length>=2&&auth.trim().length>=3&&recording&&storage&&derivativeOK&&slots.every(slot=>selections[slot]?.ready);
+ const removeDerivative=()=>{invalidateAuthorization();if(urls.current.playback)URL.revokeObjectURL(urls.current.playback);delete urls.current.playback;setSelections(prev=>{const next={...prev};delete next.playback;return next;});};
+ const clear=()=>{invalidateAuthorization();selectionEpoch.current++;for(const slot of Object.keys(urls.current) as Slot[]){if(urls.current[slot])URL.revokeObjectURL(urls.current[slot]!);delete urls.current[slot];}setSelections({});tickets.current.clear();};
+ const originalsReady=derivativeOK&&slots.every(slot=>selections[slot]?.ready);
+ const valid=Number.isInteger(sequence)&&sequence>0&&title.trim().length>=2&&auth.trim().length>=3&&recording&&storage&&originalsReady;
  const submit=async()=>{
   if(readOnly||!valid||lock.current)return;lock.current=true;setBusy(true);setError("");setNotice("");
   try{const results:(HistoryAsset&{name:string})[]=[];
    for(const slot of slots){
     const s=selections[slot]!;setNotice("Verificando "+label[slot]+"…");const sha256=hex(await crypto.subtle.digest("SHA-256",await s.file.arrayBuffer()));
-    const key=[sequence,slot,sha256,auth.trim()].join(":");
+    const key=JSON.stringify([sequence,slot,sha256,s.mimeType,s.file.size,auth.trim()]);
     const begin=()=>post<UploadReply>("/api/history/assets",{draftId:s.id,sequence,slot,mimeType:s.mimeType,sizeBytes:s.file.size,sha256,authorizationReference:auth.trim(),recording:true,storage:true});
     let token=tickets.current.get(key)||"",r:UploadReply;
     if(token){try{r=await call<UploadReply>("/api/history/upload",{method:"POST",headers:{"x-abdf-upload":token,"x-abdf-status":"1"}});}catch{r=await begin();if(r.token){token=r.token;tickets.current.set(key,token);}}}
     else{r=await begin();if(r.token){token=r.token;tickets.current.set(key,token);}}
     let steps=0;while(!r.done){const offset=r.nextOffset;if(!token||typeof offset!=="number"||!Number.isSafeInteger(offset)||offset<0||offset>=s.file.size||++steps>Math.ceil(s.file.size/CHUNK)+4)throw new Error("No se confirmó la continuidad de la carga.");setNotice(label[slot]+": "+Math.floor(100*offset/s.file.size)+"%");r=await call<UploadReply>("/api/history/upload",{method:"POST",headers:{"x-abdf-upload":token,"x-abdf-offset":String(offset),"Content-Type":"application/octet-stream"},body:s.file.slice(offset,offset+CHUNK)});}
-    if(!r.asset||r.asset.sequence!==sequence||r.asset.slot!==slot||r.asset.sha256!==sha256||r.asset.mimeType!==s.mimeType||r.asset.sizeBytes!==s.file.size)throw new Error("Comprobante de original no coincide.");
+    if(!r.asset||typeof r.asset.id!=="string"||!r.asset.id||!Number.isSafeInteger(r.asset.durationMs)||r.asset.durationMs<=0||r.asset.sequence!==sequence||r.asset.slot!==slot||r.asset.sha256!==sha256||r.asset.mimeType!==s.mimeType||r.asset.sizeBytes!==s.file.size)throw new Error("Comprobante de original no coincide.");
     results.push({...r.asset,name:s.file.name});
    }
    setNotice("Confirmando originales y procedencia…");
@@ -77,16 +80,16 @@ export function PilotHistoryPanel({role,expectedActor,previewSessions,historyAud
  };
  return <section className="pilot-panel" aria-labelledby="history-heading"><div className="pilot-panel-head"><div><span className="eyebrow">Corpus · Sesiones formales</span><h2 id="history-heading">Sesiones históricas</h2><p>Distintas de las prácticas autónomas; sin puntuaciones ni atribuciones automáticas.</p></div><button className="button-secondary" disabled={readOnly||loading||busy} onClick={()=>void load()}><RefreshCw size={16}/> Actualizar</button></div>
  {role==="owner"?<details><summary>Incorporar sesión formal</summary><form className="pilot-exchange-form" onSubmit={e=>{e.preventDefault();void submit();}}>
-  <div className="field"><label htmlFor="history-sequence">Número de sesión</label><input id="history-sequence" type="number" min={1} max={999999} required value={sequence} disabled={busy} onChange={e=>setSequence(Number(e.target.value))}/></div>
-  <div className="field"><label htmlFor="history-title">Título</label><input id="history-title" required maxLength={120} value={title} disabled={busy} onChange={e=>setTitle(e.target.value)}/></div>
-  <div className="field"><label htmlFor="history-date">Fecha real (opcional si se desconoce)</label><input id="history-date" type="date" value={date} disabled={busy} onChange={e=>setDate(e.target.value)}/></div>
+  <div className="field"><label htmlFor="history-sequence">Número de sesión</label><input id="history-sequence" type="number" min={1} max={999999} required value={sequence} disabled={busy} onChange={e=>{invalidateAuthorization();setSequence(Number(e.target.value));}}/></div>
+  <div className="field"><label htmlFor="history-title">Título</label><input id="history-title" required maxLength={120} value={title} disabled={busy} onChange={e=>{invalidateAuthorization();setTitle(e.target.value);}}/></div>
+  <div className="field"><label htmlFor="history-date">Fecha real (opcional si se desconoce)</label><input id="history-date" type="date" value={date} disabled={busy} onChange={e=>{invalidateAuthorization();setDate(e.target.value);}}/></div>
   <label className="pilot-check"><input type="checkbox" checked={twoParts} disabled={busy} onChange={e=>{clear();setTwoParts(e.target.checked);}}/> La sesión consta de dos originales, en orden.</label>
-  <div className="field"><label htmlFor="history-auth">Referencia de la autorización de los participantes</label><textarea id="history-auth" required maxLength={400} value={auth} disabled={busy} onChange={e=>setAuth(e.target.value)} placeholder="Referencia a la autorización existente, sin contraseñas ni otros datos innecesarios."/></div>
-  <label className="pilot-check"><input type="checkbox" checked={recording} disabled={busy} onChange={e=>setRecording(e.target.checked)}/> Acredito la autorización de los participantes para utilizar esta grabación.</label>
-  <label className="pilot-check"><input type="checkbox" checked={storage} disabled={busy} onChange={e=>setStorage(e.target.checked)}/> Acredito la autorización de almacenamiento privado y acceso del estudiante y docente. No se enviará audio a IA.</label>
+  <div className="field"><label htmlFor="history-auth">Referencia de la autorización de los participantes</label><textarea id="history-auth" required maxLength={400} value={auth} disabled={busy} onChange={e=>{invalidateAuthorization();setAuth(e.target.value);}} placeholder="Referencia a la autorización existente, sin contraseñas ni otros datos innecesarios."/></div>
   {twoParts?<p className="pilot-muted">Conserva ambas partes tal como se grabaron. El derivado es opcional y solo se admite cuando sus frames MP3 coinciden exactamente con los dos originales MP3.</p>:null}
-  {formSlots.map(slot=><div className="field" key={slot}><label htmlFor={"history-"+slot}>{label[slot]}{slot==="playback"?" (opcional)":""}</label><input type="file" id={"history-"+slot} accept=".m4a,.mp3,audio/mp4,audio/mpeg" disabled={busy} onChange={e=>{void select(slot,e.target.files?.[0]);e.currentTarget.value="";}}/>{selections[slot]?<><p>{selections[slot]!.file.name} · {(selections[slot]!.file.size/1048576).toFixed(2)} MiB</p><audio controls preload="metadata" aria-label={"Escuchar "+label[slot]} src={selections[slot]!.url} onLoadedMetadata={e=>{const url=e.currentTarget.currentSrc;setSelections(prev=>prev[slot]?.url===url?{...prev,[slot]:{...prev[slot]!,ready:true}}:prev);}} onError={e=>{const url=e.currentTarget.currentSrc;setSelections(prev=>prev[slot]?.url===url?{...prev,[slot]:{...prev[slot]!,ready:false}}:prev);setError("El navegador no pudo abrir el archivo seleccionado.");}}/>{slot==="playback"?<button type="button" className="button-secondary" disabled={busy} onClick={removeDerivative}>Quitar derivado</button>:null}</>:null}</div>)}
+  {formSlots.map(slot=><div className="field" key={slot}><label htmlFor={"history-"+slot}>{label[slot]}{slot==="playback"?" (opcional)":""}</label><input type="file" id={"history-"+slot} accept=".m4a,.mp3,audio/mp4,audio/mpeg" disabled={busy} onChange={e=>{void select(slot,e.target.files?.[0]);e.currentTarget.value="";}}/>{selections[slot]?<><p>{selections[slot]!.file.name} · {(selections[slot]!.file.size/1048576).toFixed(2)} MiB</p><audio controls preload="metadata" aria-label={"Escuchar "+label[slot]} src={selections[slot]!.url} onLoadedMetadata={e=>{const url=e.currentTarget.currentSrc;setSelections(prev=>prev[slot]?.url===url?{...prev,[slot]:{...prev[slot]!,ready:true}}:prev);}} onError={e=>{const url=e.currentTarget.currentSrc;if(urls.current[slot]!==url)return;invalidateAuthorization();setSelections(prev=>prev[slot]?.url===url?{...prev,[slot]:{...prev[slot]!,ready:false}}:prev);setError("El navegador no pudo abrir el archivo seleccionado.");}}/>{slot==="playback"?<button type="button" className="button-secondary" disabled={busy} onClick={removeDerivative}>Quitar derivado</button>:null}</>:null}</div>)}
   {!derivativeOK?<p role="status" className="notice">El derivado MP3 no puede acreditarse contra originales de otro formato. Quita el derivado para conservar las dos partes por separado.</p>:null}
+  <label className="pilot-check"><input id="history-recording" type="checkbox" checked={recording} disabled={busy||!originalsReady} onChange={e=>setRecording(e.target.checked)}/> Acredito la autorización de los participantes para utilizar esta grabación.</label>
+  <label className="pilot-check"><input id="history-storage" type="checkbox" checked={storage} disabled={busy||!originalsReady} onChange={e=>setStorage(e.target.checked)}/> Acredito la autorización de almacenamiento privado y acceso del estudiante y docente. No se enviará audio a IA.</label>
   <button className="button-primary" disabled={!valid||busy}><Upload size={17}/> {busy?"Comprobando…":"Registrar sesión con originales"}</button>
  </form></details>:null}
  {notice?<p role="status" className="notice">{notice}</p>:null}{error?<p role="alert" className="notice error">{error}</p>:null}

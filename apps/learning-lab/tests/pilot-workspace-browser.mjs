@@ -582,6 +582,24 @@ try{
   await evaluate("(()=>{const bytes=Uint8Array.from(atob("+JSON.stringify(encoded)+"),c=>c.charCodeAt(0));const f=new File([bytes],"+JSON.stringify(names[i])+",{type:''});const transfer=new DataTransfer();transfer.items.add(f);const input=document.querySelector("+JSON.stringify(id)+");input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}));return true;})()");
   await until(async()=>await evaluate("(()=>{const el=document.querySelector("+JSON.stringify(id)+");const a=el.parentElement.querySelector('audio');return a?.readyState>=1&&!el.disabled;})()"),"native original local playback metadata");
  }
+ const confirmHistory=async()=>evaluate("(()=>{for(const id of ['history-recording','history-storage']){const c=document.getElementById(id);if(c.disabled)throw Error('authorization unavailable');if(!c.checked)c.click();}return true;})()");
+ const historyApproved=async()=>evaluate("['history-recording','history-storage'].every(id=>document.getElementById(id).checked)");
+ const historyDisabled=async()=>evaluate("Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==='Registrar sesión con originales').disabled");
+ const editHistory=async(id,value)=>evaluate("(()=>{const f=document.getElementById("+JSON.stringify(id)+");Object.getOwnPropertyDescriptor(Object.getPrototypeOf(f),'value').set.call(f,"+JSON.stringify(value)+");f.dispatchEvent(new Event('input',{bubbles:true}));return true;})()");
+ assert.equal(await historyApproved(),false);assert.equal(await historyDisabled(),true);
+ await confirmHistory();assert.equal(await historyApproved(),true);
+ await editHistory("history-auth","Synthetic revised permission");
+ assert.equal(await historyApproved(),false);assert.equal(await historyDisabled(),true);
+ await confirmHistory();await editHistory("history-date","2026-11-01");
+ assert.equal(await historyApproved(),false);assert.equal(await historyDisabled(),true);
+ await confirmHistory();await editHistory("history-title","Synthetic revised historical session");
+ assert.equal(await historyApproved(),false);assert.equal(await historyDisabled(),true);
+ await confirmHistory();await editHistory("history-sequence","1");
+ // A same-value update need not fire React onChange; use a different number.
+ await editHistory("history-sequence","7");
+ assert.equal(await historyApproved(),false);assert.equal(await historyDisabled(),true);
+ await editHistory("history-sequence","1");
+ await confirmHistory();
  // Replace the second selection with an invalid file: first stays, second is cleared.
  await evaluate("(()=>{const input=document.querySelector('#history-original-2');const tr=new DataTransfer();tr.items.add(new File(['not an audio file'],'synthetic-invalid.txt'));input.files=tr.files;input.dispatchEvent(new Event('change',{bubbles:true}));})()");
  await until(async()=>await evaluate("document.body.innerText.includes('Vuelve a seleccionar segunda parte original')&&!document.querySelector('#history-original-2').parentElement.querySelector('audio')"),"invalid replacement clears only affected slot");
@@ -589,6 +607,9 @@ try{
  assert.equal(await evaluate("Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==='Registrar sesión con originales').disabled"),true);
  await evaluate("(()=>{const bytes=Uint8Array.from(atob("+JSON.stringify(nativeParts[1].toString("base64"))+"),c=>c.charCodeAt(0));const tr=new DataTransfer();tr.items.add(new File([bytes],"+JSON.stringify(names[1])+",{type:''}));const input=document.querySelector('#history-original-2');input.files=tr.files;input.dispatchEvent(new Event('change',{bubbles:true}));})()");
  await until(async()=>await evaluate("document.querySelector('#history-original-2').parentElement.querySelector('audio')?.readyState>=1"),"second original explicitly restored");
+ assert.equal(await historyApproved(),false);assert.equal(await historyDisabled(),true);
+ await confirmHistory();
+ console.log("PASS_BROWSER_HISTORY_AUTHORIZATION_SCOPE: edits to authorization, date, title, sequence and original replacement invalidate both confirmations; no manifest eligible until explicit renewed approval.");
  console.log("PASS_BROWSER_HISTORY_SELECTION: invalid replacement cannot silently submit previous file; unaffected first original retained.");
  await click("Registrar sesión con originales");
  await until(async()=>await evaluate("document.body.innerText.includes('Sesión histórica recibida y comprobada.')&&document.querySelectorAll('.pilot-history-session audio').length===2"),"multipart original register and both players");
@@ -603,6 +624,7 @@ try{
  await until(async()=>await evaluate("Boolean(document.querySelector('#history-original-1')&&!document.querySelector('#history-original-2')&&!document.querySelector('#history-original-1').disabled)"),"single MP3 import ready");
  await evaluate("(()=>{const bytes=Uint8Array.from(atob("+JSON.stringify(mp3.toString("base64"))+"),c=>c.charCodeAt(0));const tr=new DataTransfer();tr.items.add(new File([bytes],"+JSON.stringify(mp3Name)+",{type:''}));const input=document.querySelector('#history-original-1');input.files=tr.files;input.dispatchEvent(new Event('change',{bubbles:true}));})()");
  await until(async()=>await evaluate("document.querySelector('#history-original-1').parentElement.querySelector('audio')?.readyState>=1"),"extensionless MP3 metadata");
+ assert.equal(await historyApproved(),false);await confirmHistory();
  await click("Registrar sesión con originales");
  await until(async()=>await evaluate("document.body.innerText.includes('Sesión histórica recibida y comprobada.')&&document.querySelectorAll('.pilot-history-session').length===2"),"MP3 session persisted");
  const persistedMP3=await evaluate("(async()=>{const r=await fetch('/api/history',{cache:'no-store'});if(!r.ok)throw Error('history '+r.status);return (await r.json()).sessions.find(s=>s.sequence===2)})()");

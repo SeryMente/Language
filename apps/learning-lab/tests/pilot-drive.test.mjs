@@ -168,6 +168,38 @@ test("formal historical sessions preserve separate originals, exact derivative a
  assert.equal((await historicalAudio(s2.assets[2].id,studentId,null)).status,404);
  mock.objects.get(s2.assets[2].id).meta.shared=false;
 });
+test("historical receipts reject altered scope and duration, preserve exact authorized retry",async()=>{
+ const {beginHistoricalAsset,historicalUploadChunk,historicalUploadStatus,publishHistory,listHistory,historicalAudio}=await import("../src/lib/pilot-drive.ts");
+ const {formalM4a}=await import("./fixtures/history-media.mjs");
+ const scope=randomUUID(),bytes=formalM4a(),input={studentId:scope,draftId:randomUUID(),sequence:43,slot:"original-1",mimeType:"audio/mp4",sizeBytes:bytes.length,sha256:sha(bytes),authorizationReference:"Synthetic exact permission",recording:true,storage:true};
+ const prior=globalThis.fetch,t=await beginHistoricalAsset(input);
+ try{
+  globalThis.fetch=async(u,opts={})=>{const res=await prior(u,opts);if(opts.method==="PATCH"&&res.ok&&JSON.parse(opts.body).appProperties?.abdfKind==="abdf-history-media-v1"){const m=await res.json();return Response.json({...m,appProperties:{...m.appProperties,authorizationHash:"0".repeat(64)}});}return res;};
+  await assert.rejects(historicalUploadChunk(t.token,scope,0,bytes),/no corresponde/);
+ }finally{globalThis.fetch=prior;}
+ const saved=(await historicalUploadStatus(t.token,scope)).asset;
+ assert.equal(saved.sequence,input.sequence);assert.equal(saved.sha256,input.sha256);
+ assert.deepEqual((await beginHistoricalAsset({...input,draftId:randomUUID()})).asset,saved);
+ const wrap=mutate=>async(u,opts={})=>{const res=await prior(u,opts),url=new URL(typeof u==="string"?u:u.url);if((!opts.method||opts.method==="GET")&&res.ok&&url.pathname==="/drive/v3/files"&&(url.searchParams.get("q")||"").includes("abdf-history-media-v1"))return Response.json({files:[mutate(structuredClone(mock.objects.get(saved.id).meta))]});return res;};
+ for(const mutate of [m=>({...m,appProperties:{...m.appProperties,sequence:"44"}}),m=>({...m,appProperties:{...m.appProperties,slot:"original-2"}}),m=>({...m,appProperties:{...m.appProperties,authorizationHash:"1".repeat(64)}})]){
+  try{globalThis.fetch=wrap(mutate);await assert.rejects(beginHistoricalAsset(input),/no corresponde/);}finally{globalThis.fetch=prior;}
+ }
+ const session={sequence:input.sequence,title:"Synthetic historical receipt",recordedAt:null,authorizationReference:input.authorizationReference,recording:true,storage:true,assets:[{...saved,name:"synthetic.m4a"}]};
+ try{
+  globalThis.fetch=async(u,opts={})=>{const res=await prior(u,opts),url=new URL(typeof u==="string"?u:u.url);if((!opts.method||opts.method==="GET")&&res.ok&&url.pathname.endsWith("/files/"+saved.id)&&!url.searchParams.has("alt")){const m=await res.json();return Response.json({...m,id:"fixture_wrong_identity"});}return res;};
+  await assert.rejects(publishHistory(scope,session),/no coinciden/);
+ }finally{globalThis.fetch=prior;}
+ assert.deepEqual(await listHistory(scope),[]);
+ const manifest=await publishHistory(scope,session);assert.deepEqual(await listHistory(scope),[manifest]);
+ assert.equal((await historicalAudio(saved.id,studentId,null)).status,404);
+ assert.deepEqual(Buffer.from(await(await historicalAudio(saved.id,scope,null)).arrayBuffer()),bytes);
+ const scope2=randomUUID(),t2=await beginHistoricalAsset({...input,studentId:scope2,draftId:randomUUID()});
+ try{
+  globalThis.fetch=async(u,opts={})=>{const res=await prior(u,opts);if(opts.method==="PATCH"&&res.ok&&JSON.parse(opts.body).appProperties?.abdfKind==="abdf-history-media-v1"){const m=await res.json();return Response.json({...m,appProperties:{...m.appProperties,durationMs:String(Number(m.appProperties.durationMs)+1)}});}return res;};
+  await assert.rejects(historicalUploadChunk(t2.token,scope2,0,bytes),/Duración histórica no coincide/);
+ }finally{globalThis.fetch=prior;}
+ assert.equal((await historicalUploadStatus(t2.token,scope2)).asset.durationMs,saved.durationMs);
+});
 test("an unrelated derivative cannot establish a historical session",async()=>{
  const {beginHistoricalAsset,historicalUploadChunk,publishHistory,listHistory}=await import("../src/lib/pilot-drive.ts");
  const {formalPart1,formalPart2,formalCombined}=await import("./fixtures/history-media.mjs");

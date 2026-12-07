@@ -445,7 +445,7 @@ const historyAssetFilters=(id:string,h:Pick<HistoryContext,"sequence"|"slot">,sh
 const historyManifestFilters=(id:string,sequence?:number)=>[prop("abdfKind",HISTORY_SESSION),prop("studentId",id),...(sequence===undefined?[]:[prop("sequence",String(sequence))]),prop("committed","1")];
 function historyAssetReceipt(m:Meta,root:string,studentId:string):HistoryAsset{
  const p=m.appProperties||{},size=Number(m.size),sequence=Number(p.sequence),durationMs=Number(p.durationMs);
- if(!privateChild(m,root)||p.abdfKind!==HISTORY_MEDIA||p.studentId!==studentId||p.committed!=="1"||!historySequenceOK(sequence)||!historySlotOK(p.slot)||!hashOK(p.sha256||"")||!hashOK(p.authorizationHash||"")||!historyMimeOK(m.mimeType)||!Number.isSafeInteger(size)||size<=0||size>PILOT_MAX||!Number.isSafeInteger(durationMs)||durationMs<=0||(m.sha256Checksum!==undefined&&m.sha256Checksum!==p.sha256))throw new Error("Recibo histórico no válido.");
+ if(!idOK(m.id)||!privateChild(m,root)||p.abdfKind!==HISTORY_MEDIA||p.studentId!==studentId||p.committed!=="1"||!historySequenceOK(sequence)||!historySlotOK(p.slot)||!hashOK(p.sha256||"")||!hashOK(p.authorizationHash||"")||!historyMimeOK(m.mimeType)||!Number.isSafeInteger(size)||size<=0||size>PILOT_MAX||!Number.isSafeInteger(durationMs)||durationMs<=0||(m.sha256Checksum!==undefined&&m.sha256Checksum!==p.sha256))throw new Error("Recibo histórico no válido.");
  return{id:m.id,sequence,slot:p.slot,mimeType:m.mimeType,sizeBytes:size,sha256:p.sha256,durationMs};
 }
 export async function beginHistoricalAsset(x:HistoryInit){
@@ -456,21 +456,25 @@ export async function beginHistoricalAsset(x:HistoryInit){
  if(published.length>1)throw new ExchangeConflict("Hay sesiones duplicadas; requiere revisión.");
  if(published.length===1){
   const old=await readHistoryManifest(published[0],root,x.studentId),a=old.view.assets.find(a=>a.slot===x.slot);
-  if(!a||a.sha256!==x.sha256||a.sizeBytes!==x.sizeBytes||a.mimeType!==x.mimeType||createHash("sha256").update(old.data.authorizationReference).digest("hex")!==authorizationHash)throw new ExchangeConflict("La sesión ya está publicada y sus originales no se reemplazan.");
+  if(old.view.sequence!==x.sequence||!a||a.sequence!==x.sequence||a.sha256!==x.sha256||a.sizeBytes!==x.sizeBytes||a.mimeType!==x.mimeType||createHash("sha256").update(old.data.authorizationReference).digest("hex")!==authorizationHash)throw new ExchangeConflict("La sesión ya está publicada y sus originales no se reemplazan.");
   return{done:true as const,asset:a};
  }
  const rows=await list(root,historyAssetFilters(x.studentId,h,x.sha256,authorizationHash));
  if(rows.length>1)throw new ExchangeConflict("Hay archivos históricos duplicados; requiere revisión.");
- if(rows.length===1){const a=historyAssetReceipt(rows[0],root,x.studentId);if(a.sha256!==x.sha256||a.sizeBytes!==x.sizeBytes||a.mimeType!==x.mimeType)throw new ExchangeConflict("El original ya registrado no corresponde al reintento.");return{done:true as const,asset:a};}
+ if(rows.length===1){const a=historyAssetReceipt(rows[0],root,x.studentId);if(a.sequence!==x.sequence||a.slot!==x.slot||rows[0].appProperties?.authorizationHash!==authorizationHash||a.sha256!==x.sha256||a.sizeBytes!==x.sizeBytes||a.mimeType!==x.mimeType)throw new ExchangeConflict("El original ya registrado no corresponde al reintento.");return{done:true as const,asset:a};}
  const id=await newDriveId();
  const props:Props={abdfKind:HISTORY_MEDIA,studentId:x.studentId,draftId:x.draftId,sequence:String(x.sequence),slot:x.slot,authorizationHash,sha256:x.sha256,committed:"0"};
  const r=await request(UPLOAD+"/files?uploadType=resumable&fields="+encodeURIComponent(FIELDS),{method:"POST",headers:{"Content-Type":"application/json; charset=UTF-8","X-Upload-Content-Type":x.mimeType,"X-Upload-Content-Length":String(x.sizeBytes)},body:JSON.stringify({id,name:"abdf-history-"+x.sequence+"-"+x.slot,mimeType:x.mimeType,parents:[root],appProperties:props,description:JSON.stringify({recordingAuthorizedByOwner:true,storageAuthorizedByOwner:true,externalProcessing:false,authorizationHash})})});
  const location=r.headers.get("Location");if(!location||!urlOK(location))throw new Error("Carga histórica no iniciada.");
  return{done:false as const,token:seal({id,root,location,studentId:x.studentId,draftId:x.draftId,mimeType:x.mimeType,sizeBytes:x.sizeBytes,sha256:x.sha256,exp:Date.now()+2*60*60*1000,history:h}),nextOffset:0,chunkBytes:PILOT_CHUNK};
 }
-async function finalizeHistory(t:Ticket,m:Meta){
+function assertHistoryTicket(t:Ticket,m:Meta){
  const h=t.history,p=m.appProperties||{};
  if(!h||m.id!==t.id||!privateChild(m,t.root)||p.abdfKind!==HISTORY_MEDIA||p.studentId!==t.studentId||p.draftId!==t.draftId||p.sequence!==String(h.sequence)||p.slot!==h.slot||p.authorizationHash!==h.authorizationHash||p.sha256!==t.sha256||m.mimeType!==t.mimeType||Number(m.size)!==t.sizeBytes)throw new Error("Original histórico no corresponde a la carga.");
+ return {h,p};
+}
+async function finalizeHistory(t:Ticket,m:Meta){
+ const {h,p}=assertHistoryTicket(t,m);
  if(p.committed==="1")return{done:true as const,asset:historyAssetReceipt(m,t.root,t.studentId)};
  const bytes=Buffer.from(await(await request(API+"/files/"+encodeURIComponent(t.id)+"?alt=media")).arrayBuffer());
  if(bytes.length!==t.sizeBytes||createHash("sha256").update(bytes).digest("hex")!==t.sha256)throw new Error("Integridad del original no acreditada.");
@@ -479,9 +483,14 @@ async function finalizeHistory(t:Ticket,m:Meta){
  const other=await list(t.root,historyAssetFilters(t.studentId,h,t.sha256,h.authorizationHash));
  if(other.length)throw new ExchangeConflict("El original ya fue registrado; no se reemplaza.");
  const after=await(await request(API+"/files/"+encodeURIComponent(t.id)+"?fields="+encodeURIComponent(FIELDS),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({appProperties:{...p,committed:"1",durationMs:String(durationMs)}})})).json() as Meta;
+ assertHistoryTicket(t,after);
+ const receipt=historyAssetReceipt(after,t.root,t.studentId);
+ if(receipt.durationMs!==durationMs)throw new Error("Duración histórica no coincide con el original.");
  const found=await list(t.root,historyAssetFilters(t.studentId,h,t.sha256,h.authorizationHash));
  if(found.length!==1||found[0].id!==t.id)throw new ExchangeConflict("Registro histórico no único; requiere revisión.");
- return{done:true as const,asset:historyAssetReceipt(after,t.root,t.studentId)};
+ assertHistoryTicket(t,found[0]);
+ if(JSON.stringify(historyAssetReceipt(found[0],t.root,t.studentId))!==JSON.stringify(receipt))throw new Error("Comprobante histórico de lectura no coincide.");
+ return{done:true as const,asset:receipt};
 }
 async function inspectHistory(t:Ticket,r:Response){
  if(r.status===308)return{done:false as const,nextOffset:offset(r,t.sizeBytes)};
@@ -521,7 +530,7 @@ async function checkedHistoryAssets(input:ReturnType<typeof normalizedHistoryInp
  for(const a of input.assets){
   const m=await meta(a.id);if(!m)throw new ExchangeInvalid("Falta original en el expediente privado.");
   const found=historyAssetReceipt(m,root,studentId);
-  if(found.sequence!==input.sequence||found.slot!==a.slot||found.sha256!==a.sha256||m.appProperties?.authorizationHash!==authorizationHash)throw new ExchangeInvalid("Original o autorización no coinciden.");
+  if(found.id!==a.id||found.sequence!==input.sequence||found.slot!==a.slot||found.sha256!==a.sha256||m.appProperties?.authorizationHash!==authorizationHash)throw new ExchangeInvalid("Original o autorización no coinciden.");
   const rows=await list(root,historyAssetFilters(studentId,found,found.sha256,authorizationHash));
   if(rows.length!==1||rows[0].id!==found.id)throw new ExchangeConflict("Original no único; revisión necesaria.");
   assets.push({...found,name:a.name});
@@ -533,7 +542,7 @@ function publicHistory(data:HistoryContent,id:string,createdAt:string):HistorySe
 }
 async function readHistoryManifest(m:Meta,root:string,studentId:string):Promise<{data:HistoryContent;view:HistorySession}>{
  const p=m.appProperties||{},size=Number(m.size);
- if(!privateChild(m,root)||p.abdfKind!==HISTORY_SESSION||p.studentId!==studentId||p.committed!=="1"||m.mimeType!=="application/json"||!hashOK(p.sha256||"")||!Number.isSafeInteger(size)||size<1||size>16384||!m.createdTime)throw new Error("Manifiesto histórico inválido.");
+ if(!idOK(m.id)||!privateChild(m,root)||p.abdfKind!==HISTORY_SESSION||p.studentId!==studentId||p.committed!=="1"||m.mimeType!=="application/json"||!hashOK(p.sha256||"")||!Number.isSafeInteger(size)||size<1||size>16384||!m.createdTime)throw new Error("Manifiesto histórico inválido.");
  const bytes=Buffer.from(await(await request(API+"/files/"+encodeURIComponent(m.id)+"?alt=media")).arrayBuffer());
  if(bytes.length!==size||createHash("sha256").update(bytes).digest("hex")!==p.sha256||(m.sha256Checksum!==undefined&&m.sha256Checksum!==p.sha256))throw new Error("Integridad del manifiesto no acreditada.");
  const data=JSON.parse(bytes.toString("utf8")) as HistoryContent;
@@ -577,17 +586,19 @@ export async function publishHistory(studentId:string,value:unknown){
  const body="--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(metadata)+"\r\n--"+boundary+"\r\nContent-Type: application/json\r\n\r\n"+content+"\r\n--"+boundary+"--\r\n";
  const m=await(await request(UPLOAD+"/files?uploadType=multipart&fields="+encodeURIComponent(FIELDS),{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+boundary},body})).json() as Meta;
  const confirmed=await list(root,historyManifestFilters(studentId,input.sequence));
- if(m.id!==id||confirmed.length!==1||confirmed[0].id!==id)throw new ExchangeConflict("No se confirmó una sesión única.");
- return(await readHistoryManifest(confirmed[0],root,studentId)).view;
+ if(m.id!==id||confirmed.length!==1||confirmed[0].id!==id||confirmed[0].appProperties?.sha256!==digest)throw new ExchangeConflict("No se confirmó una sesión única.");
+ const restored=await readHistoryManifest(confirmed[0],root,studentId);
+ if(JSON.stringify(restored.data)!==content)throw new ExchangeConflict("El manifiesto leído no corresponde a la sesión autorizada.");
+ return restored.view;
 }
 export async function historicalAudio(id:string,studentId:string,range:string|null){
  if(!uuidOK(studentId)||!idOK(id))return new Response(null,{status:404});
  const root=await privateRoot(),m=await meta(id);
- if(!m||!privateChild(m,root)||m.appProperties?.abdfKind!==HISTORY_MEDIA||m.appProperties.studentId!==studentId||m.appProperties.committed!=="1")return new Response(null,{status:404});
+ if(!m||m.id!==id||!privateChild(m,root)||m.appProperties?.abdfKind!==HISTORY_MEDIA||m.appProperties.studentId!==studentId||m.appProperties.committed!=="1")return new Response(null,{status:404});
  const a=historyAssetReceipt(m,root,studentId),rows=await list(root,historyManifestFilters(studentId,a.sequence));
  if(rows.length!==1)return new Response(null,{status:404});
  const manifest=(await readHistoryManifest(rows[0],root,studentId)).view;
- if(!manifest.assets.some(x=>x.id===id&&x.sha256===a.sha256))return new Response(null,{status:404});
+ if(manifest.sequence!==a.sequence||!manifest.assets.some(x=>x.id===id&&x.sha256===a.sha256&&x.slot===a.slot&&x.mimeType===a.mimeType&&x.sizeBytes===a.sizeBytes&&x.durationMs===a.durationMs))return new Response(null,{status:404});
  const headers:Record<string,string>={};if(range){if(!/^bytes=(?:\d+-\d*|-\d+)$/.test(range))return new Response(null,{status:416});headers.Range=range;}
  const r=await request(API+"/files/"+encodeURIComponent(a.id)+"?alt=media",{headers},[416]);
  const out=new Headers({"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","Content-Type":a.mimeType,"Content-Disposition":"inline","Accept-Ranges":"bytes"});
