@@ -52,3 +52,13 @@ test("PWA caches only public assets, validates responses and falls back only to 
  const unrelated=new Request(origin+"/_next/static/unrelated.js");await other.put(unrelated,new Response("not ours"));assert.equal((await dispatch("fetch",unrelated)).type,"error");
  assert.equal([...current.data.keys()].some(url=>url.includes("/api/")||url.includes("/expediente")),false);
 });
+
+test("ABDF uses its existing own iconography without changing labels or warm neutral notices",()=>{
+ const glyphs=["objetivo","grabar","muestras","mensajes","expediente","vocabulario","publicar"];
+ const css=read("src/app/globals.css").toString("utf8");
+ const components=["PilotWorkspace","PilotHistoryPanel","PilotExchangePanel","PilotGoalsPanel"].map(x=>read("src/app/components/"+x+".tsx").toString("utf8")).join("\n");
+ for(const n of glyphs){assert.ok(css.includes('url("/abdf/iconos/'+n+'.svg")'));assert.ok(components.includes('aria-hidden="true" className="abdf-icon" data-glyph="'+n+'"'));assert.match(read(assets+"iconos/"+n+".svg").toString("utf8"),/viewBox="0 0 24 24"/);}
+ assert.match(css,/background-color:currentColor;[^}]*mask:var\(--abdf-glyph\)/);
+ assert.doesNotMatch(css,/#(?:d6ad70|8a642d|f6eedf|e8d9b9|fcf7ea|765b31)\b/i);
+ assert.ok(contrast("142B45","EFF4FA")>=4.5);assert.ok(contrast("203B5E","EFF4FA")>=4.5);
+});

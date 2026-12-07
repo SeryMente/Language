@@ -464,6 +464,13 @@ try{
  assert.equal(await evaluate("Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Grabar mi relato'))?.disabled"),true);
  assert.equal(await evaluate("document.querySelector('#goals-heading').compareDocumentPosition(document.querySelector('#practice-evidence'))&Node.DOCUMENT_POSITION_FOLLOWING"),4);
  await fit("student workspace mobile");
+ const checkGlyphs=async(names)=>{const r=await evaluate("(async()=>{const names="+JSON.stringify(names)+";const result=[];for(const n of names){const el=document.querySelector('.abdf-icon[data-glyph='+n+']');if(!el)return null;const s=getComputedStyle(el),box=el.getBoundingClientRect();const a=await fetch('/abdf/iconos/'+n+'.svg',{cache:'no-store'});result.push({name:n,hidden:el.getAttribute('aria-hidden'),mask:s.maskImage||s.webkitMaskImage,width:box.width,height:box.height,color:s.color,paint:s.backgroundColor,asset:a.ok&&(await a.text()).includes('0 0 24 24')});}return result;})()");
+  assert.ok(r);for(const row of r){assert.equal(row.hidden,"true");assert.ok(row.mask.includes("/abdf/iconos/"+row.name+".svg")&&row.width>0&&row.height>0&&row.asset);assert.equal(row.paint,row.color);}
+ };
+ await checkGlyphs(["objetivo","grabar","muestras","mensajes"]);
+ await accessibleName('#goals-heading',"Objetivos de aprendizaje");
+ await accessibleName('button:has(.abdf-icon[data-glyph="grabar"])',"Grabar mi relato");
+
  // The actual service worker runs on secure loopback in this isolated browser.
  await until(async()=>await evaluate("Boolean(navigator.serviceWorker.controller)"),"active PWA worker");
  const publicCache=await evaluate("(async()=>{const keys=await caches.keys();const c=await caches.open('abdf-public-assets-v3');const assets=(await c.keys()).map(r=>new URL(r.url).pathname);return {keys,assets}})()");
@@ -615,6 +622,8 @@ try{
  await until(async()=>await evaluate("document.body.innerText.includes('Sesión histórica recibida y comprobada.')&&document.querySelectorAll('.pilot-history-session audio').length===2"),"multipart original register and both players");
  const nativeSession=await evaluate("(async()=>{const r=await fetch('/api/history',{cache:'no-store'});const d=await r.json();return d.sessions[0]})()");
  assert.deepEqual(nativeSession.assets.map(a=>a.sha256),nativeParts.map(sha));assert.deepEqual(nativeSession.assets.map(a=>a.name),names);assert.deepEqual(nativeSession.proof,{method:"original-preserved"});
+ await checkGlyphs(["objetivo","expediente","publicar","mensajes","vocabulario"]);
+ console.log("PASS_BROWSER_BRAND_GLYPHS: existing own SVGs rendered as inherited-color masks on learner/teacher controls, asset requests valid, accessible labels unchanged and mobile/desktop fit; no final Astra acceptance.");
  console.log("PASS_BROWSER_NATIVE_HISTORY: actual extensionless audio File selection, browser metadata, two original receipts and separate players without fabricated MP3 equivalence.");
  // Exercise both formats through the existing historical-import UI and the
  // persisted, authenticated media player, not just the local metadata probe.
