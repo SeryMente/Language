@@ -27,8 +27,8 @@
     "H": "84 candidatos restantes de otras fases; no se les asigna estado de producto."
   },
   "counts": {
-    "E": 51,
-    "P": 59,
+    "E": 54,
+    "P": 56,
     "U": 32
   },
   "limits": "No es matriz de 232 ni 25; no constituye decisión de alcance, porcentaje de terminación o partición terminal A/B/C. El corte F30 precede a la aprobación del diseño formal. Verificar significado, condiciones, pruebas y aplicabilidad con V1.2 y CDD vigente antes de construir. No contiene datos privados ni literales de correspondencia.",
@@ -71,11 +71,11 @@
     {
       "package": "W02",
       "E": [
-        "R-INBOX"
+        "R-INBOX",
+        "R-CHAT-TEXTO"
       ],
       "P": [
-        "R-CHAT",
-        "R-CHAT-TEXTO"
+        "R-CHAT"
       ],
       "U": [
         "R-NOT-INBOX",
@@ -89,7 +89,7 @@
         "R-CAL-AVISO",
         "R-CAL-RECORDATORIO"
       ],
-      "evidence": "M-16; PilotConversationPanel, PASS_BROWSER_PRIVATE_INBOX; no se equipara inbox a chat separado ni se presume calendario"
+      "evidence": "M-16; PilotConversationPanel, PASS_BROWSER_PRIVATE_INBOX; no se equipara inbox a chat separado ni se presume calendario; R-CHAT-TEXTO: PilotConversationPanel: textarea, ambos roles, persistencia y retry. Solo composición escrita; no equivale a chat separado."
     },
     {
       "package": "W03",
@@ -186,7 +186,8 @@
         "R-SEG-MIDE",
         "R-EJE-AOP",
         "R-ESTR-DECISION",
-        "R-ESTR-CONTRATO"
+        "R-ESTR-CONTRATO",
+        "R-ESTR-ALUMNO"
       ],
       "P": [
         "R-SEG-PLAN",
@@ -196,7 +197,6 @@
         "R-EJE-ORIGINAL",
         "R-EJE-MODALIDAD",
         "R-ESTR-GENERAR",
-        "R-ESTR-ALUMNO",
         "R-ESTR-RETROALIMENTACION",
         "R-VOC-LISTA"
       ],
@@ -211,7 +211,7 @@
         "R-FON-REF-DOCENTE",
         "R-VOC-GRABAR"
       ],
-      "evidence": "M-11/M-12; pilot-plan-core, d02-kernel, PilotD02Panel, INTERVENTION_ATTESTATION, SHARED_REPORT_CUT; vocabulario dedicado y práctica fonética no acreditados; R-VOC-LISTA parcial: PilotExchangePanel.tsx en af95451 muestra palabras/contexto del alumno y persistencia de intercambio; pilot-http.mjs prueba share, roles, lectura y replay. No se acredita lista didáctica completa con altas docentes y selección automática. Candidato 1729487 agrega protección de confirmación y browser, pendiente de CI."
+      "evidence": "M-11/M-12; pilot-plan-core, d02-kernel, PilotD02Panel, INTERVENTION_ATTESTATION, SHARED_REPORT_CUT; vocabulario dedicado y práctica fonética no acreditados; R-VOC-LISTA parcial: PilotExchangePanel.tsx en af95451 muestra palabras/contexto del alumno y persistencia de intercambio; pilot-http.mjs prueba share, roles, lectura y replay. No se acredita lista didáctica completa con altas docentes y selección automática. Candidato 1729487 agrega protección de confirmación y browser, pendiente de CI.; R-ESTR-ALUMNO: PilotPlanDecision acepta request-change y comentario necesario, linaje exacto y estado revision-requested; no ratifica todas las variantes didácticas."
     },
     {
       "package": "W07",
@@ -223,20 +223,20 @@
         "R-INF-ESTADO-REV",
         "R-INF-REGENERAR",
         "R-INF-UNICO",
-        "R-INF-VERSIONES"
+        "R-INF-VERSIONES",
+        "R-INF-ANOTACIONES"
       ],
       "P": [
         "R-ESTETICA-ALTA",
         "R-ESTETICA-MATE",
         "R-DATOS-DIFERENCIACION",
         "R-VIS-N1",
-        "R-INF-ANOTACIONES",
         "R-INF-GROQ"
       ],
       "U": [
         "R-INF-IMPRESION"
       ],
-      "evidence": "M-07/M-08/M-17; PilotReportPanel, PilotNarrativeRelationships, PUBLICATION_REVIEW, WITHDRAWAL_SCOPE, REPORT_REVALIDATION, brand-palette; activos finales/impresión sin cotejo"
+      "evidence": "M-07/M-08/M-17; PilotReportPanel, PilotNarrativeRelationships, PUBLICATION_REVIEW, WITHDRAWAL_SCOPE, REPORT_REVALIDATION, brand-palette; activos finales/impresión sin cotejo; R-INF-ANOTACIONES: teacherNote/nextStep vinculados a corrida, versión y publicación revisada; no afirma herramienta de anotación libre sobre PDF."
     },
     {
       "package": "W08",
@@ -365,8 +365,8 @@
   },
   "priorCounts": {
     "E": 51,
-    "P": 58,
-    "U": 33
+    "P": 59,
+    "U": 32
   },
   "deltaEvidence": [
     {
@@ -383,6 +383,61 @@
       },
       "remaining": "Listado de trabajo gestionado por docente, selección automática y criterio de aceptación de V1.2; no confundir intercambio de palabras con lista completa.",
       "candidate": "1729487a9cbea3dab2b8dc614b2b1dfbfba0afaf"
+    },
+    {
+      "id": "R-CHAT-TEXTO",
+      "from": "P",
+      "to": "E",
+      "productEvidence": {
+        "ref": "af95451adc9c991f1f52d9cc0e2fe1bb0452253c",
+        "ci": 47896951442,
+        "job": 146902006318,
+        "markers": [
+          "PASS_BROWSER_PRIVATE_INBOX"
+        ],
+        "blobs": [
+          "0143cfa5121d7b815e1a2e7fe411caa50bec256f"
+        ]
+      },
+      "remaining": "PilotConversationPanel: textarea, ambos roles, persistencia y retry. Solo composición escrita; no equivale a chat separado."
+    },
+    {
+      "id": "R-ESTR-ALUMNO",
+      "from": "P",
+      "to": "E",
+      "productEvidence": {
+        "ref": "af95451adc9c991f1f52d9cc0e2fe1bb0452253c",
+        "ci": 47896951442,
+        "job": 146902006318,
+        "markers": [
+          "Private messages and exact agreement lineage",
+          "PASS_BROWSER_SHARED_REPORT_CUT"
+        ],
+        "blobs": [
+          "f1f5aa2a7db6248bb9d6e71a65146454fe9ac666",
+          "9963fbf3852045c26dd9c53378490bc6dc39b9e3"
+        ]
+      },
+      "remaining": "PilotPlanDecision acepta request-change y comentario necesario, linaje exacto y estado revision-requested; no ratifica todas las variantes didácticas."
+    },
+    {
+      "id": "R-INF-ANOTACIONES",
+      "from": "P",
+      "to": "E",
+      "productEvidence": {
+        "ref": "af95451adc9c991f1f52d9cc0e2fe1bb0452253c",
+        "ci": 47896951442,
+        "job": 146902006318,
+        "markers": [
+          "PASS_BROWSER_PUBLICATION_REVIEW",
+          "Explicit reviewed report publication, private run isolation, exact retry and student-only projection"
+        ],
+        "blobs": [
+          "91c1beb858ce5817808611341b8a85af9ea13bf5",
+          "23ae7184580a547bba61f71c09a39f9a52520114"
+        ]
+      },
+      "remaining": "teacherNote/nextStep vinculados a corrida, versión y publicación revisada; no afirma herramienta de anotación libre sobre PDF."
     }
   ],
   "historicalGapReview": [
@@ -510,5 +565,643 @@
       "lan": [],
       "disposition": "E01P04 instrucción histórica; impresión de informe autorizado y coherente con versión, no dar por satisfecha mediante print genérico."
     }
-  ]
+  ],
+  "expandedSourceAudit": {
+    "receiptSHA256": "6f47a3b299371b4742057a4cf2f9440ec9cd00c97c1ba7ff35ee0ae169229730",
+    "packageSHA256": "03132690224295a99fcca09cca4d5902e1c02236932d34ba08364b95a0e610c4",
+    "mapSHA256": "f150348b9342f9bbca462456d2b6a1d7d1e10ca681afad416fa596ef36bdad99",
+    "checks": {
+      "extractions": [
+        304,
+        304
+      ],
+      "historicalAliases": [
+        31,
+        31
+      ],
+      "historicalPromptReconciliation": [
+        69,
+        69
+      ],
+      "mapLocators": [
+        285,
+        285
+      ],
+      "mapHistoricTriage": [
+        69,
+        69
+      ],
+      "historicalTaskPrompts": [
+        9,
+        9
+      ],
+      "certifiedManifest": [
+        19,
+        19
+      ]
+    },
+    "overlappingRecords": 786,
+    "distinctFiles": 84,
+    "failures": 0,
+    "distinctHistoricalPrompts": 61,
+    "duplicates": 8,
+    "aliasReferencesResolved": [
+      {
+        "sources": [
+          "E02P09",
+          "E02P10",
+          "E07P07"
+        ],
+        "historical": "R-SES-ORDEN-VERIF",
+        "canonical": "R-SES-PARTES"
+      },
+      {
+        "sources": [
+          "E05P10"
+        ],
+        "historical": "R-PDPC",
+        "canonical": "R-AUTONOMIA"
+      }
+    ],
+    "method": "SHA256 bytes y fragmentos UTF-8 extraídos por offset UTF-16, literal exacto; resolver las cuatro referencias por merges explícitos de la base. No sumar conjuntos solapados; no actualizar originales."
+  },
+  "testFamilyAudit": {
+    "source": "F30-PAQUETES.json",
+    "sourceSha256": "03132690224295a99fcca09cca4d5902e1c02236932d34ba08364b95a0e610c4",
+    "baseSha256": "ccc9ccf87fbb1021dc06e83a75e367e311769eb79c0de96f6d9dbbc76e36c3eb",
+    "productSha": "af95451adc9c991f1f52d9cc0e2fe1bb0452253c",
+    "ci": 47896951442,
+    "job": 146902006318,
+    "legend": {
+      "I": "Mecanismo directo cotejado en prueba aislada, no aceptación real.",
+      "P": "Correspondencia parcial, evidencia documental o precondición pendiente.",
+      "U": "Sin prueba directa del escenario; no constituye por sí solo alcance aprobado."
+    },
+    "totals": {
+      "I": 8,
+      "P": 35,
+      "U": 11
+    },
+    "unitReferences": 596,
+    "n1References": 271,
+    "markerMatches": 85,
+    "limits": "54/54 familias examinadas, no 54 PASS. Una familia puede relacionar múltiples unidades. T01-04 existe en fuente aunque no tenga referencias individuales. No sustituye los oráculos definitivos de V1.2 ni A/B/C.",
+    "rows": [
+      {
+        "id": "T00-01",
+        "status": "P",
+        "unitRefs": 43,
+        "n1Refs": 1,
+        "markers": [],
+        "remaining": "F30 226/226, 304/304 extracciones, manifiesto 19/19; faltan fuentes V1.2, autoridad y vigencia final."
+      },
+      {
+        "id": "T00-02",
+        "status": "P",
+        "unitRefs": 43,
+        "n1Refs": 1,
+        "markers": [],
+        "remaining": "SHA exacto de PR29 y cadena de ancestros; falta recuperación del bundle final, CI candidata y permisos efectivos."
+      },
+      {
+        "id": "T00-03",
+        "status": "U",
+        "unitRefs": 48,
+        "n1Refs": 1,
+        "markers": [],
+        "remaining": "No se recuperaron selección literal del operador, variantes ni diseño final aprobado."
+      },
+      {
+        "id": "T00-04",
+        "status": "P",
+        "unitRefs": 43,
+        "n1Refs": 1,
+        "markers": [
+          "non-fixture databases and unverified production TLS are refused before connection"
+        ],
+        "remaining": "Configuración de ejemplo y guardas inspeccionadas; recursos/cuota/costo reales no verificados."
+      },
+      {
+        "id": "T00-05",
+        "status": "P",
+        "unitRefs": 43,
+        "n1Refs": 1,
+        "markers": [],
+        "remaining": "F30 fases y alias cotejados; falta ratificación posterior del alcance y precedencias."
+      },
+      {
+        "id": "T01-01",
+        "status": "I",
+        "unitRefs": 9,
+        "n1Refs": 9,
+        "markers": [
+          "Multi-student read-only teacher preview: exact A/B parity, unaffiliated C denied",
+          "both logouts revoke client access",
+          "student minimum eight, rejects seven, persistent rotation"
+        ],
+        "remaining": "Identidades y aislamiento comprobados en fixtures; no acredita cuenta productiva."
+      },
+      {
+        "id": "T01-02",
+        "status": "I",
+        "unitRefs": 1,
+        "n1Refs": 1,
+        "markers": [
+          "rotation invalidates old session; new credential can access",
+          "fresh connections read same baseline; existing account identities and role separation preserved",
+          "normal first-access rotation uses shared atomic journal for both roles"
+        ],
+        "remaining": "Rotación y persistencia de prueba; aceptación real pendiente."
+      },
+      {
+        "id": "T01-03",
+        "status": "P",
+        "unitRefs": 4,
+        "n1Refs": 4,
+        "markers": [
+          "verified contact change is atomic, requires both proofs, preserves username and invalidates reset"
+        ],
+        "remaining": "Cambio de correo demostrado; foto/teléfono no acreditados."
+      },
+      {
+        "id": "T01-04",
+        "status": "P",
+        "unitRefs": 0,
+        "n1Refs": 0,
+        "markers": [
+          "D02 atomic slot: competing writers, identical replay, failures, stale index and historical prefix",
+          "two-chunk upload, interruption/resume, receipt and replay deduplication"
+        ],
+        "remaining": "Transacción, reintento y checksum; falta restauración de respaldo productivo."
+      },
+      {
+        "id": "T01-05",
+        "status": "P",
+        "unitRefs": 4,
+        "n1Refs": 4,
+        "markers": [
+          "PASS_BROWSER_PWA_PUBLIC_CACHE",
+          "PASS_BROWSER_WORKSPACE"
+        ],
+        "remaining": "Navegador aislado y cache sin privados; instalación Safari/iPhone y Android real pendientes."
+      },
+      {
+        "id": "T01-06",
+        "status": "P",
+        "unitRefs": 5,
+        "n1Refs": 5,
+        "markers": [
+          "student token is not an owner session, and owner token is not a student session",
+          "authenticated contact change: two independent mailbox proofs"
+        ],
+        "remaining": "Credenciales probadas; decisión de Apple y viabilidad/costo final no acreditados."
+      },
+      {
+        "id": "T02-01",
+        "status": "P",
+        "unitRefs": 3,
+        "n1Refs": 3,
+        "markers": [
+          "PASS_BROWSER_PRIVATE_INBOX"
+        ],
+        "remaining": "Intercambio escrito/recibos y reintento comprobados; no distingue dos servicios independientes inbox/chat."
+      },
+      {
+        "id": "T02-02",
+        "status": "U",
+        "unitRefs": 6,
+        "n1Refs": 6,
+        "markers": [],
+        "remaining": "No se acredita aviso de mensaje a correo principal; recuperación de contraseña no es notificación de mensaje."
+      },
+      {
+        "id": "T02-03",
+        "status": "U",
+        "unitRefs": 4,
+        "n1Refs": 3,
+        "markers": [],
+        "remaining": "No hay prueba directa de dictado de mensaje comparado con KHORA ni presupuesto específico."
+      },
+      {
+        "id": "T02-04",
+        "status": "U",
+        "unitRefs": 5,
+        "n1Refs": 5,
+        "markers": [],
+        "remaining": "No hay evidencia de solicitudes concurrentes de calendario ni aprobación."
+      },
+      {
+        "id": "T02-05",
+        "status": "U",
+        "unitRefs": 5,
+        "n1Refs": 5,
+        "markers": [],
+        "remaining": "No se acredita sincronización externa ni recordatorio autónomo."
+      },
+      {
+        "id": "T02-06",
+        "status": "U",
+        "unitRefs": 6,
+        "n1Refs": 6,
+        "markers": [],
+        "remaining": "No se acredita outbox/reintento del correo/calendario de comunicación; retry genérico no equivale."
+      },
+      {
+        "id": "T03-01",
+        "status": "I",
+        "unitRefs": 10,
+        "n1Refs": 10,
+        "markers": [
+          "PASS_BROWSER_NATIVE_HISTORY",
+          "corrupted and mislabeled files are never published",
+          "historical owner-only import, consent, original and multipart native sessions"
+        ],
+        "remaining": "Bytes sintéticos reales de M4A/MP3, lectura y rechazo; no originales del estudiante."
+      },
+      {
+        "id": "T03-02",
+        "status": "P",
+        "unitRefs": 3,
+        "n1Refs": 3,
+        "markers": [
+          "desktop Chromium MediaRecorder Opus (synthetic oscillator) matches decoded samples",
+          "two-chunk upload, interruption/resume"
+        ],
+        "remaining": "Captura sintética y reanudación; falta dispositivo móvil, calidad real y permisos."
+      },
+      {
+        "id": "T03-03",
+        "status": "P",
+        "unitRefs": 7,
+        "n1Refs": 7,
+        "markers": [
+          "historical owner-only import, consent, original and multipart native sessions",
+          "student vocabulary and explicit teacher feedback persist"
+        ],
+        "remaining": "Práctica y formal aisladas; falta flujo diferenciado de duda móvil y atribución real."
+      },
+      {
+        "id": "T03-04",
+        "status": "U",
+        "unitRefs": 2,
+        "n1Refs": 2,
+        "markers": [],
+        "remaining": "No se acredita estado previo a recepción de grabación externa ni solicitud automática."
+      },
+      {
+        "id": "T03-05",
+        "status": "P",
+        "unitRefs": 4,
+        "n1Refs": 4,
+        "markers": [
+          "PASS_BROWSER_NATIVE_HISTORY",
+          "formal historical sessions preserve separate originals, exact derivative and explicit permission"
+        ],
+        "remaining": "Multipart y derivado sintéticos; falta verificar los originales reales de sesión 2 y su orden."
+      },
+      {
+        "id": "T03-06",
+        "status": "P",
+        "unitRefs": 5,
+        "n1Refs": 5,
+        "markers": [
+          "All 203 reviewed student segments in three exact blocks",
+          "PASS_BROWSER_LONG_TRANSCRIPT_REVIEW",
+          "linguistic contract versions and exact input fingerprints preserve legacy replay"
+        ],
+        "remaining": "Cobertura y revisión sintéticas; falta fidelidad ASR bilingüe sobre audio real autorizado."
+      },
+      {
+        "id": "T03-07",
+        "status": "I",
+        "unitRefs": 5,
+        "n1Refs": 5,
+        "markers": [
+          "PASS_BROWSER_TRANSCRIPT_SYNC",
+          "PASS_BROWSER_LONG_TRANSCRIPT_REVIEW",
+          "Multi-student read-only teacher preview: exact A/B parity, unaffiliated C denied"
+        ],
+        "remaining": "Reproducción WAV y seek real sintético, lectura extensa y aislamiento de fuentes."
+      },
+      {
+        "id": "T04-01",
+        "status": "P",
+        "unitRefs": 7,
+        "n1Refs": 6,
+        "markers": [
+          "goal proposal, provenance, explicit review/rejection, agreement, teacher-only publication"
+        ],
+        "remaining": "Objetivo versionado; falta exploración real, explicación del método y acuerdo efectivo."
+      },
+      {
+        "id": "T04-02",
+        "status": "I",
+        "unitRefs": 9,
+        "n1Refs": 8,
+        "markers": [
+          "PASS_BROWSER_GOAL_DELIBERATION",
+          "PASS_BROWSER_GOAL_REVISION_BASE"
+        ],
+        "remaining": "Propuesta/revisión/acuerdo/rechazo y rebase con fixtures; no ratificación del alumno real."
+      },
+      {
+        "id": "T04-03",
+        "status": "P",
+        "unitRefs": 11,
+        "n1Refs": 8,
+        "markers": [
+          "goal workflow distinguishes proposal, review, agreement, rejection and superseded publication",
+          "objective coverage connects active agreed goals to reviewed evidence"
+        ],
+        "remaining": "Modelo de procedencia y 2 fuentes privadas recuperadas; definición operacional real pendiente."
+      },
+      {
+        "id": "T04-04",
+        "status": "P",
+        "unitRefs": 9,
+        "n1Refs": 8,
+        "markers": [
+          "PASS_BROWSER_WORKSPACE",
+          "Multi-student read-only teacher preview: exact A/B parity"
+        ],
+        "remaining": "Navegación y contenido por rol comprobados; selección final de flujo y dispositivos pendientes."
+      },
+      {
+        "id": "T05-01",
+        "status": "P",
+        "unitRefs": 9,
+        "n1Refs": 2,
+        "markers": [
+          "historic v1 runs remain byte-for-byte reproducible; v2 is separate",
+          "PASS_BROWSER_ALGORITHM_EXPERIMENT"
+        ],
+        "remaining": "Motor reproducible y variantes aisladas; cascada PAB definitiva y precedencias aprobadas no recuperadas."
+      },
+      {
+        "id": "T05-02",
+        "status": "I",
+        "unitRefs": 12,
+        "n1Refs": 7,
+        "markers": [
+          "empty cohort does not turn no estimate into 0 percent",
+          "unknown speaker, teacher, language, help, independence and audio quality cannot establish learner performance",
+          "objective coverage connects active agreed goals to reviewed evidence"
+        ],
+        "remaining": "Exclusiones, cero y versionado comprobados sintéticamente."
+      },
+      {
+        "id": "T05-03",
+        "status": "P",
+        "unitRefs": 14,
+        "n1Refs": 10,
+        "markers": [
+          "taxonomy and co-reviewed evidence preserve context without making causal or diagnostic claims"
+        ],
+        "remaining": "Taxonomía y hallazgos relacionados; no catálogo universal dinámico ni frescura medida al minuto."
+      },
+      {
+        "id": "T05-04",
+        "status": "P",
+        "unitRefs": 6,
+        "n1Refs": 3,
+        "markers": [
+          "Published cut remains readable after new evidence, pauses after correction and resumes only after explicit reviewed republication",
+          "PASS_BROWSER_WITHDRAWAL_SCOPE"
+        ],
+        "remaining": "Corte de informe versionado; no se acredita catálogo universal congelado por separado."
+      },
+      {
+        "id": "T05-05",
+        "status": "P",
+        "unitRefs": 12,
+        "n1Refs": 7,
+        "markers": [
+          "PASS_BROWSER_REVIEWED_MEASUREMENT",
+          "Manually reviewed acoustic fluency: exact original"
+        ],
+        "remaining": "Medición y visualización sintéticas; faltan dos sesiones reales, KPI acordados y comparación."
+      },
+      {
+        "id": "T05-06",
+        "status": "P",
+        "unitRefs": 9,
+        "n1Refs": 2,
+        "markers": [
+          "private language flow reserves explicit authorization, verifies time and speaker, and rejects fabricated model findings",
+          "linguistic contract versions and exact input fingerprints preserve legacy replay",
+          "All 203 reviewed student segments in three exact blocks"
+        ],
+        "remaining": "Versión/error/reintento y rechazo de alucinación sintéticos; proveedor real y fallos efectivos pendientes."
+      },
+      {
+        "id": "T06-01",
+        "status": "I",
+        "unitRefs": 15,
+        "n1Refs": 10,
+        "markers": [
+          "no approved goal means no measurements or actions",
+          "teacher report is a selected immutable projection and rejects unmeasured groups",
+          "plan lifecycle distinguishes actual agreement, performed intervention and comparable reviewed evaluation"
+        ],
+        "remaining": "Compuerta de plan/publicación y vínculo a evidencia comprobados en fixtures."
+      },
+      {
+        "id": "T06-02",
+        "status": "P",
+        "unitRefs": 15,
+        "n1Refs": 10,
+        "markers": [
+          "Private messages and exact agreement lineage",
+          "plan-bound practice cannot prove a different or unverified agreement",
+          "PASS_BROWSER_SHARED_REPORT_CUT"
+        ],
+        "remaining": "Sugerencias/decisión/plan y práctica probados; falta modalidad física/imprimible y propuestas IA reales."
+      },
+      {
+        "id": "T06-03",
+        "status": "P",
+        "unitRefs": 9,
+        "n1Refs": 9,
+        "markers": [
+          "student vocabulary and explicit teacher feedback persist, with sample authorization, consent, replay and role checks"
+        ],
+        "remaining": "Palabras/contexto del alumno; sin lista completa docente/selección automática/referencia fonética. Nueva regresión no certificada."
+      },
+      {
+        "id": "T06-04",
+        "status": "U",
+        "unitRefs": 12,
+        "n1Refs": 11,
+        "markers": [],
+        "remaining": "No existe prueba acústica de pronunciación comparada con referencia legítima; fluidez manual y ASR no equivalen."
+      },
+      {
+        "id": "T06-05",
+        "status": "I",
+        "unitRefs": 8,
+        "n1Refs": 8,
+        "markers": [
+          "two new independent, unaided successes only after intervention establish provisional resolution",
+          "same session followup cannot establish retention; later session can",
+          "documented regression reopens area",
+          "DF-02: repeated relapse retains reopened state"
+        ],
+        "remaining": "Resolución, transferencia y recaída probadas en motor aislado; no evolución humana."
+      },
+      {
+        "id": "T06-06",
+        "status": "U",
+        "unitRefs": 4,
+        "n1Refs": 3,
+        "markers": [],
+        "remaining": "No recuperada aceptación final de mejoras N2/N3 y opciones FON-04–09."
+      },
+      {
+        "id": "T07-01",
+        "status": "P",
+        "unitRefs": 9,
+        "n1Refs": 6,
+        "markers": [
+          "linguistic contract versions and exact input fingerprints preserve legacy replay",
+          "Explicit reviewed report publication, private run isolation, exact retry and student-only projection"
+        ],
+        "remaining": "Informe y versión probados; proveedor real, cuota y fallos de generación productiva pendientes."
+      },
+      {
+        "id": "T07-02",
+        "status": "P",
+        "unitRefs": 14,
+        "n1Refs": 11,
+        "markers": [
+          "PASS_BROWSER_PUBLICATION_REVIEW",
+          "PASS_BROWSER_WITHDRAWAL_SCOPE",
+          "Explicit reviewed report publication, private run isolation, exact retry and student-only projection"
+        ],
+        "remaining": "Anotación y corte compartido; CSS print genérico no acredita informe imprimible y privacidad."
+      },
+      {
+        "id": "T07-03",
+        "status": "P",
+        "unitRefs": 12,
+        "n1Refs": 7,
+        "markers": [
+          "longitudinal report preserves reviewed counts, separates phases and publishes only selected fields",
+          "longitudinal evidence excludes ambiguous chronological follow-ups and reports no invented progress"
+        ],
+        "remaining": "Series y denominadores exactos; falta verificar todas las gráficas en diseño final y datos reales."
+      },
+      {
+        "id": "T07-04",
+        "status": "P",
+        "unitRefs": 12,
+        "n1Refs": 7,
+        "markers": [
+          "PASS_BROWSER_WORKSPACE",
+          "PASS_BROWSER_MEDIA_ACCESSIBLE_NAME",
+          "navy text and main control colors satisfy 4.5:1 contrast"
+        ],
+        "remaining": "Responsive y controles de contraste específicos, no WCAG integral ni dispositivo físico/activos finales."
+      },
+      {
+        "id": "T08-01",
+        "status": "P",
+        "unitRefs": 9,
+        "n1Refs": 8,
+        "markers": [
+          "PASS_BROWSER_SECURE_DELIVERY"
+        ],
+        "remaining": "Entrega segura sintética y mensajes previos cotejados. No se afirma cumplimiento de hora histórica ni primer acceso real."
+      },
+      {
+        "id": "T08-02",
+        "status": "U",
+        "unitRefs": 8,
+        "n1Refs": 7,
+        "markers": [],
+        "remaining": "No hay prueba directa de consentimiento/revocación de telemetría voluntaria."
+      },
+      {
+        "id": "T08-03",
+        "status": "U",
+        "unitRefs": 7,
+        "n1Refs": 6,
+        "markers": [],
+        "remaining": "No hay prueba directa de normalización/análisis IA de eventos técnicos autorizados."
+      },
+      {
+        "id": "T08-04",
+        "status": "P",
+        "unitRefs": 8,
+        "n1Refs": 7,
+        "markers": [
+          "DF-01: one reviewed production cannot be counted in two comparison groups",
+          "DF-04: second relapse still permits the next reviewed intervention through prepareD02",
+          "PASS_BROWSER_INTERVENTION_ATTESTATION"
+        ],
+        "remaining": "Ciclo de regresiones de producto acreditado; no sustituye gestión integral de incidentes."
+      },
+      {
+        "id": "T08-05",
+        "status": "P",
+        "unitRefs": 4,
+        "n1Refs": 3,
+        "markers": [
+          "revocation is proof-bound and competes on the same atomic slot",
+          "both logouts revoke client access"
+        ],
+        "remaining": "Revocación y entrega aisladas; offboarding humano completo, calendario y acceso real pendientes."
+      },
+      {
+        "id": "T09-01",
+        "status": "P",
+        "unitRefs": 12,
+        "n1Refs": 1,
+        "markers": [],
+        "remaining": "Cotejo histórico y familias preparado; faltan 232/25, diseño y A/B/C definitivo."
+      },
+      {
+        "id": "T09-02",
+        "status": "P",
+        "unitRefs": 12,
+        "n1Refs": 1,
+        "markers": [],
+        "remaining": "19/19 manifiesto y 8 controles negativos documentales del corte F30, no partición de producto."
+      },
+      {
+        "id": "T09-03",
+        "status": "P",
+        "unitRefs": 6,
+        "n1Refs": 1,
+        "markers": [
+          "pedagogical ledger: two writers, immutable prefix, exact retry and response loss",
+          "D02 atomic slot: competing writers, identical replay, failures, stale index and historical prefix"
+        ],
+        "remaining": "Fallos y retry probados, SHA CI anterior; nueva CI en dos ramas sin run al corte."
+      },
+      {
+        "id": "T09-04",
+        "status": "P",
+        "unitRefs": 6,
+        "n1Refs": 1,
+        "markers": [
+          "PASS_BROWSER_WORKSPACE",
+          "PASS_BROWSER_SECURE_DELIVERY",
+          "authenticated contact change: two independent mailbox proofs"
+        ],
+        "remaining": "E2E aislado; despliegue, usuarios y dispositivos reales pendientes."
+      },
+      {
+        "id": "T09-05",
+        "status": "P",
+        "unitRefs": 8,
+        "n1Refs": 1,
+        "markers": [
+          "DF-02: repeated relapse retains reopened state",
+          "DF-03: pre-group and later-phase exclusions remain visible beside measured evidence",
+          "DF-05: equal-order success and difficulty are not ordered by identifiers"
+        ],
+        "remaining": "Defectos DF acreditados; no C final ni mínimo global."
+      }
+    ]
+  }
 }
