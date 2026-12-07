@@ -74,6 +74,11 @@ globalThis.fetch=(input,init)=>{
     const target=block===1&&count===1?p.context_only[0]:p.utterances[0];
     return Promise.resolve(Response.json({choices:[{message:{content:JSON.stringify({summary:"Synthetic block review",findings:[{criterion_id:"related-narrative",segment_id:target.segment_id,observed:target.text,suggested:"Synthetic suggestion",explanation:"Synthetic exact evidence only",timestamp:target.start}],lesson_recommendations:[]})}}]}));
    }
+   if(process.env.ABDF_TEST_TRANSCRIPT_REVIEW==="1"){
+    const target=p.utterances[0];
+    if(body.model!=="openai/gpt-oss-120b"||p.utterances.length!==1||target.text!=="Synthetic corrected first"||!p.criteria.some(c=>c.id==="narrative-browser"))throw Error("Unexpected browser linguistic projection");
+    return Promise.resolve(Response.json({choices:[{message:{content:JSON.stringify({summary:"Synthetic browser interpretation",findings:[{criterion_id:"narrative-browser",segment_id:target.segment_id,observed:target.text,suggested:"Synthetic suggestion",explanation:"Synthetic exact evidence only",timestamp:target.start}],lesson_recommendations:[]})}}]}));
+   }
    if(body.model!=="openai/gpt-oss-120b"||p.utterances.length!==1||p.utterances[0].text!=="Synthetic learner phrase."||p.criteria[0].id!=="narrative-area")throw Error("Unexpected synthetic linguistic projection");
    return Promise.resolve(Response.json({choices:[{message:{content:JSON.stringify({summary:"Synthetic private interpretation",findings:[{criterion_id:p.criteria[0].id,segment_id:p.utterances[0].segment_id,observed:"learner phrase",suggested:"Synthetic suggestion",explanation:"Synthetic literal explanation",timestamp:0}],lesson_recommendations:[]})}}]}));
   }
