@@ -370,13 +370,17 @@ try{
  const aBefore=await getShared(newStudent),bBefore=await getShared(freshB),cBefore=await getShared(fixtureC);
  const staleActor={"x-abdf-expected-actor":"student:"+bootstrap.studentId};
  const boundActor={"x-abdf-expected-actor":"student:"+idB};
- for(const path of ["/api/goals",exchange,reportPath]){
+ for(const path of ["/api/goals",exchange,reportPath,"/api/practice/samples","/api/history"]){
   assert.equal((await req(path,{cookies:freshB,headers:staleActor})).status,409);
   assert.equal((await req(path,{cookies:freshB,headers:boundActor})).status,200);
  }
  assert.equal((await req(exchange,{cookies:freshB,method:"POST",headers:staleActor,body:{kind:"message",requestId:randomUUID(),text:"Stale actor fixture",share:true}})).status,409);
  assert.equal((await req("/api/goals",{cookies:freshB,method:"POST",headers:staleActor,body:{kind:"proposal",requestId:randomUUID(),baseId:bBefore.goals.current.publication.id,derivedFrom:null,content:bGoal,confirm:true}})).status,409);
  assert.equal((await req(exchange,{cookies:freshB,headers:{"x-abdf-expected-actor":"owner"}})).status,409);
+ assert.equal((await req("/api/auth/contact",{cookies:freshB,headers:staleActor})).status,403);
+ assert.equal((await req("/api/auth/contact",{cookies:freshB,headers:boundActor})).status,200);
+ assert.equal((await req("/api/practice/auth/change",{cookies:freshB,method:"POST",headers:staleActor,body:{newPassword:"Synthetic-rejected-stale-change-42"}})).status,409);
+ assert.equal((await req("/api/practice/auth",{cookies:freshB})).status,200);
  assert.deepEqual(await getShared(freshB),bBefore);
  assert.equal(bBefore.goals.current.proposal.content.objectives[0].original,"Fixture B published narrative goal");assert.ok(bBefore.items.some(x=>x.kind==="feedback"&&x.observation==="Fixture B published teacher feedback"));assert.notEqual(aBefore.goals.current.publication.id,bBefore.goals.current.publication.id);
  const ownerBefore=[...owner];const roster=await expectJSON(previewPath,{cookies:owner});assert.equal(roster.actor,"owner");assert.equal(roster.students.length,2);assert.ok(roster.students.some(x=>x.id===idB));assert.ok(!roster.students.some(x=>x.id===idC));assert.ok(roster.students.every(x=>Object.keys(x).sort().join(",")==="id,name"));

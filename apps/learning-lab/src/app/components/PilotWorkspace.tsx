@@ -159,13 +159,13 @@ export function PilotWorkspace({role}:{role:Role}){
   setPreviewOpen(false);setCoverage(null);setMe(null);setSamples(null);setSampleError("");setLoading(false);setUsername("");setPassword("");setNext("");setConfirm("");setAccess("verified");setError(message);
  },[]);
  const studentReport=useStudentReport(isStudent&&me&&!me.forcePasswordChange?(me.studentId??null):null);
- const load=useCallback(async()=>{
+ const load=useCallback(async(identity:Me)=>{
   const epoch=generation.current;setLoading(true);setSampleError("");
-  try{const d=await json<{samples:Sample[];role:Role}>("/api/practice/samples");if(d.role!==role)throw new Error("La sesión activa corresponde a otro rol.");if(generation.current===epoch)setSamples(d.samples);}
+  try{const d=await json<{samples:Sample[];role:Role}>("/api/practice/samples",{headers:{"x-abdf-expected-actor":identity.role==="owner"?"owner":"student:"+(identity.studentId??"")}});if(d.role!==role)throw new Error("La sesión activa corresponde a otro rol.");if(generation.current===epoch)setSamples(d.samples);}
   catch(e){if(generation.current===epoch){setSamples(null);setSampleError(e instanceof Error?e.message:"No se pudo recuperar el expediente.");}}
   finally{if(generation.current===epoch)setLoading(false);}
  },[role]);
- useEffect(()=>{let live=true;json<Me>(authPath).then(d=>{if(live&&d.role===role){setMe(d);if(!d.forcePasswordChange)void load();}}).catch(()=>{}).finally(()=>{if(live)setChecking(false);});return()=>{live=false;generation.current++;};},[authPath,role,load]);
+ useEffect(()=>{let live=true;json<Me>(authPath).then(d=>{if(live&&d.role===role){setMe(d);if(!d.forcePasswordChange)void load(d);}}).catch(()=>{}).finally(()=>{if(live)setChecking(false);});return()=>{live=false;generation.current++;};},[authPath,role,load]);
  // A cookie can be revoked or replaced by another assigned learner in a
  // different tab. Never attach that session's data to an old workspace.
  const revalidateAccess=useCallback(async()=>{
@@ -197,10 +197,10 @@ export function PilotWorkspace({role}:{role:Role}){
  },[me,revalidateAccess]);
  useEffect(()=>()=>{accessFlight.current?.abort();accessFlight.current=null;},[]);
  const login=async()=>{
-  setBusy(true);setError("");try{await post(loginPath,{username,password});setPassword("");const d=await json<Me>(authPath);if(d.role!==role)throw new Error("El acceso no corresponde a este rol.");setMe(d);if(!d.forcePasswordChange)void load();}catch(e){setError(e instanceof Error?e.message:"No se pudo iniciar sesión.");}finally{setBusy(false);}
+  setBusy(true);setError("");try{await post(loginPath,{username,password});setPassword("");const d=await json<Me>(authPath);if(d.role!==role)throw new Error("El acceso no corresponde a este rol.");setMe(d);if(!d.forcePasswordChange)void load(d);}catch(e){setError(e instanceof Error?e.message:"No se pudo iniciar sesión.");}finally{setBusy(false);}
  };
  const rotate=async()=>{
-  setBusy(true);setError("");try{if(next.length<8||next!==confirm)throw new Error("Usa al menos 8 caracteres y confirma la contraseña.");await post(isStudent?"/api/practice/auth/change":"/api/auth/change-password",{newPassword:next});setNext("");setConfirm("");const d=await json<Me>(authPath);if(d.role!==role||d.forcePasswordChange)throw new Error("El cambio no está confirmado.");setMe(d);void load();}catch(e){setError(e instanceof Error?e.message:"No se confirmó el cambio.");}finally{setBusy(false);}
+  setBusy(true);setError("");try{if(next.length<8||next!==confirm)throw new Error("Usa al menos 8 caracteres y confirma la contraseña.");if(!me)throw Error("No se confirmó la cuenta.");await json(isStudent?"/api/practice/auth/change":"/api/auth/change-password",{method:"POST",headers:{"Content-Type":"application/json","x-abdf-expected-actor":me.role==="owner"?"owner":"student:"+(me.studentId??"")},body:JSON.stringify({newPassword:next})});setNext("");setConfirm("");const d=await json<Me>(authPath);if(d.role!==role||d.forcePasswordChange)throw new Error("El cambio no está confirmado.");setMe(d);void load(d);}catch(e){setError(e instanceof Error?e.message:"No se confirmó el cambio.");}finally{setBusy(false);}
  };
  const logout=async()=>{
   setBusy(true);setError("");try{await json(isStudent?"/api/practice/auth":"/api/auth/logout",{method:isStudent?"DELETE":"POST"});clearAccess();}catch{setError("No se pudo cerrar la sesión.");}finally{setBusy(false);}
@@ -220,13 +220,13 @@ export function PilotWorkspace({role}:{role:Role}){
   <h1 className="pilot-workspace-title">{isStudent?"Tu laboratorio personal":"Expediente de aprendizaje"}</h1>
   <nav aria-label="Secciones de aprendizaje" className="pilot-section-nav"><a href="#goals-heading">Objetivos</a><a href="#practice-evidence">Prácticas y grabaciones</a><a href="#exchange-heading">Conversación</a><a href="#history-heading">Sesiones</a><a href={isStudent?"#report-heading":"#d02-heading"}>{isStudent?"Informe":"Evaluación"}</a></nav>
   <PilotGoalsPanel key={"goals:"+role+":"+me.username} role={role} expectedActor={expectedActor} coverage={isStudent?null:coverage}/>
-  <div id="practice-evidence">{isStudent?<Capture key={me.studentId??me.username} studentId={me.studentId} onSaved={load} reportView={studentReport.view} reportChecking={studentReport.checking} reportFailed={studentReport.failed}/>:<section className="pilot-panel"><div className="eyebrow">Docente · Expediente</div><h2>Grabaciones y evidencia</h2><button className="button-secondary" onClick={()=>setPreviewOpen(true)}>Ver como estudiante</button><p>La evidencia oral compartida por el alumno asignado. Las muestras se pueden escuchar sin fabricar puntuaciones o comparaciones.</p><div className="pilot-consent"><FileAudio size={20}/><div><strong>Evidencia de aprendizaje</strong><p>El expediente recibe las tomas compartidas. El laboratorio D02 permite revisar evidencia, rúbricas y resultados privados; no se generan diagnósticos sin revisión.</p></div></div></section>}
-  <SampleList samples={samples} loading={loading} error={sampleError} onRefresh={()=>void load()}/></div>
+  <div id="practice-evidence">{isStudent?<Capture key={me.studentId??me.username} studentId={me.studentId} onSaved={()=>load(me)} reportView={studentReport.view} reportChecking={studentReport.checking} reportFailed={studentReport.failed}/>:<section className="pilot-panel"><div className="eyebrow">Docente · Expediente</div><h2>Grabaciones y evidencia</h2><button className="button-secondary" onClick={()=>setPreviewOpen(true)}>Ver como estudiante</button><p>La evidencia oral compartida por el alumno asignado. Las muestras se pueden escuchar sin fabricar puntuaciones o comparaciones.</p><div className="pilot-consent"><FileAudio size={20}/><div><strong>Evidencia de aprendizaje</strong><p>El expediente recibe las tomas compartidas. El laboratorio D02 permite revisar evidencia, rúbricas y resultados privados; no se generan diagnósticos sin revisión.</p></div></div></section>}
+  <SampleList samples={samples} loading={loading} error={sampleError} onRefresh={()=>void load(me)}/></div>
   
   <PilotExchangePanel key={role+":"+me.username} role={role} expectedActor={expectedActor} samples={samples}/>
-  <PilotHistoryPanel key={"history:"+role+":"+me.username} role={role}/>
+  <PilotHistoryPanel key={"history:"+role+":"+me.username} role={role} expectedActor={expectedActor}/>
   {isStudent?<PilotReportPanel key={"report:"+me.username} expectedActor={expectedActor} view={studentReport.view} checking={studentReport.checking} failed={studentReport.failed} onRefresh={studentReport.refresh}/>:<PilotD02Panel key={"d02:"+me.username} onCoverage={setCoverage}/> }
-  <PilotContactPanel key={"contact:"+role+":"+me.username}/>
+  <PilotContactPanel key={"contact:"+role+":"+me.username} expectedActor={expectedActor}/>
   </>}
   <footer className="pilot-muted">ABDF Language Lab · Evidencia antes de medición · Acceso privado</footer>
  </main>{access!=="verified"?<main className="login-screen"><section className="login-card"><Brand/><p role="status">{access==="checking"?"Comprobando vigencia de la sesión…":"No se pudo revalidar la sesión. El expediente queda oculto hasta confirmar el acceso."}</p>{access==="unavailable"?<button className="button-primary" disabled={busy} onClick={()=>void revalidateAccess()}>Reintentar verificación</button>:null}<button className="button-secondary" disabled={busy} onClick={()=>void logout()}>Cerrar sesión</button>{error?<p role="alert" className="notice error">{error}</p>:null}</section></main>:null}</>;

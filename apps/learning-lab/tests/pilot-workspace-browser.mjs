@@ -438,6 +438,13 @@ try{
  await until(async()=>await evaluate("document.querySelector('#goals-heading').closest('section').innerText.includes('La sesión activa no corresponde al expediente abierto.')"),"old proposal rejected");
  assert.deepEqual(await evaluate("(async()=>({goals:(await(await fetch('/api/goals')).json()).state,items:(await(await fetch('/api/practice/exchange')).json()).items}))()"),bBeforePedagogy);
  console.log("PASS_BROWSER_PEDAGOGY_ACTOR: the same-role stale tab cannot send the old learner's message or proposal under the new authenticated identity; second learner unchanged.");
+ for(const id of ["samples-heading","history-heading"]){
+  await evaluate("document.querySelector('#"+id+"').closest('section').querySelector('button').click()");
+  await until(async()=>await evaluate("document.querySelector('#"+id+"').closest('section').innerText.includes('La sesión activa no corresponde al expediente abierto.')"),"stale catalog rejected "+id);
+ }
+ assert.equal(await evaluate("document.querySelector('#samples-heading').closest('section').querySelectorAll('audio').length"),0);
+ assert.equal(await evaluate("document.querySelector('#history-heading').closest('section').querySelectorAll('audio').length"),0);
+ console.log("PASS_BROWSER_CATALOG_ACTOR: the stale student cannot load another account's samples or historical sessions; no foreign media is rendered.");
  await evaluate("window.dispatchEvent(new Event('focus'))");
  await until(async()=>await evaluate("Boolean(document.querySelector('#username'))&&document.body.innerText.includes('La sesión activa cambió')&&!document.querySelector('.pilot-shell')&&!document.querySelector('#goal-0-original')"),"different learner clears previous workspace and draft");
  await navigate(base+"/practica");

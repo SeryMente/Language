@@ -1,14 +1,14 @@
 "use client";
 import {useEffect,useState,useRef} from "react";
-export function PilotContactPanel(){
+export function PilotContactPanel({expectedActor}:{expectedActor?:string}){
  const [status,setStatus]=useState<{enabled:boolean;email:string|null}|null>(null),[address,setAddress]=useState(""),[password,setPassword]=useState(""),[oldCode,setOldCode]=useState(""),[newCode,setNewCode]=useState(""),[stage,setStage]=useState<"request"|"confirm">("request"),[busy,setBusy]=useState(false),[error,setError]=useState("");
  const lock=useRef(false);
- useEffect(()=>{let live=true;fetch("/api/auth/contact",{cache:"no-store",credentials:"same-origin"}).then(async r=>{if(!r.ok)throw Error("No se confirmó el correo.");return r.json();}).then(s=>{if(live)setStatus(s);}).catch(()=>{if(live)setError("No se pudo consultar el correo.");});return()=>{live=false};},[]);
+ useEffect(()=>{let live=true;fetch("/api/auth/contact",{headers:expectedActor?{"x-abdf-expected-actor":expectedActor}:{},cache:"no-store",credentials:"same-origin"}).then(async r=>{if(!r.ok)throw Error("No se confirmó el correo.");return r.json();}).then(s=>{if(live)setStatus(s);}).catch(()=>{if(live)setError("No se pudo consultar el correo.");});return()=>{live=false};},[expectedActor]);
  const submit=async()=>{
   if(lock.current||!status?.enabled)return;lock.current=true;setBusy(true);setError("");
   try{
    const body=stage==="request"?{action:"request",newEmail:address,password,confirm:true}:{action:"confirm",oldCode,newCode,password,confirm:true};
-   const r=await fetch("/api/auth/contact",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+   const r=await fetch("/api/auth/contact",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json",...(expectedActor?{"x-abdf-expected-actor":expectedActor}:{})},body:JSON.stringify(body)});
    const d=await r.json();if(!r.ok)throw Error(d.error||"No se confirmó el cambio.");
    setPassword("");
    if(d.status==="proofs-requested")setStage("confirm");

@@ -22,7 +22,7 @@ const hex=(b:ArrayBuffer)=>Array.from(new Uint8Array(b),x=>x.toString(16).padSta
 async function call<T>(path:string,init?:RequestInit):Promise<T>{const r=await fetch(path,{...init,cache:"no-store",credentials:"same-origin"});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof d.error==="string"?d.error:"No se confirmó la operación.");return d;}
 const post=<T,>(path:string,v:unknown)=>call<T>(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(v)});
 function duration(ms:number){const s=Math.floor(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
-export function PilotHistoryPanel({role,previewSessions,historyAudioURL}:{role:Role;previewSessions?:HistorySession[];historyAudioURL?:(id:string)=>string}){
+export function PilotHistoryPanel({role,expectedActor,previewSessions,historyAudioURL}:{role:Role;expectedActor?:string;previewSessions?:HistorySession[];historyAudioURL?:(id:string)=>string}){
  const readOnly=previewSessions!==undefined;
  const [items,setItems]=useState<HistorySession[]|null>(previewSessions??null),[loading,setLoading]=useState(!readOnly),[error,setError]=useState(""),[readError,setReadError]=useState(""),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false);
  const [sequence,setSequence]=useState(1),[title,setTitle]=useState(""),[date,setDate]=useState(""),[twoParts,setTwoParts]=useState(false),[auth,setAuth]=useState(""),[recording,setRecording]=useState(false),[storage,setStorage]=useState(false),[selections,setSelections]=useState<Partial<Record<Slot,Selection>>>({});
@@ -30,7 +30,7 @@ export function PilotHistoryPanel({role,previewSessions,historyAudioURL}:{role:R
  const formSlots:Slot[]=twoParts?["original-1","original-2","playback"]:["original-1"];
  const slots=formSlots.filter(slot=>slot!=="playback"||Boolean(selections.playback));
  const derivativeOK=!selections.playback||selections["original-1"]?.mimeType==="audio/mpeg"&&selections["original-2"]?.mimeType==="audio/mpeg"&&selections.playback.mimeType==="audio/mpeg";
- const load=useCallback(async()=>{if(readOnly)return;const e=++epoch.current;setLoading(true);setReadError("");try{const d=await call<{sessions:HistorySession[];role:Role}>("/api/history");if(d.role!==role)throw new Error("Rol incorrecto.");if(epoch.current===e)setItems(d.sessions);}catch(err){if(epoch.current===e){setItems(null);setReadError(err instanceof Error?err.message:"No se pudo leer.");}}finally{if(epoch.current===e)setLoading(false);}},[role,readOnly]);
+ const load=useCallback(async()=>{if(readOnly)return;const e=++epoch.current;setLoading(true);setReadError("");try{const d=await call<{sessions:HistorySession[];role:Role}>("/api/history",{headers:expectedActor?{"x-abdf-expected-actor":expectedActor}:{}});if(d.role!==role)throw new Error("Rol incorrecto.");if(epoch.current===e)setItems(d.sessions);}catch(err){if(epoch.current===e){setItems(null);setReadError(err instanceof Error?err.message:"No se pudo leer.");}}finally{if(epoch.current===e)setLoading(false);}},[role,readOnly,expectedActor]);
  useEffect(()=>{let live=true;void Promise.resolve().then(()=>{if(live)return load();});return()=>{live=false;epoch.current++;};},[load]);
  useEffect(()=>{const map=urls.current;return()=>{selectionEpoch.current++;Object.values(map).forEach(u=>{if(u)URL.revokeObjectURL(u);});};},[]);
  const select=async(slot:Slot,f?:File)=>{

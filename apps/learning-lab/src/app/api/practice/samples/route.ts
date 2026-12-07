@@ -1,16 +1,19 @@
 import {NextResponse} from "next/server";
 import {z} from "zod";
 import {currentUser,isOwner} from "@/lib/security";
-import {configuredStudentId,practiceStudent,sameOrigin} from "@/lib/pilot-student";
+import {configuredStudentId,practiceStudent,sameOrigin,pilotActorMatches} from "@/lib/pilot-student";
 import {beginPractice,listPractice,NOTICE,PILOT_MAX,normalizeAudioMime} from "@/lib/pilot-drive";
 const headers={"Cache-Control":"private, no-store"};
-export async function GET(){
+export async function GET(request:Request){
  try{
   const owner=await currentUser();const student=await practiceStudent();
-  const id=isOwner(owner)?configuredStudentId():student?.studentId;
+  if(isOwner(owner)&&student)return NextResponse.json({error:"Sesión ambigua."},{status:401,headers});
+  const role=isOwner(owner)?"owner":"student";
+  const id=role==="owner"?configuredStudentId():student?.studentId;
   if(!id)return NextResponse.json({error:"No autenticado o sin asignación."},{status:401,headers});
+  if(!pilotActorMatches(request,role,id))return NextResponse.json({error:"La sesión activa no corresponde al expediente abierto."},{status:409,headers});
   const items=await listPractice(id);
-  return NextResponse.json({samples:items,role:isOwner(owner)?"owner":"student"},{headers});
+  return NextResponse.json({samples:items,role},{headers});
  }catch{return NextResponse.json({error:"No se pudo recuperar el expediente privado. Reintenta."},{status:503,headers});}
 }
 export async function POST(request:Request){

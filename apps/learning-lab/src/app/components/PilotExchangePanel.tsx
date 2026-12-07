@@ -45,13 +45,13 @@ export function PilotExchangePanel({role,expectedActor,samples,previewItems,hist
   if(readOnly||role!=="owner")return;
   const e=++historyEpoch.current;
   try{
-   const r=await fetch("/api/history",{cache:"no-store",credentials:"same-origin"});
+   const r=await fetch("/api/history",{headers:expectedActor?{"x-abdf-expected-actor":expectedActor}:{},cache:"no-store",credentials:"same-origin"});
    if(!r.ok)throw Error("No se confirmó el catálogo histórico.");
    const d=await r.json() as {role:Role;sessions:HistorySession[]};
    if(d.role!==role||!Array.isArray(d.sessions))throw Error("Catálogo histórico incorrecto.");
    if(e===historyEpoch.current){setHistories(d.sessions);setHistoryError("");}
   }catch{if(e===historyEpoch.current){setHistories([]);setHistoryError("No se pudieron cargar los originales históricos. Puedes seguir usando las prácticas autónomas.");}}
- },[role,readOnly]);
+ },[role,readOnly,expectedActor]);
  const load=useCallback(async()=>{await Promise.all([loadMessages(true),loadHistory()]);},[loadMessages,loadHistory]);
  useEffect(()=>{let live=true;void Promise.resolve().then(()=>{if(live)return load();});return()=>{live=false;epoch.current++;historyEpoch.current++;readingRef.current=false;};},[load]);
  useEffect(()=>{const refresh=()=>void loadMessages(true),history=()=>void loadHistory();window.addEventListener("abdf-exchange-updated",refresh);if(owner)window.addEventListener("abdf-history-updated",history);return()=>{window.removeEventListener("abdf-exchange-updated",refresh);if(owner)window.removeEventListener("abdf-history-updated",history);};},[owner,loadMessages,loadHistory]);
