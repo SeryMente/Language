@@ -31,6 +31,14 @@ async function evaluate(expression){
  if(res.exceptionDetails)throw Error("Browser evaluation failed.");
  return res.result.value;
 }
+// Inspect the actual accessibility tree, not just the HTML attribute.
+async function accessibleName(selector,expected){
+ const root=await call("DOM.getDocument");
+ const {nodeId}=await call("DOM.querySelector",{nodeId:root.root.nodeId,selector});
+ assert.ok(nodeId,"Missing accessible element "+selector);
+ const {nodes}=await call("Accessibility.getPartialAXTree",{nodeId,fetchRelatives:false});
+ assert.ok(nodes.some(n=>!n.ignored&&n.name?.value===expected),"Accessible name missing: "+expected);
+}
 async function navigate(url){await call("Page.navigate",{url});await until(async()=>await evaluate("document.readyState === 'complete'"),"page load");}
 async function click(text){
  await until(async()=>await evaluate("Array.from(document.querySelectorAll('button')).some(b=>!b.disabled&&b.textContent.trim()==="+JSON.stringify(text)+")"),"enabled "+text);
@@ -158,6 +166,7 @@ try{
    await evaluate("(()=>{const f=document.querySelector('[name=productionId]').form,s=Array.from(f.querySelectorAll('select')).find(x=>!x.name&&x.closest('label')?.textContent.startsWith('Original verificado'));if(!s)throw Error('Original select missing');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(s,"+JSON.stringify(sample.id)+");s.dispatchEvent(new Event('change',{bubbles:true}));return true;})()");
    await until(async()=>await evaluate("Array.from(document.querySelectorAll('button')).some(b=>b.textContent.trim()==='Registrar observación'&&!b.disabled)"),"selected original");
    if(measurement){
+    await accessibleName('audio[aria-label="Escuchar original para la observación"]',"Escuchar original para la observación");
     await evaluate("document.querySelector('[name=fluency-enabled]').click()");
     await until(async()=>await evaluate("Boolean(document.querySelector('[name=fluency-words]'))"),"manual measurement fields");
    }
@@ -456,6 +465,8 @@ try{
  await until(async()=>await evaluate("!document.querySelector('#practice-evidence input[type=file]').disabled"),"authorized local synthetic import");
  await evaluate("(()=>{const input=document.querySelector('#practice-evidence input[type=file]');const tr=new DataTransfer();tr.items.add(new File([Uint8Array.from(atob("+JSON.stringify(isolatedTake)+"),c=>c.charCodeAt(0))],'synthetic-a.wav',{type:'audio/wav'}));input.files=tr.files;input.dispatchEvent(new Event('change',{bubbles:true}));})()");
  await until(async()=>await evaluate("Boolean(document.querySelector('.pilot-draft audio')?.readyState>=1)"),"A local take ready");
+ await accessibleName('.pilot-draft audio',"Escuchar toma local antes de compartir");
+ console.log("PASS_BROWSER_MEDIA_ACCESSIBLE_NAME: local audio exposes its purpose in Chromium accessibility tree.");
  await evaluate("(()=>{const input=document.querySelector('#practice-evidence input[type=file]');const tr=new DataTransfer();tr.items.add(new File(['invalid'],'synthetic-invalid.txt'));input.files=tr.files;input.dispatchEvent(new Event('change',{bubbles:true}));})()");
  await until(async()=>await evaluate("document.body.innerText.includes('No se sustituyó la toma anterior')&&Boolean(document.querySelector('.pilot-draft audio'))"),"failed import preserves previous take explicitly");
  assert.equal(await evaluate("(async()=>{const h={'Content-Type':'application/json'};const a=await fetch('/api/practice/auth',{method:'POST',headers:h,body:JSON.stringify({username:'fixture-student-b',password:'synthetic-student-b-42'})});if(!a.ok)return a.status;return (await fetch('/api/practice/auth/change',{method:'POST',headers:h,body:JSON.stringify({newPassword:'synthetic-student-b-42-rotated'})})).status;})()"),200);
