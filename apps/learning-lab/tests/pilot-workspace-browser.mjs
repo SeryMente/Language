@@ -360,6 +360,23 @@ try{
  const finalGoals=await evaluate("(async()=>{const r=await fetch('/api/goals',{cache:'no-store'});return r.json()})()");
  assert.equal(finalGoals.state.current.publication.id,publishedGoal.id);assert.equal(finalGoals.state.versions.length,1);
  assert.equal(finalGoals.state.proposals.filter(x=>x.baseId===publishedGoal.id&&x.content.objectives[0].original==="Synthetic student draft before publication").length,1);
+ // Reuse the currently published wording inside the existing proposal form.
+ // The prior agreement must not become a new approval, nor overwrite a draft.
+ await click("Usar versión vigente como borrador");
+ await until(async()=>await evaluate("document.querySelector('#goal-0-original').value==='Synthetic narrative objective'&&document.body.innerText.includes('Versión vigente copiada como borrador')"),"published wording copied to existing editor");
+ assert.equal(await evaluate("document.querySelector('#goal-confirm').checked"),false);
+ assert.equal(await evaluate(referenceExpr+".value"),"Synthetic documented source");
+ assert.equal(await evaluate("Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==='Usar versión vigente como borrador').disabled"),true);
+ await editGoal("document.querySelector('#goal-0-original')","Synthetic deliberate revision of published objective");
+ assert.equal(await evaluate("Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==='Registrar propuesta').disabled"),true);
+ await evaluate("document.querySelector('#goal-confirm').click()");
+ await click("Registrar propuesta");
+ await until(async()=>await evaluate("document.body.innerText.includes('Propuesta registrada; todavía no cambia el objetivo vigente.')&&document.querySelector('#goal-0-original').value===''"),"explicit proposal from publication");
+ const copied=await evaluate("(async()=>{const r=await fetch('/api/goals',{cache:'no-store'});return r.json()})()");
+ assert.equal(copied.state.current.publication.id,publishedGoal.id);assert.equal(copied.state.versions.length,1);assert.equal(copied.state.agreements.length,1);
+ const revision=copied.state.proposals.find(x=>x.content.objectives[0].original==="Synthetic deliberate revision of published objective");
+ assert.equal(revision.baseId,publishedGoal.id);assert.equal(revision.derivedFrom,null);assert.equal(revision.content.objectives[0].provenance.reference,"Synthetic documented source");
+ console.log("PASS_BROWSER_GOAL_REVISION_BASE: published content reused in existing form, exact publication base, provenance retained, active draft protected, explicit proposal without implicit approval.");
  console.log("PASS_BROWSER_GOAL_DELIBERATION: actual student agreement, teacher publication with learner page open, transient read preserves draft, stale base blocked, deliberate rebase and versioned proposal read-back.");
  console.log("PASS_BROWSER_WORKSPACE: 390x844 and 1440x900, section navigation, headings, draft framework, provenance/review, consent disabled and read-only preview. Synthetic only.");
  }
