@@ -17,8 +17,24 @@
     "certifiedTestOnlySuccessor": "af95451adc9c991f1f52d9cc0e2fe1bb0452253c",
     "runs": [
       47893232778,
-      47896257572
-    ]
+      47896257572,
+      47906538804,
+      47907099734
+    ],
+    "latestIntegrated": {
+      "sha": "5e2c22c81b813802c7a98cabc4d9138cf1ee9530",
+      "pr": 29,
+      "commits": 53,
+      "draft": true
+    },
+    "latestCertified": {
+      "sha": "5e2c22c81b813802c7a98cabc4d9138cf1ee9530",
+      "run": 47907099734,
+      "job": 146934421373,
+      "stepsPassed": 22,
+      "stepsTotal": 22,
+      "scope": "synthetic-only; no production or physical devices"
+    }
   },
   "legend": {
     "E": "Mecanismo relacionado acreditado en fuentes inspeccionadas, no aceptación integral.",
@@ -125,7 +141,7 @@
         "R-SES-EXTERNA-ESTADO",
         "R-SES-EXTERNA-SOLICITA"
       ],
-      "evidence": "M-06/M-09/M-10/M-13/M-14; PilotWorkspace, PilotHistoryPanel, PilotLanguagePanel, PilotTranscriptReview, NATIVE_HISTORY, TRANSCRIPT_SYNC, LONG_TRANSCRIPT_REVIEW, PRACTICE_PROVENANCE; proveedor/originales reales pendientes"
+      "evidence": "M-06/M-09/M-10/M-13/M-14; PilotWorkspace, PilotHistoryPanel, PilotLanguagePanel, PilotTranscriptReview, NATIVE_HISTORY, TRANSCRIPT_SYNC, LONG_TRANSCRIPT_REVIEW, PRACTICE_PROVENANCE; proveedor/originales reales pendientes; 5e2c22c CI 47907099734: M4A/MP3 importados sin extensión, bytes íntegros, PCM no silencioso decodificado y reproducción efectiva en ambos roles. Mantener P para multiformato integral/dispositivos reales."
     },
     {
       "package": "W04",
@@ -211,7 +227,7 @@
         "R-FON-REF-DOCENTE",
         "R-VOC-GRABAR"
       ],
-      "evidence": "M-11/M-12; pilot-plan-core, d02-kernel, PilotD02Panel, INTERVENTION_ATTESTATION, SHARED_REPORT_CUT; vocabulario dedicado y práctica fonética no acreditados; R-VOC-LISTA parcial: PilotExchangePanel.tsx en af95451 muestra palabras/contexto del alumno y persistencia de intercambio; pilot-http.mjs prueba share, roles, lectura y replay. No se acredita lista didáctica completa con altas docentes y selección automática. Candidato 1729487 agrega protección de confirmación y browser, pendiente de CI.; R-ESTR-ALUMNO: PilotPlanDecision acepta request-change y comentario necesario, linaje exacto y estado revision-requested; no ratifica todas las variantes didácticas."
+      "evidence": "M-11/M-12; pilot-plan-core, d02-kernel, PilotD02Panel, INTERVENTION_ATTESTATION, SHARED_REPORT_CUT; vocabulario dedicado y práctica fonética no acreditados; R-VOC-LISTA parcial: PilotExchangePanel.tsx en af95451 muestra palabras/contexto del alumno y persistencia de intercambio; pilot-http.mjs prueba share, roles, lectura y replay. No se acredita lista didáctica completa con altas docentes y selección automática. Regresión integrada en 5e2c22c: consentimiento invalidado al cambiar palabra/contexto o devolución y evidencia; confirmación nueva, persistencia y lectura por ambos roles. Mantener P para lista/retroalimentación integral.; R-ESTR-ALUMNO: PilotPlanDecision acepta request-change y comentario necesario, linaje exacto y estado revision-requested; no ratifica todas las variantes didácticas."
     },
     {
       "package": "W07",
@@ -382,7 +398,18 @@
         "ci": 47896951442
       },
       "remaining": "Listado de trabajo gestionado por docente, selección automática y criterio de aceptación de V1.2; no confundir intercambio de palabras con lista completa.",
-      "candidate": "1729487a9cbea3dab2b8dc614b2b1dfbfba0afaf"
+      "candidate": "1729487a9cbea3dab2b8dc614b2b1dfbfba0afaf",
+      "certifiedCandidate": {
+        "ref": "5e2c22c81b813802c7a98cabc4d9138cf1ee9530",
+        "ci": 47907099734,
+        "job": 146934421373,
+        "markers": [
+          "PASS_BROWSER_CONTEXTUAL_VOCABULARY",
+          "PASS_BROWSER_VOCABULARY_ROLE_READBACK",
+          "PASS_BROWSER_FEEDBACK_SHARE_SCOPE"
+        ],
+        "scope": "contextual exchange only"
+      }
     },
     {
       "id": "R-CHAT-TEXTO",
@@ -629,9 +656,9 @@
     "source": "F30-PAQUETES.json",
     "sourceSha256": "03132690224295a99fcca09cca4d5902e1c02236932d34ba08364b95a0e610c4",
     "baseSha256": "ccc9ccf87fbb1021dc06e83a75e367e311769eb79c0de96f6d9dbbc76e36c3eb",
-    "productSha": "af95451adc9c991f1f52d9cc0e2fe1bb0452253c",
-    "ci": 47896951442,
-    "job": 146902006318,
+    "productSha": "5e2c22c81b813802c7a98cabc4d9138cf1ee9530",
+    "ci": 47907099734,
+    "job": 146934421373,
     "legend": {
       "I": "Mecanismo directo cotejado en prueba aislada, no aceptación real.",
       "P": "Correspondencia parcial, evidencia documental o precondición pendiente.",
@@ -644,7 +671,7 @@
     },
     "unitReferences": 596,
     "n1References": 271,
-    "markerMatches": 85,
+    "markerMatches": 95,
     "limits": "54/54 familias examinadas, no 54 PASS. Una familia puede relacionar múltiples unidades. T01-04 existe en fuente aunque no tenga referencias individuales. No sustituye los oráculos definitivos de V1.2 ni A/B/C.",
     "rows": [
       {
@@ -661,7 +688,7 @@
         "unitRefs": 43,
         "n1Refs": 1,
         "markers": [],
-        "remaining": "SHA exacto de PR29 y cadena de ancestros; falta recuperación del bundle final, CI candidata y permisos efectivos."
+        "remaining": "PR29 draft releída, 53 commits y SHA 5e2c22c certificado 22/22; faltan bundle final y permisos efectivos de producción."
       },
       {
         "id": "T00-03",
@@ -814,9 +841,11 @@
         "markers": [
           "PASS_BROWSER_NATIVE_HISTORY",
           "corrupted and mislabeled files are never published",
-          "historical owner-only import, consent, original and multipart native sessions"
+          "historical owner-only import, consent, original and multipart native sessions",
+          "PASS_BROWSER_HISTORY_DECODE_OWNER",
+          "PASS_BROWSER_HISTORY_DECODE_STUDENT"
         ],
-        "remaining": "Bytes sintéticos reales de M4A/MP3, lectura y rechazo; no originales del estudiante."
+        "remaining": "Bytes sintéticos reales de M4A/MP3, lectura y rechazo; no originales del estudiante. M4A/MP3 decodificados y reproducidos desde almacenamiento sintético por ambos roles; sin certificación física."
       },
       {
         "id": "T03-02",
@@ -855,9 +884,11 @@
         "n1Refs": 4,
         "markers": [
           "PASS_BROWSER_NATIVE_HISTORY",
-          "formal historical sessions preserve separate originals, exact derivative and explicit permission"
+          "formal historical sessions preserve separate originals, exact derivative and explicit permission",
+          "PASS_BROWSER_HISTORY_DECODE_OWNER",
+          "PASS_BROWSER_HISTORY_DECODE_STUDENT"
         ],
-        "remaining": "Multipart y derivado sintéticos; falta verificar los originales reales de sesión 2 y su orden."
+        "remaining": "Multipart y derivado sintéticos; falta verificar los originales reales de sesión 2 y su orden. M4A/MP3 decodificados y reproducidos desde almacenamiento sintético por ambos roles; sin certificación física."
       },
       {
         "id": "T03-06",
@@ -879,9 +910,11 @@
         "markers": [
           "PASS_BROWSER_TRANSCRIPT_SYNC",
           "PASS_BROWSER_LONG_TRANSCRIPT_REVIEW",
-          "Multi-student read-only teacher preview: exact A/B parity, unaffiliated C denied"
+          "Multi-student read-only teacher preview: exact A/B parity, unaffiliated C denied",
+          "PASS_BROWSER_HISTORY_DECODE_OWNER",
+          "PASS_BROWSER_HISTORY_DECODE_STUDENT"
         ],
-        "remaining": "Reproducción WAV y seek real sintético, lectura extensa y aislamiento de fuentes."
+        "remaining": "Reproducción WAV y seek real sintético, lectura extensa y aislamiento de fuentes. M4A/MP3 decodificados y reproducidos desde almacenamiento sintético por ambos roles; sin certificación física."
       },
       {
         "id": "T04-01",
@@ -1013,9 +1046,10 @@
         "markers": [
           "Private messages and exact agreement lineage",
           "plan-bound practice cannot prove a different or unverified agreement",
-          "PASS_BROWSER_SHARED_REPORT_CUT"
+          "PASS_BROWSER_SHARED_REPORT_CUT",
+          "PASS_BROWSER_FEEDBACK_SHARE_SCOPE"
         ],
-        "remaining": "Sugerencias/decisión/plan y práctica probados; falta modalidad física/imprimible y propuestas IA reales."
+        "remaining": "Sugerencias/decisión/plan y práctica probados; falta modalidad física/imprimible y propuestas IA reales. Devolución con reconfirmación y lectura exacta probada."
       },
       {
         "id": "T06-03",
@@ -1023,9 +1057,12 @@
         "unitRefs": 9,
         "n1Refs": 9,
         "markers": [
-          "student vocabulary and explicit teacher feedback persist, with sample authorization, consent, replay and role checks"
+          "student vocabulary and explicit teacher feedback persist, with sample authorization, consent, replay and role checks",
+          "PASS_BROWSER_CONTEXTUAL_VOCABULARY",
+          "PASS_BROWSER_VOCABULARY_ROLE_READBACK",
+          "PASS_BROWSER_FEEDBACK_SHARE_SCOPE"
         ],
-        "remaining": "Palabras/contexto del alumno; sin lista completa docente/selección automática/referencia fonética. Nueva regresión no certificada."
+        "remaining": "Palabras/contexto del alumno; sin lista completa docente/selección automática/referencia fonética. Regresión de consentimiento y lectura por ambos roles certificada."
       },
       {
         "id": "T06-04",
@@ -1176,7 +1213,7 @@
           "pedagogical ledger: two writers, immutable prefix, exact retry and response loss",
           "D02 atomic slot: competing writers, identical replay, failures, stale index and historical prefix"
         ],
-        "remaining": "Fallos y retry probados, SHA CI anterior; nueva CI en dos ramas sin run al corte."
+        "remaining": "Fallas y retry probados; 5e2c22c certificado 22/22 y 85/85 marcadores previos localizados. Falta aceptación externa y matriz V1.2; CI de integración adicional 47936284542 en curso al cotejo."
       },
       {
         "id": "T09-04",
@@ -1202,6 +1239,40 @@
         ],
         "remaining": "Defectos DF acreditados; no C final ni mínimo global."
       }
-    ]
+    ],
+    "priorCertification": {
+      "productSha": "af95451adc9c991f1f52d9cc0e2fe1bb0452253c",
+      "ci": 47896951442,
+      "job": 146902006318,
+      "markerMatches": 85
+    }
+  },
+  "cycle24Delta": {
+    "previousBlob": "76e11d2af4e760035c662f6be506abbd0a1d13d6",
+    "sourceRecovery": {
+      "kind": "independent historical OCP copy",
+      "driveFileId": "1x5RWRlArLTQ7klsLvhjhawR-2gCMDm5n",
+      "bytes": 299483,
+      "sha256": "014eba803afcb5bb907d03f1a7d5f034c7f24ce1e59ab619645d306b96c0f289",
+      "matchesF30Manifest": true,
+      "limits": "No acredita versión viva, CDD posterior ni matriz V1.2."
+    },
+    "markerReferences": {
+      "before": 85,
+      "after": 95,
+      "distinctNewMarkers": 5,
+      "allObserved": true
+    },
+    "countsBefore": {
+      "E": 54,
+      "P": 56,
+      "U": 32
+    },
+    "countsAfter": {
+      "E": 54,
+      "P": 56,
+      "U": 32
+    },
+    "scope": "F30 histórico; no cambios de E/P/U por mera ampliación de pruebas."
   }
 }
