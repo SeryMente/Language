@@ -289,6 +289,18 @@ try{
   assert.equal(await evaluate("document.querySelector('[name=teacherNote]').form.checkValidity()"),true,"valid reviewed publication form");
   await click("Publicar informe revisado");
   await until(async()=>await evaluate("document.body.innerText.includes('Informe revisado publicado y recuperado.')"),"published reviewed report");
+  // A withdrawal confirmation is valid only for the exact publication observed.
+  const withdrawal="document.querySelector('[name=withdrawReviewed]')";
+  await until(async()=>await evaluate("Boolean("+withdrawal+")"),"withdrawal form");
+  await evaluate(withdrawal+".click()");
+  assert.equal(await evaluate(withdrawal+".checked"),true);
+  const replacedPublication=await evaluate("(async()=>{const s=(await(await fetch('/api/d02')).json()).state;const old=s.publication;const r=await fetch('/api/d02',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...old.request,requestId:crypto.randomUUID(),expectedHead:s.head,baseId:old.id})});if(!r.ok)throw Error('replacement publication '+r.status);return {old:old.id,next:(await r.json()).event.id}})()");
+  assert.notEqual(replacedPublication.old,replacedPublication.next);
+  await click("Actualizar evaluación");
+  await until(async()=>await evaluate("Boolean("+withdrawal+"&&!"+withdrawal+".checked&&!"+withdrawal+".disabled)"),"replacement requires fresh withdrawal confirmation");
+  const stillPublished=await evaluate("(async()=> (await(await fetch('/api/d02')).json()).state.publication.id)()");
+  assert.equal(stillPublished,replacedPublication.next);
+  console.log("PASS_BROWSER_WITHDRAWAL_SCOPE: concurrent report replacement clears prior withdrawal confirmation and preserves new publication; synthetic only.");
   // Retain only the synthetic teacher session in the harness, not in the student page.
   const teacherCookies=await call("Network.getCookies",{urls:[base]});
   const teacherCookie=teacherCookies.cookies.find(c=>c.name==="learning_lab_session");assert.ok(teacherCookie);
