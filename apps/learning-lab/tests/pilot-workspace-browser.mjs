@@ -37,7 +37,8 @@ async function accessibleName(selector,expected){
  const {nodeId}=await call("DOM.querySelector",{nodeId:root.root.nodeId,selector});
  assert.ok(nodeId,"Missing accessible element "+selector);
  const {nodes}=await call("Accessibility.getPartialAXTree",{nodeId,fetchRelatives:false});
- assert.ok(nodes.some(n=>!n.ignored&&n.name?.value===expected),"Accessible name missing: "+expected);
+ const normalize=s=>String(s??"").trim().replace(/\s+/g," ");
+ assert.ok(nodes.some(n=>!n.ignored&&normalize(n.name?.value)===expected),"Accessible name missing: "+expected+"; AX="+JSON.stringify(nodes.map(n=>({role:n.role?.value,name:n.name?.value,ignored:n.ignored}))));
 }
 async function navigate(url){await call("Page.navigate",{url});await until(async()=>await evaluate("document.readyState === 'complete'"),"page load");}
 async function click(text){
