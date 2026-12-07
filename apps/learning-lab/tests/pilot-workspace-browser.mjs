@@ -241,6 +241,14 @@ try{
  assert.equal(await evaluate("Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Grabar mi relato'))?.disabled"),true);
  assert.equal(await evaluate("document.querySelector('#goals-heading').compareDocumentPosition(document.querySelector('#practice-evidence'))&Node.DOCUMENT_POSITION_FOLLOWING"),4);
  await fit("student workspace mobile");
+ // The actual service worker runs on secure loopback in this isolated browser.
+ await until(async()=>await evaluate("Boolean(navigator.serviceWorker.controller)"),"active PWA worker");
+ const publicCache=await evaluate("(async()=>{const keys=await caches.keys();const c=await caches.open('abdf-public-assets-v3');const assets=(await c.keys()).map(r=>new URL(r.url).pathname);return {keys,assets}})()");
+ assert.ok(publicCache.keys.includes("abdf-public-assets-v3"));assert.ok(publicCache.assets.includes("/manifest.webmanifest"));
+ assert.ok(publicCache.assets.every(p=>p==="/manifest.webmanifest"||p.startsWith("/abdf/")||p.startsWith("/_next/static/")));
+ const sessionCache=await evaluate("(async()=>{await fetch('/api/practice/auth',{cache:'no-store'});await fetch('/api/goals',{cache:'no-store'});const c=await caches.open('abdf-public-assets-v3');return (await c.keys()).map(r=>new URL(r.url).pathname)})()");
+ assert.ok(!sessionCache.some(p=>p.startsWith("/api/")||p==="/practica"||p==="/expediente"));
+ console.log("PASS_BROWSER_PWA_PUBLIC_CACHE: actual secure-loopback worker activated; authenticated API reads and private navigation excluded from public asset cache.");
  await evaluate("Array.from(document.querySelectorAll('summary')).find(e=>e.textContent.includes('Sugerir o modificar objetivos')).click()");
  await until(async()=>await evaluate("Boolean(document.querySelector('#goal-0-original'))"),"goal editor");
  assert.equal(await evaluate("Boolean(document.querySelector('label[for=goal-0-original]'))"),true);

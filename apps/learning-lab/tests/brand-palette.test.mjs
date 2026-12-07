@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
+import {runInNewContext} from "node:vm";
 import sharp from "sharp";
 const app=new URL("../",import.meta.url),read=p=>readFileSync(new URL(p,app));
 const assets="public/abdf/",navy=[20,43,69],legacy=[36,73,180];
@@ -9,7 +10,7 @@ test("navy is consistent in theme, CSS, brand vectors, and public cache version"
  for(const p of ["src/app/globals.css","src/app/layout.tsx","src/app/manifest.ts",...["favicon.svg","logo.svg","maskable.svg","simbolo.svg"].map(n=>assets+n)]){
   const s=read(p).toString("utf8");assert.match(s,/#142B45/i,p);assert.doesNotMatch(s,/#(?:2449B4|18358C|8CA9FA)/i,p);
  }
- assert.match(read("public/sw.js").toString("utf8"),/abdf-public-assets-v2/);
+ assert.match(read("public/sw.js").toString("utf8"),/abdf-public-assets-v3/);
 });
 test("all raster brand assets retain their dimensions and use navy rather than royal blue",async()=>{
  for(const [name,size] of Object.entries(icons)){
@@ -23,3 +24,31 @@ const rgb=hex=>hex.match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12
 const lum=h=>rgb(h).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0);
 const contrast=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
 test("navy text and main control colors satisfy 4.5:1 contrast",()=>{for(const [a,b] of [["142B45","FFFFFF"],["142B45","F8F7F2"],["203B5E","FFFFFF"],["18202D","F8F7F2"],["4B596A","F8F7F2"]])assert.ok(contrast(a,b)>=4.5,a+"/"+b)});
+
+test("PWA caches only public assets, validates responses and falls back only to its current cache",async()=>{
+ const origin="https://abdf.invalid",name="abdf-public-assets-v3",handlers=new Map(),stores=new Map(),deleted=[],calls=[];
+ const makeCache=()=>{const data=new Map();return{data,async put(r,v){data.set(r.url,v.clone());},async match(r){return data.get(r.url)?.clone();}};};
+ const caches={async open(k){if(!stores.has(k))stores.set(k,makeCache());return stores.get(k);},async keys(){return [...stores.keys()];},async delete(k){deleted.push(k);return stores.delete(k);},async match(){throw Error("Cross-cache lookup forbidden");}};
+ const other=await caches.open("unrelated-cache");await other.put(new Request(origin+"/abdf/logo.svg"),new Response("unrelated"));
+ await caches.open("abdf-public-assets-v2");await caches.open("learning-lab-shell-old");
+ let response=()=>new Response("public",{headers:{"Cache-Control":"public, max-age=60"}}),offline=false,installed=false,claimed=false;
+ const self={location:{origin},addEventListener(k,fn){handlers.set(k,fn);},async skipWaiting(){installed=true;},clients:{async claim(){claimed=true;}}};
+ runInNewContext(read("public/sw.js").toString("utf8"),{self,caches,URL,Request,Response,fetch:async r=>{calls.push(r.url);if(offline)throw Error("offline");return response(r);}});
+ const dispatch=async(kind,request)=>{const waits=[];let result;handlers.get(kind)({request,waitUntil:p=>waits.push(p),respondWith:p=>{result=p;}});const value=result?await result:undefined;await Promise.all(waits);return value;};
+ await dispatch("install");assert.equal(installed,true);
+ await dispatch("activate");assert.equal(claimed,true);assert.deepEqual(deleted.sort(),["abdf-public-assets-v2","learning-lab-shell-old"]);
+ assert.ok(stores.has("unrelated-cache"));const current=await caches.open(name);assert.equal(current.data.size,8);
+ const before=calls.length;
+ for(const request of [new Request(origin+"/api/practice/report"),new Request(origin+"/api/history/audio/private"),new Request(origin+"/expediente"),new Request(origin+"/entrega"),new Request(origin+"/abdf/logo.svg?token=fixture"),new Request(origin+"/abdf/logo.svg",{method:"POST"}),new Request(origin+"/abdf/logo.svg",{headers:{Authorization:"Bearer fixture"}}),new Request(origin+"/abdf/logo.svg",{headers:{Range:"bytes=0-1"}}),new Request("https://other.invalid/abdf/logo.svg"),{url:origin+"/abdf/logo.svg",method:"GET",mode:"navigate",headers:new Headers()}]){
+  assert.equal(await dispatch("fetch",request),undefined);
+ }
+ assert.equal(calls.length,before);
+ for(const [i,headers,status,redirected] of [[0,{"Cache-Control":"private"},200,false],[1,{"Cache-Control":"no-store"},200,false],[2,{},206,false],[3,{"Vary":"*"},200,false],[4,{},200,true]]){
+  const req=new Request(origin+"/_next/static/blocked-"+i+".js");response=()=>{const r=new Response("not-cacheable",{status,headers});if(redirected)Object.defineProperty(r,"redirected",{value:true});return r;};
+  assert.equal(await (await dispatch("fetch",req)).text(),"not-cacheable");assert.equal(current.data.has(req.url),false);
+ }
+ const req=new Request(origin+"/_next/static/test.js");response=()=>new Response("verified public chunk");assert.equal(await (await dispatch("fetch",req)).text(),"verified public chunk");
+ offline=true;assert.equal(await (await dispatch("fetch",req)).text(),"verified public chunk");assert.equal(await (await dispatch("fetch",new Request(origin+"/abdf/logo.svg"))).text(),"public");
+ const unrelated=new Request(origin+"/_next/static/unrelated.js");await other.put(unrelated,new Response("not ours"));assert.equal((await dispatch("fetch",unrelated)).type,"error");
+ assert.equal([...current.data.keys()].some(url=>url.includes("/api/")||url.includes("/expediente")),false);
+});
