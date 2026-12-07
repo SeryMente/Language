@@ -1,0 +1,93 @@
+{
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "task": "TRN-WHISPER-01",
+  "status": "CONTEXT_RECOVERED_R4_CENTRAL_LINK_PENDING",
+  "date": "2026-12-06",
+  "literal": "ChatGPT-TRA-20261206-1756.md\nRefresca converascion Transcripcion,. no te detengas hasta que el refresco sea completo y total.",
+  "authority": {
+    "mode": "F",
+    "original_date": "2026-12-04",
+    "contract": "0.1.0",
+    "sam_candidate_revision": 22,
+    "execution": "GITHUB_CLOUD_ONLY",
+    "scope": "REFRESH_ONLY",
+    "ownership_transferred": false
+  },
+  "inputs": [
+    {
+      "name": "ChatGPT-TRA-20261206-1756.md",
+      "device": "PC-4",
+      "bytes": 11709,
+      "lines": 295,
+      "read_remaining": 0,
+      "sha256": "d10456e26739fd01c30d913f6cfeb93cd79e90ff16dc163d89733cb446526cbd",
+      "predecessor_url": "https://chatgpt.com/c/6b15f123-057c-83e8-b006-229a28e836ea"
+    },
+    {
+      "name": "ChatGPT-TRA-20261206-1733.md",
+      "device": "PC-4",
+      "bytes": 28783,
+      "lines": 644,
+      "read_remaining": 0,
+      "sha256": "303223725758ff404958e1b4159d8499045e4a65163a6388ac3439d5d34517f8",
+      "predecessor_url": "https://chatgpt.com/c/6b15b42c-091c-83e8-801c-d5dab441b815"
+    }
+  ],
+  "documentation": {
+    "repository": "SeryMente/Language",
+    "pr": 22,
+    "branch": "ocp/nube/signal-interpreter/tra-refresco-20261205",
+    "base": "f6be8b7eac97605f99a19e32acd3e1e1b80496aa",
+    "ocp_blob": "01e59af737e24c005318450447f775ab265d698d",
+    "cdd_blob": "615bb92c984a008b21907a64eb5a8dfb92330fe8",
+    "sam_blob": "0ecfbc4507e3a1b607ceebe449d6f2045ed0a779",
+    "task_blob": "90f9d8b1516115b2be456d6e702633035e8f3452",
+    "receipt_r22_blob": "0783d8e2a7e65193805a297edf23708b24f61875",
+    "h_blob": "cd3ef54a0c73e7dea252e2b2b5ba2a75fe5182ab",
+    "ci": {
+      "run": 47719032728,
+      "conclusion": "success"
+    },
+    "change_to_ocp_cdd_sam": "NONE_NONCONSTITUTIVE_REFRESH",
+    "note": "Older trn-whisper-01 branch is not the R22 candidate; PR 22 head and exact SHA verified."
+  },
+  "product": {
+    "repository": "SeryMente/signal-interpreter",
+    "pr": 114,
+    "head": "ab6cd8f2b0520164ff6fe240185c1c9c400d2907",
+    "main": "82f2286deaa6f2f025db0da0f6273069cfdb3f26",
+    "draft": true,
+    "merged": false,
+    "synthetic_tests": "50/50",
+    "inventory": "73/73",
+    "workflows": [
+      47718877809,
+      47718882141,
+      47718882094,
+      47718882155,
+      47718882091
+    ],
+    "all_success": true,
+    "groq_acceptance": "SKIPPED",
+    "credentials": "ABSENT_AT_CERTIFICATION",
+    "real_roles": "UNATTESTED",
+    "live_endpoint": "UNPROVISIONED_AT_CERTIFICATION",
+    "real_call_audio_sent": 0
+  },
+  "central": {
+    "main": "c5f28030d60698a30098d5cecc338a65df0140b7",
+    "barril_blob": "fd2f4856bdea92997385be3f00070535dd08a2f1",
+    "barril_date": "2026-11-29",
+    "status": "HISTORICAL_NOT_PROOF_OF_ABSENCE",
+    "active_local": "UNAVAILABLE_PC10RCIF4EI4_OFFLINE",
+    "ipz_current": "NOT_INDEPENDENTLY_ATTESTED",
+    "current_conversation_url": "NOT_ATTESTED",
+    "registered_conversation_modified": false
+  },
+  "decisions": [
+    "Preserve F and exact ID; no new scope, no main merge, no new product package, no capture or paid provider calls.",
+    "Persist nonconstitutive refresh receipt only on current private documentary candidate; no change to registered link or SAM revision.",
+    "Do not infer real provider acceptance from synthetic PASS."
+  ],
+  "next": "Verify approved current central registration and IPZ and positively attest current conversation identity; reconcile canonical link and local clone. Independently continue TRN-WHISPER-01 within R4 from exact product SHA: secure dedicated Groq provisioning, authority, quota/ZDR, exact-SHA synthetic acceptance, real source/role attestation, no-interference and release criteria. No third-party call audio without prerequisites."
+}
