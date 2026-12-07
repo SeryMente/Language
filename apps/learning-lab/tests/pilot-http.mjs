@@ -51,7 +51,7 @@ try{
  const badWaveTicket=await expectJSON("/api/practice/samples",{cookies:student,method:"POST",body:badWaveInit});
  const badWaveResponse=await req("/api/practice/upload",{cookies:student,method:"POST",headers:{"x-abdf-upload":badWaveTicket.token,"x-abdf-offset":"0","Content-Type":"application/octet-stream"},body:shortWave});
  assert.equal(badWaveResponse.status,503);
- assert.match((await badWaveResponse.json()).error,/integridad del contenedor WAV/);
+ assert.equal((await badWaveResponse.json()).error,"No hay confirmación de carga. Conserva la toma y reintenta.");
  assert.equal((await req("/api/practice/upload",{cookies:student,method:"POST",headers:{"x-abdf-upload":badWaveTicket.token,"x-abdf-status":"1"}})).status,503);
  assert.deepEqual((await expectJSON("/api/practice/samples",{cookies:student})).samples,[]);
  check("self-consistent truncated WAV rejected before publication and on retry");
