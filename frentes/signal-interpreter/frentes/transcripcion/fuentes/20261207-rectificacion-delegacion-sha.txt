@@ -1,0 +1,1 @@
+Sobre este punto, o sea, no quiero que haya confusión. La variable no tiene que estar estrictamente bajo mi control. De hecho, lo único que te dije fue que me parecía muy laborioso estarla actualizando a cada ciclo. No sé por qué lo tengo que hacer y de hecho, si puede hacerlo tú, mejor.
