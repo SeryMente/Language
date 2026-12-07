@@ -115,6 +115,19 @@ try{
    console.log("PASS_BROWSER_LONG_TRANSCRIPT_REVIEW: bounded pages, persistent in-memory draft, off-page playback locate, protected unsaved changes, mobile fit and complete 65-segment reviewed read-back; synthetic only.");
    const areas=[{id:"fluency-browser",goalIndex:0,criterion:"Synthetic audible flow",exercise:"Synthetic exercise",relevance:2,practiceUtility:1,taxonomy:"fluency"},{id:"narrative-browser",goalIndex:0,criterion:"Synthetic narrative criterion",exercise:"Synthetic exercise",relevance:2,practiceUtility:1,taxonomy:"narrative"}];
    assert.equal(await evaluate("(async()=>{const ds=(await(await fetch('/api/d02')).json()).state;return (await fetch('/api/d02',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'rubric',requestId:crypto.randomUUID(),expectedHead:ds.head,goalId:ds.goal.id,baseId:null,confirm:true,areas:"+JSON.stringify(areas)+"})})).status})()"),200);
+   // A provider authorization is tied to the exact reviewed evidence and rubric.
+   // A concurrent rubric revision must not retain the prior unchecked request.
+   await click("Actualizar evaluación");
+   const authField="document.querySelector('[name=authorizationReference]')";
+   const consentField=authField+".form.querySelector('[name=externalProcessing]')";
+   await until(async()=>await evaluate("Boolean("+authField+"&&!"+authField+".disabled)"),"analysis authorization form");
+   await evaluate("(()=>{const t="+authField+";Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(t,'Synthetic authorization for previous rubric');t.dispatchEvent(new Event('input',{bubbles:true}));"+consentField+".click();return true;})()");
+   assert.equal(await evaluate(consentField+".checked"),true);
+   const revisedRubric=areas.map(a=>a.id==="narrative-browser"?{...a,criterion:"Synthetic revised narrative criterion"}:a);
+   assert.equal(await evaluate("(async()=>{const ds=(await(await fetch('/api/d02')).json()).state;return (await fetch('/api/d02',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'rubric',requestId:crypto.randomUUID(),expectedHead:ds.head,goalId:ds.goal.id,baseId:ds.rubric.id,confirm:true,areas:"+JSON.stringify(revisedRubric)+"})})).status})()"),200);
+   await click("Actualizar evaluación");
+   await until(async()=>await evaluate("Boolean("+authField+"&&!"+authField+".disabled&&"+authField+".value===''&&!"+consentField+".checked)"),"changed rubric requires new explicit authorization");
+   console.log("PASS_BROWSER_ANALYSIS_AUTHORIZATION_SCOPE: concurrent rubric revision clears previous provider authorization reference and confirmation; synthetic only.");
    const analysisResult=await evaluate("(async()=>{const s=(await(await fetch('/api/d02')).json()).state,rev=s.language.filter(e=>e.request.kind==='language-review'&&e.request.operation==='transcribe').at(-1);const r=await fetch('/api/d02/language',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'language-request',operation:'analyze',requestId:crypto.randomUUID(),expectedHead:s.head,goalId:s.goal.id,confirm:true,sourceId:"+JSON.stringify(sample.id)+",reviewId:rev.id,rubricId:s.rubric.id,blockIndex:0,authorizationReference:'Synthetic review fixture only',externalProcessing:true,supersedes:null,retryConfirmed:false})});if(!r.ok)throw Error('fixture analysis '+r.status);return (await r.json()).event;})()");
    assert.equal(analysisResult.payload.status,"completed");assert.equal(analysisResult.payload.findings.length,1);
    await navigate(base+"/expediente");
