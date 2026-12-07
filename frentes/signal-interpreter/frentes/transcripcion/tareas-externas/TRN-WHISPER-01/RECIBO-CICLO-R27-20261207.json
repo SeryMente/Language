@@ -226,7 +226,67 @@
     "main": "82f2286deaa6f2f025db0da0f6273069cfdb3f26",
     "draft": true,
     "merged": false,
-    "endpoint": "NULL"
+    "endpoint": "NULL",
+    "final_certification": {
+      "observed_at": "2026-12-07T17:06:19.778Z",
+      "sha": "9d92a9852f2d2b718f0effef6dfeb67f5b7409b3",
+      "workflows": [
+        {
+          "name": "TRA OPI isolated candidate",
+          "id": 47874230479,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "signal-observability-audit",
+          "id": 47874249113,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "native-caption-host-build",
+          "id": 47874248780,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Signal Interpreter extension package",
+          "id": 47874248908,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Package integrity",
+          "id": 47874249057,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Version Consistency",
+          "id": 47874245738,
+          "status": "completed",
+          "conclusion": "startup_failure"
+        },
+        {
+          "name": "Scope Lock",
+          "id": 47874241902,
+          "status": "completed",
+          "conclusion": "startup_failure"
+        }
+      ],
+      "ordinary": "5/5 PASS",
+      "tests": "59/59",
+      "failures": 0,
+      "chromium": "PASS_SYNTHETIC",
+      "new_diagnostic_regression": "PASS",
+      "provider_real_acceptance": "SKIPPED_EXACT_SHA_NOT_APPROVED",
+      "independent_gates": "STARTUP_FAILURE (2/2); do not bypass",
+      "evidence": {
+        "run": 47874230479,
+        "synthetic_job": 146821527070,
+        "provider_job": 146821527521
+      }
+    }
   },
   "decisions": [
     "No product recognition/prompt/profile modification: observed fault is content assertion, not identified lexical cause.",
@@ -234,5 +294,5 @@
     "Complete both authorized synthetic language observations after a semantic failure, not after transport/authority failure; no extra windows.",
     "Do not re-run previously consumed SHA. Keep independent gates mandatory. IF01 ordinary GitHub cloud only; no Codex, no CI-LAB."
   ],
-  "next": "Certify exact new SHA ordinary CI. Obtain explicit approval for two synthetic windows only, replace old approval value and run provider job once. Remove approval after execution. Evaluate diagnostic and correct only evidenced defect. Independent Scope Lock/Version Consistency, endpoint/authority, ZDR/quota, real sources/roles, real fidelity/latency/isolation and release remain open. Reconcile central entry and conversation with Integridad."
+  "next": "Replace consumed SHA approval with exact certified candidate only on explicit operator approval for up to two synthetic windows; run provider job once and remove approval afterwards. Correct demonstrated fidelity issue, not speculative runtime changes. Independent gates, endpoint, real authority/ZDR/quota, actual sources/roles, fidelity/latency/isolation and main release remain open."
 }
