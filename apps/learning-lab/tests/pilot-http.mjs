@@ -186,11 +186,14 @@ try{
  check("Private free source notes before goals, exact original, revision, stale rejection, withdrawal and student isolation");
  const goals="/api/goals";
  assert.equal((await req(goals)).status,401);
- const g0=await expectJSON(goals,{cookies:newStudent});assert.equal(g0.state.current,null);assert.equal(g0.writeMode,"atomic-v2");assert.deepEqual(Object.keys(g0).sort(),["role","state","writeMode"]);
+ const g0=await expectJSON(goals,{cookies:newStudent});assert.equal(g0.state.current,null);assert.equal(g0.writeMode,"atomic-v2");assert.deepEqual(Object.keys(g0).sort(),["role","state","studentId","writeMode"]);assert.equal(g0.studentId,bootstrap.studentId);
+ assert.equal((await req(goals,{cookies:owner,headers:{"x-abdf-expected-student":"33333333-3333-4333-8333-333333333333"}})).status,409);
  const goalContent={targetLanguage:"Spanish",supportLanguage:"English",objectives:[{original:"Synthetic goal",task:"Tell a new story",behavior:"Listener identifies participants",context:"Independent speech",evidence:"Reviewed original audio",comparison:"Comparable task and help",criterion:"Identify who asked for what"}]};
  const gProposal={kind:"proposal",requestId:randomUUID(),baseId:null,derivedFrom:null,content:goalContent,confirm:true};
  assert.equal((await req(goals,{cookies:owner,method:"POST",body:{...gProposal,confirm:false}})).status,400);
- const gp=await expectJSON(goals,{cookies:owner,method:"POST",body:gProposal});assert.equal(gp.state.current,null);
+ assert.equal((await req(goals,{cookies:owner,method:"POST",headers:{"x-abdf-expected-student":"33333333-3333-4333-8333-333333333333"},body:gProposal})).status,409);
+ const gp=await expectJSON(goals,{cookies:owner,method:"POST",headers:{"x-abdf-expected-student":g0.studentId},body:gProposal});assert.equal(gp.state.current,null);assert.equal(gp.studentId,g0.studentId);assert.equal(gp.role,"owner");
+ check("goals expected learner scope before read and mutation, exact actor and learner on receipt");
  const gAgreement={kind:"agreement",requestId:randomUUID(),proposalId:gp.event.id,confirm:true};
  assert.equal((await req(goals,{cookies:owner,method:"POST",body:gAgreement})).status,403);
  const ga=await expectJSON(goals,{cookies:newStudent,method:"POST",body:gAgreement});assert.equal(ga.state.current,null);

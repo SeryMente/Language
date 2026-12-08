@@ -456,3 +456,23 @@ test("private exchange receipts require exact learner, payload, historical sourc
   if(input.kind==="read-receipt")assert.equal(exchangeReceiptMatches(input,{...expected,messageIds:["fixture_a","fixture_a"]},studentId),false);
  }
 });
+
+test("goal receipts preserve exact provenance, date, review, agreement and publication lineage",async()=>{
+ const {goalReceiptMatches,goalEventForRequest}=await import("../src/lib/pilot-goal-core.mjs");
+ const requestId="33333333-3333-4333-8333-333333333333",common={actor:"owner",id:"fixture_goal",createdAt:"2026-12-08T10:00:00Z",requestId};
+ const kinds=["student-statement","teacher-documented","joint-agreement","design-proposal"];
+ for(const sourceKind of kinds){
+  const content={targetLanguage:"Español",supportLanguage:"Inglés",objectives:[{original:"Narrar historias",task:"Narrar",behavior:"Acción",context:"Contexto",evidence:"Audio",comparison:"Tarea comparable",criterion:"Criterio",provenance:{dimension:"narrative",sourceKind,reference:"Fuente exacta",date:"2026-12-04",priority:"primary"}}]};
+  const input={kind:"proposal",requestId,baseId:null,derivedFrom:null,workflow:"reviewed-v1",content};
+  const receipt={...structuredClone(input),...common};
+  assert.equal(goalReceiptMatches(input,receipt,"owner"),true);
+  for(const key of ["reference","sourceKind","date","priority","dimension"]){const changed=structuredClone(receipt);changed.content.objectives[0].provenance[key]="alterado";assert.equal(goalReceiptMatches(input,changed,"owner"),false,key);}
+  const changed=structuredClone(receipt);changed.content.objectives[0].original="Otro";assert.equal(goalReceiptMatches(input,changed,"owner"),false);
+  assert.equal(goalReceiptMatches(input,{...receipt,baseId:"other_base"},"owner"),false);assert.equal(goalReceiptMatches(input,{...receipt,actor:"student"},"owner"),false);
+  const state={proposals:[receipt],agreements:[],versions:[]};assert.equal(goalEventForRequest(state,requestId),receipt);assert.equal(goalEventForRequest(state,"absent"),null);assert.throws(()=>goalEventForRequest({...state,proposals:[receipt,receipt]},requestId));
+ }
+ for(const fields of [{kind:"review",proposalId:"fixture_goal",note:"Revisado"},{kind:"rejection",proposalId:"fixture_goal",reason:"Revisar"},{kind:"agreement",proposalId:"fixture_goal"},{kind:"publication",proposalId:"fixture_goal",baseId:null,agreementId:"fixture_agreement",agreementReference:""}]){
+  const actor=fields.kind==="agreement"?"student":"owner",input={...fields,requestId},receipt={...input,...common,actor};assert.equal(goalReceiptMatches(input,receipt,actor),true);
+  for(const key of Object.keys(fields).filter(k=>k!=="kind"))assert.equal(goalReceiptMatches(input,{...receipt,[key]:"wrong"},actor),false,key);
+ }
+});

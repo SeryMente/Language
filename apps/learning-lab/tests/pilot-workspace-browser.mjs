@@ -792,16 +792,22 @@ try{
  console.log("PASS_BROWSER_HISTORY_DECODE_OWNER: M4A and MP3 imported through existing forms, exact persisted bytes, non-silent decoded PCM and real media playback; synthetic originals only.");
  // An actual blocked media fetch must show its own failure; do not mark a
  // missing source as playable or touch the other original.
- const retryRoute="/api/history/audio/"+encodeURIComponent(historicalFormats[0].id);
+ // Use the never-played second original: the media buffer of the first original
+ // can satisfy load() locally even when network requests are blocked.
+ const retryAsset=nativeSession.assets[1];
+ const retryRoute="/api/history/audio/"+encodeURIComponent(retryAsset.id);
  const retryPlayer="Array.from(document.querySelectorAll('.pilot-history-session audio')).find(a=>new URL(a.src).pathname==="+JSON.stringify(retryRoute)+")";
+ assert.ok(await evaluate("(()=>{const a="+retryPlayer+";return a&&a.preload==='none'&&a.readyState===0;})()"),"unplayed original for transport failure");
+ await call("Network.setCacheDisabled",{cacheDisabled:true});
  await call("Network.setBlockedURLs",{urls:[base+retryRoute+"*"]});
  try{
-  await evaluate("(()=>{const a="+retryPlayer+";a.preload='metadata';a.load();return true;})()");
-  await until(async()=>await evaluate("("+retryPlayer+").closest('.pilot-history-playback').innerText.includes('No se pudo abrir esta grabación')"),"visible original playback failure");
+  await evaluate("(()=>{const a="+retryPlayer+";a.muted=true;a.preload='metadata';a.load();void a.play().catch(()=>{});return true;})()");
+  await until(async()=>await evaluate("(()=>{const a="+retryPlayer+";return Boolean(a&&a.error&&a.closest('.pilot-history-playback').querySelector('[role=alert]'));})()"),"visible original playback failure");
  }finally{await call("Network.setBlockedURLs",{urls:[]});}
  await click("Reintentar reproducción");
- await until(async()=>await evaluate("(()=>{const a="+retryPlayer+";return a.readyState>=1&&!a.error&&!a.closest('.pilot-history-playback').innerText.includes('No se pudo abrir');})()"),"same original retry recovered");
- await verifyHistoricalPlayback(historicalFormats[0]);
+ await until(async()=>await evaluate("(()=>{const a="+retryPlayer+";return a.readyState>=1&&!a.error&&!a.closest('.pilot-history-playback').querySelector('[role=alert]');})()"),"same original retry recovered");
+ await verifyHistoricalPlayback(retryAsset);
+ await call("Network.setCacheDisabled",{cacheDisabled:false});
  console.log("PASS_BROWSER_HISTORY_PLAYER_RETRY: blocked original media fetch, visible failure and same-source metadata retry; native controls preserved.");
 
  // Historical feedback has two independent confirmations: evidence reviewed
@@ -914,8 +920,16 @@ try{
  await editGoal("document.querySelector('#goal-0-original')","Synthetic deliberate revision of published objective");
  assert.equal(await evaluate("Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==='Registrar propuesta').disabled"),true);
  await evaluate("document.querySelector('#goal-confirm').click()");
+ // A matching request id alone cannot authorize a different source or date.
+ await evaluate("(()=>{const old=window.fetch;window.fetch=async function(input,init){const r=await old.call(this,input,init);if(new URL(typeof input==='string'?input:input.url,location.href).pathname==='/api/goals'&&init?.method==='POST'&&r.ok){const d=await r.clone().json();if(d.event?.kind==='proposal'){window.fetch=old;d.event.content.objectives[0].provenance.reference='Synthetic altered receipt source';return new Response(JSON.stringify(d),{status:r.status,headers:{'Content-Type':'application/json'}});}}return r;};})()");
  await click("Registrar propuesta");
- await until(async()=>await evaluate("document.body.innerText.includes('Propuesta registrada; todavía no cambia el objetivo vigente.')&&document.querySelector('#goal-0-original').value===''"),"explicit proposal from publication");
+ await until(async()=>await evaluate("document.body.innerText.includes('Comprobante no coincidente')&&document.querySelector('#goal-0-original').value==='Synthetic deliberate revision of published objective'"),"altered source does not clear draft");
+ await evaluate("(()=>{const old=window.fetch;window.fetch=async function(input,init){const r=await old.call(this,input,init);if(new URL(typeof input==='string'?input:input.url,location.href).pathname==='/api/goals'&&(!init?.method||init.method==='GET')&&r.ok){window.fetch=old;const d=await r.clone().json(),e=d.state.proposals.find(x=>x.content.objectives[0].original==='Synthetic deliberate revision of published objective');e.content.objectives[0].provenance.date='2000-01-01';return new Response(JSON.stringify(d),{status:r.status,headers:{'Content-Type':'application/json'}});}return r;};})()");
+ await click("Consultar si el intento se registró");
+ await until(async()=>await evaluate("document.body.innerText.includes('Solicitud recuperada no coincide')&&document.querySelector('#goal-0-original').value==='Synthetic deliberate revision of published objective'"),"altered recovered date does not clear draft");
+ await click("Consultar si el intento se registró");
+ await until(async()=>await evaluate("document.body.innerText.includes('Registro previo localizado y recuperado.')&&document.querySelector('#goal-0-original').value===''"),"exact persisted proposal recovered");
+ console.log("PASS_BROWSER_GOAL_PROVENANCE_RECEIPT: altered source in POST and altered date in readback rejected without clearing draft, exact original request recovered once; no implicit student approval.");
  const copied=await evaluate("(async()=>{const r=await fetch('/api/goals',{cache:'no-store'});return r.json()})()");
  assert.equal(copied.state.current.publication.id,publishedGoal.id);assert.equal(copied.state.versions.length,1);assert.equal(copied.state.agreements.length,1);
  const revision=copied.state.proposals.find(x=>x.content.objectives[0].original==="Synthetic deliberate revision of published objective");

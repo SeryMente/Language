@@ -2,7 +2,8 @@
 import {useCallback,useEffect,useRef,useState} from "react";
 import {RefreshCw,Plus,CheckCircle2} from "lucide-react";
 import type {GoalContent,GoalCriterion,GoalInput,GoalState,GoalEvent,GoalProvenance} from "@/lib/pilot-drive";
-import {GOAL_PROVENANCE,GOAL_PRIORITY,GOAL_DIMENSIONS,GOAL_FRAMEWORK,proposalPhase} from "@/lib/pilot-goal-core.mjs";
+import {GOAL_PROVENANCE,GOAL_PRIORITY,GOAL_DIMENSIONS,GOAL_FRAMEWORK,proposalPhase,goalReceiptMatches,goalEventForRequest} from "@/lib/pilot-goal-core.mjs";
+import {exchangeStudentIdOK} from "@/lib/pilot-conversation.mjs";
 type Role="owner"|"student";
 export type ObjectiveCoverage={goalId:string;rubricVersion:number|null;status:"no-rubric"|"blocked"|"no-run"|"needs-run"|"ready";canCalculate:boolean;issues:string[];items:{goalIndex:number;areas:{criterion:string;observations:number;findings:number;groups:{taskClass:string;context:string;modality:string;language:string;help:string;successes:number;difficulties:number;denominator:number;insufficient:number;excluded:number}[]}[]}[]};
 const coverageLabel:Record<ObjectiveCoverage["status"],string>={"no-rubric":"Sin rúbrica vigente","blocked":"Revisión de evidencia necesaria","no-run":"Sin corrida revisada","needs-run":"Requiere nueva corrida","ready":"Evidencia calculada para el corte vigente"};
@@ -18,7 +19,8 @@ const fields=Object.keys(labels) as GoalField[];
 const phases:Record<string,string>={"vigente":"Vigente","sustituida":"Sustituida","rechazada":"Rechazada","acordada":"Acordada · pendiente de publicación","en-deliberacion":"Revisada · en deliberación","en-revision":"Pendiente de revisión docente","propuesta":"Propuesta"};
 const complete=(content:GoalContent)=>content.objectives.every(o=>fields.every(f=>!!o[f].trim()));
 function Summary({content,coverage}:{content:GoalContent;coverage?:ObjectiveCoverage}){return <div><p className="pilot-muted">Idioma objetivo: {content.targetLanguage} · Apoyo: {content.supportLanguage||"Sin especificar"}</p>{content.objectives.map((o,i)=><div key={i} className="pilot-sample"><strong>{o.original}</strong>{o.provenance?<div className="pilot-provenance"><span>{GOAL_DIMENSIONS[o.provenance.dimension]} · {GOAL_PRIORITY[o.provenance.priority]}</span><span>{GOAL_PROVENANCE[o.provenance.sourceKind]} · {o.provenance.date??"Fecha no acreditada"}</span><p>{o.provenance.reference}</p></div>:<p className="pilot-muted">Registro anterior sin metadatos de procedencia desglosados.</p>}{fields.filter(f=>f!=="original"&&o[f]).map(f=><p key={f}><strong>{labels[f]}:</strong> {o[f]}</p>)}{coverage?<CriterionCoverage coverage={coverage} index={i}/>:null}</div>)}</div>;}
-async function call<T>(expectedActor:string|undefined,init?:RequestInit){const headers=new Headers(init?.headers);if(expectedActor)headers.set("x-abdf-expected-actor",expectedActor);const r=await fetch("/api/goals",{...init,headers,cache:"no-store",credentials:"same-origin"});const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(typeof d.error==="string"?d.error:"No se confirmó la operación."),{status:r.status});return d as T;}
+type GoalScope={role:Role;studentId:string};
+async function call<T>(expectedActor:string|undefined,init?:RequestInit,expectedStudentId?:string){const headers=new Headers(init?.headers);if(expectedActor)headers.set("x-abdf-expected-actor",expectedActor);if(expectedStudentId)headers.set("x-abdf-expected-student",expectedStudentId);const r=await fetch("/api/goals",{...init,headers,cache:"no-store",credentials:"same-origin"});const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(typeof d.error==="string"?d.error:"No se confirmó la operación."),{status:r.status});return d as T;}
 export function PilotGoalsPanel({role,expectedActor,previewState,coverage}:{role:Role;expectedActor?:string;previewState?:GoalState;coverage?:ObjectiveCoverage|null}){
  const readOnly=previewState!==undefined;
  const [writable,setWritable]=useState(false);
@@ -27,12 +29,15 @@ export function PilotGoalsPanel({role,expectedActor,previewState,coverage}:{role
  const [offline,setOffline]=useState<Record<string,string>>({}),[ack,setAck]=useState<Record<string,boolean>>({}),[reviewNotes,setReviewNotes]=useState<Record<string,string>>({}),[reasons,setReasons]=useState<Record<string,string>>({});
  const [pending,setPending]=useState<GoalInput|null>(null),[draftBase,setDraftBase]=useState<string|null|undefined>(undefined);
  const generation=useRef(0),lock=useRef(false),reading=useRef(false),confirmedBase=useRef<string|null|undefined>(undefined);
+ const scope=useRef<string|null>(null);
+ const expectedStudentId=expectedActor?.startsWith("student:")?expectedActor.slice(8):undefined;
+ const acceptScope=useCallback((d:GoalScope)=>{if(d.role!==role)throw Object.assign(new Error("Rol incorrecto."),{status:403});if(!exchangeStudentIdOK(d.studentId)||expectedStudentId&&d.studentId!==expectedStudentId||scope.current&&scope.current!==d.studentId)throw Object.assign(new Error("La sesión activa no corresponde al expediente abierto."),{status:409});scope.current=d.studentId;},[role,expectedStudentId]);
  const load=useCallback(async()=>{
   if(readOnly||lock.current||reading.current)return;
   const e=++generation.current;reading.current=true;setLoading(true);setError("");
   try{
-   const d=await call<{role:Role;state:GoalState;writeMode?:string}>(expectedActor);
-   if(d.role!==role)throw Object.assign(new Error("Rol incorrecto."),{status:403});
+   const d=await call<GoalScope&{state:GoalState;writeMode?:string}>(expectedActor,undefined,scope.current??expectedStudentId);
+   acceptScope(d);
    if(e===generation.current){
     const nextBase=d.state.current?.publication.id??null,changed=confirmedBase.current!==undefined&&confirmedBase.current!==nextBase;
     confirmedBase.current=nextBase;setState(d.state);setWritable(d.writeMode==="atomic-v2");setReadFailed(false);
@@ -45,7 +50,7 @@ export function PilotGoalsPanel({role,expectedActor,previewState,coverage}:{role
    }
    setWritable(false);setReadFailed(true);setError(err instanceof Error?err.message:"No se pudo recuperar.");
   }}finally{if(e===generation.current){reading.current=false;setLoading(false);}}
- },[role,readOnly,expectedActor]);
+ },[readOnly,expectedActor,expectedStudentId,acceptScope]);
  useEffect(()=>{let live=true;void Promise.resolve().then(()=>{if(live)return load();});return()=>{live=false;generation.current++;reading.current=false;};},[load]);
  useEffect(()=>{
   if(readOnly)return;
@@ -57,18 +62,19 @@ export function PilotGoalsPanel({role,expectedActor,previewState,coverage}:{role
  const draftStale=draftBase!==undefined&&draftBase!==baseId;
  const touch=()=>{if(draftBase===undefined)setDraftBase(baseId);setConfirm(false);};
  const recover=async()=>{
-  if(readOnly||!pending||loading||lock.current)return;lock.current=true;setBusy(true);setError("");
-  try{const d=await call<{role:Role;state:GoalState;writeMode?:string}>(expectedActor);if(d.role!==role)throw new Error("Rol incorrecto.");setState(d.state);setWritable(d.writeMode==="atomic-v2");setReadFailed(false);confirmedBase.current=d.state.current?.publication.id??null;
-   const events=[...d.state.proposals,...d.state.agreements,...(d.state.reviews??[]),...(d.state.rejections??[]),...d.state.versions.map(v=>v.publication)];
-   const e=events.find(x=>x.requestId===pending.requestId);
-   if(e){if(e.actor!==role||e.kind!==pending.kind)throw new Error("Solicitud recuperada no coincide.");setPending(null);setConfirm(false);setAck({});setNotice("Registro previo localizado y recuperado.");if(e.kind==="publication")window.dispatchEvent(new Event("abdf-goal-published"));if(e.kind==="proposal"){setDerivedFrom(null);setDraftBase(undefined);setContent({targetLanguage:"Español",supportLanguage:"Inglés",objectives:[blank()]});}}
+  if(readOnly||!pending||loading||lock.current||!scope.current)return;lock.current=true;setBusy(true);setError("");
+  try{const d=await call<GoalScope&{state:GoalState;writeMode?:string}>(expectedActor,undefined,scope.current);acceptScope(d);
+   const e=goalEventForRequest(d.state,pending.requestId) as GoalEvent|null;
+   if(e&&!goalReceiptMatches(pending,e,role))throw new Error("Solicitud recuperada no coincide. Conserva el texto.");
+   setState(d.state);setWritable(d.writeMode==="atomic-v2");setReadFailed(false);confirmedBase.current=d.state.current?.publication.id??null;
+   if(e){setPending(null);setConfirm(false);setAck({});setNotice("Registro previo localizado y recuperado.");if(e.kind==="publication")window.dispatchEvent(new Event("abdf-goal-published"));if(e.kind==="proposal"){setDerivedFrom(null);setDraftBase(undefined);setContent({targetLanguage:"Español",supportLanguage:"Inglés",objectives:[blank()]});}}
    else setNotice("Aún no consta el intento. Conserva su identificador para reintentar o descártalo explícitamente.");
   }catch(e){setError(e instanceof Error?e.message:"No se pudo consultar el intento.");}
   finally{lock.current=false;setBusy(false);}
  };
  const send=async(input:GoalInput)=>{
-  if(readOnly||loading||readFailed||(!writable&&!pending)||lock.current)return;lock.current=true;setPending(input);setBusy(true);setError("");setNotice("");
-  try{const d=await call<{event:GoalEvent;state:GoalState}>(expectedActor,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...input,confirm:true})});if(d.event.requestId!==input.requestId||d.event.kind!==input.kind||d.event.actor!==role)throw new Error("Comprobante no coincidente.");confirmedBase.current=d.state.current?.publication.id??null;setState(d.state);setPending(null);setConfirm(false);setAck({});if(input.kind==="publication")window.dispatchEvent(new Event("abdf-goal-published"));setNotice(input.kind==="publication"?"Versión publicada y recuperada.":input.kind==="agreement"?"Acuerdo del estudiante registrado. Pendiente de publicación docente.":input.kind==="review"?"Revisión docente registrada; la propuesta pasa a deliberación.":input.kind==="rejection"?"Propuesta rechazada; su origen permanece en el historial.":"Propuesta registrada; todavía no cambia el objetivo vigente.");if(input.kind==="proposal"){setDerivedFrom(null);setDraftBase(undefined);setContent({targetLanguage:"Español",supportLanguage:"Inglés",objectives:[blank()]});}}
+  if(readOnly||loading||readFailed||(!writable&&!pending)||lock.current||!scope.current)return;lock.current=true;setPending(input);setBusy(true);setError("");setNotice("");
+  try{const d=await call<GoalScope&{event:GoalEvent;state:GoalState}>(expectedActor,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...input,confirm:true})},scope.current);acceptScope(d);const stored=goalEventForRequest(d.state,input.requestId) as GoalEvent|null;if(!goalReceiptMatches(input,d.event,role)||!goalReceiptMatches(input,stored,role)||stored?.id!==d.event.id)throw new Error("Comprobante no coincidente. Conserva el texto.");confirmedBase.current=d.state.current?.publication.id??null;setState(d.state);setPending(null);setConfirm(false);setAck({});if(input.kind==="publication")window.dispatchEvent(new Event("abdf-goal-published"));setNotice(input.kind==="publication"?"Versión publicada y recuperada.":input.kind==="agreement"?"Acuerdo del estudiante registrado. Pendiente de publicación docente.":input.kind==="review"?"Revisión docente registrada; la propuesta pasa a deliberación.":input.kind==="rejection"?"Propuesta rechazada; su origen permanece en el historial.":"Propuesta registrada; todavía no cambia el objetivo vigente.");if(input.kind==="proposal"){setDerivedFrom(null);setDraftBase(undefined);setContent({targetLanguage:"Español",supportLanguage:"Inglés",objectives:[blank()]});}}
   catch(e){setError(e instanceof Error?e.message:"No se confirmó. Conserva el texto y reintenta.");}
   finally{lock.current=false;setBusy(false);}
  };
