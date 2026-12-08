@@ -1,0 +1,118 @@
+name: OBS-SAT C09 contemporaneous pressure
+on:
+  push:
+    branches:
+      - ocp/observabilidad/OBS-SAT-C09-contemporaneous-20261208
+permissions:
+  contents: read
+  issues: read
+concurrency:
+  group: obs-sat-c09-contemporaneous
+  cancel-in-progress: false
+jobs:
+  contemporaneous:
+    runs-on: windows-2022
+    timeout-minutes: 4
+    env:
+      OBS_SAT_LAB_SCOPE: OBS-SAT-C09-CONTEMPORANEOUS-ISOLATED
+    steps:
+      - name: Verify independent exact-SHA admission and obtain immutable sources
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:GITHUB_REPOSITORY -cne 'SeryMente/Language' -or $env:GITHUB_REF -cne 'refs/heads/ocp/observabilidad/OBS-SAT-C09-contemporaneous-20261208') { throw 'Repository/ref not admitted' }
+          if ($env:GITHUB_ACTIONS -cne 'true' -or $env:RUNNER_ENVIRONMENT -cne 'github-hosted' -or $env:RUNNER_OS -cne 'Windows' -or -not [Environment]::Is64BitProcess) { throw 'Runner not admitted' }
+          $api = "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY"
+          $headers = @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28' }
+          $auth = Invoke-RestMethod -Uri "$api/issues/comments/7527615420" -Headers $headers
+          if ($auth.user.login -cne '1interprete1' -or $auth.issue_url -cne "$api/issues/30" -or $auth.body -notmatch 'Tienes autorizacion') { throw 'Operator authorization receipt missing' }
+          $comments = Invoke-RestMethod -Uri "$api/issues/30/comments?per_page=100" -Headers $headers
+          $reviews = @()
+          foreach ($c in $comments) {
+            if ($c.body -isnot [string] -or $c.user.login -isnot [string] -or $c.issue_url -isnot [string]) { throw 'Comment response not scalar' }
+            if ($c.user.login -ceq '1interprete1' -and $c.issue_url -ceq "$api/issues/30" -and $c.body.StartsWith('OBS-SAT-C09-REVIEW-v1' + [char]10)) { $reviews += $c }
+          }
+          if ($reviews.Count -ne 1) { throw 'Independent reviewed commit receipt missing or ambiguous' }
+          $selected = $reviews[0]
+          if ($selected.id -is [array] -or $selected.body -isnot [string] -or $selected.id -eq $auth.id) { throw 'Non-scalar review receipt' }
+          $m = [regex]::Matches($selected.body, '(?m)^OBS_SAT_REVIEWED_SHA=([0-9a-f]{40})\r?$')
+          if ($m.Count -ne 1) { throw 'Invalid review SHA' }
+          $expected = $m[0].Groups[1].Value
+          if ($expected -cne $env:GITHUB_SHA) { throw 'Exact revision mismatch' }
+          $lab = Join-Path $env:RUNNER_TEMP 'obs-sat-c09'
+          New-Item -ItemType Directory -Path $lab -ErrorAction Stop | Out-Null
+          $specs = @(
+            @{ path = 'frentes/signal-interpreter/frentes/observabilidad/tareas-externas/OBS-SAT-PREPARACION-20261208/C03/Native-fixture-dependency.cs'; name = 'Native-fixture-dependency.cs'; blob = '10d1785a2692baa7ecd0565713be87bcb80c7dbf'; sha = '103BFA4B37B6A0331A41839530EA1B8F5A2F596CF2FF8F3CC3CF8F667C0AA083' },
+            @{ path = 'frentes/signal-interpreter/frentes/observabilidad/tareas-externas/OBS-SAT-PREPARACION-20261208/C09/ObsSatContemporaneousLab.cs'; name = 'ObsSatContemporaneousLab.cs'; blob = '68fa995ec93db7d75e2a037e2bf617b20cd94985'; sha = 'CCBC07E14616C7CCB2BF2435C1334FFD53D9A7D55CC3DEF9704942B2E3B7CABE' },
+            @{ path = 'frentes/signal-interpreter/frentes/observabilidad/tareas-externas/OBS-SAT-PREPARACION-20261208/C09/contemporaneous-lab.mjs'; name = 'contemporaneous-lab.mjs'; blob = 'd98b100267c4c73c9725d343a53e4be7e82ab7d8'; sha = '4B78D7BE12A366519EC15CD7C32CD27AF13EAB06E06F08F68C8C12F496B74A1D' }
+          )
+          foreach ($s in $specs) {
+            $entry = Invoke-RestMethod -Uri "$api/contents/$($s.path)?ref=$expected" -Headers $headers
+            if ($entry.sha -cne $s.blob -or $entry.encoding -cne 'base64' -or $entry.path -cne $s.path) { throw 'Source identity mismatch' }
+            $p = Join-Path $lab $s.name
+            [IO.File]::WriteAllBytes($p, [Convert]::FromBase64String($entry.content))
+            if ((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -cne $s.sha) { throw 'Source SHA256 mismatch' }
+            Write-Output "$($s.name) SHA256=$($s.sha)"
+          }
+          "OBS_SAT_EXPECTED_SHA=$expected" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "OBS_SAT_LAB_DIR=$lab" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Output "REVIEWED_SHA=$expected; REVIEW_COMMENT=$($selected.id)"
+      - name: Compile and execute isolated contemporaneous pressure experiment
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $lab = $env:OBS_SAT_LAB_DIR
+          if ([string]::IsNullOrEmpty($lab) -or $env:OBS_SAT_EXPECTED_SHA -cne $env:GITHUB_SHA -or -not [string]::IsNullOrEmpty($env:GH_TOKEN)) { throw 'Admission missing or token leaked' }
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+          $exe = Join-Path $lab 'ObsSatContemporaneousLab.exe'
+          $evidence = Join-Path $lab 'evidence'
+          New-Item -ItemType Directory -Path $evidence -ErrorAction Stop | Out-Null
+          & $csc /nologo /target:exe /platform:x64 /optimize+ /warnaserror+ /r:System.Web.Extensions.dll /main:ObsSat.Preparation.ContemporaneousLab /out:$exe (Join-Path $lab 'Native-fixture-dependency.cs') (Join-Path $lab 'ObsSatContemporaneousLab.cs')
+          if ($LASTEXITCODE -ne 0) { throw 'Compilation failed' }
+          $native = @(& $exe --self-test)
+          $code = $LASTEXITCODE
+          $native | Set-Content -LiteralPath (Join-Path $evidence 'selftest-native.txt') -Encoding utf8
+          $native | Write-Output
+          if ($code -ne 0 -or $native[-1] -cne 'RESULT 4/4 FAIL=0 NATIVE_CALLS=0') { throw 'Native self-test failed' }
+          $node = (Get-Command node.exe -ErrorAction Stop).Source
+          $flags = @()
+          if ((& $node -p 'typeof WebSocket') -cne 'function') {
+            if ((& $node --experimental-websocket -p 'typeof WebSocket') -cne 'function') { throw 'WebSocket runtime unavailable' }
+            $flags = @('--experimental-websocket')
+          }
+          & $node --version
+          $script = Join-Path $lab 'contemporaneous-lab.mjs'
+          $tests = @(& $node @flags $script --self-test)
+          $code = $LASTEXITCODE
+          $tests | Set-Content -LiteralPath (Join-Path $evidence 'selftest-browser.txt') -Encoding utf8
+          $tests | Write-Output
+          if ($code -ne 0 -or $tests[-1] -cne 'RESULT 16/16 FAIL=0 BROWSER_CALLS=0') { throw 'Browser self-test failed' }
+          $out = Join-Path $evidence 'contemporaneous.json'
+          $err = Join-Path $evidence 'contemporaneous.stderr.txt'
+          $arguments = @($flags) + @(('"' + $script + '"'), '--lab')
+          $p = Start-Process -FilePath $node -ArgumentList $arguments -PassThru -NoNewWindow -RedirectStandardOutput $out -RedirectStandardError $err
+          if (-not $p.WaitForExit(110000)) {
+            & taskkill.exe /PID $p.Id /T /F | Out-Null
+            throw 'Browser clock lab watchdog'
+          }
+          $exit = $p.ExitCode
+          $p.Dispose()
+          Write-Output "CLOCK_EXIT=$exit"
+          if ((Get-Item -LiteralPath $out).Length -eq 0) { Get-Content -LiteralPath $err | Write-Output; throw 'No clock receipt' }
+          Write-Output "CLOCK_SHA256=$((Get-FileHash -LiteralPath $out -Algorithm SHA256).Hash)"
+          $j = Get-Content -LiteralPath $out -Raw -Encoding utf8 | ConvertFrom-Json
+          $j | Select-Object * -ExcludeProperty blocks | ConvertTo-Json -Depth 10 -Compress | Write-Output
+          foreach($b in $j.blocks) {
+            [ordered]@{block=$b.identity.block;pair=$b.pair;condition=$b.condition;workerCoverage=$b.workerCoverage;exitCode=$b.exitCode;error=$b.error;intervals=@($b.records|ForEach-Object {$_.association})} | ConvertTo-Json -Depth 8 -Compress | Write-Output
+          }
+          if ($j.schema -cne 'obs-sat-c09-contemporaneous-lab/v1' -or $j.commit -cne $env:GITHUB_SHA -or $j.runId -cne $env:GITHUB_RUN_ID -or $j.validBlocks -ne 8 -or $j.validIntervals -ne 24 -or $j.validEvents -ne 168 -or $j.result -cne 'LAB_CONTEMPORANEOUS_PASS' -or $exit -ne 0) { throw 'Contemporaneous trial incomplete; retain evidence' }
+      - name: Retain clock evidence
+        if: always() && env.OBS_SAT_LAB_DIR != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: obs-sat-c09-contemporaneous-evidence
+          path: ${{ env.OBS_SAT_LAB_DIR }}/evidence
+          if-no-files-found: error
+          retention-days: 7

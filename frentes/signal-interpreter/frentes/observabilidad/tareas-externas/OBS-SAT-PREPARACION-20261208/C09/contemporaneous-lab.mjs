@@ -1,0 +1,246 @@
+// OBS-SAT C09. Actual Chrome clock in a disposable profile; no product calls.
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import {spawn,execFileSync} from "node:child_process";
+import assert from "node:assert/strict";
+import readline from "node:readline";
+const SCOPE="OBS-SAT-C09-CONTEMPORANEOUS-ISOLATED";
+const P=Object.freeze({rounds:24,pairs:4,intervalsPerBlock:3,manipulationMinPp:15,agreementMedianMaxPp:5,agreementMaxPp:15,providerToleranceMs:10,wallUncertaintyMs:4,monoUncertaintyMs:.5,nativeUncertaintyMs:1,driftPpm:100,maxBoundWidthMs:20,maxNativeBracketMs:5000,maxBrowserBracketMs:1000});
+const phases=["DETECTED","REQUESTED","ELIGIBLE","CLICK_INVOKED","HANDLER","CLICK_RETURNED","TERMINAL"];
+const FT0=116444736000000000n;
+const num=x=>typeof x==="number"&&Number.isFinite(x);
+const unknown=reason=>({status:"INDETERMINATE",reason});
+function guard(e,platform,arch){return platform==="win32"&&arch==="x64"&&e.GITHUB_ACTIONS==="true"&&e.RUNNER_ENVIRONMENT==="github-hosted"&&e.RUNNER_OS==="Windows"&&e.OBS_SAT_LAB_SCOPE===SCOPE&&/^[a-f0-9]{40}$/.test(e.GITHUB_SHA||"")&&e.OBS_SAT_EXPECTED_SHA===e.GITHUB_SHA&&/^[0-9]+$/.test(e.GITHUB_RUN_ID||"")&&!e.GH_TOKEN}
+function native(a,id){
+  if(!a||a.schema!=="obs-sat-c09-native-anchor/v1"||a.scope!==SCOPE||a.commit!==id.commit||a.runId!==id.runId||a.runAttempt!==id.runAttempt)return null;
+  const fields=["qpcBefore","qpcAfter","frequency","fileTime100ns","uptimeBeforeMs","uptimeAfterMs"];
+  if(!fields.every(k=>typeof a[k]==="string"&&/^\d{1,20}$/.test(a[k])))return null;
+  try{
+    const [l,r,f,ft,u0,u1]=fields.map(k=>BigInt(a[k]));
+    if(r<l||f<=0n||ft<=FT0||u1<u0||u1-u0>32n)return null;
+    const elapsedFt=ft-FT0,utc=Number(elapsedFt/10000n)+Number(elapsedFt%10000n)/10000,width=Number(r-l)*1000/Number(f);
+    if(!num(utc)||utc<1e12||width>10||!num(a.widthMs)||Math.abs(width-a.widthMs)>.001)return null;
+    return {l,r,f,utc,width,u0,u1};
+  }catch{return null}
+}
+function browserAnchor(a,o){
+  if(!a||![a.before,a.after,a.wall].every(num)||a.before<0||a.after<a.before||a.after-a.before>10||a.wall<1e12)return null;
+  return {lo:a.wall-P.wallUncertaintyMs-o-a.after,hi:a.wall+P.wallUncertaintyMs-o-a.before,before:a.before,after:a.after};
+}
+function bounds(before,after,b,id){
+  const n=native(before,id),z=native(after,id);
+  if(!n||!z||n.f!==z.f||z.l<n.r||z.utc<=n.utc||z.u0<n.u1)return unknown("NATIVE_IDENTITY_OR_ORDER");
+  const dt=(Number(z.l-n.l)+(Number(z.r-z.l)-Number(n.r-n.l))/2)*1000/Number(n.f),dw=z.utc-n.utc,du=Number(z.u0-n.u0);
+  if(!num(dt)||dt<=0||dt>P.maxNativeBracketMs||Math.abs(dw-dt)>2*P.nativeUncertaintyMs+(n.width+z.width)/2+dt*P.driftPpm/1e6||Math.abs(du-dt)>40)return unknown("NATIVE_CLOCK_DISCONTINUITY");
+  if(!b||b.documentNonce!==id.documentNonce||b.attempt!==id.attempt||!num(b.origin)||b.origin<1e12||!Array.isArray(b.events)||b.events.length!==phases.length)return unknown("BROWSER_IDENTITY_OR_EVENTS");
+  const o=b.origin,a=browserAnchor(b.before,o),c=browserAnchor(b.after,o);
+  if(!a||!c||c.before<a.after||c.after-a.before>P.maxBrowserBracketMs)return unknown("BROWSER_ANCHOR_INVALID");
+  const events=[];
+  for(let i=0;i<phases.length;i++){
+    const e=b.events[i];
+    if(!e||e.phase!==phases[i]||e.seq!==i+1||!num(e.monoMs)||e.monoMs<a.after||e.monoMs>c.before||(i&&e.monoMs<b.events[i-1].monoMs))return unknown("EVENT_ORDER_OR_COVERAGE");
+    const m=e.monoMs,da=P.driftPpm*(m-a.before)/1e6,dc=P.driftPpm*(c.after-m)/1e6,lo=Math.max(a.lo-da,c.lo-dc),hi=Math.min(a.hi+da,c.hi+dc);
+    if(lo>hi)return unknown("BROWSER_CLOCK_DISCONTINUITY");
+    const margin=P.monoUncertaintyMs+P.nativeUncertaintyMs,lower=o+m+lo-margin,upper=o+m+hi+margin,width=upper-lower;
+    if(!num(lower)||!num(upper)||width<0||width>P.maxBoundWidthMs||lower<n.utc+P.nativeUncertaintyMs+n.width/2||upper>z.utc-P.nativeUncertaintyMs-z.width/2)return unknown("NATIVE_BRACKET_OR_BOUND_WIDTH");
+    events.push({phase:e.phase,seq:e.seq,monoMs:m,lowerEpochMs:lower,upperEpochMs:upper,widthMs:width});
+  }
+  return {status:"OBSERVED_LAB_CLOCK_BOUNDS",nativeElapsedMs:dt,nativeWallElapsedMs:dw,uptimeElapsedMs:du,events,clockVerifiedProduct:false,causalAttribution:"NOT_ESTABLISHED"};
+}
+function test(){
+  let pass=0,fail=0;const check=(name,f)=>{try{assert.equal(f(),true);pass++;console.log("PASS "+name)}catch(e){fail++;console.log("FAIL "+name+" "+e.message)}};
+  const id={commit:"a".repeat(40),runId:"123",runAttempt:"1",documentNonce:"fixture",attempt:"attempt-1"},epoch=1796744500000,o=epoch-1000000;
+  const anchor=(dt,q)=>({schema:"obs-sat-c09-native-anchor/v1",scope:SCOPE,commit:id.commit,runId:id.runId,runAttempt:id.runAttempt,qpcBefore:String(q),qpcAfter:String(q+1),frequency:"10000",fileTime100ns:String(FT0+BigInt(epoch+dt)*10000n),uptimeBeforeMs:String(10000+dt),uptimeAfterMs:String(10000+dt),widthMs:.1});
+  const b=()=>({documentNonce:id.documentNonce,attempt:id.attempt,origin:o,before:{before:999990,after:999990.1,wall:epoch-10},after:{before:1000100,after:1000100.1,wall:epoch+100},events:phases.map((phase,i)=>({phase,seq:i+1,monoMs:1000000+i*10}))});
+  const a=()=>anchor(-100,10000),z=()=>anchor(200,13000);
+  check("positive bracket exact decimal native timestamps",()=>{const r=bounds(a(),z(),b(),id);return r.status==="OBSERVED_LAB_CLOCK_BOUNDS"&&r.events.every(e=>e.widthMs<=20)&&!r.clockVerifiedProduct});
+  check("wrong run identity rejected",()=>bounds({...a(),runId:"wrong"},z(),b(),id).status==="INDETERMINATE");
+  check("frequency mismatch rejected",()=>bounds(a(),{...z(),frequency:"20000"},b(),id).status==="INDETERMINATE");
+  check("native clock jump rejected",()=>bounds(a(),{...z(),fileTime100ns:String(BigInt(z().fileTime100ns)+10000000n)},b(),id).status==="INDETERMINATE");
+  check("native uptime discontinuity rejected",()=>bounds(a(),{...z(),uptimeBeforeMs:"30000",uptimeAfterMs:"30000"},b(),id).status==="INDETERMINATE");
+  check("browser document mismatch rejected",()=>bounds(a(),z(),{...b(),documentNonce:"other"},id).status==="INDETERMINATE");
+  check("browser wall step rejected",()=>{const x=b();x.after.wall+=100;return bounds(a(),z(),x,id).reason==="BROWSER_CLOCK_DISCONTINUITY"});
+  check("missing stage rejected",()=>{const x=b();x.events.pop();return bounds(a(),z(),x,id).status==="INDETERMINATE"});
+  check("out of order stage rejected",()=>{const x=b();x.events[2].monoMs=x.events[1].monoMs-1;return bounds(a(),z(),x,id).status==="INDETERMINATE"});
+  check("unverified real admission rejected",()=>!guard({},"win32","x64"));
+  check("no token in lab guard",()=>!guard({GITHUB_ACTIONS:"true",RUNNER_ENVIRONMENT:"github-hosted",RUNNER_OS:"Windows",OBS_SAT_LAB_SCOPE:SCOPE,GITHUB_SHA:id.commit,OBS_SAT_EXPECTED_SHA:id.commit,GITHUB_RUN_ID:id.runId,GH_TOKEN:"fixture"},"win32","x64"));
+
+  check("reference exact deltas",()=>referenceCpu({idle:"100",kernel:"100",user:"100"},{idle:"140",kernel:"150",user:"150"})===60);
+  check("reference regression rejected",()=>referenceCpu({idle:"100",kernel:"100",user:"100"},{idle:"99",kernel:"150",user:"150"})===null);
+  check("empty experiment fails closed",()=>summary([]).pass===false);
+  check("balanced prespecified order",()=>ORDERS.length===4&&ORDERS.filter(x=>x[0]==="pressure").length===2&&ORDERS.every(x=>x.length===2&&x.includes("pressure")&&x.includes("idle")));
+  check("missing source identity rejected",()=>association({}, {},{}, {block:"C09-1"},"idle").reason==="SOURCE_OR_SEQUENCE");
+  console.log("RESULT "+pass+"/"+(pass+fail)+" FAIL="+fail+" BROWSER_CALLS=0");return fail===0?0:1;
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function getNative(exe){return JSON.parse(execFileSync(exe,["--anchor"],{encoding:"utf8",timeout:5000,maxBuffer:16384,windowsHide:true}).trim())}
+async function waitForPort(profile,child){
+  const f=path.join(profile,"DevToolsActivePort");
+  for(let i=0;i<100;i++){
+    if(child.exitCode!==null)throw Error("Chrome exited before local endpoint");
+    if(fs.existsSync(f)){const p=Number(fs.readFileSync(f,"utf8").trim().split(/\r?\n/)[0]);if(Number.isInteger(p)&&p>0&&p<=65535)return p;}
+    await sleep(100);
+  }throw Error("Chrome local endpoint timeout");
+}
+async function localJson(port,resource){
+  const r=await fetch("http://127.0.0.1:"+port+resource,{signal:AbortSignal.timeout(5000),redirect:"error"});if(!r.ok)throw Error("CDP endpoint "+r.status);return await r.json();
+}
+async function socket(url,port){
+  const u=new URL(url);if(u.protocol!=="ws:"||(u.hostname!=="127.0.0.1"&&u.hostname!=="localhost")||Number(u.port)!==port)throw Error("CDP endpoint not local");
+  if(typeof WebSocket!=="function")throw Error("WebSocket runtime unavailable");
+  const s=new WebSocket(url),pending=new Map();let id=0;
+  await new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(Error("CDP open timeout")),5000);s.addEventListener("open",()=>{clearTimeout(t);resolve()},{once:true});s.addEventListener("error",()=>{clearTimeout(t);reject(Error("CDP open error"))},{once:true})});
+  s.addEventListener("message",e=>{try{const m=JSON.parse(e.data);if(!pending.has(m.id))return;const q=pending.get(m.id);pending.delete(m.id);clearTimeout(q.timer);if(m.error)q.reject(Error("CDP "+m.error.code));else q.resolve(m.result);}catch{}});
+  function call(method,params={}){return new Promise((resolve,reject)=>{const key=++id,timer=setTimeout(()=>{pending.delete(key);reject(Error("CDP request timeout"))},5000);pending.set(key,{resolve,reject,timer});s.send(JSON.stringify({id:key,method,params}))})}
+  return {call,close(){for(const q of pending.values()){clearTimeout(q.timer);q.reject(Error("CDP closed"))}pending.clear();s.close()}};
+}
+async function evaluate(c,expression){const r=await c.call("Runtime.evaluate",{expression,awaitPromise:true,returnByValue:true});if(r.exceptionDetails||!r.result||!("value" in r.result))throw Error("Chrome fixture evaluation failed");return r.result.value}
+async function browserFixture(doc,attempt){
+  if(location.href!=="about:blank")throw Error("not isolated blank");
+  if(window.__obsSatDocument!==undefined&&window.__obsSatDocument!==doc)throw Error("document changed");
+  window.__obsSatDocument=doc;
+  const anchor=()=>{const before=performance.now(),wall=Date.now(),after=performance.now();return {before,wall,after}};
+  const events=[],mark=phase=>events.push({phase,seq:events.length+1,monoMs:performance.now()});
+  const before=anchor();mark("DETECTED");await Promise.resolve();mark("REQUESTED");
+  await new Promise(r=>setTimeout(r,20));mark("ELIGIBLE");
+  const button=document.createElement("button");button.addEventListener("click",()=>mark("HANDLER"),{once:true});document.body.append(button);
+  mark("CLICK_INVOKED");button.click();mark("CLICK_RETURNED");button.remove();
+  await new Promise(r=>setTimeout(r,40));mark("TERMINAL");
+  const after=anchor();return {documentNonce:doc,attempt,origin:performance.timeOrigin,before,after,events};
+}
+
+// Conditional time containment; never interpolate an individual CPU spike from a rate interval.
+const ORDERS=[["idle","pressure"],["pressure","idle"],["pressure","idle"],["idle","pressure"]];
+const finite=n=>typeof n==="number"&&Number.isFinite(n);
+function median(xs){if(!xs.length||xs.some(x=>!finite(x)))return null;const v=xs.slice().sort((a,b)=>a-b),i=Math.floor(v.length/2);return v.length%2?v[i]:(v[i-1]+v[i])/2}
+function point(a){
+  if(!a||!["before","after","frequency","fileTime"].every(k=>typeof a[k]==="string"&&/^\d{1,20}$/.test(a[k])))return null;
+  try{
+    const l=BigInt(a.before),r=BigInt(a.after),f=BigInt(a.frequency),ft=BigInt(a.fileTime),w=Number(r-l)*1000/Number(f);
+    if(r<l||f<=0n||ft<=FT0||!finite(w)||w>10||!finite(a.widthMs)||Math.abs(w-a.widthMs)>.001)return null;
+    return {l,r,f,ft,epoch:Number(ft-FT0)/10000,w};
+  }catch{return null}
+}
+function samePoint(a,b){return a&&b&&a.l===b.l&&a.r===b.r&&a.f===b.f&&a.ft===b.ft}
+function elapsed(a,b){
+  if(!a||!b||a.f!==b.f||b.l<a.r)return null;
+  const dt=Number(b.l-a.l)*1000/Number(a.f)+(b.w-a.w)/2;
+  if(!finite(dt)||dt<=0||Math.abs((b.epoch-a.epoch)-dt)>10+(a.w+b.w)/2)return null;
+  return dt;
+}
+function referenceCpu(a,b){
+  try{
+    const keys=["idle","kernel","user"];
+    if(!a||!b||!keys.every(k=>typeof a[k]==="string"&&typeof b[k]==="string"&&/^\d{1,20}$/.test(a[k])&&/^\d{1,20}$/.test(b[k])))return null;
+    const d=keys.map(k=>BigInt(b[k])-BigInt(a[k]));
+    const total=d[1]+d[2];return d.some(x=>x<0n)||total<=0n||d[0]>total?null:100*Number(total-d[0])/Number(total);
+  }catch{return null}
+}
+function sourceMatches(s,id,condition){return s&&s.scope===SCOPE&&s.commit===id.commit&&s.runId===id.runId&&s.runAttempt===id.runAttempt&&s.block===id.block&&s.condition===condition}
+function association(pr,s,e,id,condition){
+  const bad=reason=>({status:"INDETERMINATE",reason});
+  if(!sourceMatches(pr,id,condition)||!sourceMatches(s,id,condition)||pr.schema!=="obs-sat-c09-sample/v1"||s.schema!==pr.schema||!Number.isInteger(s.seq)||s.seq!==pr.seq+1||s.session!==pr.session||typeof s.session!=="string"||!s.session||s.segment!==pr.segment||s.cores!==pr.cores||!Number.isInteger(s.cores)||s.cores<2||s.cores>4||s.state!=="VALID_INTERVAL"||s.collectStatus!==0||pr.collectStatus!==0||(pr.seq===1?pr.state!=="WARMUP":pr.state!=="VALID_INTERVAL"))return bad("SOURCE_OR_SEQUENCE");
+  const pb=point(pr.currentBefore),pa=point(pr.currentAfter),cb=point(s.currentBefore),ca=point(s.currentAfter);
+  const d=elapsed(pa,ca);
+  if(!samePoint(pb,point(s.prevBefore))||!samePoint(pa,point(s.prevAfter))||!pb||!pa||!cb||!ca||!elapsed(pb,pa)||!elapsed(cb,ca)||d===null||d<1000||d>1500||!finite(s.durationMs)||Math.abs(s.durationMs-d)>.05)return bad("NATIVE_INTERVAL");
+  if(typeof pr.provider!=="string"||typeof s.provider!=="string"||!/^\d{1,20}$/.test(pr.provider)||!/^\d{1,20}$/.test(s.provider))return bad("PROVIDER_TIME");
+  const pt=Number(BigInt(pr.provider)-FT0)/10000,ct=Number(BigInt(s.provider)-FT0)/10000;
+  if(pt<pb.epoch-10||pt>pa.epoch+10||ct<cb.epoch-10||ct>ca.epoch+10||ct<=pt)return bad("PROVIDER_BRACKET");
+  const r0=point(pr.reference?.before),r1=point(pr.reference?.after),r2=point(s.reference?.before),r3=point(s.reference?.after);
+  if(!elapsed(r0,r1)||!elapsed(r2,r3)||!elapsed(r1,r3)||r1.r>pb.l||r3.r>cb.l||pb.epoch-r0.epoch>25||cb.epoch-r2.epoch>25)return bad("REFERENCE_BRACKET");
+  const cpu=referenceCpu(pr.reference,s.reference),ms=s.metrics;
+  const valid=(k,min,max)=>ms?.[k]?.quality==="VALID"&&finite(ms[k].value)&&ms[k].value>=min&&ms[k].value<=max;
+  const disk=(rate,lat)=>valid(rate,0,1e9)&&(ms[rate].value===0?ms?.[lat]?.quality==="NO_IO"&&ms[lat].value===null:valid(lat,0,1e9));
+  const cores=Object.keys(ms??{}).filter(k=>k.startsWith("cpu.logical."));
+  if(cpu===null||!valid("cpu.totalPct",0,100)||cores.length!==s.cores||cores.some(k=>!valid(k,0,100))||!valid("mem.availableMB",0,1e9)||!valid("mem.commitPct",0,100)||!valid("mem.pagesInputPerSec",0,1e9)||!disk("disk.readOpsPerSec","disk.readMs")||!disk("disk.writeOpsPerSec","disk.writeMs"))return bad("METRIC_QUALITY");
+  const lower=Math.max(pa.epoch,pt)+P.providerToleranceMs+P.nativeUncertaintyMs+pa.w/2,upper=Math.min(cb.epoch,ct)-P.providerToleranceMs-P.nativeUncertaintyMs-cb.w/2;
+  if(!e||e.status!=="OBSERVED_LAB_CLOCK_BOUNDS"||!Array.isArray(e.events)||e.events.length!==7||e.events.some(x=>!finite(x.lowerEpochMs)||!finite(x.upperEpochMs)||x.lowerEpochMs<lower||x.upperEpochMs>upper))return bad("EVENT_NOT_CONTAINED");
+  const ev=e.events,t=ev.map(x=>x.monoMs);
+  return {status:"CONTEMPORANEOUS_INTERVAL",lowerEpochMs:lower,upperEpochMs:upper,cpuPct:ms["cpu.totalPct"].value,referenceCpuPct:cpu,referenceAbsErrorPp:Math.abs(ms["cpu.totalPct"].value-cpu),maxCorePct:Math.max(...cores.map(k=>ms[k].value)),stageMs:{total:t[6]-t[0],requestedToEligible:t[2]-t[1],clickSynchronous:t[5]-t[3],clickReturnToTerminal:t[6]-t[5]},clockMaxWidthMs:Math.max(...ev.map(x=>x.widthMs))};
+}
+function workerCovers(block,done){
+  const id=block.identity,condition=block.condition;
+  if(!sourceMatches(done,id,condition)||done.schema!=="obs-sat-c09-block-done/v1"||done.workerStopped!==true||block.samples.length!==4||done.cores!==block.samples[0].cores)return false;
+  if(condition==="idle")return done.workerStart===null&&done.workerEnd===null&&done.iterations===0;
+  const start=point(done.workerStart),end=point(done.workerEnd),first=point(block.samples[0].currentBefore),last=point(block.samples[3].currentAfter);
+  return !!(start&&end&&first&&last&&start.f===first.f&&end.f===last.f&&start.r<first.l&&end.l>last.r&&elapsed(start,end)!==null&&elapsed(start,end)<=6500&&Number.isInteger(done.iterations)&&done.iterations>0);
+}
+function summary(blocks){
+  const good=blocks.flatMap(b=>b.records.filter(r=>r.association?.status==="CONTEMPORANEOUS_INTERVAL"));
+  const expected=ORDERS.flat(),complete=blocks.length===8&&blocks.every((b,i)=>b.condition===expected[i]&&b.pair===1+Math.floor(i/2)&&b.samples.length===4&&b.records.length===3&&!b.error&&b.workerCoverage===true&&b.exitCode===0)&&good.length===24;
+  const cpus=c=>good.filter(r=>r.condition===c).map(r=>r.association.cpuPct);
+  const idleMedian=median(cpus("idle")),pressureMedian=median(cpus("pressure")),manipulation=idleMedian===null||pressureMedian===null?null:pressureMedian-idleMedian;
+  const errs=good.map(r=>r.association.referenceAbsErrorPp);
+  const pairs=[];
+  for(let i=1;i<=4;i++){
+    const a=blocks.find(b=>b.pair===i&&b.condition==="idle"),b=blocks.find(b=>b.pair===i&&b.condition==="pressure");
+    if(!a||!b||[a,b].some(z=>z.records.length!==3||z.records.some(r=>r.association.status!=="CONTEMPORANEOUS_INTERVAL")))continue;
+    const m=(z,k)=>median(z.records.map(r=>r.association.stageMs[k]));
+    pairs.push({pair:i,cpuDeltaPp:median(b.records.map(r=>r.association.cpuPct))-median(a.records.map(r=>r.association.cpuPct)),stageDeltaMs:Object.fromEntries(["total","requestedToEligible","clickSynchronous","clickReturnToTerminal"].map(k=>[k,m(b,k)-m(a,k)]))});
+  }
+  const agreement=errs.length===24&&median(errs)<=P.agreementMedianMaxPp&&Math.max(...errs)<=P.agreementMaxPp;
+  const manipulationPass=manipulation!==null&&manipulation>=P.manipulationMinPp;
+  return {validBlocks:blocks.filter(b=>!b.error&&b.workerCoverage===true&&b.records.length===3&&b.records.every(r=>r.association.status==="CONTEMPORANEOUS_INTERVAL")).length,validIntervals:good.length,validEvents:good.length*7,idleMedianCpuPct:idleMedian,pressureMedianCpuPct:pressureMedian,manipulationPp:manipulation,manipulationPass,referenceMedianAbsErrorPp:median(errs),referenceMaxAbsErrorPp:errs.length?Math.max(...errs):null,agreement,pairs,medianPairedTotalDeltaMs:median(pairs.map(p=>p.stageDeltaMs.total)),maxClockBoundMs:good.length?Math.max(...good.map(r=>r.association.clockMaxWidthMs)):null,pass:complete&&agreement&&manipulationPass&&pairs.length===4};
+}
+async function collectBlock(exe,client,base,pair,position,condition){
+  const identity={...base,block:"C09-"+((pair-1)*2+position)};
+  const b={identity,pair,position,condition,samples:[],records:[],done:null,workerCoverage:false,exitCode:null,error:null};
+  let p=null,reader=null;
+  try{
+    p=spawn(exe,["--sample-block",identity.block,condition],{windowsHide:true,stdio:["ignore","pipe","pipe"]});
+    const closed=new Promise(resolve=>p.once("close",(code)=>resolve(code)));
+    let stderr="";p.stderr.on("data",d=>{if(stderr.length<1000)stderr+=String(d).slice(0,1000-stderr.length)});
+    p.on("error",e=>{stderr=String(e.message).slice(0,1000)});
+    reader=readline.createInterface({input:p.stdout,crlfDelay:Infinity});const iter=reader[Symbol.asyncIterator]();
+    const line=async()=>{let timer;try{const r=await Promise.race([iter.next(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("sampler line timeout")),5000)})]);if(r.done)throw Error("sampler ended "+stderr);return JSON.parse(r.value)}finally{clearTimeout(timer)}};
+    const first=await line();b.samples.push(first);
+    for(let j=1;j<=3;j++){
+      const attempt={...identity,attempt:identity.block+"-"+j};
+      let before=null,browser=null,after=null,evaluation=null,err=null;
+      try{
+        before=getNative(exe);
+        browser=await evaluate(client,"("+browserFixture.toString()+")("+JSON.stringify(base.documentNonce)+","+JSON.stringify(attempt.attempt)+")");
+        after=getNative(exe);evaluation=bounds(before,after,browser,attempt);
+      }catch(e){err=String(e.message).slice(0,300);evaluation=unknown("BROWSER_OR_ANCHOR_ERROR")}
+      const next=await line();const prev=b.samples[b.samples.length-1];b.samples.push(next);
+      b.records.push({identity:attempt,condition,before,browser,after,evaluation,error:err,association:association(prev,next,evaluation,identity,condition)});
+    }
+    b.done=await line();b.workerCoverage=workerCovers(b,b.done);
+    let timer;try{b.exitCode=await Promise.race([closed,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("sampler exit timeout")),2000)})])}finally{clearTimeout(timer)}
+    if(b.exitCode!==0)b.error="native exit "+b.exitCode+" "+stderr;
+  }catch(e){b.error=String(e.message).slice(0,500)}
+  finally{if(reader)reader.close();if(p&&p.exitCode===null&&p.signalCode===null)p.kill()}
+  return b;
+}
+
+async function lab(){
+  if(!guard(process.env,process.platform,process.arch))throw Error("BLOCKED_UNADMITTED_LAB");
+  const lab=process.env.OBS_SAT_LAB_DIR;if(!lab||!process.env.RUNNER_TEMP||!path.resolve(lab).toLowerCase().startsWith(path.resolve(process.env.RUNNER_TEMP).toLowerCase()+path.sep))throw Error("lab path");
+  const exe=path.join(lab,"ObsSatContemporaneousLab.exe");
+  const chrome=[process.env.ProgramFiles&&path.join(process.env.ProgramFiles,"Google","Chrome","Application","chrome.exe"),process.env["ProgramFiles(x86)"]&&path.join(process.env["ProgramFiles(x86)"],"Google","Chrome","Application","chrome.exe")].filter(Boolean).find(p=>fs.existsSync(p));
+  if(!chrome)throw Error("Chrome not available in admitted runner");
+  const profile=fs.mkdtempSync(path.join(lab,"chrome-disposable-")),documentNonce=crypto.randomBytes(16).toString("hex");
+  const child=spawn(chrome,["--headless=new","--disable-gpu","--no-first-run","--no-default-browser-check","--disable-background-networking","--disable-component-update","--disable-sync","--disable-default-apps","--no-proxy-server","--remote-debugging-address=127.0.0.1","--remote-debugging-port=0","--user-data-dir="+profile,"about:blank"],{windowsHide:true,stdio:["ignore","ignore","ignore"]});
+  let c=null,cleanup="NOT_ESTABLISHED";const blocks=[];let browserVersion=null,err=null;
+  try{
+    const port=await waitForPort(profile,child),v=await localJson(port,"/json/version");browserVersion=v.Browser;
+    if(typeof browserVersion!=="string"||!browserVersion.includes("Chrome/"))throw Error("expected Chrome");
+    const pages=(await localJson(port,"/json/list")).filter(x=>x.type==="page"&&x.url==="about:blank");if(pages.length!==1)throw Error("isolated blank target not unique");
+    c=await socket(pages[0].webSocketDebuggerUrl,port);
+    const base={commit:process.env.GITHUB_SHA,runId:process.env.GITHUB_RUN_ID,runAttempt:process.env.GITHUB_RUN_ATTEMPT,documentNonce};
+    for(let pair=1;pair<=P.pairs;pair++)for(let position=1;position<=2;position++){
+      blocks.push(await collectBlock(exe,c,base,pair,position,ORDERS[pair-1][position-1]));await sleep(250);
+    }
+  }catch(e){err=String(e.message).slice(0,500)}
+  finally{
+    if(c)c.close();
+    if(child.pid&&child.exitCode===null){try{execFileSync("taskkill.exe",["/PID",String(child.pid),"/T","/F"],{encoding:"utf8",timeout:5000,windowsHide:true});cleanup="OWN_CHROME_TREE_TERMINATED"}catch{cleanup="RUNNER_CLEANUP_REQUIRED"}}else cleanup="OWN_PROCESS_ALREADY_EXITED";
+  }
+  const stats=summary(blocks),pass=!err&&stats.pass&&cleanup==="OWN_CHROME_TREE_TERMINATED";
+  return {schema:"obs-sat-c09-contemporaneous-lab/v1",scope:SCOPE,commit:process.env.GITHUB_SHA,runId:process.env.GITHUB_RUN_ID,runAttempt:process.env.GITHUB_RUN_ATTEMPT,browserVersion,policy:P,order:ORDERS,blocksCount:blocks.length,...stats,result:pass?"LAB_CONTEMPORANEOUS_PASS":"LAB_CONTEMPORANEOUS_INCOMPLETE",clockBoundType:"CONDITIONAL_ON_PREREGISTERED_RESOLUTION_AND_DRIFT_BUDGETS_NOT_ABSOLUTE_CALIBRATION",stageSource:"REAL_CHROME_LOCAL_SYNTHETIC_DOM_FIXTURE",productClockVerification:"NOT_ESTABLISHED",causality:"NOT_ESTABLISHED",overheadAcceptance:"NOT_ESTABLISHED",cleanup,error:err,blocks};
+}
+if(process.argv.length!==3){console.error("invalid arguments");process.exitCode=64}
+else if(process.argv[2]==="--self-test")process.exitCode=test();
+else if(process.argv[2]==="--lab"){try{const out=await lab();console.log(JSON.stringify(out,null,2));process.exitCode=out.result==="LAB_CONTEMPORANEOUS_PASS"?0:2}catch(e){console.error(String(e.message));process.exitCode=1}}
+else process.exitCode=64;
