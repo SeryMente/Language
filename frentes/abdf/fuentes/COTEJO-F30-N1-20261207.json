@@ -31,18 +31,20 @@
       47942635602,
       47943127468,
       47943648419,
-      47943671970
+      47943671970,
+      47944184860,
+      47949614272
     ],
     "latestIntegrated": {
-      "sha": "7346cd14adb257bc8beabf631eb9550f9ec540a3",
+      "sha": "731cb6d66679dc11d724d0bdd20f3137f7293b0f",
       "pr": 29,
-      "commits": 61,
+      "commits": 62,
       "draft": true
     },
     "latestCertified": {
-      "sha": "7346cd14adb257bc8beabf631eb9550f9ec540a3",
-      "run": 47943671970,
-      "job": 147063426555,
+      "sha": "731cb6d66679dc11d724d0bdd20f3137f7293b0f",
+      "run": 47949614272,
+      "job": 147083967204,
       "stepsPassed": 22,
       "stepsTotal": 22,
       "scope": "synthetic-only; no production or physical devices"
@@ -668,9 +670,9 @@
     "source": "F30-PAQUETES.json",
     "sourceSha256": "03132690224295a99fcca09cca4d5902e1c02236932d34ba08364b95a0e610c4",
     "baseSha256": "ccc9ccf87fbb1021dc06e83a75e367e311769eb79c0de96f6d9dbbc76e36c3eb",
-    "productSha": "7346cd14adb257bc8beabf631eb9550f9ec540a3",
-    "ci": 47943671970,
-    "job": 147063426555,
+    "productSha": "731cb6d66679dc11d724d0bdd20f3137f7293b0f",
+    "ci": 47949614272,
+    "job": 147083967204,
     "legend": {
       "I": "Mecanismo directo cotejado en prueba aislada, no aceptación real.",
       "P": "Correspondencia parcial, evidencia documental o precondición pendiente.",
@@ -683,7 +685,7 @@
     },
     "unitReferences": 596,
     "n1References": 271,
-    "markerMatches": 123,
+    "markerMatches": 135,
     "limits": "54/54 familias examinadas, no 54 PASS. Una familia puede relacionar múltiples unidades. T01-04 existe en fuente aunque no tenga referencias individuales. No sustituye los oráculos definitivos de V1.2 ni A/B/C.",
     "rows": [
       {
@@ -774,9 +776,11 @@
           "two-chunk upload, interruption/resume, receipt and replay deduplication",
           "PASS_BROWSER_PRACTICE_RECEIPT_SCOPE",
           "practice receipts and catalog reject mismatched provider identity or MIME",
-          "historical receipts reject altered scope and duration, preserve exact authorized retry"
+          "historical receipts reject altered scope and duration, preserve exact authorized retry",
+          "private exchange receipts require exact learner, payload, historical source and decision predecessor",
+          "exchange catalog and writes reject a different expected learner before mutation"
         ],
-        "remaining": "Transacción, reintento, checksum y cotejo de recibo/identidad/MIME antes y después de commit; readback ajeno rechazado; falta respaldo productivo. Recibo histórico compara ámbito, duración y lectura exacta."
+        "remaining": "Transacción, reintento, checksum y cotejo de recibo/identidad/MIME antes y después de commit; readback ajeno rechazado; falta respaldo productivo. Recibo histórico compara ámbito, duración y lectura exacta. C28: comprobante exacto de intercambio y ámbito/linaje acreditados con pruebas sintéticas; no sustituye aceptación real."
       },
       {
         "id": "T01-05",
@@ -806,9 +810,12 @@
         "unitRefs": 3,
         "n1Refs": 3,
         "markers": [
-          "PASS_BROWSER_PRIVATE_INBOX"
+          "PASS_BROWSER_PRIVATE_INBOX",
+          "private exchange receipts require exact learner, payload, historical source and decision predecessor",
+          "exchange catalog and writes reject a different expected learner before mutation",
+          "PASS_BROWSER_EXCHANGE_RECEIPT_SCOPE"
         ],
-        "remaining": "Intercambio escrito/recibos y reintento comprobados; no distingue dos servicios independientes inbox/chat."
+        "remaining": "Intercambio escrito/recibos y reintento comprobados; no distingue dos servicios independientes inbox/chat. C28: comprobante exacto de intercambio y ámbito/linaje acreditados con pruebas sintéticas; no sustituye aceptación real."
       },
       {
         "id": "T02-02",
@@ -1063,9 +1070,10 @@
         "markers": [
           "no approved goal means no measurements or actions",
           "teacher report is a selected immutable projection and rejects unmeasured groups",
-          "plan lifecycle distinguishes actual agreement, performed intervention and comparable reviewed evaluation"
+          "plan lifecycle distinguishes actual agreement, performed intervention and comparable reviewed evaluation",
+          "PASS_BROWSER_PLAN_RECEIPT_SCOPE"
         ],
-        "remaining": "Compuerta de plan/publicación y vínculo a evidencia comprobados en fixtures."
+        "remaining": "Compuerta de plan/publicación y vínculo a evidencia comprobados en fixtures. C28: comprobante exacto de intercambio y ámbito/linaje acreditados con pruebas sintéticas; no sustituye aceptación real."
       },
       {
         "id": "T06-02",
@@ -1078,9 +1086,11 @@
           "PASS_BROWSER_SHARED_REPORT_CUT",
           "PASS_BROWSER_FEEDBACK_SHARE_SCOPE",
           "PASS_BROWSER_HISTORICAL_FEEDBACK_REATTEST",
-          "PASS_BROWSER_HISTORICAL_FEEDBACK_READBACK"
+          "PASS_BROWSER_HISTORICAL_FEEDBACK_READBACK",
+          "PASS_BROWSER_EXCHANGE_RECEIPT_SCOPE",
+          "PASS_BROWSER_PLAN_RECEIPT_SCOPE"
         ],
-        "remaining": "Sugerencias/decisión/plan y práctica probados; falta modalidad física/imprimible y propuestas IA reales. Devolución con reconfirmación y lectura exacta probada. Reatestación al cambiar comentario/hablante/intervalo; readback exacto de devolución histórica sintética por roles asignados."
+        "remaining": "Sugerencias/decisión/plan y práctica probados; falta modalidad física/imprimible y propuestas IA reales. Devolución con reconfirmación y lectura exacta probada. Reatestación al cambiar comentario/hablante/intervalo; readback exacto de devolución histórica sintética por roles asignados. C28: comprobante exacto de intercambio y ámbito/linaje acreditados con pruebas sintéticas; no sustituye aceptación real."
       },
       {
         "id": "T06-03",
@@ -1251,9 +1261,13 @@
           "historical receipts reject altered scope and duration, preserve exact authorized retry",
           "PASS_BROWSER_BRAND_GLYPHS",
           "ABDF uses its existing own iconography without changing labels or warm neutral notices",
-          "base auth schema supports rotation and recovery before optional contact migration; change fails closed"
+          "base auth schema supports rotation and recovery before optional contact migration; change fails closed",
+          "private exchange receipts require exact learner, payload, historical source and decision predecessor",
+          "exchange catalog and writes reject a different expected learner before mutation",
+          "PASS_BROWSER_EXCHANGE_RECEIPT_SCOPE",
+          "PASS_BROWSER_PLAN_RECEIPT_SCOPE"
         ],
-        "remaining": "CI del mismo SHA 22/22 tras primer timeout de arranque Chromium. 103/103 referencias anteriores, tres marcadores distintos nuevos; falta aceptación externa y matriz V1.2. Autorización y comprobante históricos regresión certificada en 70b3cb7. Regresión de nombre accesible detectada en 5309b25 y corregida, 5b4e5d0 22/22.; base-only aislado 7346cd1: rotación y recuperación funcionan antes de migrar contacto; escritura opcional falla cerrada. Sin autenticación productiva acreditada."
+        "remaining": "CI del mismo SHA 22/22 tras primer timeout de arranque Chromium. 103/103 referencias anteriores, tres marcadores distintos nuevos; falta aceptación externa y matriz V1.2. Autorización y comprobante históricos regresión certificada en 70b3cb7. Regresión de nombre accesible detectada en 5309b25 y corregida, 5b4e5d0 22/22.; base-only aislado 7346cd1: rotación y recuperación funcionan antes de migrar contacto; escritura opcional falla cerrada. Sin autenticación productiva acreditada. C28: comprobante exacto de intercambio y ámbito/linaje acreditados con pruebas sintéticas; no sustituye aceptación real."
       },
       {
         "id": "T09-04",
@@ -1281,10 +1295,10 @@
       }
     ],
     "priorCertification": {
-      "productSha": "5b4e5d099f0425bf05fd95ce7a89e537faff85a1",
-      "ci": 47943127468,
-      "job": 147061532294,
-      "markerMatches": 120
+      "sha": "7346cd14adb257bc8beabf631eb9550f9ec540a3",
+      "ci": 47943671970,
+      "job": 147063426555,
+      "markerMatches": 123
     }
   },
   "cycle24Delta": {
@@ -3633,16 +3647,16 @@
   "individualEvidenceLedger": {
     "status": "INDIVIDUAL_MECHANISM_TRACE_HISTORICAL_NOT_FINAL_ACCEPTANCE",
     "baseBlob": "c66609b4587844dbe4830fde62cd2546445152ac",
-    "productSha": "70b3cb797cee2823733b78aa2877e3baad1aba4e",
-    "ci": 47942058458,
-    "job": 147057835070,
+    "productSha": "731cb6d66679dc11d724d0bdd20f3137f7293b0f",
+    "ci": 47949614272,
+    "job": 147083967204,
     "scope": "Relación analítica de cada E histórico con mecanismo y texto literal presente en log exacto. No sustituye el criterio literal V1.2 ni demuestra cierre E2E de requisitos; E significa evidencia de mecanismo relacionado, no cumplimiento total.",
     "counts": {
       "rows": 54,
       "specificMechanism": 49,
       "relatedProxy": 5,
-      "markerAssociations": 109,
-      "distinctMarkers": 74,
+      "markerAssociations": 118,
+      "distinctMarkers": 78,
       "allMarkersFound": true
     },
     "rows": [
@@ -3733,7 +3747,8 @@
         "markers": [
           "provider root must be private, and consent and MIME must be explicit",
           "practice receipts and catalog reject mismatched provider identity or MIME",
-          "PASS_BROWSER_PWA_PUBLIC_CACHE"
+          "PASS_BROWSER_PWA_PUBLIC_CACHE",
+          "exchange catalog and writes reject a different expected learner before mutation"
         ],
         "observed": "Almacenamiento privado, comprobante acotado y exclusión de datos privados del caché.",
         "limit": "No sustituye respaldo/restauración ni auditoría de producción.",
@@ -3745,7 +3760,10 @@
         "family": "T02-01",
         "kind": "specific-mechanism",
         "markers": [
-          "PASS_BROWSER_PRIVATE_INBOX"
+          "PASS_BROWSER_PRIVATE_INBOX",
+          "private exchange receipts require exact learner, payload, historical source and decision predecessor",
+          "exchange catalog and writes reject a different expected learner before mutation",
+          "PASS_BROWSER_EXCHANGE_RECEIPT_SCOPE"
         ],
         "observed": "Conversación privada con historial, no leídos, recibos y retry.",
         "limit": "No prueba notificaciones por correo ni inbox/chat separados.",
@@ -3757,7 +3775,9 @@
         "family": "T02-01",
         "kind": "specific-mechanism",
         "markers": [
-          "PASS_BROWSER_PRIVATE_INBOX"
+          "PASS_BROWSER_PRIVATE_INBOX",
+          "private exchange receipts require exact learner, payload, historical source and decision predecessor",
+          "PASS_BROWSER_EXCHANGE_RECEIPT_SCOPE"
         ],
         "observed": "Formularios de mensaje escrito y respuesta de ambos roles, persistencia y lectura.",
         "limit": "Solo composición escrita y mecanismo compartido.",
@@ -4199,7 +4219,8 @@
         "kind": "specific-mechanism",
         "markers": [
           "conversation read receipts and strategy decisions require exact peer and predecessor",
-          "PASS_BROWSER_SHARED_REPORT_CUT"
+          "PASS_BROWSER_SHARED_REPORT_CUT",
+          "PASS_BROWSER_PLAN_RECEIPT_SCOPE"
         ],
         "observed": "Decisión ligada a publicación y predecesor exactos.",
         "limit": "Sin decisión real del alumno/docente.",
@@ -4212,7 +4233,8 @@
         "kind": "specific-mechanism",
         "markers": [
           "plan lifecycle distinguishes actual agreement, performed intervention and comparable reviewed evaluation",
-          "plan-bound practice cannot prove a different or unverified agreement"
+          "plan-bound practice cannot prove a different or unverified agreement",
+          "PASS_BROWSER_PLAN_RECEIPT_SCOPE"
         ],
         "observed": "Contrato de práctica/acuerdo/intervención vinculado a versión correcta.",
         "limit": "No sustituye contrato pedagógico definitivo.",
@@ -4225,7 +4247,8 @@
         "kind": "specific-mechanism",
         "markers": [
           "Private messages and exact agreement lineage",
-          "PASS_BROWSER_SHARED_REPORT_CUT"
+          "PASS_BROWSER_SHARED_REPORT_CUT",
+          "PASS_BROWSER_PLAN_RECEIPT_SCOPE"
         ],
         "observed": "Alumno puede pedir ajuste y renovar acuerdo sobre base fresca.",
         "limit": "No todas las variantes didácticas ratificadas.",
@@ -5726,8 +5749,45 @@
     "sourceLimit": "226 F30 históricos no son matriz final 232. 84 H fuera de N1; no los contar como aceptados.",
     "candidate": {
       "sha": "731cb6d66679dc11d724d0bdd20f3137f7293b0f",
+      "base": "7346cd14adb257bc8beabf631eb9550f9ec540a3",
       "run": 47949614272,
-      "status": "CI pending at this documentary write"
+      "job": 147083967204,
+      "status": "success",
+      "steps": 22,
+      "unit": 116,
+      "postgres": 11,
+      "http": 30,
+      "integrated": true,
+      "prCommits": 62,
+      "scope": "exact receipts across six exchange kinds and assigned student scope; no new routes or dependencies",
+      "newMarkers": [
+        "private exchange receipts require exact learner, payload, historical source and decision predecessor",
+        "exchange catalog and writes reject a different expected learner before mutation",
+        "PASS_BROWSER_EXCHANGE_RECEIPT_SCOPE",
+        "PASS_BROWSER_PLAN_RECEIPT_SCOPE"
+      ]
+    },
+    "status": "HISTORICAL_PHASE_TRACE_AND_EXCHANGE_SCOPE_CERTIFIED",
+    "priorIntegration": {
+      "sha": "7346cd14adb257bc8beabf631eb9550f9ec540a3",
+      "run": 47944184860,
+      "job": 147065191068,
+      "steps": 22,
+      "status": "success"
+    },
+    "proofReferences": {
+      "before": 123,
+      "after": 135,
+      "newDistinctMarkers": 4,
+      "individualBefore": 109,
+      "individualAfter": 118,
+      "allFound": true
+    },
+    "prReadback": {
+      "status": "PASS",
+      "firstRead": "stale immediately after write; no second write",
+      "secondRead": "PR and branch exact SHA verified",
+      "merged": false
     }
   }
 }
