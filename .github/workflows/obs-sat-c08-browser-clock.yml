@@ -1,0 +1,118 @@
+name: OBS-SAT C08 isolated browser clock
+on:
+  push:
+    branches:
+      - ocp/observabilidad/OBS-SAT-C08-browser-clock-20261208
+permissions:
+  contents: read
+  issues: read
+concurrency:
+  group: obs-sat-c08-browser-clock
+  cancel-in-progress: false
+jobs:
+  browser-clock:
+    runs-on: windows-2022
+    timeout-minutes: 3
+    env:
+      OBS_SAT_LAB_SCOPE: OBS-SAT-C08-BROWSER-CLOCK-ISOLATED
+    steps:
+      - name: Verify independent exact-SHA admission and obtain immutable sources
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:GITHUB_REPOSITORY -cne 'SeryMente/Language' -or $env:GITHUB_REF -cne 'refs/heads/ocp/observabilidad/OBS-SAT-C08-browser-clock-20261208') { throw 'Repository/ref not admitted' }
+          if ($env:GITHUB_ACTIONS -cne 'true' -or $env:RUNNER_ENVIRONMENT -cne 'github-hosted' -or $env:RUNNER_OS -cne 'Windows' -or -not [Environment]::Is64BitProcess) { throw 'Runner not admitted' }
+          $api = "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY"
+          $headers = @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28' }
+          $auth = Invoke-RestMethod -Uri "$api/issues/comments/7527615420" -Headers $headers
+          if ($auth.user.login -cne '1interprete1' -or $auth.issue_url -cne "$api/issues/30" -or $auth.body -notmatch 'Tienes autorizacion') { throw 'Operator authorization receipt missing' }
+          $comments = Invoke-RestMethod -Uri "$api/issues/30/comments?per_page=100" -Headers $headers
+          $reviews = @()
+          foreach ($c in $comments) {
+            if ($c.body -isnot [string] -or $c.user.login -isnot [string] -or $c.issue_url -isnot [string]) { throw 'Comment response not scalar' }
+            if ($c.user.login -ceq '1interprete1' -and $c.issue_url -ceq "$api/issues/30" -and $c.body.StartsWith('OBS-SAT-C08-REVIEW-v1' + [char]10)) { $reviews += $c }
+          }
+          if ($reviews.Count -ne 1) { throw 'Independent reviewed commit receipt missing or ambiguous' }
+          $selected = $reviews[0]
+          if ($selected.id -is [array] -or $selected.body -isnot [string] -or $selected.id -eq $auth.id) { throw 'Non-scalar review receipt' }
+          $m = [regex]::Matches($selected.body, '(?m)^OBS_SAT_REVIEWED_SHA=([0-9a-f]{40})\r?$')
+          if ($m.Count -ne 1) { throw 'Invalid review SHA' }
+          $expected = $m[0].Groups[1].Value
+          if ($expected -cne $env:GITHUB_SHA) { throw 'Exact revision mismatch' }
+          $lab = Join-Path $env:RUNNER_TEMP 'obs-sat-c08'
+          New-Item -ItemType Directory -Path $lab -ErrorAction Stop | Out-Null
+          $specs = @(
+            @{ path = 'frentes/signal-interpreter/frentes/observabilidad/tareas-externas/OBS-SAT-PREPARACION-20261208/C03/Native-fixture-dependency.cs'; name = 'Native-fixture-dependency.cs'; blob = '10d1785a2692baa7ecd0565713be87bcb80c7dbf'; sha = '103BFA4B37B6A0331A41839530EA1B8F5A2F596CF2FF8F3CC3CF8F667C0AA083' },
+            @{ path = 'frentes/signal-interpreter/frentes/observabilidad/tareas-externas/OBS-SAT-PREPARACION-20261208/C08/ObsSatBrowserClockAnchorLab.cs'; name = 'ObsSatBrowserClockAnchorLab.cs'; blob = '858fb09df9053652080c4930e982a41319e361f9'; sha = '7088DCC3B9D204689675A20D29CE004B7ABE9C2EB66DE673026B2F416271665E' },
+            @{ path = 'frentes/signal-interpreter/frentes/observabilidad/tareas-externas/OBS-SAT-PREPARACION-20261208/C08/browser-clock-lab.mjs'; name = 'browser-clock-lab.mjs'; blob = '011dd39ce4c00d56fb1771d08f617f3e717d018c'; sha = '157EA1134CBFB10D5D3DCDDA30B0A8A65A588D082B5DE6DB4B4754AE29B6DF8D' }
+          )
+          foreach ($s in $specs) {
+            $entry = Invoke-RestMethod -Uri "$api/contents/$($s.path)?ref=$expected" -Headers $headers
+            if ($entry.sha -cne $s.blob -or $entry.encoding -cne 'base64' -or $entry.path -cne $s.path) { throw 'Source identity mismatch' }
+            $p = Join-Path $lab $s.name
+            [IO.File]::WriteAllBytes($p, [Convert]::FromBase64String($entry.content))
+            if ((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -cne $s.sha) { throw 'Source SHA256 mismatch' }
+            Write-Output "$($s.name) SHA256=$($s.sha)"
+          }
+          "OBS_SAT_EXPECTED_SHA=$expected" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "OBS_SAT_LAB_DIR=$lab" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Output "REVIEWED_SHA=$expected; REVIEW_COMMENT=$($selected.id)"
+      - name: Compile and execute isolated Chrome clock experiment
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $lab = $env:OBS_SAT_LAB_DIR
+          if ([string]::IsNullOrEmpty($lab) -or $env:OBS_SAT_EXPECTED_SHA -cne $env:GITHUB_SHA -or -not [string]::IsNullOrEmpty($env:GH_TOKEN)) { throw 'Admission missing or token leaked' }
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+          $exe = Join-Path $lab 'ObsSatBrowserClockAnchorLab.exe'
+          $evidence = Join-Path $lab 'evidence'
+          New-Item -ItemType Directory -Path $evidence -ErrorAction Stop | Out-Null
+          & $csc /nologo /target:exe /platform:x64 /optimize+ /warnaserror+ /r:System.Web.Extensions.dll /main:ObsSat.Preparation.BrowserClockAnchorLab /out:$exe (Join-Path $lab 'Native-fixture-dependency.cs') (Join-Path $lab 'ObsSatBrowserClockAnchorLab.cs')
+          if ($LASTEXITCODE -ne 0) { throw 'Compilation failed' }
+          $native = @(& $exe --self-test)
+          $code = $LASTEXITCODE
+          $native | Set-Content -LiteralPath (Join-Path $evidence 'selftest-native.txt') -Encoding utf8
+          $native | Write-Output
+          if ($code -ne 0 -or $native[-1] -cne 'RESULT 4/4 FAIL=0 NATIVE_CALLS=0') { throw 'Native self-test failed' }
+          $node = (Get-Command node.exe -ErrorAction Stop).Source
+          $flags = @()
+          if ((& $node -p 'typeof WebSocket') -cne 'function') {
+            if ((& $node --experimental-websocket -p 'typeof WebSocket') -cne 'function') { throw 'WebSocket runtime unavailable' }
+            $flags = @('--experimental-websocket')
+          }
+          & $node --version
+          $script = Join-Path $lab 'browser-clock-lab.mjs'
+          $tests = @(& $node @flags $script --self-test)
+          $code = $LASTEXITCODE
+          $tests | Set-Content -LiteralPath (Join-Path $evidence 'selftest-browser.txt') -Encoding utf8
+          $tests | Write-Output
+          if ($code -ne 0 -or $tests[-1] -cne 'RESULT 11/11 FAIL=0 BROWSER_CALLS=0') { throw 'Browser self-test failed' }
+          $out = Join-Path $evidence 'browser-clock.json'
+          $err = Join-Path $evidence 'browser-clock.stderr.txt'
+          $arguments = @($flags) + @(('"' + $script + '"'), '--lab')
+          $p = Start-Process -FilePath $node -ArgumentList $arguments -PassThru -NoNewWindow -RedirectStandardOutput $out -RedirectStandardError $err
+          if (-not $p.WaitForExit(90000)) {
+            & taskkill.exe /PID $p.Id /T /F | Out-Null
+            throw 'Browser clock lab watchdog'
+          }
+          $exit = $p.ExitCode
+          $p.Dispose()
+          Write-Output "CLOCK_EXIT=$exit"
+          if ((Get-Item -LiteralPath $out).Length -eq 0) { Get-Content -LiteralPath $err | Write-Output; throw 'No clock receipt' }
+          Write-Output "CLOCK_SHA256=$((Get-FileHash -LiteralPath $out -Algorithm SHA256).Hash)"
+          $j = Get-Content -LiteralPath $out -Raw -Encoding utf8 | ConvertFrom-Json
+          $j | Select-Object * -ExcludeProperty records | ConvertTo-Json -Depth 5 -Compress | Write-Output
+          foreach($record in $j.records) {
+            [ordered]@{attempt=$record.identity.attempt;status=$record.evaluation.status;reason=$record.evaluation.reason;nativeElapsedMs=$record.evaluation.nativeElapsedMs;maxWidth=if($record.evaluation.events){($record.evaluation.events | Measure-Object -Property widthMs -Maximum).Maximum}else{$null}} | ConvertTo-Json -Compress | Write-Output
+          }
+          if ($j.schema -cne 'obs-sat-c08-browser-clock-lab/v1' -or $j.commit -cne $env:GITHUB_SHA -or $j.runId -cne $env:GITHUB_RUN_ID -or $j.validRounds -ne 12 -or $j.validEvents -ne 84 -or $j.maxBoundWidthMs -gt 20 -or $j.result -cne 'LAB_CLOCK_ALIGNMENT_PASS' -or $exit -ne 0) { throw 'Clock alignment incomplete; retain evidence' }
+      - name: Retain clock evidence
+        if: always() && env.OBS_SAT_LAB_DIR != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: obs-sat-c08-browser-clock-evidence
+          path: ${{ env.OBS_SAT_LAB_DIR }}/evidence
+          if-no-files-found: error
+          retention-days: 7
