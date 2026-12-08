@@ -349,6 +349,16 @@ try{
   const stillPublished=await evaluate("(async()=> (await(await fetch('/api/d02')).json()).state.publication.id)()");
   assert.equal(stillPublished,replacedPublication.next);
   console.log("PASS_BROWSER_WITHDRAWAL_SCOPE: concurrent report replacement clears prior withdrawal confirmation and preserves new publication; synthetic only.");
+  // Exercise the private general and filtered catalogue in the actual teacher UI.
+  const catalogUI="Array.from(document.querySelectorAll('details')).find(x=>x.querySelector('summary')?.textContent==='Catálogo de áreas de oportunidad')";
+  await until(async()=>await evaluate("Boolean("+catalogUI+")"),"owner catalogue available");
+  await evaluate(catalogUI+".querySelector('summary').click()");
+  await until(async()=>await evaluate("("+catalogUI+".querySelector('select')?.options.length??0)>1&&"+catalogUI+".innerText.includes('Categorización congelada')"),"teacher general catalogue and approved cut");
+  const selectedStudent=await evaluate(catalogUI+".querySelector('select').options[1].value");assert.ok(selectedStudent);
+  await evaluate("(()=>{const x="+catalogUI+".querySelector('select');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(x,"+JSON.stringify(selectedStudent)+");x.dispatchEvent(new Event('change',{bubbles:true}));})()");
+  await until(async()=>await evaluate(catalogUI+".querySelectorAll('article.pilot-sample').length===1&&"+catalogUI+".querySelector('select').value==="+JSON.stringify(selectedStudent)),"filtered catalogue displays one assignment");
+  await evaluate(catalogUI+".querySelector('summary').click()");
+  console.log("PASS_BROWSER_CATALOG: assigned teacher catalogue general and individual, frozen reviewed cut; synthetic only.");
   // Retain only the synthetic teacher session in the harness, not in the student page.
   const teacherCookies=await call("Network.getCookies",{urls:[base]});
   const teacherCookie=teacherCookies.cookies.find(c=>c.name==="learning_lab_session");assert.ok(teacherCookie);

@@ -360,7 +360,7 @@ try{
  const winning=(await agreementRace.find(r=>r.status===200).json()).item;
  const exactAgreement=winning.decision==="request-change"?(await expectJSON(exchange,{cookies:newStudent,method:"POST",body:{...agreement,requestId:randomUUID(),baseDecisionId:winning.id}})).item:winning;
  const agreedView=await expectJSON(reportPath,{cookies:newStudent});assert.equal(agreedView.report.planId,shared.planId);assert.deepEqual(agreedView.planDecision,{id:exactAgreement.id,planId:exactAgreement.planId,decision:exactAgreement.decision,note:exactAgreement.note,requestId:exactAgreement.requestId});
- assert.equal(Object.keys(agreedView).sort().join(","),"planDecision,report,writeMode");
+ assert.equal(Object.keys(agreedView).sort().join(","),"catalog,planDecision,report,writeMode");assert.deepEqual(agreedView.catalog,initialView.catalog);
  const sameMessage={kind:"message",requestId:randomUUID(),text:"Synthetic concurrent identical message",share:true};
  const retries=await Promise.all([expectJSON(exchange,{cookies:newStudent,method:"POST",body:sameMessage}),expectJSON(exchange,{cookies:newStudent,method:"POST",body:sameMessage})]);
  assert.equal(retries[0].item.id,retries[1].item.id);
