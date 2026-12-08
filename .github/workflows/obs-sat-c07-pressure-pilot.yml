@@ -32,7 +32,7 @@ jobs:
           $reviews = @()
           foreach ($c in $comments) {
             if ($c.body -isnot [string] -or $c.user.login -isnot [string] -or $c.issue_url -isnot [string]) { throw 'Comment response not scalar' }
-            if ($c.user.login -ceq '1interprete1' -and $c.issue_url -ceq "$api/issues/30" -and $c.body.StartsWith('OBS-SAT-C07-REVIEW-v2' + [char]10)) { $reviews += $c }
+            if ($c.user.login -ceq '1interprete1' -and $c.issue_url -ceq "$api/issues/30" -and $c.body.StartsWith('OBS-SAT-C07-REVIEW-v3' + [char]10)) { $reviews += $c }
           }
           if ($reviews.Count -ne 1) { throw 'Independent reviewed commit receipt missing or ambiguous' }
           $selected = $reviews[0]
@@ -45,7 +45,7 @@ jobs:
           New-Item -ItemType Directory -Path $lab -ErrorAction Stop | Out-Null
           $specs = @(
             @{ path = 'frentes/signal-interpreter/frentes/observabilidad/tareas-externas/OBS-SAT-PREPARACION-20261208/C03/Native-fixture-dependency.cs'; name = 'Native-fixture-dependency.cs'; blob = '10d1785a2692baa7ecd0565713be87bcb80c7dbf'; sha = '103BFA4B37B6A0331A41839530EA1B8F5A2F596CF2FF8F3CC3CF8F667C0AA083' },
-            @{ path = 'frentes/signal-interpreter/frentes/observabilidad/tareas-externas/OBS-SAT-PREPARACION-20261208/C07/ObsSatPressureLab-r2.cs'; name = 'ObsSatPressureLab-r2.cs'; blob = 'ef36205dd2974db0785f7c9c453c222113b9b499'; sha = '724647E76FB291B878D26E934C584E875408FA89927D7012331120B5B46DAA3E' }
+            @{ path = 'frentes/signal-interpreter/frentes/observabilidad/tareas-externas/OBS-SAT-PREPARACION-20261208/C07/ObsSatPressureLab-r3.cs'; name = 'ObsSatPressureLab-r3.cs'; blob = 'e1ca82ae443840793b7c9d1dc5f980f054cc4305'; sha = '4B1D64969FE658E7473A8C413D76F4B32FCF1D0BA232AB8B818DA39B081EB37A' }
           )
           foreach ($s in $specs) {
             $entry = Invoke-RestMethod -Uri "$api/contents/$($s.path)?ref=$expected" -Headers $headers
@@ -68,13 +68,13 @@ jobs:
           $exe = Join-Path $lab 'ObsSatPressureLab.exe'
           $evidence = Join-Path $lab 'evidence'
           New-Item -ItemType Directory -Path $evidence -ErrorAction Stop | Out-Null
-          & $csc /nologo /target:exe /platform:x64 /optimize+ /warnaserror+ /r:System.Web.Extensions.dll /main:ObsSat.Preparation.PressureLab /out:$exe (Join-Path $lab 'Native-fixture-dependency.cs') (Join-Path $lab 'ObsSatPressureLab-r2.cs')
+          & $csc /nologo /target:exe /platform:x64 /optimize+ /warnaserror+ /r:System.Web.Extensions.dll /main:ObsSat.Preparation.PressureLab /out:$exe (Join-Path $lab 'Native-fixture-dependency.cs') (Join-Path $lab 'ObsSatPressureLab-r3.cs')
           if ($LASTEXITCODE -ne 0) { throw 'Compilation failed' }
           $tests = @(& $exe --self-test)
           $code = $LASTEXITCODE
           $tests | Set-Content -LiteralPath (Join-Path $evidence 'selftest.txt') -Encoding utf8
           $tests | Write-Output
-          if ($code -ne 0 -or $tests[-1] -cne 'RESULT 14/14 FAIL=0 NATIVE_CALLS=0') { throw 'Self-test failed' }
+          if ($code -ne 0 -or $tests[-1] -cne 'RESULT 16/16 FAIL=0 NATIVE_CALLS=0') { throw 'Self-test failed' }
           $out = Join-Path $evidence 'pressure.json'
           $err = Join-Path $evidence 'pressure.stderr.txt'
           $p = Start-Process -FilePath $exe -ArgumentList '--experiment' -PassThru -NoNewWindow -RedirectStandardOutput $out -RedirectStandardError $err
