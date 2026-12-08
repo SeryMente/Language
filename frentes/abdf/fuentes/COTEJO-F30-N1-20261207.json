@@ -33,18 +33,19 @@
       47943648419,
       47943671970,
       47944184860,
-      47949614272
+      47949614272,
+      47950666222
     ],
     "latestIntegrated": {
-      "sha": "731cb6d66679dc11d724d0bdd20f3137f7293b0f",
+      "sha": "f1d447222e89d508e7a85c062bb69c2aea73607e",
       "pr": 29,
-      "commits": 62,
+      "commits": 63,
       "draft": true
     },
     "latestCertified": {
-      "sha": "731cb6d66679dc11d724d0bdd20f3137f7293b0f",
-      "run": 47949614272,
-      "job": 147083967204,
+      "sha": "f1d447222e89d508e7a85c062bb69c2aea73607e",
+      "run": 47950666222,
+      "job": 147087590570,
       "stepsPassed": 22,
       "stepsTotal": 22,
       "scope": "synthetic-only; no production or physical devices"
@@ -57,8 +58,8 @@
     "H": "84 candidatos restantes de otras fases; no se les asigna estado de producto."
   },
   "counts": {
-    "E": 54,
-    "P": 56,
+    "E": 55,
+    "P": 55,
     "U": 32
   },
   "limits": "No es matriz de 232 ni 25; no constituye decisión de alcance, porcentaje de terminación o partición terminal A/B/C. El corte F30 precede a la aprobación del diseño formal. Verificar significado, condiciones, pruebas y aplicabilidad con V1.2 y CDD vigente antes de construir. No contiene datos privados ni literales de correspondencia.",
@@ -217,7 +218,8 @@
         "R-EJE-AOP",
         "R-ESTR-DECISION",
         "R-ESTR-CONTRATO",
-        "R-ESTR-ALUMNO"
+        "R-ESTR-ALUMNO",
+        "R-ESTR-RETROALIMENTACION"
       ],
       "P": [
         "R-SEG-PLAN",
@@ -227,7 +229,6 @@
         "R-EJE-ORIGINAL",
         "R-EJE-MODALIDAD",
         "R-ESTR-GENERAR",
-        "R-ESTR-RETROALIMENTACION",
         "R-VOC-LISTA"
       ],
       "U": [
@@ -241,7 +242,7 @@
         "R-FON-REF-DOCENTE",
         "R-VOC-GRABAR"
       ],
-      "evidence": "M-11/M-12; pilot-plan-core, d02-kernel, PilotD02Panel, INTERVENTION_ATTESTATION, SHARED_REPORT_CUT; vocabulario dedicado y práctica fonética no acreditados; R-VOC-LISTA parcial: PilotExchangePanel.tsx en af95451 muestra palabras/contexto del alumno y persistencia de intercambio; pilot-http.mjs prueba share, roles, lectura y replay. No se acredita lista didáctica completa con altas docentes y selección automática. Regresión integrada en 5e2c22c: consentimiento invalidado al cambiar palabra/contexto o devolución y evidencia; confirmación nueva, persistencia y lectura por ambos roles. Mantener P para lista/retroalimentación integral.; R-ESTR-ALUMNO: PilotPlanDecision acepta request-change y comentario necesario, linaje exacto y estado revision-requested; no ratifica todas las variantes didácticas.; devolución histórica con nueva reatestación certificada en e5b68e0; no equivale a lista didáctica integral ni a fonética."
+      "evidence": "M-11/M-12; pilot-plan-core, d02-kernel, PilotD02Panel, INTERVENTION_ATTESTATION, SHARED_REPORT_CUT; vocabulario dedicado y práctica fonética no acreditados; R-VOC-LISTA parcial: PilotExchangePanel.tsx en af95451 muestra palabras/contexto del alumno y persistencia de intercambio; pilot-http.mjs prueba share, roles, lectura y replay. No se acredita lista didáctica completa con altas docentes y selección automática. Regresión integrada en 5e2c22c: consentimiento invalidado al cambiar palabra/contexto o devolución y evidencia; confirmación nueva, persistencia y lectura por ambos roles. Mantener P para lista/retroalimentación integral.; R-ESTR-ALUMNO: PilotPlanDecision acepta request-change y comentario necesario, linaje exacto y estado revision-requested; no ratifica todas las variantes didácticas.; devolución histórica con nueva reatestación certificada en e5b68e0; no equivale a lista didáctica integral ni a fonética. C28 R-ESTR-RETROALIMENTACION P→E mecanismo específico: formulario de ajuste del alumno, readback docente, devolución vinculada y readback alumno, métricas/observaciones/publicación inalteradas. No aceptación real."
     },
     {
       "package": "W07",
@@ -479,6 +480,26 @@
         ]
       },
       "remaining": "teacherNote/nextStep vinculados a corrida, versión y publicación revisada; no afirma herramienta de anotación libre sobre PDF."
+    },
+    {
+      "id": "R-ESTR-RETROALIMENTACION",
+      "from": "P",
+      "to": "E",
+      "authority": "F30 E02P12, unidad 217, literal y significado cotejados; mecanismo histórico, no ratificación V1.2",
+      "productEvidence": {
+        "ref": "f1d447222e89d508e7a85c062bb69c2aea73607e",
+        "ci": 47950666222,
+        "job": 147087590570,
+        "markers": [
+          "PASS_BROWSER_LEARNER_PRACTICE_FEEDBACK",
+          "PASS_BROWSER_PLAN_RECEIPT_SCOPE",
+          "PASS_BROWSER_FEEDBACK_SHARE_SCOPE"
+        ],
+        "blobs": [
+          "31aabb371ca322bf569728f6d6c7c8e247c676d7"
+        ]
+      },
+      "remaining": "Aceptación real del docente/alumno, objetivo y muestra autorizados; no dominio inferido."
     }
   ],
   "historicalGapReview": [
@@ -670,9 +691,9 @@
     "source": "F30-PAQUETES.json",
     "sourceSha256": "03132690224295a99fcca09cca4d5902e1c02236932d34ba08364b95a0e610c4",
     "baseSha256": "ccc9ccf87fbb1021dc06e83a75e367e311769eb79c0de96f6d9dbbc76e36c3eb",
-    "productSha": "731cb6d66679dc11d724d0bdd20f3137f7293b0f",
-    "ci": 47949614272,
-    "job": 147083967204,
+    "productSha": "f1d447222e89d508e7a85c062bb69c2aea73607e",
+    "ci": 47950666222,
+    "job": 147087590570,
     "legend": {
       "I": "Mecanismo directo cotejado en prueba aislada, no aceptación real.",
       "P": "Correspondencia parcial, evidencia documental o precondición pendiente.",
@@ -685,7 +706,7 @@
     },
     "unitReferences": 596,
     "n1References": 271,
-    "markerMatches": 135,
+    "markerMatches": 138,
     "limits": "54/54 familias examinadas, no 54 PASS. Una familia puede relacionar múltiples unidades. T01-04 existe en fuente aunque no tenga referencias individuales. No sustituye los oráculos definitivos de V1.2 ni A/B/C.",
     "rows": [
       {
@@ -1071,9 +1092,10 @@
           "no approved goal means no measurements or actions",
           "teacher report is a selected immutable projection and rejects unmeasured groups",
           "plan lifecycle distinguishes actual agreement, performed intervention and comparable reviewed evaluation",
-          "PASS_BROWSER_PLAN_RECEIPT_SCOPE"
+          "PASS_BROWSER_PLAN_RECEIPT_SCOPE",
+          "PASS_BROWSER_LEARNER_PRACTICE_FEEDBACK"
         ],
-        "remaining": "Compuerta de plan/publicación y vínculo a evidencia comprobados en fixtures. C28: comprobante exacto de intercambio y ámbito/linaje acreditados con pruebas sintéticas; no sustituye aceptación real."
+        "remaining": "Compuerta de plan/publicación y vínculo a evidencia comprobados en fixtures. C28: comprobante exacto de intercambio y ámbito/linaje acreditados con pruebas sintéticas; no sustituye aceptación real. C28: ajuste desde formulario real del alumno, respuesta del docente, lectura exacta y evidencia medida intacta, solo fixture."
       },
       {
         "id": "T06-02",
@@ -1088,9 +1110,10 @@
           "PASS_BROWSER_HISTORICAL_FEEDBACK_REATTEST",
           "PASS_BROWSER_HISTORICAL_FEEDBACK_READBACK",
           "PASS_BROWSER_EXCHANGE_RECEIPT_SCOPE",
-          "PASS_BROWSER_PLAN_RECEIPT_SCOPE"
+          "PASS_BROWSER_PLAN_RECEIPT_SCOPE",
+          "PASS_BROWSER_LEARNER_PRACTICE_FEEDBACK"
         ],
-        "remaining": "Sugerencias/decisión/plan y práctica probados; falta modalidad física/imprimible y propuestas IA reales. Devolución con reconfirmación y lectura exacta probada. Reatestación al cambiar comentario/hablante/intervalo; readback exacto de devolución histórica sintética por roles asignados. C28: comprobante exacto de intercambio y ámbito/linaje acreditados con pruebas sintéticas; no sustituye aceptación real."
+        "remaining": "Sugerencias/decisión/plan y práctica probados; falta modalidad física/imprimible y propuestas IA reales. Devolución con reconfirmación y lectura exacta probada. Reatestación al cambiar comentario/hablante/intervalo; readback exacto de devolución histórica sintética por roles asignados. C28: comprobante exacto de intercambio y ámbito/linaje acreditados con pruebas sintéticas; no sustituye aceptación real. C28: ajuste desde formulario real del alumno, respuesta del docente, lectura exacta y evidencia medida intacta, solo fixture."
       },
       {
         "id": "T06-03",
@@ -1265,9 +1288,10 @@
           "private exchange receipts require exact learner, payload, historical source and decision predecessor",
           "exchange catalog and writes reject a different expected learner before mutation",
           "PASS_BROWSER_EXCHANGE_RECEIPT_SCOPE",
-          "PASS_BROWSER_PLAN_RECEIPT_SCOPE"
+          "PASS_BROWSER_PLAN_RECEIPT_SCOPE",
+          "PASS_BROWSER_LEARNER_PRACTICE_FEEDBACK"
         ],
-        "remaining": "CI del mismo SHA 22/22 tras primer timeout de arranque Chromium. 103/103 referencias anteriores, tres marcadores distintos nuevos; falta aceptación externa y matriz V1.2. Autorización y comprobante históricos regresión certificada en 70b3cb7. Regresión de nombre accesible detectada en 5309b25 y corregida, 5b4e5d0 22/22.; base-only aislado 7346cd1: rotación y recuperación funcionan antes de migrar contacto; escritura opcional falla cerrada. Sin autenticación productiva acreditada. C28: comprobante exacto de intercambio y ámbito/linaje acreditados con pruebas sintéticas; no sustituye aceptación real."
+        "remaining": "CI del mismo SHA 22/22 tras primer timeout de arranque Chromium. 103/103 referencias anteriores, tres marcadores distintos nuevos; falta aceptación externa y matriz V1.2. Autorización y comprobante históricos regresión certificada en 70b3cb7. Regresión de nombre accesible detectada en 5309b25 y corregida, 5b4e5d0 22/22.; base-only aislado 7346cd1: rotación y recuperación funcionan antes de migrar contacto; escritura opcional falla cerrada. Sin autenticación productiva acreditada. C28: comprobante exacto de intercambio y ámbito/linaje acreditados con pruebas sintéticas; no sustituye aceptación real. C28: ajuste desde formulario real del alumno, respuesta del docente, lectura exacta y evidencia medida intacta, solo fixture."
       },
       {
         "id": "T09-04",
@@ -1295,10 +1319,10 @@
       }
     ],
     "priorCertification": {
-      "sha": "7346cd14adb257bc8beabf631eb9550f9ec540a3",
-      "ci": 47943671970,
-      "job": 147063426555,
-      "markerMatches": 123
+      "sha": "731cb6d66679dc11d724d0bdd20f3137f7293b0f",
+      "ci": 47949614272,
+      "job": 147083967204,
+      "markerMatches": 135
     }
   },
   "cycle24Delta": {
@@ -2815,15 +2839,15 @@
       "macroIds": 18
     },
     "counts": {
-      "rows": 88,
+      "rows": 87,
       "priorGroupedReview": 33,
-      "additionalIndividualDispositions": 55,
+      "additionalIndividualDispositions": 54,
       "gates": {
         "release": 1,
         "conditional": 3,
         "physical": 7,
         "visual": 4,
-        "real": 23,
+        "real": 22,
         "manual": 3,
         "historical": 2,
         "source": 45
@@ -3288,14 +3312,6 @@
         "priorGroupedReview": false
       },
       {
-        "id": "R-ESTR-RETROALIMENTACION",
-        "status": "P",
-        "package": "W06",
-        "gate": "real",
-        "nextEvidence": "Devolución real revisada con evidencias y objetivos, recepción y confirmación de ambos roles.",
-        "priorGroupedReview": false
-      },
-      {
         "id": "R-VOC-LISTA",
         "status": "P",
         "package": "W06",
@@ -3535,6 +3551,21 @@
         "nextEvidence": "Cotejar fecha histórica con horizonte actual y aceptación efectiva; no marcar cumplido por fecha.",
         "priorGroupedReview": false
       }
+    ],
+    "transitions": [
+      {
+        "from": {
+          "id": "R-ESTR-RETROALIMENTACION",
+          "status": "P",
+          "package": "W06",
+          "gate": "real",
+          "nextEvidence": "Devolución real revisada con evidencias y objetivos, recepción y confirmación de ambos roles.",
+          "priorGroupedReview": false
+        },
+        "to": "E-historical",
+        "reason": "PASS_BROWSER_LEARNER_PRACTICE_FEEDBACK",
+        "sha": "f1d447222e89d508e7a85c062bb69c2aea73607e"
+      }
     ]
   },
   "astraAdendaAudit": {
@@ -3647,16 +3678,16 @@
   "individualEvidenceLedger": {
     "status": "INDIVIDUAL_MECHANISM_TRACE_HISTORICAL_NOT_FINAL_ACCEPTANCE",
     "baseBlob": "c66609b4587844dbe4830fde62cd2546445152ac",
-    "productSha": "731cb6d66679dc11d724d0bdd20f3137f7293b0f",
-    "ci": 47949614272,
-    "job": 147083967204,
+    "productSha": "f1d447222e89d508e7a85c062bb69c2aea73607e",
+    "ci": 47950666222,
+    "job": 147087590570,
     "scope": "Relación analítica de cada E histórico con mecanismo y texto literal presente en log exacto. No sustituye el criterio literal V1.2 ni demuestra cierre E2E de requisitos; E significa evidencia de mecanismo relacionado, no cumplimiento total.",
     "counts": {
-      "rows": 54,
-      "specificMechanism": 49,
+      "rows": 55,
+      "specificMechanism": 50,
       "relatedProxy": 5,
-      "markerAssociations": 118,
-      "distinctMarkers": 78,
+      "markerAssociations": 121,
+      "distinctMarkers": 80,
       "allMarkersFound": true
     },
     "rows": [
@@ -4370,6 +4401,20 @@
         ],
         "observed": "Nota docente y siguiente paso asociados a publicación revisada.",
         "limit": "No herramienta de anotación libre sobre PDF.",
+        "status": "E-historical"
+      },
+      {
+        "id": "R-ESTR-RETROALIMENTACION",
+        "package": "W06",
+        "family": "T06-02",
+        "kind": "specific-mechanism",
+        "markers": [
+          "PASS_BROWSER_LEARNER_PRACTICE_FEEDBACK",
+          "PASS_BROWSER_PLAN_RECEIPT_SCOPE",
+          "PASS_BROWSER_FEEDBACK_SHARE_SCOPE"
+        ],
+        "observed": "Formulario alumno registra utilidad/dificultad y propuesta de ajuste; decisión exige comentario y predecesor exacto. Docente asignado recupera comentario y publica devolución vinculada a muestra; alumno recupera devolución. Observaciones, corridas, intervenciones y publicación quedan intactas; no se infiere dominio por opinión.",
+        "limit": "Fuente F30 E02P12, unidad 217, no V1.2 final. Solo prueba browser y proveedor sintéticos; no feedback real, aprobación humana ni evaluación de aprendizaje.",
         "status": "E-historical"
       }
     ]
@@ -5746,8 +5791,8 @@
         "U": 32
       },
       "after": {
-        "E": 54,
-        "P": 56,
+        "E": 55,
+        "P": 55,
         "U": 32
       }
     },
@@ -5773,7 +5818,7 @@
         "PASS_BROWSER_PLAN_RECEIPT_SCOPE"
       ]
     },
-    "status": "HISTORICAL_PHASE_TRACE_AND_EXCHANGE_SCOPE_CERTIFIED",
+    "status": "HISTORICAL_226_TRACE_EXCHANGE_AND_FEEDBACK_CERTIFIED",
     "priorIntegration": {
       "sha": "7346cd14adb257bc8beabf631eb9550f9ec540a3",
       "run": 47944184860,
@@ -5783,11 +5828,12 @@
     },
     "proofReferences": {
       "before": 123,
-      "after": 135,
-      "newDistinctMarkers": 4,
+      "after": 138,
+      "newDistinctMarkers": 5,
       "individualBefore": 109,
-      "individualAfter": 118,
-      "allFound": true
+      "individualAfter": 121,
+      "allFound": true,
+      "partialAfter": 78
     },
     "prReadback": {
       "status": "PASS",
@@ -5802,13 +5848,40 @@
       "previousIndividualProof": 1,
       "newIndividualPartialLinks": 42,
       "markerAssociations": 80
+    },
+    "residual": {
+      "before": 88,
+      "after": 87,
+      "closedHistoricalMechanism": 1
+    },
+    "feedbackCandidate": {
+      "sha": "f1d447222e89d508e7a85c062bb69c2aea73607e",
+      "base": "731cb6d66679dc11d724d0bdd20f3137f7293b0f",
+      "run": 47950666222,
+      "job": 147087590570,
+      "steps": 22,
+      "unit": 116,
+      "postgres": 11,
+      "http": 30,
+      "status": "success",
+      "integration": {
+        "pr": 29,
+        "commits": 63,
+        "draft": true,
+        "branchRun": 47951118370,
+        "branchStatus": "in_progress at readback"
+      },
+      "marker": "PASS_BROWSER_LEARNER_PRACTICE_FEEDBACK",
+      "reclassification": "R-ESTR-RETROALIMENTACION P→E-historical",
+      "change": "browser regression test only; product mechanism already present",
+      "scope": "synthetic"
     }
   },
   "partialEvidenceLedger": {
     "status": "PARTIAL_RELATION_NOT_ACCEPTANCE",
-    "productSha": "731cb6d66679dc11d724d0bdd20f3137f7293b0f",
-    "ci": 47949614272,
-    "job": 147083967204,
+    "productSha": "f1d447222e89d508e7a85c062bb69c2aea73607e",
+    "ci": 47950666222,
+    "job": 147087590570,
     "sourceSha256": "ccc9ccf87fbb1021dc06e83a75e367e311769eb79c0de96f6d9dbbc76e36c3eb",
     "sourceMetadataCheck": {
       "fnv1a32": "0ea94336",
@@ -5816,12 +5889,12 @@
       "scope": "transcription check only; original source SHA separately verified"
     },
     "counts": {
-      "rows": 56,
-      "withSelectedRelatedMarkers": 43,
+      "rows": 55,
+      "withSelectedRelatedMarkers": 42,
       "noSelectedIndividualCIMarkers": 13,
       "previousIndividualProof": 1,
-      "newIndividualPartialLinks": 42,
-      "markerAssociations": 80
+      "newIndividualPartialLinks": 41,
+      "markerAssociations": 78
     },
     "scope": "Todos P históricos disponen de cotejo individual de evidencia parcial y límite. La relación de marcadores no equivale a oráculo completo y no cambia E/P/U. No seleccionado significa falta de evidencia pertinente en este cotejo, no inexistencia universal.",
     "rows": [
@@ -6542,25 +6615,6 @@
         "previousIndividualProof": false
       },
       {
-        "id": "R-ESTR-RETROALIMENTACION",
-        "package": "W06",
-        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/217",
-        "sourceTestFamilies": [
-          "T06-01",
-          "T06-02"
-        ],
-        "status": "P-historical",
-        "proofKind": "related-mechanism-not-acceptance",
-        "markers": [
-          "PASS_BROWSER_FEEDBACK_SHARE_SCOPE",
-          "PASS_BROWSER_PLAN_RECEIPT_SCOPE"
-        ],
-        "observed": "Devolución exacta y decisión confirmada; falta oráculo específico de dificultad/ajuste bilateral (candidato separado).",
-        "remainingGate": "real",
-        "nextEvidence": "Devolución real revisada con evidencias y objetivos, recepción y confirmación de ambos roles.",
-        "previousIndividualProof": false
-      },
-      {
         "id": "R-VOC-LISTA",
         "package": "W06",
         "sourceLocator": "F30-BASE-SEMANTICA.json#/units/33",
@@ -6850,6 +6904,32 @@
         "remainingGate": "historical",
         "nextEvidence": "Cotejar fecha histórica con horizonte actual y aceptación efectiva; no marcar cumplido por fecha.",
         "previousIndividualProof": false
+      }
+    ],
+    "transitions": [
+      {
+        "from": {
+          "id": "R-ESTR-RETROALIMENTACION",
+          "package": "W06",
+          "sourceLocator": "F30-BASE-SEMANTICA.json#/units/217",
+          "sourceTestFamilies": [
+            "T06-01",
+            "T06-02"
+          ],
+          "status": "P-historical",
+          "proofKind": "related-mechanism-not-acceptance",
+          "markers": [
+            "PASS_BROWSER_FEEDBACK_SHARE_SCOPE",
+            "PASS_BROWSER_PLAN_RECEIPT_SCOPE"
+          ],
+          "observed": "Devolución exacta y decisión confirmada; falta oráculo específico de dificultad/ajuste bilateral (candidato separado).",
+          "remainingGate": "real",
+          "nextEvidence": "Devolución real revisada con evidencias y objetivos, recepción y confirmación de ambos roles.",
+          "previousIndividualProof": false
+        },
+        "to": "E-historical",
+        "reason": "PASS_BROWSER_LEARNER_PRACTICE_FEEDBACK",
+        "sha": "f1d447222e89d508e7a85c062bb69c2aea73607e"
       }
     ]
   }
