@@ -36,11 +36,11 @@ export function interactionCandidates(records){
   const parts=e.kind==="message"&&e.sender==="student"?[["text",e.text]]:e.kind==="word"?[["word",e.word],["context",e.context]]:e.kind==="plan-decision"?[["note",e.note]]:[];
   if(parts.length){for(const [field,text] of parts){
     fail(typeof text==="string"&&text.length<=2000,"Texto de interacción inválido.");
-    if(!text.trim()){excluded.push({sourceId:e.id,field,reason:"empty"});continue;}
+    if(!text.trim()){excluded.push({sourceId:e.id,field,sourceSha256:r.recordSha256,sourceKind:e.kind,ingestedAt:e.createdAt,reason:"empty"});continue;}
     candidates.push({sourceId:e.id,field,sourceSha256:r.recordSha256,sourceKind:e.kind,ingestedAt:e.createdAt,sampleId:e.sampleId??null,text});
    }}else{
     fail(["message","feedback","history-feedback","vocabulary-entry","read-receipt"].includes(e.kind),"Tipo de interacción desconocido.");
-    excluded.push({sourceId:e.id,field:null,reason:e.kind==="read-receipt"?"system-receipt":"teacher-reference"});
+    excluded.push({sourceId:e.id,field:null,sourceSha256:r.recordSha256,sourceKind:e.kind,ingestedAt:e.createdAt,reason:e.kind==="read-receipt"?"system-receipt":"teacher-reference"});
    }
  }
  fail(students.size<=1,"Interacciones de más de un expediente.");

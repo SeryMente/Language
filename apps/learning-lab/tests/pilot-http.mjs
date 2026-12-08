@@ -213,6 +213,13 @@ try{
  const iReload=(await expectJSON(privateD02,{cookies:owner})).state;assert.deepEqual(iReload.interactionCorpus,iRev.state.interactionCorpus);assert.equal(iReload.sources.find(x=>x.id===intakeSample.id).receiptId,intakeSaved.event.id);
  assert.ok(!JSON.stringify(await expectJSON("/api/practice/report",{cookies:newStudent})).includes("interactionCorpus"));assert.ok(!JSON.stringify(await expectJSON(exchange,{cookies:newStudent})).includes(iRevision.reason));
  check("LAN-43: corpus intake before goals, exact audio question and written fragment, explicit exclusions, immutable revision and replay, teacher-only private projection without score");
+ const corpusIndex=iReload.corpusInventory;assert.equal(corpusIndex.scope,"private-source-inventory-not-scored");assert.equal(corpusIndex.counts.formalSessions,3);assert.equal(corpusIndex.counts.formalOriginals,5);assert.equal(corpusIndex.counts.derivatives,1);assert.equal(corpusIndex.counts.practiceReceipts,2);assert.equal(corpusIndex.counts.writtenCandidates,2);assert.equal(corpusIndex.counts.total,corpusIndex.known.length+corpusIndex.undated.length);
+ const indexRows=[...corpusIndex.known,...corpusIndex.undated];assert.equal(new Set(indexRows.map(x=>x.key)).size,indexRows.length);
+ const indexQuestion=corpusIndex.undated.find(x=>x.sourceId===intakeSample.id);assert.equal(indexQuestion.kind,"audio-question");assert.equal(indexQuestion.status,"original");assert.equal(indexQuestion.sha256,intakeSample.sha256);assert.equal(indexQuestion.occurredDate,null);assert.equal(indexQuestion.ingestedAt,intakeSample.createdAt);
+ const pendingPractice=corpusIndex.undated.find(x=>x.sourceId===done.sample.id);assert.equal(pendingPractice.status,"pending-source");assert.equal(pendingPractice.kind,"autonomous-practice");
+ const linkedText=indexRows.find(x=>x.sourceId===w.item.id&&x.slot==="context");assert.equal(linkedText.status,"reference");assert.equal(linkedText.relatedSampleId,done.sample.id);assert.equal(linkedText.modality,"written");
+ assert.ok(!JSON.stringify(await expectJSON("/api/practice/report",{cookies:newStudent})).includes("corpusInventory"));
+ check("LAN-44: longitudinal inventory reconciles original, derivative, practice and interaction identities with occurrence separated from durable intake");
 
  const goals="/api/goals";
  assert.equal((await req(goals)).status,401);
@@ -254,7 +261,7 @@ try{
  assert.equal((await req(d02)).status,401);
  assert.equal((await req(d02,{cookies:newStudent})).status,403);
  let ds=(await expectJSON(d02,{cookies:owner})).state;
- assert.equal(ds.goal.id,gv.event.id);assert.equal(ds.rubric,null);assert.equal(ds.sources.length,5);
+ assert.equal(ds.goal.id,gv.event.id);assert.equal(ds.rubric,null);assert.equal(ds.sources.filter(s=>s.kind==="formal-original").length,5);assert.deepEqual(ds.sources.filter(s=>s.kind==="practice-original").map(s=>s.id),[intakeSample.id]);assert.equal(ds.sources.length,6);
  assert.deepEqual(ds.sources.filter(a=>a.sessionId===native.session.id).map(a=>a.sha256),nativeAssets.map(a=>a.sha256));
  const dReq=(kind,extra={})=>({kind,requestId:randomUUID(),expectedHead:ds.head,goalId:ds.goal.id,confirm:true,...extra});
  const rubricReq=dReq("rubric",{baseId:null,areas:[{id:"narrative-area",goalIndex:0,criterion:"Synthetic observable criterion",exercise:"Synthetic original practice",relevance:2,practiceUtility:1}]});

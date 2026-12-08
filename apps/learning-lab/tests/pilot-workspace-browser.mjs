@@ -687,6 +687,11 @@ try{
  await click("Actualizar evaluación");
  await until(async()=>await evaluate("document.querySelector('#interaction-corpus').innerText.includes('1 fragmentos atribuidos')"),"exact corpus survives refresh");
  console.log("PASS_BROWSER_INTERACTION_CORPUS: assigned teacher accredits audio question before goals, reviews exact written fragment, altered receipt preserves draft, idempotent private recovery and no automatic observation or score; synthetic only.");
+ const inventoryCut=await evaluate("(async()=> (await(await fetch('/api/d02')).json()).state.corpusInventory)()");assert.equal(inventoryCut.counts.practiceReceipts,1);const qrow=inventoryCut.undated.find(x=>x.sourceId===questionReceipt.id);assert.equal(qrow.status,"original");assert.equal(qrow.kind,"audio-question");assert.equal(qrow.occurredDate,null);assert.equal(qrow.ingestedAt,questionReceipt.createdAt);
+ await evaluate("document.querySelector('#corpus-inventory summary').click();Array.from(document.querySelectorAll('#corpus-inventory summary')).find(s=>s.textContent.includes('Fecha de ocurrencia no acreditada')).click()");
+ assert.ok(await evaluate("Array.from(document.querySelectorAll('#corpus-inventory article[data-corpus-kind=audio-question]')).some(x=>x.innerText.includes('Ocurrencia: No acreditada')&&x.innerText.includes('Ingreso (recibo de audio)'))"));
+ await fit("desktop private corpus inventory");await evaluate("document.querySelector('#corpus-inventory summary').click()");
+ console.log("PASS_BROWSER_CORPUS_INVENTORY: same private intake receipt, explicit unknown occurrence vs confirmed ingestion and linked written fields; no invented temporal order or score.");
  await evaluate("document.querySelector('#interaction-corpus summary').click()");
  await evaluate("document.querySelector('#d02-practice-source summary').click()");
 
@@ -807,6 +812,8 @@ try{
  await until(async()=>await evaluate("document.body.innerText.includes('Sesión histórica recibida y comprobada.')&&document.querySelectorAll('.pilot-history-session').length===2"),"MP3 session persisted");
  const persistedMP3=await evaluate("(async()=>{const r=await fetch('/api/history',{cache:'no-store'});if(!r.ok)throw Error('history '+r.status);return (await r.json()).sessions.find(s=>s.sequence===2)})()");
  assert.equal(persistedMP3.assets.length,1);assert.equal(persistedMP3.assets[0].sha256,sha(mp3));assert.equal(persistedMP3.assets[0].mimeType,"audio/mpeg");assert.equal(persistedMP3.assets[0].name,mp3Name);
+ const historicalIndex=await evaluate("(async()=> (await(await fetch('/api/d02')).json()).state.corpusInventory)()");const historicalIndexRows=[...historicalIndex.known,...historicalIndex.undated];assert.equal(historicalIndex.counts.formalSessions,2);assert.equal(historicalIndex.counts.formalOriginals,3);assert.equal(historicalIndex.counts.derivatives,0);const firstSessionRows=historicalIndexRows.filter(x=>x.sessionId===nativeSession.id);assert.deepEqual(firstSessionRows.map(x=>x.sourceId),nativeSession.assets.map(x=>x.id));assert.ok(firstSessionRows.every(x=>x.occurredDate===nativeSession.recordedAt&&x.ingestedAt===nativeSession.createdAt));
+ console.log("PASS_BROWSER_CORPUS_HISTORICAL_ORDER: real imported multipart fixture remains one session, ordered originals, exact occurrence and manifest intake.");
  const verifyHistoricalPlayback=async(asset)=>{
   const route="/api/history/audio/"+encodeURIComponent(asset.id);
   const player="Array.from(document.querySelectorAll('.pilot-history-session audio')).find(a=>new URL(a.src).pathname==="+JSON.stringify(route)+")";

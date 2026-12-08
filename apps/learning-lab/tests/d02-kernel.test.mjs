@@ -512,3 +512,20 @@ test("LAN-43: reviewed written interaction sources preserve exact text, provenan
  const missing=resolveInteractionCorpus([event],records.slice(1));assert.equal(missing.accepted.length,0);assert.equal(missing.missing[0].sourceId,msg.event.id);
  const invalid={...event,payload:{...payload,scope:"oral-scored"}};assert.throws(()=>resolveInteractionCorpus([invalid],records));
 });
+
+test("LAN-44: private longitudinal source inventory distinguishes occurrence, intake, sessions, derivatives and linked interactions",async()=>{
+ const {projectCorpusInventory}=await import("../src/lib/pilot-corpus-inventory.mjs");
+ const {resolveInteractionCorpus}=await import("../src/lib/pilot-interaction-corpus.mjs");
+ const sha="a".repeat(64),createdAt="2026-12-08T12:00:00Z",session={id:"session_first",sequence:2,recordedAt:"2026-12-01",createdAt,assets:[{id:"asset_first",sha256:sha,slot:"original-1",name:"one"},{id:"asset_second",sha256:sha,slot:"original-2",name:"two"},{id:"asset_derived",sha256:sha,slot:"playback",name:"combined"}]};
+ const practice=[{id:"practice_one",sha256:sha,createdAt:"2026-12-02T10:00:00Z",task:"john4-well-v1"},{id:"question_one",sha256:sha,createdAt:"2026-12-03T10:00:00Z",task:"language-question-v1"},{id:"plan_practice",sha256:sha,createdAt,task:"plan-fixture",planAgreementId:"agreement_one"}];
+ const sources=[...session.assets.slice(0,2).map(a=>({...a,sessionId:session.id,recordedDate:session.recordedAt,kind:"formal-original"})),{id:practice[0].id,sha256:sha,kind:"practice-original",task:practice[0].task,recordedDate:"2026-11-30",sessionId:"practice-day-2026-11-30"}];
+ const mk=(id,fields)=>({stream:"exchange",recordSha256:sha,event:{id,studentId:"fixture",createdAt,sampleId:null,...fields}});
+ const interactionCorpus=resolveInteractionCorpus([],[mk("word_linked",{kind:"word",word:"well",context:"",sampleId:practice[0].id}),mk("teacher_message",{kind:"message",sender:"owner",text:"Reference"})]);
+ const state={sources,practiceIssues:[{id:"plan_practice"}],interactionCorpus};
+ const inv=projectCorpusInventory([session],practice,state);
+ assert.deepEqual(inv.counts,{formalSessions:1,formalOriginals:2,derivatives:1,practiceReceipts:3,writtenCandidates:1,nonCandidates:2,total:9,known:4,undated:5,sourceConflicts:1});
+ assert.deepEqual(inv.known.map(x=>x.sourceId),["practice_one","asset_first","asset_second","asset_derived"]);assert.equal(inv.known[0].occurredDate,"2026-11-30");assert.equal(inv.known[0].ingestedAt,practice[0].createdAt);assert.equal(inv.known[1].ingestionBasis,"session-manifest");assert.equal(inv.known[3].status,"derivative");assert.equal(inv.undated.find(x=>x.sourceId==="question_one").status,"pending-source");
+ const linked=inv.undated.find(x=>x.kind==="interaction-word");assert.equal(linked.relatedSampleId,practice[0].id);assert.equal(linked.modality,"written");assert.equal(linked.status,"pending");assert.equal(inv.undated.find(x=>x.sourceId==="plan_practice").status,"source-conflict");
+ assert.deepEqual(projectCorpusInventory([session],practice,{...state,practiceIssues:[{id:"missing_original",reason:"Original no recuperado"}]}).missing,[{key:"practice:missing_original",sourceId:"missing_original",reason:"Original no recuperado"}]);
+ assert.throws(()=>projectCorpusInventory([session],[...practice,practice[0]],state));assert.throws(()=>projectCorpusInventory([session],practice,{...state,sources:sources.slice(1)}));
+});

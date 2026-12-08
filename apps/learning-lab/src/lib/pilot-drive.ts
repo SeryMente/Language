@@ -5,6 +5,7 @@ import {oggOpusDuration,webmOpusDuration} from "./d02-opus-duration.mjs";
 import {currentPlanDecision,conversationState} from "./pilot-conversation.mjs";
 import {GOAL_PROVENANCE,GOAL_PRIORITY,GOAL_DIMENSIONS} from "./pilot-goal-core.mjs";
 import {INITIAL_TASK,isFreeCaptureTask} from "./pilot-practice-task.ts";
+import {projectCorpusInventory} from "./pilot-corpus-inventory.mjs";
 
 const API="https://www.googleapis.com/drive/v3";
 const UPLOAD="https://www.googleapis.com/upload/drive/v3";
@@ -199,9 +200,10 @@ export async function listPractice(studentId:string){
  if(!uuidOK(studentId))throw new Error("No existe asignación estudiantil válida.");
  const root=await privateRoot();
  const rows=await list(root,[prop("abdfKind",KIND),prop("studentId",studentId),prop("committed","1")]);
+ if(rows.some(m=>!privateChild(m,root)))throw new Error("La privacidad de una muestra indexada no está acreditada.");
  const samples=rows.map(receipt);
  if(samples.some(s=>s.studentId!==studentId))throw new Error("La evidencia recuperada no pertenece al expediente autorizado.");
- if(new Set(samples.map(s=>s.draftId)).size!==samples.length)throw new Error("Expediente con duplicados; requiere revisión.");
+ if(new Set(samples.map(s=>s.draftId)).size!==samples.length||new Set(samples.map(s=>s.id)).size!==samples.length)throw new Error("Expediente con duplicados; requiere revisión.");
  return samples;
 }
 export async function practiceAudio(id:string,studentId:string,range:string|null){
@@ -961,7 +963,7 @@ async function d02Snapshot(studentId:string,root:string){
   const resolved=resolveD02(ledger.events,goals.current,sources,practice,pedagogy.records.filter((r):r is ExchangeRecord=>r.stream==="exchange"));
   const plan=resolved.publication?.request.kind==="publication"&&resolved.publication.request.reportFormat==="longitudinal-v1"?resolved.publication:null;
   const planDecision=plan?currentPlanDecision(pedagogy.items,plan.id):null;
-  return{...ledger,pedagogyWriteMode:pedagogy.writeMode,state:{...resolved,planDecision,writeMode:ledger.writeMode,languageEnabled:process.env.ABDF_PILOT_LANGUAGE_ENABLED==="1"&&Boolean(process.env.GROQ_API_KEY)}};
+  return{...ledger,pedagogyWriteMode:pedagogy.writeMode,state:{...resolved,corpusInventory:projectCorpusInventory(history,practice,resolved),planDecision,writeMode:ledger.writeMode,languageEnabled:process.env.ABDF_PILOT_LANGUAGE_ENABLED==="1"&&Boolean(process.env.GROQ_API_KEY)}};
  }
  throw new D02Conflict("El expediente cambió durante la consulta; actualiza. No se devuelve un corte mezclado.");
 }
