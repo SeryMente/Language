@@ -385,6 +385,38 @@ try{
   await until(async()=>await evaluate("document.body.innerText.includes('Plan acordado.')&&Array.from(document.querySelectorAll('option')).some(o=>o.textContent==='Práctica acordada')"),"re-agreement uses updated exact base");
   const afterAgree=await(await fetch(base+"/api/practice/report",{headers:studentPlanHeaders})).json();assert.equal(afterAgree.planDecision.decision,"agree");assert.notEqual(afterAgree.planDecision.id,agreedView.planDecision.id);
   console.log("PASS_BROWSER_SHARED_REPORT_CUT: one coordinated read for report, exact current decision and practice; other caller adjusts then UI re-agrees from fresh base.");
+  // Exercise the actual learner feedback form and the teacher's assigned
+  // feedback channel. Opinion must not become measured achievement.
+  const beforeOpinion=(await(await fetch(base+"/api/d02",{headers:teacherHeaders})).json()).state;
+  const decisionForm="Array.from(document.querySelectorAll('form')).find(f=>Array.from(f.querySelectorAll('button')).some(b=>b.textContent.trim()==='Compartir mi decisión'))";
+  const changeDecision=async(value)=>evaluate("(()=>{const el="+decisionForm+".querySelector('select');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(el,"+JSON.stringify(value)+");el.dispatchEvent(new Event('change',{bubbles:true}));return true;})()");
+  const changeComment=async(value)=>evaluate("(()=>{const el="+decisionForm+".querySelector('textarea');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(el,"+JSON.stringify(value)+");el.dispatchEvent(new Event('input',{bubbles:true}));return true;})()");
+  await changeDecision("request-change");
+  await until(async()=>await evaluate(decisionForm+".querySelector('textarea').required&&"+decisionForm+".querySelector('button').disabled"),"adjustment requires explanation");
+  const opinion="Synthetic feedback: useful practice, difficult transition; suggest shorter turns.";
+  await changeComment(opinion);
+  await click("Compartir mi decisión");
+  await until(async()=>await evaluate("document.body.innerText.includes('Has solicitado revisar el plan.')&&document.body.innerText.includes("+JSON.stringify(opinion)+")"),"learner explanation persisted");
+  const adjustedView=await(await fetch(base+"/api/practice/report",{headers:studentPlanHeaders})).json();
+  assert.equal(adjustedView.planDecision.decision,"request-change");assert.equal(adjustedView.planDecision.note,opinion);
+  assert.deepEqual(adjustedView.report,afterAgree.report,"learner opinion cannot change the reviewed publication");
+  const teacherExchange=await(await fetch(base+"/api/practice/exchange",{headers:teacherHeaders})).json();
+  const receivedOpinion=teacherExchange.items.filter(x=>x.kind==="plan-decision"&&x.id===adjustedView.planDecision.id);
+  assert.equal(receivedOpinion.length,1);assert.equal(receivedOpinion[0].note,opinion);assert.equal(receivedOpinion[0].baseDecisionId,afterAgree.planDecision.id);
+  const teacherFeedbackRequest={kind:"feedback",requestId:crypto.randomUUID(),sampleId:sample.id,observation:"Synthetic teacher response: review the reported difficulty against evidence.",nextStep:"Request more independent evidence before changing the measurement.",action:"more-evidence",share:true};
+  const teacherFeedbackResponse=await fetch(base+"/api/practice/exchange",{method:"POST",headers:teacherHeaders,body:JSON.stringify(teacherFeedbackRequest)});assert.equal(teacherFeedbackResponse.status,200);
+  const teacherFeedbackRecord=(await teacherFeedbackResponse.json()).item;
+  const studentExchange=await(await fetch(base+"/api/practice/exchange",{headers:studentPlanHeaders})).json();
+  assert.deepEqual(studentExchange.items.filter(x=>x.id===teacherFeedbackRecord.id),[teacherFeedbackRecord]);
+  await evaluate("window.dispatchEvent(new Event('abdf-exchange-updated'))");
+  await until(async()=>await evaluate("document.body.innerText.includes("+JSON.stringify(teacherFeedbackRequest.observation)+")&&document.body.innerText.includes("+JSON.stringify(teacherFeedbackRequest.nextStep)+")"),"student reads teacher response");
+  const afterOpinion=(await(await fetch(base+"/api/d02",{headers:teacherHeaders})).json()).state;
+  for(const field of ["observations","runs","interventions","publication"])assert.deepEqual(afterOpinion[field],beforeOpinion[field],"feedback must not mutate measured evidence: "+field);
+  await changeDecision("agree");await click("Compartir mi decisión");
+  await until(async()=>await evaluate("document.body.innerText.includes('Plan acordado.')&&Array.from(document.querySelectorAll('option')).some(o=>o.textContent==='Práctica acordada')"),"agreement restored from exact adjustment");
+  const restoredView=await(await fetch(base+"/api/practice/report",{headers:studentPlanHeaders})).json();
+  assert.equal(restoredView.planDecision.decision,"agree");assert.deepEqual(restoredView.report,afterAgree.report);
+  console.log("PASS_BROWSER_LEARNER_PRACTICE_FEEDBACK: actual learner difficulty and suggestion form, assigned teacher response, exact shared readback, agreement lineage and unchanged reviewed measurements; synthetic only.");
   const teacherState=await fetch(base+"/api/d02",{headers:teacherHeaders});assert.equal(teacherState.status,200);
   const ts=(await teacherState.json()).state;
   const withdraw=await fetch(base+"/api/d02",{method:"POST",headers:teacherHeaders,body:JSON.stringify({kind:"withdraw-publication",requestId:crypto.randomUUID(),expectedHead:ts.head,goalId:ts.goal.id,rubricId:ts.rubric.id,baseId:ts.publication.id,confirm:true})});
