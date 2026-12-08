@@ -335,20 +335,30 @@ try{
   await evaluate("document.querySelector('[name=publicationReviewed]').click()");
   console.log("PASS_BROWSER_PUBLICATION_REVIEW: changing report text invalidates previous sharing confirmation.");
   assert.equal(await evaluate("document.querySelector('[name=teacherNote]').form.checkValidity()"),true,"valid reviewed publication form");
-  await click("Publicar informe revisado");
+  await click("Guardar borrador privado");
+  await until(async()=>await evaluate("document.body.innerText.includes('Borrador de informe guardado y recuperado. No compartido.')&&document.querySelector('#report-exact-draft').innerText.includes('Synthetic reviewed report')"),"private exact draft recovered");
+  const reportDraftCut=await evaluate("(async()=>{const s=(await(await fetch('/api/d02')).json()).state;return {draft:s.reportDraft,publication:s.publication};})()");assert.equal(reportDraftCut.publication,null);assert.equal(reportDraftCut.draft.version,1);assert.equal(reportDraftCut.draft.author,"owner");assert.equal(reportDraftCut.draft.payload.teacherNote,"Synthetic reviewed report");
+  assert.equal(await evaluate("Array.from(document.querySelectorAll('#report-exact-draft button')).find(b=>b.textContent.includes('Publicar borrador exacto')).disabled"),true);
+  await click("Actualizar evaluación");await until(async()=>await evaluate("document.querySelector('#report-exact-draft')?.innerText.includes('Synthetic reviewed report')"),"draft survives private refresh");
+  await evaluate("document.querySelector('#report-draft-confirm').click()");
+  await click("Publicar borrador exacto");
   await until(async()=>await evaluate("document.body.innerText.includes('Informe revisado publicado y recuperado.')"),"published reviewed report");
+  const reviewedCut=await evaluate("(async()=>{const s=(await(await fetch('/api/d02')).json()).state;return s.reportHistory.find(x=>x.id===s.publication.id);})()");assert.equal(reviewedCut.version,1);assert.equal(reviewedCut.author,"owner");assert.equal(reviewedCut.payload.teacherNote,reportDraftCut.draft.payload.teacherNote);
+  console.log("PASS_BROWSER_REPORT_DRAFT_VERSION: exact private annotated draft persisted, refreshed and explicitly published, review version/date retained.");
   // A withdrawal confirmation is valid only for the exact publication observed.
   const withdrawal="document.querySelector('[name=withdrawReviewed]')";
   await until(async()=>await evaluate("Boolean("+withdrawal+")"),"withdrawal form");
   await evaluate(withdrawal+".click()");
   assert.equal(await evaluate(withdrawal+".checked"),true);
-  const replacedPublication=await evaluate("(async()=>{const s=(await(await fetch('/api/d02')).json()).state;const old=s.publication;const r=await fetch('/api/d02',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...old.request,requestId:crypto.randomUUID(),expectedHead:s.head,baseId:old.id})});if(!r.ok)throw Error('replacement publication '+r.status);return {old:old.id,next:(await r.json()).event.id}})()");
+  const replacedPublication=await evaluate("(async()=>{const s=(await(await fetch('/api/d02')).json()).state;const old=s.publication;const {draftId,...reviewedRequest}=old.request;const r=await fetch('/api/d02',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...reviewedRequest,requestId:crypto.randomUUID(),expectedHead:s.head,baseId:old.id})});if(!r.ok)throw Error('replacement publication '+r.status);return {old:old.id,next:(await r.json()).event.id}})()");
   assert.notEqual(replacedPublication.old,replacedPublication.next);
   await click("Actualizar evaluación");
   await until(async()=>await evaluate("Boolean("+withdrawal+"&&!"+withdrawal+".checked&&!"+withdrawal+".disabled)"),"replacement requires fresh withdrawal confirmation");
   const stillPublished=await evaluate("(async()=> (await(await fetch('/api/d02')).json()).state.publication.id)()");
   assert.equal(stillPublished,replacedPublication.next);
   console.log("PASS_BROWSER_WITHDRAWAL_SCOPE: concurrent report replacement clears prior withdrawal confirmation and preserves new publication; synthetic only.");
+  const versions=await evaluate("(async()=> (await(await fetch('/api/d02')).json()).state.reportHistory)()");assert.equal(versions.find(x=>x.id===replacedPublication.old).status,"superseded");assert.equal(versions.find(x=>x.id===replacedPublication.next).version,2);assert.equal(versions.find(x=>x.id===replacedPublication.next).status,"published");
+  await evaluate("document.querySelector('#report-review-history details summary').click()");await until(async()=>await evaluate("document.querySelector('#report-review-history').innerText.includes('Versión 2 · Publicado')&&document.querySelector('#report-review-history').innerText.includes('Versión 1 · Sustituido')"),"persistent report review history");await evaluate("document.querySelector('#report-review-history details summary').click()");console.log("PASS_BROWSER_REPORT_REVIEW_HISTORY: stable version order, teacher and date, superseded cut and preserved original annotation.");
   // Exercise the private general and filtered catalogue in the actual teacher UI.
   const catalogUI="Array.from(document.querySelectorAll('details')).find(x=>x.querySelector('summary')?.textContent==='Catálogo de áreas de oportunidad')";
   await until(async()=>await evaluate("Boolean("+catalogUI+")"),"owner catalogue available");
@@ -374,6 +384,7 @@ try{
   const reportView=await evaluate("(async()=> (await(await fetch('/api/practice/report')).json()))()");assert.equal(reportView.catalog.status,"published");
   await until(async()=>await evaluate("document.body.innerText.includes('Categorización autorizada por tu docente')"),"visible frozen category publication");
   const report=reportView.report;
+  assert.equal(report.review.version,2);assert.equal(report.review.author,"owner");assert.ok(await evaluate("document.querySelector('[data-abdf-print-content]').innerText.includes('Informe v2 · Revisado por docente')"));
   assert.equal(report.relationships.length,1);assert.equal(report.relationships[0].productionCount,1);
   assert.equal(report.relationships[0].scope,"reviewed-coobservation-not-causality");
   assert.ok(!JSON.stringify(report).includes("fluencyEvidence")&&!JSON.stringify(report).includes("sourceSha256")&&!JSON.stringify(report).includes("narrativeCohort"));
