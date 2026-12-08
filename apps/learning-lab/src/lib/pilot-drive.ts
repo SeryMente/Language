@@ -987,7 +987,7 @@ export async function listStudentReportView(studentId:string){
  const snapshot=await d02Snapshot(studentId,await privateRoot()),report=studentD02Report(snapshot.state);
  const d=report.status==="published"&&"planId" in report&&snapshot.state.planDecision?.planId===report.planId?snapshot.state.planDecision:null;
  const planDecision:PublishedPlanDecision|null=d?{id:d.id,planId:d.planId,decision:d.decision,note:d.note,requestId:d.requestId}:null;
- return{report,planDecision,writeMode:snapshot.pedagogyWriteMode};
+ return{report,planDecision,catalog:snapshot.state.catalog,writeMode:snapshot.pedagogyWriteMode};
 }
 // Reserve only an unused Drive ID: no rubric, observation, credential or media is written.
 export async function reserveD02Anchor(studentId:string,expectedHead:string){
@@ -1010,7 +1010,7 @@ export async function appendD02(studentId:string,value:unknown,languageContext:{
  if(req.expectedHead!==state.head)throw new D02Conflict("El expediente cambió. Actualiza y vuelve a revisar.");
  if(req.kind==="source-note"){
   if((state.goal?.id??null)!==req.goalId)throw new D02Conflict("El contexto de objetivo vigente cambió.");
- }else if(!state.goal||state.goal.id!==req.goalId)throw new D02Invalid("Se requiere un objetivo publicado y acordado vigente.");
+ }else if(req.kind!=="withdraw-publication"&&(!state.goal||state.goal.id!==req.goalId))throw new D02Invalid("Se requiere un objetivo publicado y acordado vigente.");
  if(!nextSlot)throw new D02Conflict("Escritura D02 en pausa hasta configurar el ancla de almacenamiento atómico.");
  if(events.length>=D02_LIMIT)throw new D02Conflict("Historial D02 completo; requiere partición explícita.");
  let verifiedPractice:{id:string;sha256:string;sizeBytes:number;mimeType:string;durationMs:number;durationMethod:string;task:string;planAgreementId?:string}|null=null;

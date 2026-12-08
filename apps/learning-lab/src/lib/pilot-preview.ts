@@ -10,8 +10,8 @@ export function previewRoster(){return assignedStudents();}
 export function mayPreview(studentId:string){return isAssignedStudent(studentId);}
 export async function previewSnapshot(studentId:string,actor:string,requestId:string){
  if(!mayPreview(studentId))throw new Error("Asignación no autorizada.");
- const [samples,goals,items,sessions,view]=await Promise.all([listPractice(studentId),listGoals(studentId),listExchanges(studentId),listHistory(studentId),listStudentReportView(studentId).catch(()=>({report:{status:"unavailable" as const},planDecision:null}))]);
+ const [samples,goals,items,sessions,view]=await Promise.all([listPractice(studentId),listGoals(studentId),listExchanges(studentId),listHistory(studentId),listStudentReportView(studentId).catch(()=>({report:{status:"unavailable" as const},planDecision:null,catalog:{status:"unavailable" as const}}))]);
  const audit=await recordPreviewConsultation(studentId,actor,requestId);
  // Only the same shared resources as a student; no D02, credentials or private local data.
- return{studentId,samples,goals,items,sessions,report:view.report,planDecision:view.planDecision,auditId:audit.id};
+ return{studentId,samples,goals,items,sessions,report:view.report,planDecision:view.planDecision,catalog:view.catalog,auditId:audit.id};
 }

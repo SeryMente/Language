@@ -357,7 +357,9 @@ try{
   assert.equal(await evaluate("(async()=> (await fetch('/api/practice/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'fixture-student',password:'synthetic-student-rotated-42'})})).status)()"),200);
   await navigate(base+"/practica");
   await until(async()=>await evaluate("document.body.innerText.includes('Cómo se relacionan tus capacidades')&&document.body.innerText.includes('Synthetic coobservation is not causality.')"),"student safe relation projection");
-  const report=await evaluate("(async()=> (await(await fetch('/api/practice/report')).json()).report)()");
+  const reportView=await evaluate("(async()=> (await(await fetch('/api/practice/report')).json()))()");assert.equal(reportView.catalog.status,"published");
+  await until(async()=>await evaluate("document.body.innerText.includes('Categorización autorizada por tu docente')"),"visible frozen category publication");
+  const report=reportView.report;
   assert.equal(report.relationships.length,1);assert.equal(report.relationships[0].productionCount,1);
   assert.equal(report.relationships[0].scope,"reviewed-coobservation-not-causality");
   assert.ok(!JSON.stringify(report).includes("fluencyEvidence")&&!JSON.stringify(report).includes("sourceSha256")&&!JSON.stringify(report).includes("narrativeCohort"));

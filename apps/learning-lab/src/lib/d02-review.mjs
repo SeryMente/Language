@@ -4,6 +4,7 @@ import {evaluate as evaluateV1,VERSION as VERSION_V1} from "./motor-d02-v1.mjs";
 import {longitudinalEvidence} from "./d02-longitudinal.mjs";
 import {objectiveCoverage} from "./pilot-objective-coverage.mjs";
 import {TAXONOMY} from "./d02-taxonomy.mjs";
+import {lastCatalogPublication,frozenCatalog} from "./d02-catalog.mjs";
 import {normalizeRelationships,projectRelationships,RelationshipInvalid} from "./pilot-narrative-relationships.mjs";
 import {normalizeFluencyEvidence,projectFluencyEvidence,FluencyInvalid} from "./pilot-fluency.mjs";
 import {normalizeSourceNote,prepareSourceNote,resolveSourceNotes,NoteInvalid,NoteConflict} from "./pilot-source-notes.mjs";
@@ -170,6 +171,7 @@ export function resolveD02(events,currentGoal,sources,practiceSamples=[]){
  const scoped=chain.filter(e=>e.request.goalId===goals?.id);
  const rubrics=scoped.filter(e=>e.request.kind==="rubric"),currentRubric=rubrics.at(-1)||null;
  const publication=publicationHistory(chain).get(JSON.stringify([goals?.id,currentRubric?.id]))??null;
+ const catalogPublication=lastCatalogPublication(chain);
  const language=languageGuard(()=>resolveLanguageEvents(chain,goals?.id));
  // Verify the new additive measurement projection, including historical revisions.
  const recordedRubrics=new Map(chain.filter(e=>e.request.kind==="rubric").map(e=>[e.id,e]));
@@ -202,15 +204,34 @@ export function resolveD02(events,currentGoal,sources,practiceSamples=[]){
  const findings=reviewedFindings({language,sources:allSources,rubric:currentRubric});
  const staleFindings=staleFindingObservations([...latest.values()],findings);
  const publicationIssues=publicationEvidenceIssues(publication,chain.find(e=>e.id===publication?.request.runId&&e.request.kind==="run"),histories,[...latest.values()],allSources,findings);
+ // A new rubric or goal changes the current report, not the last explicit
+ // category publication. Recheck the historical evidence in its own scope.
+ let catalogIssues=publicationIssues;
+ if(catalogPublication?.request.kind==="publication"&&catalogPublication.id!==publication?.id){
+  const cr=catalogPublication.request;
+  const ch=chain.filter(e=>e.request.kind==="observation"&&e.request.goalId===cr.goalId&&e.request.rubricId===cr.rubricId);
+  const latestCatalog=new Map();for(const e of ch)latestCatalog.set(e.request.logicalId,e);
+  const historicRubric=recordedRubrics.get(cr.rubricId);
+  const historicFindings=reviewedFindings({language:languageGuard(()=>resolveLanguageEvents(chain,cr.goalId)),sources:allSources,rubric:historicRubric});
+  catalogIssues=historicRubric?publicationEvidenceIssues(catalogPublication,chain.find(e=>e.id===cr.runId&&e.request.kind==="run"),ch,[...latestCatalog.values()],allSources,historicFindings):[{reason:"rubric-unavailable"}];
+ }
+ const catalog=frozenCatalog(catalogPublication,catalogIssues);
  const runs=chain.filter(e=>e.request.kind==="run").map(e=>({id:e.id,request:e.request,createdAt:e.createdAt,payload:e.payload}));
  const coverage=objectiveCoverage({goal:goals,rubric:currentRubric,observations:[...latest.values()],interventions,runs,sources:allSources,reviewedFindings:findings,staleFindingObservations:staleFindings});
- return{head,objectiveCoverage:coverage,goal:goals,rubric:currentRubric,rubrics,drafts,publication,publicationIssues,language,reviewedFindings:findings,staleFindingObservations:staleFindings,sourceNotes:notes.sourceNotes,sourceNoteHistory:notes.sourceNoteHistory,observations:[...latest.values()].sort((a,b)=>a.id.localeCompare(b.id)),history:histories,interventions,runs,sources:allSources,practiceSamples:practiceSamples.map(s=>({id:s.id,createdAt:s.createdAt,mimeType:s.mimeType,sizeBytes:s.sizeBytes,sha256:s.sha256,task:s.task,...(s.planAgreementId?{planAgreementId:s.planAgreementId}:{}),registered:registered.some(e=>e.request.sampleId===s.id)})),practiceIssues};
+ return{head,objectiveCoverage:coverage,goal:goals,rubric:currentRubric,rubrics,drafts,publication,publicationIssues,catalog,catalogPublication:catalogPublication?{id:catalogPublication.id,createdAt:catalogPublication.createdAt,request:{kind:catalogPublication.request.kind,goalId:catalogPublication.request.goalId,rubricId:catalogPublication.request.rubricId}}:null,language,reviewedFindings:findings,staleFindingObservations:staleFindings,sourceNotes:notes.sourceNotes,sourceNoteHistory:notes.sourceNoteHistory,observations:[...latest.values()].sort((a,b)=>a.id.localeCompare(b.id)),history:histories,interventions,runs,sources:allSources,practiceSamples:practiceSamples.map(s=>({id:s.id,createdAt:s.createdAt,mimeType:s.mimeType,sizeBytes:s.sizeBytes,sha256:s.sha256,task:s.task,...(s.planAgreementId?{planAgreementId:s.planAgreementId}:{}),registered:registered.some(e=>e.request.sampleId===s.id)})),practiceIssues};
 }
 /** @param {any} request @param {any} state @param {{id:string,sha256:string,sizeBytes:number,mimeType:string,durationMs:number,durationMethod:string,task?:string,planAgreementId?:string}|null} [verifiedPractice] @param {{claim?:string,raw?:unknown,error?:string}|null} [languageContext] */
 export function prepareD02(request,state,verifiedPractice=null,languageContext=null){
  const r=normalizeD02(request);
  conflict(r.expectedHead===state.head,"El expediente cambió. Actualiza y vuelve a revisar.");
  if(r.kind==="source-note")return noteGuard(()=>prepareSourceNote(r,state));
+ // Withdrawal is always possible for the exact current or still-visible frozen cut.
+ // This exception grants no permission to write observations under historical rubrics.
+ if(r.kind==="withdraw-publication"){
+  const prior=[state.publication,state.catalogPublication].find(e=>e?.request.kind==="publication"&&e.id===r.baseId&&e.request.goalId===r.goalId&&e.request.rubricId===r.rubricId);
+  conflict(prior,"La publicación cambió. Actualiza y vuelve a revisar.");
+  return{status:"withdrawn",publicationId:prior.id};
+ }
  const g=state.goal;fail(g&&g.id===r.goalId,"Se requiere un objetivo publicado y acordado vigente.");
  if(["language-request","language-result","language-review"].includes(r.kind))return languageGuard(()=>prepareLanguage(r,state,languageContext));
  if(r.kind==="rubric"||r.kind==="rubric-draft"){
@@ -235,13 +256,9 @@ export function prepareD02(request,state,verifiedPractice=null,languageContext=n
  const rb=state.rubric;fail(rb&&r.rubricId===rb.id,"Selecciona la rúbrica vigente.");
  if(["run","publication","intervention"].includes(r.kind))fail(staleFindingObservations(state.observations,reviewedFindings(state)).length===0,"Una observación conserva una revisión lingüística sustituida. Revisa la evidencia antes de calcular, intervenir o publicar.");
  const activeInterventions=state.interventions??[];
- if(r.kind==="publication"||r.kind==="withdraw-publication"){
+ if(r.kind==="publication"){
   const prior=state.publication;
   conflict(r.baseId===(prior?.id??null),"La publicación cambió. Actualiza y vuelve a revisar.");
-  if(r.kind==="withdraw-publication"){
-   fail(prior?.request.kind==="publication","No hay una publicación vigente para retirar.");
-   return{status:"withdrawn",publicationId:prior.id};
-  }
   const run=state.runs.filter(x=>x.request.goalId===g.id&&x.request.rubricId===rb.id).at(-1);
   fail(run&&run.id===r.runId,"Selecciona la última corrida vigente y revisada.");
   const currentIds=state.observations.map(e=>e.id).sort(),previousIds=run.payload.input.observations.map(o=>o.id).sort();

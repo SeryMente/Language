@@ -4,10 +4,10 @@ import type {Sample,GoalState,Exchange,HistorySession,PublishedPlanDecision} fro
 import {PilotGoalsPanel} from "./PilotGoalsPanel";
 import {PilotExchangePanel} from "./PilotExchangePanel";
 import {PilotHistoryPanel} from "./PilotHistoryPanel";
-import {PilotReportPanel,type Report} from "./PilotReportPanel";
+import {PilotReportPanel,type Report,type FrozenCatalog} from "./PilotReportPanel";
 import {Capture,SampleList} from "./PilotWorkspace";
 type Assignment={id:string;name:string};
-type Snapshot={actor:"owner";mode:"read-only-preview";studentId:string;auditId:string;samples:Sample[];goals:GoalState;items:Exchange[];sessions:HistorySession[];report:Report;planDecision:PublishedPlanDecision|null};
+type Snapshot={actor:"owner";mode:"read-only-preview";studentId:string;auditId:string;samples:Sample[];goals:GoalState;items:Exchange[];sessions:HistorySession[];report:Report;catalog?:FrozenCatalog;planDecision:PublishedPlanDecision|null};
 async function request<T>(init?:RequestInit):Promise<T>{const r=await fetch("/api/preview",{...init,credentials:"same-origin",cache:"no-store"});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof d.error==="string"?d.error:"Consulta no confirmada.");return d;}
 export function PilotStudentPreview({onExit}:{onExit:()=>void}){
  const [roster,setRoster]=useState<Assignment[]>([]),[selected,setSelected]=useState(""),[snapshot,setSnapshot]=useState<Snapshot|null>(null),[error,setError]=useState(""),[busy,setBusy]=useState(true);
@@ -19,11 +19,11 @@ export function PilotStudentPreview({onExit}:{onExit:()=>void}){
  return <div aria-label="Vista docente como estudiante"><section className="pilot-panel"><div className="pilot-panel-head"><div><div className="eyebrow">Docente · consulta de estudiante</div><h1>Ver como estudiante</h1></div><button className="button-secondary" onClick={onExit}>Volver al expediente</button></div><p>Conservas tu identidad docente. No puedes grabar, compartir, consentir, proponer objetivos ni enviar mensajes como el estudiante. No se incluyen borradores locales o datos fuera de la relación.</p><div className="field"><label>Alumno asignado<select value={selected} disabled={busy} onChange={e=>{generation.current++;setSnapshot(null);setError("");pending.current=null;setSelected(e.target.value);}}><option value="">Selecciona…</option>{roster.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label></div><button className="button-primary" disabled={busy||!selected} onClick={()=>void load()}>{snapshot?"Actualizar vista":"Consultar vista"}</button>{busy?<p role="status">Consultando…</p>:null}{error?<p role="alert" className="notice error">{error}</p>:null}{snapshot?<p role="status">Vista de {roster.find(s=>s.id===snapshot.studentId)?.name} · Solo consulta · Comprobante {snapshot.auditId}</p>:null}</section>
  {snapshot?<div key={snapshot.studentId+":"+snapshot.auditId}>
  <PilotGoalsPanel role="student" previewState={snapshot.goals}/>
- <Capture onSaved={async()=>{}} readOnly reportView={{report:snapshot.report,planDecision:snapshot.planDecision,writeMode:"anchor-required"}}/>
+ <Capture onSaved={async()=>{}} readOnly reportView={{report:snapshot.report,catalog:snapshot.catalog,planDecision:snapshot.planDecision,writeMode:"anchor-required"}}/>
  <SampleList samples={snapshot.samples} loading={false} error="" onRefresh={()=>void load()} audioURL={id=>audio("practice",id)}/>
  <PilotExchangePanel role="student" samples={snapshot.samples} previewItems={snapshot.items} historyAudioURL={id=>audio("history",id)}/>
  <PilotHistoryPanel role="student" previewSessions={snapshot.sessions} historyAudioURL={id=>audio("history",id)}/>
- <PilotReportPanel readOnly view={{report:snapshot.report,planDecision:snapshot.planDecision,writeMode:"anchor-required"}}/>
+ <PilotReportPanel readOnly view={{report:snapshot.report,catalog:snapshot.catalog,planDecision:snapshot.planDecision,writeMode:"anchor-required"}}/>
  </div>:null}
  </div>;
 }
