@@ -563,6 +563,20 @@ try{
  const clean=await notePost({action:"cleanup"},notePath,owner);assert.equal(clean.status,200);assert.equal(typeof(await clean.json()).deleted,"number");
  check("Secure Delivery: canonical and legacy routes, browser encryption, teacher-only issuance/revocation/cleanup, origin and size gates, V1/V2 links, atomic open/revoke, no-cache and complete round trip");
 
+ const vocab={kind:"vocabulary-entry",requestId:randomUUID(),sampleId:null,author:"owner",term:"pozo",note:"Fixture reviewed context",sourceWordId:w.item.id,share:true};
+ assert.equal((await req(exchange,{cookies:newStudent,method:"POST",body:vocab})).status,403);
+ assert.equal((await req(exchange,{cookies:owner,method:"POST",body:{...vocab,share:false}})).status,400);
+ assert.equal((await req(exchange,{cookies:owner,method:"POST",body:{...vocab,author:"student"}})).status,400);
+ const bOrigin=(await expectJSON(exchange,{cookies:freshB})).items.find(x=>x.kind==="word");assert.ok(bOrigin);
+ assert.equal((await req(exchange,{cookies:owner,method:"POST",body:{...vocab,sourceWordId:bOrigin.id}})).status,400);
+ const savedVocab=(await expectJSON(exchange,{cookies:owner,method:"POST",body:vocab})).item;
+ assert.equal(savedVocab.author,"owner");assert.equal(savedVocab.sourceWordId,w.item.id);assert.equal(savedVocab.term,"pozo");
+ assert.deepEqual((await expectJSON(exchange,{cookies:owner,method:"POST",body:vocab})).item,savedVocab);
+ assert.equal((await req(exchange,{cookies:owner,method:"POST",body:{...vocab,term:"agua"}})).status,409);
+ const manual=(await expectJSON(exchange,{cookies:owner,method:"POST",body:{...vocab,requestId:randomUUID(),term:"relato",sourceWordId:null}})).item;
+ const vocabList=async cookies=>(await expectJSON(exchange,{cookies})).items.filter(x=>x.kind==="vocabulary-entry");
+ const listA=await vocabList(newStudent);assert.equal(listA.length,2);assert.ok(listA.some(x=>x.id===manual.id&&x.sourceWordId===null));assert.ok(listA.some(x=>x.id===savedVocab.id));assert.deepEqual(await vocabList(owner),listA);assert.deepEqual(await vocabList(freshB),[]);assert.deepEqual(await vocabList(fixtureC),[]);assert.deepEqual((await reqPreview(idA)).items.filter(x=>x.kind==="vocabulary-entry"),listA);assert.deepEqual((await reqPreview(idB)).items.filter(x=>x.kind==="vocabulary-entry"),[]);
+ check("LAN-18: teacher vocabulary list, exact retry, provenance, actor, assigned-student and read-only preview isolation");
  await expectJSON("/api/practice/auth",{cookies:newStudent,method:"DELETE"});assert.equal((await req(audioPath,{cookies:newStudent})).status,401);
  await expectJSON("/api/auth/logout",{cookies:owner,method:"POST"});assert.equal((await req(audioPath,{cookies:owner})).status,401);check("both logouts revoke client access");
  console.log(JSON.stringify({status:"PASS_HTTP_SYNTHETIC",checks,scope:"actual compiled Next routes and synthetic Drive only; no real provider/device/production certification"}));

@@ -33,6 +33,7 @@ export function exchangeReceiptMatches(input,item,expectedStudentId){
  const same=fields=>fields.every(key=>item[key]===input[key]);
  switch(input.kind){
   case "word":return same(["word","context"]);
+  case "vocabulary-entry":return input.author==="owner"&&same(["author","term","note","sourceWordId"]);
   case "feedback":return same(["observation","nextStep","action"]);
   case "history-feedback":return item.reviewed===true&&input.reviewed===true&&same(["observation","nextStep","action"])&&!!item.history&&!!input.history&&["sessionId","sequence","sha256","startMs","endMs","speaker","attribution"].every(key=>item.history[key]===input.history[key]);
   case "message":return same(["sender","text"]);

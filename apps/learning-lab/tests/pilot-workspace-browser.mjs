@@ -592,6 +592,16 @@ try{
  assert.deepEqual(teacherWord,wordReadback);
  assert.equal(await evaluate("document.querySelector('#exchange-word')===null"),true,"teacher has feedback form, not student word form");
  console.log("PASS_BROWSER_VOCABULARY_ROLE_READBACK: same shared word and context recovered by assigned teacher; no automatic selection or teacher vocabulary-list authoring claimed.");
+ await until(async()=>await evaluate("!document.querySelector('#vocab-term').disabled"),"teacher vocabulary list writable");
+ await evaluate("(()=>{const el=document.querySelector('#vocab-source');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(el,"+JSON.stringify(wordReadback[0].id)+");el.dispatchEvent(new Event('change',{bubbles:true}));})()");
+ await editWord("vocab-term","pozo");await editWord("vocab-note","Synthetic expression context");
+ await evaluate("document.querySelector('[name=vocabShare]').click()");await editWord("vocab-note","Synthetic reviewed expression context");assert.equal(await evaluate("document.querySelector('[name=vocabShare]').checked"),false);
+ await evaluate("document.querySelector('[name=vocabShare]').click()");
+ await corruptExchangeReceipt("vocabulary-entry","sourceWordId","fixture_wrong_origin");await click("Añadir a vocabulario");
+ await until(async()=>await evaluate("document.body.innerText.includes('No se recibió un comprobante coincidente')&&document.querySelector('#vocab-term').value==='pozo'"),"wrong vocabulary-list receipt preserves draft");
+ await click("Reintentar alta de vocabulario");await until(async()=>await evaluate("document.body.innerText.includes('Vocabulario publicado y recuperado.')&&document.querySelector('#vocab-term').value===''"),"vocabulary-list exact retry");
+ const vocabResponse=await fetch(base+"/api/practice/exchange",{headers:{Cookie:studentHeader}});assert.equal(vocabResponse.status,200);const vocabEntries=(await vocabResponse.json()).items.filter(x=>x.kind==="vocabulary-entry");assert.equal(vocabEntries.length,1);assert.equal(vocabEntries[0].term,"pozo");assert.equal(vocabEntries[0].sourceWordId,wordReadback[0].id);assert.equal(vocabEntries[0].author,"owner");
+ console.log("PASS_BROWSER_VOCABULARY_LIST: actual teacher form, edited confirmation, corrupted receipt retry and exact learner readback; synthetic only.");
 
  // New message arrives from the still valid isolated student session while chat is closed.
  const second=await fetch(base+"/api/practice/exchange",{method:"POST",headers:{Cookie:studentHeader,Origin:base,"Content-Type":"application/json"},body:JSON.stringify({kind:"message",requestId:crypto.randomUUID(),text:"Synthetic second student message",share:true})});
@@ -772,6 +782,9 @@ try{
  assert.equal(await evaluate("(async()=>{const r=await fetch('/api/practice/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'fixture-student',password:'synthetic-student-rotated-42'})});return r.status})()"),200);
  await navigate(base+"/practica");
  await until(async()=>await evaluate("document.body.innerText.includes('Revisada · en deliberación')"),"student reviewed proposal");
+ await until(async()=>await evaluate("document.querySelector('[aria-label=\"Lista individual de vocabulario\"]')?.innerText.includes('Synthetic reviewed expression context')"),"learner recovers actual published vocabulary UI");
+ assert.equal(await evaluate("document.querySelector('#vocab-term')===null"),true,"learner cannot author teacher vocabulary");
+ console.log("PASS_BROWSER_VOCABULARY_LEARNER_VIEW: reloaded assigned learner sees exact teacher vocabulary, no authoring controls; synthetic only.");
  for(const asset of historicalFormats)await verifyHistoricalPlayback(asset);
  console.log("PASS_BROWSER_HISTORY_DECODE_STUDENT: assigned learner retrieves exact M4A and MP3 bytes and decodes/plays both in existing historical players; synthetic only.");
  const historicalFeedbackStudent=await evaluate("(async()=>{const r=await fetch('/api/practice/exchange',{cache:'no-store'});if(!r.ok)throw Error('exchange '+r.status);return (await r.json()).items.filter(x=>x.kind==='history-feedback'&&x.sampleId==="+JSON.stringify(historicalAsset.id)+")})()");
@@ -904,7 +917,7 @@ try{
  await until(async()=>await evaluate("Boolean(document.querySelector('#username'))&&document.body.innerText.includes('La sesión activa cambió')&&!document.querySelector('.pilot-shell')&&!document.querySelector('#goal-0-original')"),"different learner clears previous workspace and draft");
  await navigate(base+"/practica");
  await until(async()=>await evaluate("document.body.innerText.includes('Fixture B published narrative goal')&&document.body.innerText.includes('fixture-student-b')"),"separate authenticated learner view");
- assert.equal(await evaluate("document.body.innerText.includes('Synthetic narrative objective')||document.body.innerText.includes('Synthetic private A draft')"),false);
+ assert.equal(await evaluate("document.body.innerText.includes('Synthetic narrative objective')||document.body.innerText.includes('Synthetic private A draft')||document.body.innerText.includes('Synthetic reviewed expression context')"),false);
  assert.equal(await evaluate("(async()=>{const r=await fetch('/api/practice/auth',{method:'DELETE'});return r.status})()"),200);
  await evaluate("window.dispatchEvent(new Event('focus'))");
  await until(async()=>await evaluate("Boolean(document.querySelector('#username'))&&document.body.innerText.includes('La sesión ya no está autorizada')&&!document.querySelector('.pilot-shell')"),"revoked session removes private workspace");

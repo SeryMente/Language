@@ -435,6 +435,7 @@ test("private exchange receipts require exact learner, payload, historical sourc
  const studentId="11111111-1111-4111-8111-111111111111",requestId="22222222-2222-4222-8222-222222222222",common={requestId,sampleId:null};
  const examples=[
   {...common,kind:"word",word:"synthetic",context:"synthetic context"},
+  {...common,kind:"vocabulary-entry",author:"owner",term:"palabra sintética",note:"contexto",sourceWordId:"fixture_word"},
   {...common,kind:"feedback",sampleId:"fixture_sample",observation:"observed",nextStep:"next",action:"continue"},
   {...common,kind:"history-feedback",sampleId:"fixture_original",reviewed:true,history:{sessionId:"fixture_session",sequence:1,sha256:"a".repeat(64),startMs:0,endMs:100,speaker:"student",attribution:"teacher-listened"},observation:"observed",nextStep:"next",action:"continue"},
   {...common,kind:"message",sender:"student",text:"synthetic message"},

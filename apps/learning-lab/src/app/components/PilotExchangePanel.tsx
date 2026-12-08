@@ -3,6 +3,7 @@ import {useCallback,useEffect,useRef,useState} from "react";
 import type {Exchange,ExchangeInput,HistorySession,HistoricalFeedbackSource} from "@/lib/pilot-drive";
 import {RefreshCw,CheckCircle2} from "lucide-react";
 import {PilotConversationPanel} from "./PilotConversationPanel";
+import {PilotVocabularyPanel} from "./PilotVocabularyPanel";
 import {exchangeReceiptMatches,exchangeStudentIdOK} from "@/lib/pilot-conversation.mjs";
 type Role="owner"|"student";
 type Sample={id:string;createdAt:string};
@@ -94,6 +95,7 @@ export function PilotExchangePanel({role,expectedActor,samples,previewItems,hist
   {error?<p role="alert" className="notice error">{error}</p>:null}{notice?<p role="status" className="notice success"><CheckCircle2 size={17}/> {notice}</p>:null}
   {reading?<p role="status">Consultando mensajes compartidos…</p>:null}{readError?<p className="notice error" role="alert">{readError}</p>:null}
   {items?.length===0&&!reading?<p className="notice">Todavía no hay palabras ni devoluciones compartidas.</p>:null}
+  <PilotVocabularyPanel owner={owner} readOnly={readOnly} expectedActor={expectedActor} studentId={studentScope} items={previewItems??items} disabled={saving||!!pending||!writable} reading={reading} onRefresh={loadMessages}/>
   <PilotConversationPanel role={role} expectedActor={expectedActor} expectedStudentId={studentScope??undefined} items={previewItems??items} reading={reading} readOnly={readOnly} disabled={saving||!!pending||!writable} onRefresh={loadMessages}/>
   {items?.filter(x=>x.kind==="word"||x.kind==="feedback"||x.kind==="history-feedback").map(x=><article className="pilot-sample pilot-exchange-item" key={x.id}><div className="pilot-panel-head"><strong>{x.kind==="word"?<><span aria-hidden="true" className="abdf-icon" data-glyph="vocabulario"/> Palabra del estudiante</>:<><span aria-hidden="true" className="abdf-icon" data-glyph="mensajes"/> Devolución del docente</>}</strong><span className="pilot-muted">{new Date(x.createdAt).toLocaleString("es-MX")}</span></div>{x.kind==="word"?<><h3>{x.word}</h3>{x.context?<p>{x.context}</p>:null}</>:<><p>{x.observation}</p><strong>{x.action==="more-evidence"?"Más evidencia":"Siguiente práctica"}</strong><p>{x.nextStep}</p></>}{x.kind==="history-feedback"?<><p className="pilot-muted">Sesión formal {x.history.sequence} · {clock(x.history.startMs)}–{clock(x.history.endMs)} · {speakerLabel[x.history.speaker]} · revisión docente, sin puntuación automática.</p><audio controls preload="none" src={(historyAudioURL?historyAudioURL(x.sampleId):"/api/history/audio/"+encodeURIComponent(x.sampleId))+"#t="+x.history.startMs/1000+","+x.history.endMs/1000} aria-label={"Original vinculado, sesión "+x.history.sequence}/><details><summary>Procedencia del fragmento</summary><code className="pilot-hash">{x.history.sha256}</code><p>Intervalo relativo al original; no al combinado.</p></details></>:<p className="pilot-muted">{linked(x.sampleId)}</p>}</article>)}
  </section>;

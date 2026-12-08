@@ -27,7 +27,7 @@ export async function POST(request:Request){
   const raw=await request.text();if(Buffer.byteLength(raw)>16384)return NextResponse.json({error:"Contenido demasiado grande."},{status:413,headers});
   let value:unknown;try{value=JSON.parse(raw);}catch{return NextResponse.json({error:"Solicitud inválida."},{status:400,headers});}
   if(!value||typeof value!=="object"||!("share" in value)||value.share!==true)return NextResponse.json({error:"Confirma que deseas compartir el texto."},{status:400,headers});
-  if(!("kind" in value)||(a.role==="owner"?!["feedback","history-feedback","message","read-receipt"].includes(String(value.kind)):!["word","message","read-receipt","plan-decision"].includes(String(value.kind))))return NextResponse.json({error:"Acción no permitida para este rol."},{status:403,headers});
+  if(!("kind" in value)||(a.role==="owner"?!["feedback","history-feedback","message","read-receipt","vocabulary-entry"].includes(String(value.kind)):!["word","message","read-receipt","plan-decision"].includes(String(value.kind))))return NextResponse.json({error:"Acción no permitida para este rol."},{status:403,headers});
   return NextResponse.json({item:await appendExchange(a.id,a.role,value)},{headers});
  }catch(e){
   if(e instanceof ExchangeInvalid)return NextResponse.json({error:e.message},{status:400,headers});

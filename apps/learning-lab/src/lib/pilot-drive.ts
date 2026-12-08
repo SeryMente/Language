@@ -240,6 +240,7 @@ const EXCHANGE_KIND="abdf-exchange-v1",HISTORICAL_EXCHANGE_KIND="abdf-history-fe
 export type HistoricalFeedbackSource={sessionId:string;sequence:number;sha256:string;startMs:number;endMs:number;speaker:"student"|"teacher"|"unknown";attribution:"teacher-listened"|"unresolved"};
 export type ExchangeInput=
  |{kind:"word";requestId:string;sampleId:string|null;word:string;context:string}
+ |{kind:"vocabulary-entry";requestId:string;sampleId:null;author:"owner";term:string;note:string;sourceWordId:string|null}
  |{kind:"feedback";requestId:string;sampleId:string;observation:string;nextStep:string;action:"continue"|"more-evidence"}
  |{kind:"history-feedback";requestId:string;sampleId:string;history:HistoricalFeedbackSource;reviewed:true;observation:string;nextStep:string;action:"continue"|"more-evidence"}
  |{kind:"message";requestId:string;sampleId:null;sender:"owner"|"student";text:string}
@@ -264,6 +265,7 @@ function exchangeInput(v:unknown):ExchangeInput{
  if(p.kind==="read-receipt"&&sampleId===null&&(p.reader==="owner"||p.reader==="student")&&Array.isArray(p.messageIds)&&p.messageIds.length>=1&&p.messageIds.length<=50&&p.messageIds.every(x=>typeof x==="string"&&idOK(x))&&new Set(p.messageIds).size===p.messageIds.length)return{kind:"read-receipt",requestId,sampleId:null,reader:p.reader,messageIds:[...p.messageIds].sort()};
  if(p.kind==="plan-decision"&&sampleId===null&&typeof p.planId==="string"&&idOK(p.planId)&&(p.baseDecisionId===null||typeof p.baseDecisionId==="string"&&idOK(p.baseDecisionId))&&(p.decision==="agree"||p.decision==="request-change"))return{kind:"plan-decision",requestId,sampleId:null,planId:p.planId,baseDecisionId:p.baseDecisionId,decision:p.decision,note:boundedText(p.note??"",p.decision==="agree"?0:3,1200)};
  if(p.kind==="word")return{kind:"word",requestId,sampleId,word:boundedText(p.word,1,120),context:boundedText(p.context??"",0,500)};
+ if(p.kind==="vocabulary-entry"&&sampleId===null&&p.author==="owner"&&(p.sourceWordId===null||typeof p.sourceWordId==="string"&&idOK(p.sourceWordId)))return{kind:"vocabulary-entry",requestId,sampleId:null,author:"owner",term:boundedText(p.term,1,120),note:boundedText(p.note??"",0,500),sourceWordId:p.sourceWordId};
  if(p.kind==="feedback"&&sampleId&&(p.action==="continue"||p.action==="more-evidence"))return{kind:"feedback",requestId,sampleId,observation:boundedText(p.observation,1,1800),nextStep:boundedText(p.nextStep,1,600),action:p.action};
  if(p.kind==="history-feedback"&&sampleId&&p.reviewed===true&&(p.action==="continue"||p.action==="more-evidence")&&p.history&&typeof p.history==="object"){
   const h=p.history as Record<string,unknown>;
@@ -310,6 +312,8 @@ async function readExchange(m:Meta,root:string,studentId:string):Promise<Exchang
 function projectExchanges(result:Exchange[]){
  if(new Set(result.map(x=>x.requestId)).size!==result.length)throw new Error("Intercambios duplicados; requieren revisión.");
  conversationState(result,"student");
+ const byId=new Map(result.map(x=>[x.id,x]));
+ for(const item of result){if(item.kind==="vocabulary-entry"&&item.sourceWordId!==null){const src=byId.get(item.sourceWordId);if(!src||src.kind!=="word"||src.studentId!==item.studentId||Date.parse(src.createdAt)>Date.parse(item.createdAt))throw new Error("Origen del vocabulario no acreditado.");}}
  for(const plan of new Set(result.filter(x=>x.kind==="plan-decision").map(x=>x.planId)))currentPlanDecision(result,plan);
  return result.slice().sort((a,b)=>b.createdAt.localeCompare(a.createdAt)||b.id.localeCompare(a.id));
 }
@@ -322,7 +326,7 @@ export async function appendExchange(studentId:string,role:"owner"|"student",val
  const raw=value as Record<string,unknown>|null;
  if(raw?.kind==="message"&&raw.sender!==undefined&&raw.sender!==role||raw?.kind==="read-receipt"&&raw.reader!==undefined&&raw.reader!==role)throw new ExchangeInvalid("No se puede suplantar al otro participante.");
  const input=exchangeInput(raw?.kind==="message"?{...raw,sender:role}:raw?.kind==="read-receipt"?{...raw,reader:role}:value);
- if((role==="owner"&&!["feedback","history-feedback","message","read-receipt"].includes(input.kind))||(role==="student"&&!["word","message","read-receipt","plan-decision"].includes(input.kind)))throw new ExchangeInvalid("El rol no puede publicar este intercambio.");
+ if((role==="owner"&&!["feedback","history-feedback","message","read-receipt","vocabulary-entry"].includes(input.kind))||(role==="student"&&!["word","message","read-receipt","plan-decision"].includes(input.kind)))throw new ExchangeInvalid("El rol no puede publicar este intercambio.");
  const root=await privateRoot(),ledger=await pedagogyLedger(root,studentId);
  if(input.kind==="history-feedback")await historyExchangeSource(root,studentId,input);else if(input.sampleId)await exchangeSample(root,studentId,input.sampleId);
  const content=JSON.stringify(input);
@@ -332,6 +336,7 @@ export async function appendExchange(studentId:string,role:"owner"|"student",val
   return existing;
  }
  if(!ledger.nextSlot)throw new ExchangeConflict("Escritura pedagógica en pausa: falta ancla de almacenamiento atómico.");
+ if(input.kind==="vocabulary-entry"&&input.sourceWordId!==null&&!ledger.items.some(e=>e.id===input.sourceWordId&&e.kind==="word"&&e.studentId===studentId))throw new ExchangeInvalid("La palabra de origen no pertenece al expediente asignado.");
  if(input.kind==="read-receipt"){
   for(const messageId of input.messageIds){
    const message=ledger.items.find(x=>x.id===messageId);
