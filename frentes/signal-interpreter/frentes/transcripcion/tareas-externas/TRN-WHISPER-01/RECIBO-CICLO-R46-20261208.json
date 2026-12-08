@@ -1,0 +1,123 @@
+{
+    "ocp_id":  "local:signal-interpreter/transcripcion",
+    "task":  "TRN-WHISPER-01",
+    "revision":  46,
+    "date":  "2026-12-08",
+    "document_base":  "06515b87348ec6ea7dd661c8a080108f4de5d617",
+    "authority":  {
+                      "F":  "PRESERVED",
+                      "R4":  true,
+                      "contract":  "0.1.0",
+                      "scope":  "PAO; TRN-05/06/09/10/11; no expansion, new authority, capture, spend or release"
+                  },
+    "product":  {
+                    "pr":  115,
+                    "version":  "0.10.63",
+                    "head":  "2353c7313995a83f67c94cdfc03c59792f370efc",
+                    "base":  "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
+                    "draft":  true,
+                    "labels":  [
+
+                               ],
+                    "mergeState":  "UNSTABLE",
+                    "code_changes":  0,
+                    "provider":  {
+                                     "previous_R42_result":  "PASS",
+                                     "approval_variable":  "ABSENT",
+                                     "new_requests":  0
+                                 },
+                    "grant_path":  {
+                                       "server_authority_blob":  "92ed186206c383d95b6ce1b6061552ef09cdc542",
+                                       "background_blob":  "cd6d03aa43fbe9e94368fc228af1ca67e680b358",
+                                       "receiver":  "SIGNAL_OPI_INSTALL_GRANT at background.js 3565-3567; exact popup sender only at 59-61",
+                                       "endpoint":  "null",
+                                       "popup_html_blob":  "33fb975aa898c56d7b15ea5eddc9c6ce451701",
+                                       "popup_scripts":  [
+                                                             [
+                                                                 "extension/telemetry-db.js",
+                                                                 "42b3ea9a9f54c43b37cec8cc3cc2488a0dc0298c"
+                                                             ],
+                                                             [
+                                                                 "extension/observability-relay.js",
+                                                                 "bdd666250ec013f5c9d0fb1cf6abdfa0314ed945"
+                                                             ],
+                                                             [
+                                                                 "extension/ui/microphone-preflight.js",
+                                                                 "0a1c1cdc186bb8efcfbdb660af14d014a92b6665"
+                                                             ],
+                                                             [
+                                                                 "extension/ui/tab-audio-preflight.js",
+                                                                 "b61c4efdc774b1c3479a8e872a225e8859a0ef5e"
+                                                             ],
+                                                             [
+                                                                 "extension/ui/time-format.js",
+                                                                 "6f9c1ee1f430ca072b78c6700a6f5b7f08fe95fe"
+                                                             ],
+                                                             [
+                                                                 "extension/ui/dashboard-navigation.js",
+                                                                 "6c1ae2c473b78a751684990b576ff37686095a9b"
+                                                             ],
+                                                             [
+                                                                 "extension/ui/popup.js",
+                                                                 "87fb6cdcbb897591c760090dfba80ca187420091"
+                                                             ],
+                                                             [
+                                                                 "extension/ui/drive-developer-ui.js",
+                                                                 "181e63e41aba56c58016bf692038411198824947"
+                                                             ]
+                                                         ],
+                                       "direct_grant_sender_hits":  0,
+                                       "assessment":  "Static read of all eight directly loaded popup scripts. Internal grant receiver and signed issuer exist, but operational delivery from independent trusted MSI authority to exact popup not attested. No unsupported claim about dynamically generated calls or actual production topology.",
+                                       "next":  "Resolve within existing P0-06/07, not new requirements; obtain authorized service locator, exact extension origin, authority source and approved delivery path, bind session/tab/document/tracks, use existing receiver, verify one-use/revocation/purge and no storage, no public grant issuance or request-derived authority. Do not implement speculative delivery or configure unapproved service."
+                                   },
+                    "release":  "NOT_MERGED_NOT_INSTALLED_NOT_DEPLOYED"
+                },
+    "coordination":  {
+                         "parent_task":  "SI-GEN-T-EXT018-RECONCILIACION-20261208",
+                         "parent_closure_local":  "Language/frentes/signal-interpreter/tareas-externas/SI-GEN-T-EXT018-RECONCILIACION-20261208/CIERRE-NORMALIZACION-DESARROLLO.md",
+                         "sha256":  "f1876851d2bd0130a5fb231752a044b5b191258f5b144d45ae0e0f941fd4d22d",
+                         "ext018":  "a88fcd031b06b760399019363326745862076ba7",
+                         "isolated_proposal":  {
+                                                   "inventory":  "70/70",
+                                                   "suite":  "15/15",
+                                                   "syntax":  "51/51",
+                                                   "original_artifact":  16185738713
+                                               },
+                         "meaning":  "Parent preparation T satisfied on isolated local proposal; no combined Git commit, product CI, merge, release or new grant. Read owner local evidence, do not transfer certification. TRA does not invoke CI-LAB."
+                     },
+    "central":  {
+                    "revision":  "R49-20261207",
+                    "id":  "local:signal-interpreter/transcripcion",
+                    "state":  "R4_CONDICIONADA",
+                    "link":  "UNATTESTED",
+                    "owner":  "Integridad serialized writer"
+                },
+    "document_ci":  {
+                        "sha":  "06515b87348ec6ea7dd661c8a080108f4de5d617",
+                        "run":  48126131931,
+                        "conclusion":  "success"
+                    },
+    "local_sync":  {
+                       "base_revision":  45,
+                       "verified_before":  86,
+                       "extras_preserved":  8
+                   },
+    "pending":  {
+                    "P0_candidate_pass":  1,
+                    "P0_open":  10,
+                    "P1_open":  1,
+                    "NI_open":  8
+                },
+    "handoff":  {
+                    "id":  "TRN-WHISPER-01",
+                    "record":  "RETORNO-R40-INTEGRIDAD-SI.md",
+                    "recipient":  "General Signal Interpreter + Integridad; service authority evidence from approved MSI account owner",
+                    "status":  "PREPARED_NOT_CONFIRMED_DELIVERED; parent return received only for isolated EXT-018 preparation",
+                    "action":  "Present existing consolidated return to titular; obtain explicit owner confirmation and exact evidence. No new parallel task ID or claim of notification."
+                },
+    "next":  "Once approved dedicated service and independent grant authority/delivery are attested, implement only necessary existing contracts and validate controlled nonclinical topology, roles, bilingual fidelity, audio-to-display and NI. Do not re-run R42 or R45 tests without relevant delta. Preserve shared owner gates; no new infrastructure or permissions by inference.",
+    "source":  {
+                   "path":  "fuentes/20261208-continuacion-r46.txt",
+                   "sha256":  "a0fe43ae6fa469c6364cf115c3515ab5bf50505eb74d646d77a7a301d0d02c17"
+               }
+}
