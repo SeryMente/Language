@@ -8,6 +8,7 @@ import {PilotD02Panel} from "./PilotD02Panel";
 import {PilotReportPanel,useStudentReport,type Report,type StudentReportView} from "./PilotReportPanel";
 import type {PublishedPlanDecision} from "@/lib/pilot-drive";
 import {PilotContactPanel} from "./PilotContactPanel";
+import {PilotProfilePanel} from "./PilotProfilePanel";
 import {PilotStudentPreview} from "./PilotStudentPreview";
 import {INITIAL_TASK,QUESTION_TASK,isFreeCaptureTask,practiceTaskLabel} from "@/lib/pilot-practice-task";
 import {CheckCircle2,LogOut,Square,Upload,RefreshCw,ArrowLeft,ShieldCheck} from "lucide-react";
@@ -255,6 +256,7 @@ export function PilotWorkspace({role}:{role:Role}){
   <PilotExchangePanel key={role+":"+me.username} role={role} expectedActor={expectedActor} samples={samples}/>
   <PilotHistoryPanel key={"history:"+role+":"+me.username} role={role} expectedActor={expectedActor}/>
   {isStudent?<PilotReportPanel key={"report:"+me.username} expectedActor={expectedActor} view={studentReport.view} checking={studentReport.checking} failed={studentReport.failed} onRefresh={studentReport.refresh}/>:<PilotD02Panel key={"d02:"+me.username} onCoverage={setCoverage}/> }
+  <PilotProfilePanel key={"profile:"+expectedActor} expectedActor={expectedActor}/>
   <PilotContactPanel key={"contact:"+role+":"+me.username} expectedActor={expectedActor}/>
   </>}
   <footer className="pilot-muted">ABDF Language Lab · Evidencia antes de medición · Acceso privado</footer>

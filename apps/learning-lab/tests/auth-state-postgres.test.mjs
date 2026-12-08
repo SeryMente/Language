@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {makeAuthState,seedAuthState,parseAuthStateConfig} from "../src/lib/auth-state.ts";
 import {createAuthPool} from "../src/lib/auth-db.ts";
-import {initializeFixture,installContactFixture,secret,owner,student,studentKey,config,scope,fixtureRuntimePool} from "./fixtures/auth-db-fixture.mjs";
+import {initializeFixture,installContactFixture,installProfileFixture,secret,owner,student,studentKey,config,scope,fixtureRuntimePool} from "./fixtures/auth-db-fixture.mjs";
 const hash=n=>"scrypt2$"+"1".repeat(32)+"$"+String(n).repeat(128);
 let pool,runtime,other;
 before(async()=>{pool=await initializeFixture({includeContact:false});runtime=fixtureRuntimePool();other=fixtureRuntimePool();});
@@ -118,6 +118,33 @@ test("verified contact change is atomic, requires both proofs, preserves usernam
  await resetBudgets();const next=await state().issue("owner",owner);assert.equal(next.email,proof.newEmail);
  assert.equal((await state().resolveEffective("student","student@example.test")).key,studentKey);
 });
+
+test("private profiles require optional migration and exact current account; atomic competing edits and phone removal",async()=>{
+ const ownerCurrent=await state().active("owner",owner),studentCurrent=await secondary().active(studentKey,student);
+ assert.equal(ownerCurrent.forcePasswordChange,false);assert.equal(studentCurrent.forcePasswordChange,false);
+ await assert.rejects(state().readProfile("owner",owner,ownerCurrent),e=>e?.code==="42703");
+ await installProfileFixture(pool);
+ const initial=await state().readProfile("owner",owner,ownerCurrent),initialStudent=await secondary().readProfile(studentKey,student,studentCurrent);
+ assert.deepEqual(initial,{enabled:true,username:owner.username,email:ownerCurrent.email,revision:0,name:"",phone:"",photo:null});
+ assert.equal(initialStudent.name,"");assert.equal(initialStudent.phone,"");assert.equal(initialStudent.photo,null);
+ await assert.rejects(state().writeProfile("owner",owner,studentCurrent,0,{name:"wrong",phone:"",photo:null}));
+ await assert.rejects(state().writeProfile("owner",owner,owner,0,{name:"old credential",phone:"",photo:null}));
+ const v={name:"Synthetic Teacher",phone:"+52 442 123 4567",photo:null};
+ const out=await Promise.allSettled([state().writeProfile("owner",owner,ownerCurrent,0,v),secondary().writeProfile("owner",owner,ownerCurrent,0,{...v,name:"Other update"})]);
+ assert.equal(out.filter(x=>x.status==="fulfilled").length,1);
+ const saved=await secondary().readProfile("owner",owner,ownerCurrent);assert.equal(saved.revision,1);assert.equal(saved.phone,v.phone);assert.equal(saved.name,out.find(x=>x.status==="fulfilled").value.name);
+ assert.deepEqual(await state().readProfile(studentKey,student,studentCurrent),initialStudent);
+ const studentSaved=await state().writeProfile(studentKey,student,studentCurrent,0,{name:"Synthetic Learner",phone:"555 123 4567",photo:null});assert.equal(studentSaved.revision,1);
+ const updated=await secondary().writeProfile(studentKey,student,studentCurrent,1,{name:studentSaved.name,phone:"",photo:null});assert.equal(updated.revision,2);assert.equal(updated.phone,"");
+ await assert.rejects(state().writeProfile(studentKey,student,studentCurrent,1,{name:"Stale",phone:"",photo:null}),/actualizado/);
+ assert.deepEqual(await state().active("owner",owner),ownerCurrent);assert.deepEqual(await state().active(studentKey,student),studentCurrent);
+ const record=await pool.query("SELECT profile_data,profile_tag FROM abdf_auth_v2.credential WHERE scope_tag=$1 AND account_key='owner'",[scope]);assert.equal(record.rows[0].profile_data.phone,v.phone);assert.match(record.rows[0].profile_tag,/^[a-f0-9]{64}$/);
+ await pool.query("UPDATE abdf_auth_v2.credential SET profile_data=jsonb_set(profile_data,'{name}','\"tampered\"'::jsonb) WHERE scope_tag=$1 AND account_key='owner'",[scope]);
+ await assert.rejects(state().readProfile("owner",owner,ownerCurrent),/Profile binding mismatch/);
+ await pool.query("UPDATE abdf_auth_v2.credential SET profile_data=$2::jsonb WHERE scope_tag=$1 AND account_key='owner'",[scope,JSON.stringify(record.rows[0].profile_data)]);
+ assert.deepEqual(await secondary().readProfile("owner",owner,ownerCurrent),saved);
+});
+
 test("seed idempotence preserves current credentials; wrong installation or missing row fails closed",async()=>{
  const c=await state().active("owner",owner);await seedAuthState(pool,config,secret);assert.deepEqual(await state().active("owner",owner),c);
  const altered=parseAuthStateConfig(JSON.stringify({...config,origin:"https://wrong.example.test"}));

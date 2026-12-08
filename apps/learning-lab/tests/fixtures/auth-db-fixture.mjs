@@ -22,7 +22,14 @@ export async function installContactFixture(pool){
  const grants=await readFile(new URL("../../db/auth-contact-runtime-grants.sql",import.meta.url),"utf8");
  await pool.query(grants.replaceAll(':"runtime_role"','abdf_fixture_runtime'));
 }
-export async function initializeFixture({includeContact=true}={}){
+
+export async function installProfileFixture(pool){
+ await pool.query(await readFile(new URL("../../db/auth-profile-v1.sql",import.meta.url),"utf8"));
+ const grants=await readFile(new URL("../../db/auth-profile-runtime-grants.sql",import.meta.url),"utf8");
+ await pool.query(grants.replaceAll(':"runtime_role"','abdf_fixture_runtime'));
+}
+
+export async function initializeFixture({includeContact=true,includeProfile=includeContact}={}){
  if(!testURL)throw Error("Isolated PostgreSQL test URL required");
  const pool=createAuthPool(testURL,true);
  try{
@@ -34,6 +41,7 @@ export async function initializeFixture({includeContact=true}={}){
   const grants=await readFile(new URL("../../db/auth-state-runtime-grants.sql",import.meta.url),"utf8");
   await pool.query(grants.replaceAll(':"runtime_role"','abdf_fixture_runtime'));
   if(includeContact)await installContactFixture(pool);
+  if(includeProfile)await installProfileFixture(pool);
   return pool;
  }catch(e){await pool.end();throw e;}
 }

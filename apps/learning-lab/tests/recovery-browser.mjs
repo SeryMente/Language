@@ -15,7 +15,7 @@ const base="http://127.0.0.1:"+port;
 const profile=await mkdtemp(join(tmpdir(),"abdf-recovery-browser-fixture-")),mailbox=join(profile,"mail.jsonl");
 const next=fileURLToPath(new URL("../node_modules/next/dist/bin/next",import.meta.url));
 const preload=new URL("./fixtures/http-mock-drive.mjs",import.meta.url).href;
-const server=spawn(process.execPath,["--import",preload,next,"start","--hostname","127.0.0.1","--port",String(port)],{stdio:"ignore",env:{...process.env,NEXT_TELEMETRY_DISABLED:"1",ABDF_RECOVERY_TEST_MAILBOX:mailbox},windowsHide:true});
+const server=spawn(process.execPath,["--import",preload,next,"start","--hostname","127.0.0.1","--port",String(port)],{stdio:"ignore",env:{...process.env,NEXT_TELEMETRY_DISABLED:"1",ABDF_RECOVERY_TEST_MAILBOX:mailbox,ABDF_PROFILE_ENABLED:"1"},windowsHide:true});
 let browser,ws,seq=0;
 const pending=new Map();
 async function call(method,params={}){
@@ -58,10 +58,10 @@ try{
  ws.addEventListener("message",async e=>{
   const v=JSON.parse(e.data);if(v.method!=="Fetch.requestPaused")return;
   const p=v.params,headers=Object.entries(p.request.headers).filter(([k])=>!["origin","x-vercel-forwarded-for"].includes(k.toLowerCase())).map(([name,value])=>({name,value:String(value)}));
-  if(p.request.method==="POST")headers.push({name:"Origin",value:"https://abdf-recovery-fixture.test"},{name:"x-vercel-forwarded-for",value:"192.0.2.77"});
+  if(p.request.method==="POST")headers.push({name:"Origin",value:new URL(p.request.url).pathname==="/api/practice/auth"?base:"https://abdf-recovery-fixture.test"},{name:"x-vercel-forwarded-for",value:"192.0.2.77"});
   await call("Fetch.continueRequest",{requestId:p.requestId,headers}).catch(()=>{});
  });
- await call("Fetch.enable",{patterns:[{urlPattern:base+"/api/auth/recovery/*"}]});
+ await call("Fetch.enable",{patterns:[{urlPattern:base+"/api/auth/recovery/*"},{urlPattern:base+"/api/auth/profile"},{urlPattern:base+"/api/practice/auth"}]});
  await call("Emulation.setDeviceMetricsOverride",{width:1280,height:900,deviceScaleFactor:1,mobile:false});
  const artifacts=join(process.cwd(),"tests",".artifacts","recovery");
  await mkdir(artifacts,{recursive:true});
@@ -109,7 +109,29 @@ try{
  await until(async()=>await evaluate("Boolean(document.querySelector('#recovery-identifier'))"),"teacher recovery form");
  assert.equal(await evaluate("document.querySelector('main').lang"),"es");
  await capture("05-teacher-recovery");
- console.log(JSON.stringify({status:"PASS_RECOVERY_DESKTOP_BROWSER",checks:10,screenshots:5,scope:"isolated Chromium, real fixture PostgreSQL, synthetic mail; no live data"}));
+
+ await navigate(base+"/practica");
+ await until(async()=>await evaluate("Boolean(document.querySelector('#username'))"),"student sign-in after recovery");
+ await setField("#username","fixture-student");await setField("#password","new8Stu1");await click("Entrar");
+ await until(async()=>await evaluate("Boolean(document.querySelector('#pilot-profile'))"),"student profile surface");
+ await evaluate("document.querySelector('#pilot-profile summary').click()");
+ await until(async()=>await evaluate("Boolean(document.querySelector('#profile-name'))"),"student profile available");
+ await setField("#profile-name","Synthetic Learner");await setField("#profile-phone","+52 442 123 4567");
+ await evaluate("(async()=>{const c=document.createElement('canvas');c.width=320;c.height=160;const x=c.getContext('2d');x.fillStyle='#142B45';x.fillRect(0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/png'));const d=new DataTransfer();d.items.add(new File([b],'fixture.png',{type:'image/png'}));const f=document.querySelector('#profile-photo');f.files=d.files;f.dispatchEvent(new Event('change',{bubbles:true}));return true;})()");
+ await until(async()=>await evaluate("document.querySelector('#pilot-profile').innerText.includes('Fotograf\u00eda seleccionada')"),"photo selected");
+ await click("Guardar perfil");
+ await until(async()=>await evaluate("document.querySelector('#pilot-profile').innerText.includes('Perfil guardado y recuperado.')&&Boolean(document.querySelector('#pilot-profile img[src^=\"data:image/jpeg;base64,\"]'))"),"persisted profile with verified photograph");
+ await capture("06-private-profile");
+ await navigate(base+"/practica");await until(async()=>await evaluate("Boolean(document.querySelector('#pilot-profile'))"),"profile after reload");await evaluate("document.querySelector('#pilot-profile summary').click()");
+ await until(async()=>await evaluate("document.querySelector('#profile-name')?.value==='Synthetic Learner'&&document.querySelector('#profile-phone')?.value==='+52 442 123 4567'&&Boolean(document.querySelector('#pilot-profile img'))"),"recovered name phone and photograph");
+ assert.equal(await evaluate("document.documentElement.scrollWidth<=innerWidth"),true);
+ await setField("#profile-phone","");await click("Quitar fotograf\u00eda");await click("Guardar perfil");
+ await until(async()=>await evaluate("document.querySelector('#pilot-profile').innerText.includes('Perfil guardado y recuperado.')&&document.querySelector('#pilot-profile img')===null"),"photo removal saved");
+ await click("Salir");
+ await until(async()=>await evaluate("document.querySelector('#pilot-profile')===null"),"logout clears private profile");
+ console.log("PASS_BROWSER_PRIVATE_PROFILE: actual form, Unicode labels, synthetic image, exact persisted display and removal; logout clears private view.");
+
+ console.log(JSON.stringify({status:"PASS_RECOVERY_DESKTOP_BROWSER",checks:10,screenshots:6,scope:"isolated Chromium, real fixture PostgreSQL, synthetic mail; no live data"}));
 }finally{
  try{ws?.close();}catch{}
  browser?.kill();server.kill();
