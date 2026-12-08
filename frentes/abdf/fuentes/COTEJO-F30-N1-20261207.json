@@ -34,7 +34,8 @@
       47943671970,
       47944184860,
       47949614272,
-      47950666222
+      47950666222,
+      47951118370
     ],
     "latestIntegrated": {
       "sha": "f1d447222e89d508e7a85c062bb69c2aea73607e",
@@ -49,6 +50,21 @@
       "stepsPassed": 22,
       "stepsTotal": 22,
       "scope": "synthetic-only; no production or physical devices"
+    },
+    "branchIntegration": {
+      "sha": "f1d447222e89d508e7a85c062bb69c2aea73607e",
+      "run": 47951118370,
+      "job": 147089161096,
+      "stepsPassed": 22,
+      "stepsTotal": 22,
+      "status": "success",
+      "pr": 29,
+      "commits": 63,
+      "draft": true,
+      "merged": false,
+      "familyMarkers": 138,
+      "individualMarkers": 121,
+      "partialMarkers": 78
     }
   },
   "legend": {
@@ -5869,7 +5885,10 @@
         "commits": 63,
         "draft": true,
         "branchRun": 47951118370,
-        "branchStatus": "in_progress at readback"
+        "branchJob": 147089161096,
+        "branchStatus": "success",
+        "steps": 22,
+        "allPriorMarkers": true
       },
       "marker": "PASS_BROWSER_LEARNER_PRACTICE_FEEDBACK",
       "reclassification": "R-ESTR-RETROALIMENTACION P→E-historical",
