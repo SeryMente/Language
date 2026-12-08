@@ -13,7 +13,23 @@
   ],
   "architecturalAuthority": "local:signal-interpreter/default (no quinto hilo requerido)",
   "acknowledgments": {
-    "observabilidad": null,
+    "observabilidad": {
+      "ocpId": "local:signal-interpreter/observabilidad",
+      "mandate": "COOP-SI-1N-20261208",
+      "status": "INSTALADO_Y_RELEIDO",
+      "role": "Asistente titular OBS, no firma humana",
+      "rule": "OBS-13",
+      "checklist": "OCP.md §10, nueve controles CDC preservados",
+      "cddSha256": "cdf25fa38f0aebb72d160d507ff8dd89a99f21bea8f7f1cb909b5f875f7ff28a",
+      "ocpSha256": "98d6a6876d06fcaee884cc8acd8bfc950264cab4e17b26108ec87d5276791dd3",
+      "literalSha256": "d6d5eb6dd2fbb3e543cb7246f39db5834c7fef698e090c955aac12bda747d571",
+      "receipt": {
+        "path": "Language/frentes/signal-interpreter/frentes/observabilidad/tareas-externas/OBS-COOP-1N-20261208/RECIBO-INSTALACION.json",
+        "sha256": "27e09b46453725cab17dc8835b29fcb8df398d6ad147e3858d6c901302f83dd2"
+      },
+      "independentReadback": "10/10",
+      "scope": "Own CDD/checklist only; no contribution readiness or other acuses, no product change"
+    },
     "autocontestador": null,
     "transcripcion": null,
     "overlays": null
@@ -113,7 +129,7 @@
     "scope": "No merge/publicación, gastos, permisos nuevos, cambios de carga/instalación Chrome no autorizados, no llamada/mic; no cambio F/T/DG/NI."
   },
   "validation": {
-    "install": "0/4 acuses acreditados al inicializar; cada titular registra únicamente su propio acuse después de CDD/checklist guardado/releído",
+    "install": "1/4 acuses acreditados: OBS instalado/releído; AC, TRA, OVE pendientes de su propio acuse",
     "realCoordinatedDelivery": "PENDIENTE",
     "noSimulation": true
   }
