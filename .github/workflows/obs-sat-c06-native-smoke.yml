@@ -14,11 +14,12 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 3
     env:
-      GH_TOKEN: ${{ github.token }}
       OBS_SAT_LAB_SCOPE: OBS-SAT-NATIVE-SMOKE-ISOLATED
     steps:
       - name: Verify independent exact-SHA admission and obtain immutable sources
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
           if ($env:GITHUB_REPOSITORY -cne 'SeryMente/Language' -or $env:GITHUB_REF -cne 'refs/heads/ocp/observabilidad/OBS-SAT-C06-native-20261208') { throw 'Repository/ref not admitted' }
@@ -27,10 +28,16 @@ jobs:
           $headers = @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28' }
           $auth = Invoke-RestMethod -Uri "$api/issues/comments/7527615420" -Headers $headers
           if ($auth.user.login -cne '1interprete1' -or $auth.issue_url -cne "$api/issues/30" -or $auth.body -notmatch 'Tienes autorizacion') { throw 'Operator authorization receipt missing' }
-          $comments = @(Invoke-RestMethod -Uri "$api/issues/30/comments?per_page=100" -Headers $headers)
-          $reviews = @($comments | Where-Object { $_.user.login -ceq '1interprete1' -and $_.issue_url -ceq "$api/issues/30" -and $_.body.StartsWith('OBS-SAT-C06-REVIEW-v1') })
+          $comments = Invoke-RestMethod -Uri "$api/issues/30/comments?per_page=100" -Headers $headers
+          $reviews = @()
+          foreach ($c in $comments) {
+            if ($c.body -isnot [string] -or $c.user.login -isnot [string] -or $c.issue_url -isnot [string]) { throw 'Comment response not scalar' }
+            if ($c.user.login -ceq '1interprete1' -and $c.issue_url -ceq "$api/issues/30" -and $c.body.StartsWith('OBS-SAT-C06-REVIEW-v2' + [char]10)) { $reviews += $c }
+          }
           if ($reviews.Count -ne 1) { throw 'Independent reviewed commit receipt missing or ambiguous' }
-          $m = [regex]::Matches($reviews[0].body, '(?m)^OBS_SAT_REVIEWED_SHA=([0-9a-f]{40})\r?$')
+          $selected = $reviews[0]
+          if ($selected.id -is [array] -or $selected.body -isnot [string] -or $selected.id -eq $auth.id) { throw 'Non-scalar review receipt' }
+          $m = [regex]::Matches($selected.body, '(?m)^OBS_SAT_REVIEWED_SHA=([0-9a-f]{40})\r?$')
           if ($m.Count -ne 1) { throw 'Invalid review SHA' }
           $expected = $m[0].Groups[1].Value
           if ($expected -cne $env:GITHUB_SHA) { throw 'Exact revision mismatch' }
@@ -50,13 +57,13 @@ jobs:
           }
           "OBS_SAT_EXPECTED_SHA=$expected" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "OBS_SAT_LAB_DIR=$lab" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          Write-Output "REVIEWED_SHA=$expected; REVIEW_COMMENT=$($reviews[0].id)"
+          Write-Output "REVIEWED_SHA=$expected; REVIEW_COMMENT=$($selected.id)"
       - name: Compile and execute bounded native smoke
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $lab = $env:OBS_SAT_LAB_DIR
-          if ([string]::IsNullOrEmpty($lab) -or $env:OBS_SAT_EXPECTED_SHA -cne $env:GITHUB_SHA) { throw 'Admission missing' }
+          if ([string]::IsNullOrEmpty($lab) -or $env:OBS_SAT_EXPECTED_SHA -cne $env:GITHUB_SHA -or -not [string]::IsNullOrEmpty($env:GH_TOKEN)) { throw 'Admission missing or token leaked into probe step' }
           $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
           $exe = Join-Path $lab 'ObsSatNativeProbeLab-r2.exe'
           $evidence = Join-Path $lab 'evidence'
