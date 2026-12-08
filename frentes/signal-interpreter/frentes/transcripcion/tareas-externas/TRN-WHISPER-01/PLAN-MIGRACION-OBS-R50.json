@@ -1,0 +1,378 @@
+{
+    "schema":  "TRA-OBS-MIGRATION-PROPOSAL/v1",
+    "revision":  50,
+    "status":  "PROPOSED_NOT_AUTHORIZED_NOT_APPLIED_NOT_TESTED",
+    "repo":  "SeryMente/signal-interpreter",
+    "pr":  115,
+    "version":  "0.10.63",
+    "head":  "4ad592535cbf24e9dfc50760d2922432a731f716",
+    "base":  "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
+    "workflow_blob":  "21da3a1fba6defa34d8006db6c73c3cb632e27fb",
+    "scope_blob":  "cf0f3495d8e582970759252c450955172f621d53",
+    "audit_inventory":  {
+                            "node_operations":  111,
+                            "unique_paths":  78,
+                            "execution_paths":  49,
+                            "proposed_migration_tests":  15,
+                            "preserve_tests":  34,
+                            "static_triage_complete":  true,
+                            "confirmed_runtime_failure_only":  "retired extension/live-caption-core.js absent; subsequent executions not certified"
+                        },
+    "scope_proposed":  {
+                           "paths":  [
+                                         {
+                                             "path":  ".github/sprint-scope.json",
+                                             "blob":  "cf0f3495d8e582970759252c450955172f621d53",
+                                             "reason":  "Critical path: add 16 exact paths, preserve preceding scope and independent gate."
+                                         },
+                                         {
+                                             "path":  ".github/workflows/observability-audit.yml",
+                                             "blob":  "21da3a1fba6defa34d8006db6c73c3cb632e27fb",
+                                             "reason":  "Replace retired syntax references and integrate successor coverage without deleting existing execution controls."
+                                         },
+                                         {
+                                             "path":  "tools/caption-language-spans-test.mjs",
+                                             "blob":  "b7c967ee6cb168ac7ea1652754da09c7ef51f7e3",
+                                             "reason":  "Core retirado; preservar literal EN/ES/unknown, cronología y roles no inferidos."
+                                         },
+                                         {
+                                             "path":  "tools/live-caption-core-test.mjs",
+                                             "blob":  "084863fe836419b342c442d971de62962b859515",
+                                             "reason":  "Core retirado; preservar orden, deduplicación, literalidad e incertidumbre de rol."
+                                         },
+                                         {
+                                             "path":  "tools/live-caption-bridge-tests.mjs",
+                                             "blob":  "8939e97a0774da7d91d97c1e1cc42e397029bc7e",
+                                             "reason":  "Bridge retirado; conservar identidad pestaña/llamada/documento, rechazo de resultados tardíos, revocación y purga."
+                                         },
+                                         {
+                                             "path":  "tools/hotload-caption-runtime-test.mjs",
+                                             "blob":  "06e4add2e6267cdd7353db37b4487f426882798b",
+                                             "reason":  "Migrar reinyección obsoleta a protección de contexto, deferir reload/inyección hasta frontera segura verificada."
+                                         },
+                                         {
+                                             "path":  "tools/hotload-active-call-test.mjs",
+                                             "blob":  "74a13da06c94d82f15fa29dac75cf633596dcc00",
+                                             "reason":  "Versión fija y reload obsoletos; conservar llamada, contexto pendiente/desconocido, MIC y recuperación segura."
+                                         },
+                                         {
+                                             "path":  "tools/call-caption-runtime-test.mjs",
+                                             "blob":  "e520afe6f3ab4db0e9f0adf8c628327495d2f288",
+                                             "reason":  "Mock de bridge activo obsoleto; probar stub real sin adquisición/red/nativo, ciclo de llamada y orden checkpoint/earnings; OPI explícita."
+                                         },
+                                         {
+                                             "path":  "tools/live-reader-native-caption-regression-test.mjs",
+                                             "blob":  "639b79a908a1531727ee95dff8997629fcd1c12f",
+                                             "reason":  "Migrar lector nativo a histórico/manual separado y OPI efímera, restricciones de sender y purga sin persistencia."
+                                         },
+                                         {
+                                             "path":  "tools/live-caption-static-audit.mjs",
+                                             "blob":  "c8265be214714704c35a36c31d8999d782e00c2d",
+                                             "reason":  "Conservar identidad, MIC, no interferencia/privacidad, exactitud de permisos/orígenes; probar ausencia de runtime/host retirados y buffers acotados/purgados. Revisar todas las aserciones, no restaurar accesorios."
+                                         },
+                                         {
+                                             "path":  "tools/observability-static-audit.mjs",
+                                             "blob":  "20b195cf9e275aa6597313a7bb460ae6a0afd307",
+                                             "reason":  "Preservar 254 obligaciones aplicables; migrar versión, imports, nativeMessaging, hotload y captureScope obsoletos; sin eliminar controles OBS ajenos."
+                                         },
+                                         {
+                                             "path":  "tools/installer-inventory-shape-test.mjs",
+                                             "blob":  "a6887a6b96428394c703bb388493141071e9557b",
+                                             "reason":  "0.10.63 y recibo de retirada real; preservar esquema, unicidad, SHA, detección de mismatch y prohibición de registro nativo."
+                                         },
+                                         {
+                                             "path":  "tools/cloud-login-bootstrap-test.mjs",
+                                             "blob":  "2a582c9c755d91563330b4496a625562ccd363e6",
+                                             "reason":  "Cambiar exclusivamente aserción fija de versión 0.10.53 a 0.10.63."
+                                         },
+                                         {
+                                             "path":  "tools/microphone-feedback-test.mjs",
+                                             "blob":  "7bbbbe4e43345661f2373f3ef9d71f7c66f22960",
+                                             "reason":  "Cambiar exclusivamente aserción fija de versión; conservar tono, routing y baseline."
+                                         },
+                                         {
+                                             "path":  "tools/earnings-overlay-tests.mjs",
+                                             "blob":  "a307be11c4e29d5f727802313453a83a50de1a87",
+                                             "reason":  "Cambiar exclusivamente aserción fija de versión; conservar ruta, moneda, tRPC y no navegación."
+                                         },
+                                         {
+                                             "path":  "tools/call-export-runtime-test.mjs",
+                                             "blob":  "5714d923c2103aac9b5d1c82fc6a526ae062f7ab",
+                                             "reason":  "captureScope actual disabled; preservar metadata-only, reintentos y redacción; afirmar rawTranscriptIncluded/rawAudioIncluded false."
+                                         },
+                                         {
+                                             "path":  "tools/bundled-lab-sample-test.mjs",
+                                             "blob":  "39a3b49129ac1fe2be86c7f330e1385e82d75a35",
+                                             "reason":  "Conservar hash, roles, origen y no falsa aceptación de fixture histórico; comprobar exclusión del paquete y no materialización de laboratorio retirado."
+                                         }
+                                     ],
+                           "additional_allowed_paths":  [
+                                                            ".github/workflows/observability-audit.yml",
+                                                            "tools/caption-language-spans-test.mjs",
+                                                            "tools/live-caption-core-test.mjs",
+                                                            "tools/live-caption-bridge-tests.mjs",
+                                                            "tools/hotload-caption-runtime-test.mjs",
+                                                            "tools/hotload-active-call-test.mjs",
+                                                            "tools/call-caption-runtime-test.mjs",
+                                                            "tools/live-reader-native-caption-regression-test.mjs",
+                                                            "tools/live-caption-static-audit.mjs",
+                                                            "tools/observability-static-audit.mjs",
+                                                            "tools/installer-inventory-shape-test.mjs",
+                                                            "tools/cloud-login-bootstrap-test.mjs",
+                                                            "tools/microphone-feedback-test.mjs",
+                                                            "tools/earnings-overlay-tests.mjs",
+                                                            "tools/call-export-runtime-test.mjs",
+                                                            "tools/bundled-lab-sample-test.mjs"
+                                                        ],
+                           "do_not_apply_without_authority":  true,
+                           "no_runtime_or_payload_changes":  true,
+                           "critical_path_review_required":  true
+                       },
+    "preserve":  [
+                     {
+                         "path":  "tools/live-caption-offscreen-tests.mjs",
+                         "blob":  "2865cf02e0492d5f9935a072714df8dfbe081f60",
+                         "reason":  "Static triage: preserve unchanged; full CI required, no implied PASS. Historical fixtures do not certify production."
+                     },
+                     {
+                         "path":  "tools/caption-lab-test.mjs",
+                         "blob":  "25bfa84fa7f047dcc7097128c684d51128fb93ff",
+                         "reason":  "Static triage: preserve unchanged; full CI required, no implied PASS. Historical fixtures do not certify production."
+                     },
+                     {
+                         "path":  "tools/presence-guard-test.mjs",
+                         "blob":  "c3e10b12ced33bcbf9c482f4061fd6af7ecd3872",
+                         "reason":  "Static triage: preserve unchanged; full CI required, no implied PASS. Historical fixtures do not certify production."
+                     },
+                     {
+                         "path":  "tools/presence-connect-test.mjs",
+                         "blob":  "31dcf45fb547f8cfd9a6861611a9e7989b24cf4b",
+                         "reason":  "Static triage: preserve unchanged; full CI required, no implied PASS. Historical fixtures do not certify production."
+                     },
+                     {
+                         "path":  "tools/autoanswer-runtime-guard-test.mjs",
+                         "blob":  "67f70653b05918de4ca1105d07fd3aead55b67ff",
+                         "reason":  "Static triage: preserve unchanged; full CI required, no implied PASS. Historical fixtures do not certify production."
+                     },
+                     {
+                         "path":  "tools/availability-microphone-policy-test.mjs",
+                         "blob":  "3e2fad055f7130229f868d67cec9c38dc4cf09e8",
+                         "reason":  "Static triage: preserve unchanged; full CI required, no implied PASS. Historical fixtures do not certify production."
+                     },
+                     {
+                         "path":  "tools/observability/platform-learning-test.mjs",
+                         "blob":  "7470d5bbf485bc49b0b3767c2329e3bd45487c40",
+                         "reason":  "Static triage: preserve unchanged; full CI required, no implied PASS. Historical fixtures do not certify production."
+                     },
+                     {
+                         "path":  "tools/observability-screenshot-relay-test.mjs",
+                         "blob":  "92ae36e7356ac6e4b8c1d50b83d76226a5a59f14",
+                         "reason":  "Static triage: preserve unchanged; full CI required, no implied PASS. Historical fixtures do not certify production."
+                     },
+                     {
+                         "path":  "tools/microphone-guard-test.mjs",
+                         "blob":  "822c857566e12418f8868ee023f7c3b1ebcd0b7a",
+                         "reason":  "Static triage: preserve unchanged; full CI required, no implied PASS. Historical fixtures do not certify production."
+                     },
+                     {
+                         "path":  "tools/microphone-local-preflight-guard-test.mjs",
+                         "blob":  "e22e7319c5b6bb18298d4655d04622561af6fbb8",
+                         "reason":  "Static triage: preserve unchanged; full CI required, no implied PASS. Historical fixtures do not certify production."
+                     },
+                     {
+                         "path":  "tools/global-mouse-gesture-test.mjs",
+                         "blob":  "a83e834313555f03ac318fbf6c22a253bc2ab9fb",
+                         "reason":  "Static triage: preserve unchanged; full CI required, no implied PASS. Historical fixtures do not certify production."
+                     },
+                     {
+                         "path":  "tools/global-microphone-hotkey-test.mjs",
+                         "blob":  "3d5ce82b8879e98dd6f9b28d0c5412fc93a56af3",
+                         "reason":  "Static triage: preserve unchanged; full CI required, no implied PASS. Historical fixtures do not certify production."
+                     },
+                     {
+                         "path":  "tools/call-audio-isolation-test.mjs",
+                         "blob":  "f43e6c9d0bc2fb338ee5711ab0d07204ab9b8d91",
+                         "reason":  "Static triage: preserve unchanged; full CI required, no implied PASS. Historical fixtures do not certify production."
+                     },
+                     {
+                         "path":  "tools/microphone-preflight-test.mjs",
+                         "blob":  "6ded9030826ba9b1836492a1e96401799bfa3cad",
+                         "reason":  "Static triage: preserve unchanged; full CI required, no implied PASS. Historical fixtures do not certify production."
+                     },
+                     {
+                         "path":  "tools/tab-audio-preflight-test.mjs",
+                         "blob":  "b9f8b37f39aa03f3f05c471ba45913887ac7a54a",
+                         "reason":  "Static triage: preserve unchanged; full CI required, no implied PASS. Historical fixtures do not certify production."
+                     },
+                     {
+                         "path":  "tools/platform-screenshot-test.mjs",
+                         "blob":  "1dfdf1f39ea76613a6ad1be4f19dd7da7d168bbd",
+                         "reason":  "Static triage: preserve unchanged; full CI required, no implied PASS. Historical fixtures do not certify production."
+                     },
+                     {
+                         "path":  "tools/observability-github-pipeline-test.mjs",
+                         "blob":  "a587374c7e662c99bd08c79fdbf05a46fec73d44",
+                         "reason":  "Static triage: preserve unchanged; full CI required, no implied PASS. Historical fixtures do not certify production."
+                     },
+                     {
+                         "path":  "tools/observability/incoming-call-window-test.mjs",
+                         "blob":  "9e8f333974fe6d507fde1840a0d2cba7a6d440b3",
+                         "reason":  "Static triage: preserve unchanged; full CI required, no implied PASS. Historical fixtures do not certify production."
+                     },
+                     {
+                         "path":  "tools/observability-relay-batch-test.mjs",
+                         "blob":  "ac233c7f2ac2d735edc718a0de874e6162a17795",
+                         "reason":  "Static triage: preserve unchanged; full CI required, no implied PASS. Historical fixtures do not certify production."
+                     },
+                     {
+                         "path":  "tools/observability-branch-config-test.mjs",
+                         "blob":  "a5b400a8e76eb550a90098fc065f0fd86ffc93f6",
+                         "reason":  "Static triage: preserve unchanged; full CI required, no implied PASS. Historical fixtures do not certify production."
+                     },
+                     {
+                         "path":  "tools/observability-call-lifecycle-sync-test.mjs",
+                         "blob":  "d4bd2f2e045a8694299d46ca63c46e0d30944cac",
+                         "reason":  "Static triage: preserve unchanged; full CI required, no implied PASS. Historical fixtures do not certify production."
+                     },
+                     {
+                         "path":  "tools/observability-freshness-audit-test.mjs",
+                         "blob":  "94346fb7db2ea754b440a6fb90f6fcba3abff633",
+                         "reason":  "Static triage: preserve unchanged; full CI required, no implied PASS. Historical fixtures do not certify production."
+                     },
+                     {
+                         "path":  "tools/call-observability-report-test.mjs",
+                         "blob":  "a615a8873efae5835157168c6af9d2dbee765cf4",
+                         "reason":  "Static triage: preserve unchanged; full CI required, no implied PASS. Historical fixtures do not certify production."
+                     },
+                     {
+                         "path":  "tools/overlay-activation-regression-test.mjs",
+                         "blob":  "27e6bc40cb89d7a1f544220e48d3a32e8021db5e",
+                         "reason":  "Static triage: preserve unchanged; full CI required, no implied PASS. Historical fixtures do not certify production."
+                     },
+                     {
+                         "path":  "tools/pipeline-hotkey-consistency-test.mjs",
+                         "blob":  "266a402bb055465866e33167faa26814d280f7ca",
+                         "reason":  "Static triage: preserve unchanged; full CI required, no implied PASS. Historical fixtures do not certify production."
+                     },
+                     {
+                         "path":  "tools/overlay-global-toggle-regression-test.mjs",
+                         "blob":  "216bebbc93c07051421c0f1d5f4306e3e396ba04",
+                         "reason":  "Static triage: preserve unchanged; full CI required, no implied PASS. Historical fixtures do not certify production."
+                     },
+                     {
+                         "path":  "tools/signal-interpreter-longitudinal-regression-test.mjs",
+                         "blob":  "a71fc9183da4a6ce7c1664799a7d62d33ccb315e",
+                         "reason":  "Static triage: preserve unchanged; full CI required, no implied PASS. Historical fixtures do not certify production."
+                     },
+                     {
+                         "path":  "tools/portable-root-test.mjs",
+                         "blob":  "c3a6afc394d0714ae97fd97a954a0361bcdfacb7",
+                         "reason":  "Static triage: preserve unchanged; full CI required, no implied PASS. Historical fixtures do not certify production."
+                     },
+                     {
+                         "path":  "tools/observability-package-audit-test.mjs",
+                         "blob":  "e470b2a3bda2081c59241b68b786ae796ee6f150",
+                         "reason":  "Static triage: preserve unchanged; full CI required, no implied PASS. Historical fixtures do not certify production."
+                     },
+                     {
+                         "path":  "tools/observability-package-audit.mjs",
+                         "blob":  "06da4c5a866fb4d7aeb700f180cd46bcc566f603",
+                         "reason":  "Static triage: preserve unchanged; full CI required, no implied PASS. Historical fixtures do not certify production."
+                     },
+                     {
+                         "path":  "tools/observability-cycle-delta-test.mjs",
+                         "blob":  "85a1ff600f69a542591a7efdc749e254a9decd05",
+                         "reason":  "Static triage: preserve unchanged; full CI required, no implied PASS. Historical fixtures do not certify production."
+                     },
+                     {
+                         "path":  "tools/call-earnings-baseline-tests.mjs",
+                         "blob":  "e5793a55ef1e20a16d69b266a3998c0dc512d1c7",
+                         "reason":  "Static triage: preserve unchanged; full CI required, no implied PASS. Historical fixtures do not certify production."
+                     },
+                     {
+                         "path":  "tools/official-sync-scheduled-no-tab-test.mjs",
+                         "blob":  "ed19543b78e59fb67aae3aed24805791be5db838",
+                         "reason":  "Static triage: preserve unchanged; full CI required, no implied PASS. Historical fixtures do not certify production."
+                     },
+                     {
+                         "path":  "tools/groq-transcriber-tests.mjs",
+                         "blob":  "d62b0ba560f52f5f6279c794cee108cad9881d",
+                         "reason":  "Static triage: preserve unchanged; full CI required, no implied PASS. Historical fixtures do not certify production."
+                     }
+                 ],
+    "preparation":  {
+                        "syntax_replacement":  {
+                                                   "path":  ".github/workflows/observability-audit.yml",
+                                                   "before":  "          node --check extension/live-caption-core.js\n          node --check extension/live-caption-bridge.js\n          node --check extension/live-caption-overlay.js",
+                                                   "after":  "          node --check extension/transcription-disabled.js\n          node --check extension/tra-opi/protocol.js\n          node --check extension/tra-opi/live-broker.js\n          node --check extension/tra-opi/live-controller.mjs\n          node --check extension/tra-opi/source-context.js\n          node --check extension/tra-opi/call-document.js\n          node --check extension/tra-opi/capture.mjs\n          node --check extension/tra-opi/engine.mjs\n          node --check extension/tra-opi/pcm-worklet.js\n          node --check extension/tra-opi/relay-client.mjs",
+                                                   "exact_occurrences":  1,
+                                                   "original_execution_commands":  49,
+                                                   "preserved_execution_commands":  49,
+                                                   "new_node_operations":  118,
+                                                   "static_only":  true
+                                               },
+                        "version_replacements":  [
+                                                     {
+                                                         "path":  "tools/cloud-login-bootstrap-test.mjs",
+                                                         "before":  "assert.equal(manifest.version, \"0.10.53\");",
+                                                         "after":  "assert.equal(manifest.version, \"0.10.63\");",
+                                                         "exact_occurrences":  1,
+                                                         "keep_all_other_assertions":  true
+                                                     },
+                                                     {
+                                                         "path":  "tools/microphone-feedback-test.mjs",
+                                                         "before":  "assert.equal(manifest.version, \"0.10.53\");",
+                                                         "after":  "assert.equal(manifest.version, \"0.10.63\");",
+                                                         "exact_occurrences":  1,
+                                                         "keep_all_other_assertions":  true
+                                                     },
+                                                     {
+                                                         "path":  "tools/earnings-overlay-tests.mjs",
+                                                         "before":  "assert.equal(manifest.version, \"0.10.53\");",
+                                                         "after":  "assert.equal(manifest.version, \"0.10.63\");",
+                                                         "exact_occurrences":  1,
+                                                         "keep_all_other_assertions":  true
+                                                     }
+                                                 ],
+                        "remaining":  "Review each semantic obligation of affected tests; keep all independent MIC/availability/OBS/earnings/privacy checks. No continue-on-error, no restored runtime, no real provider access. Proposed snippet changes do not constitute a complete patch."
+                    },
+    "independent_gates":  {
+                              "scope_manual":  48133668312,
+                              "version_manual":  48133674750,
+                              "automatic_version_failure":  48133374951,
+                              "automatic_scope_R48_failure":  48130565807,
+                              "repo_event_policy_total":  0,
+                              "main_branch_protection":  "REST 404 Branch not protected",
+                              "main_rules":  [
+
+                                             ],
+                              "pr_requested_reviewers":  {
+                                                             "users":  [
+
+                                                                       ],
+                                                             "teams":  [
+
+                                                                       ]
+                                                         },
+                              "pr_reviews":  [
+
+                                             ],
+                              "proposal":  "Independent maintainer review and exact event policy for only two trusted workflows if supported; no global enablement, no candidate code execution with privileged credentials, require automatic checks and real label; no change performed.",
+                              "source":  "https://github.blog/changelog/2026-12-02-github-actions-will-block-pull-request-target-by-default-in-affected-public-repo/"
+                          },
+    "service":  {
+                    "candidate_relay_endpoint":  null,
+                    "github_deployment_id":  7127084597,
+                    "github_deployment_environment_url":  "https://signal-interpreter-observability-relay-7wytx70gr.vercel.app",
+                    "github_deployment_date":  "2026-10-16",
+                    "dedicated_service_confirmed":  false,
+                    "vercel_consulted_team_searches":  [
+                                                           "signal",
+                                                           "msi",
+                                                           "https://github.com/SeryMente/signal-interpreter"
+                                                       ],
+                    "matches":  0,
+                    "limits":  "Only consulted team and filters; historical OBS deployment is not TRA. Require authority, endpoint, revocable grants, quota/cost/ZDR and processing permission; no infrastructure or secret access."
+                },
+    "acceptance":  "17 exact files only after authorization; preserve all 49 audit execution controls, full cloud CI on reviewed SHA, independent automatic gates and label, no runtime/payload changes; no merge/release."
+}

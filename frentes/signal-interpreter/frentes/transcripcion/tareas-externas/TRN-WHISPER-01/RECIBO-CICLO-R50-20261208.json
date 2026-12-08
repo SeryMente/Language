@@ -1,0 +1,132 @@
+{
+    "revision":  50,
+    "date":  "2026-12-08",
+    "task":  "TRN-WHISPER-01",
+    "base_document":  "c34ff1076a0e726a18dc5a3834c98d565915cd09",
+    "authority":  "F TRA; T General R47; PAO/IF01/frugalidad; TRN-05 nube; R4 condicionada",
+    "ipz":  {
+                "effective_text_matches_approved":  true,
+                "approved_sha256":  "90d159645722f327e5d754873e4bcfb88802ba2499eb37c12d9475bf030078ad",
+                "owner_ocp_sha256":  "0530749d219294e8a674fd52e68ea5ac95f95af65289bed9a66042a85df01084",
+                "settings_ui_inspected":  false
+            },
+    "registry":  {
+                     "blob":  "a6e2380f435c7d42158908ce5e012fb4437ef9c4",
+                     "central_reconciliation":  "PENDING"
+                 },
+    "product":  {
+                    "head":  "4ad592535cbf24e9dfc50760d2922432a731f716",
+                    "base":  "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
+                    "pr":  115,
+                    "version":  "0.10.63",
+                    "draft":  true,
+                    "labels":  [
+
+                               ],
+                    "modified":  false,
+                    "prior_ci":  {
+                                     "package":  48133380390,
+                                     "synthetic":  "78/78",
+                                     "chromium":  "2/2",
+                                     "inventory":  "70/70",
+                                     "integrity":  48133380565,
+                                     "doc":  48135856173,
+                                     "repeated":  false
+                                 }
+                },
+    "audit":  {
+                  "node_operations":  111,
+                  "unique_paths":  78,
+                  "execution_paths":  49,
+                  "proposed_migration_tests":  15,
+                  "preserve_tests":  34,
+                  "static_triage_complete":  true,
+                  "confirmed_runtime_failure_only":  "retired extension/live-caption-core.js absent; subsequent executions not certified"
+              },
+    "scope_proposal":  {
+                           "path":  "PLAN-MIGRACION-OBS-R50.json",
+                           "exact_paths":  17,
+                           "new_allowed_paths":  16,
+                           "prepared_syntax_replacements":  1,
+                           "prepared_version_replacements":  3,
+                           "applied":  false,
+                           "executed":  false,
+                           "sha256":  "01e64fe29efce36cb89c5518e8f15967068a34c1be9b47a4e5ec09671ab20bee"
+                       },
+    "independent_gates":  {
+                              "scope_manual":  48133668312,
+                              "version_manual":  48133674750,
+                              "automatic_version_failure":  48133374951,
+                              "automatic_scope_R48_failure":  48130565807,
+                              "repo_event_policy_total":  0,
+                              "main_branch_protection":  "REST 404 Branch not protected",
+                              "main_rules":  [
+
+                                             ],
+                              "pr_requested_reviewers":  {
+                                                             "users":  [
+
+                                                                       ],
+                                                             "teams":  [
+
+                                                                       ]
+                                                         },
+                              "pr_reviews":  [
+
+                                             ],
+                              "proposal":  "Independent maintainer review and exact event policy for only two trusted workflows if supported; no global enablement, no candidate code execution with privileged credentials, require automatic checks and real label; no change performed.",
+                              "source":  "https://github.blog/changelog/2026-12-02-github-actions-will-block-pull-request-target-by-default-in-affected-public-repo/"
+                          },
+    "service":  {
+                    "candidate_relay_endpoint":  null,
+                    "github_deployment_id":  7127084597,
+                    "github_deployment_environment_url":  "https://signal-interpreter-observability-relay-7wytx70gr.vercel.app",
+                    "github_deployment_date":  "2026-10-16",
+                    "dedicated_service_confirmed":  false,
+                    "vercel_consulted_team_searches":  [
+                                                           "signal",
+                                                           "msi",
+                                                           "https://github.com/SeryMente/signal-interpreter"
+                                                       ],
+                    "matches":  0,
+                    "limits":  "Only consulted team and filters; historical OBS deployment is not TRA. Require authority, endpoint, revocable grants, quota/cost/ZDR and processing permission; no infrastructure or secret access."
+                },
+    "boundaries":  {
+                       "product_change":  false,
+                       "scope_change":  false,
+                       "policy_change":  false,
+                       "label_change":  false,
+                       "secret_access":  false,
+                       "spend":  false,
+                       "provider_requests":  0,
+                       "clinical_audio":  false,
+                       "merge":  false,
+                       "install":  false,
+                       "deploy":  false
+                   },
+    "saldo":  {
+                  "P0_historical":  "1/11",
+                  "P0_open":  10,
+                  "P1_open":  1,
+                  "NI_open":  8,
+                  "release":  "BLOCKED"
+              },
+    "next":  "Authorize exact scope and independent maintainer decision, full OBS migration/CI, accredited MSI endpoint and grants/processing, exact final acceptance.",
+    "literal":  {
+                    "sha256":  "5abeee489e5c55e42413157c426990dccd4f5825ca873b5ca39cbd16817ce3d4",
+                    "path":  "fuentes/20261208-continuacion-r50.txt"
+                },
+    "recovery":  {
+                     "cycle":  "R51",
+                     "literal":  "Si no necesitas nada por ahora de mi parte, sigue resolviendo de extremo a extremo bajo riguroso PAO.",
+                     "literal_sha256":  "2e75c9ac0ff23d206b86ba742d44a0812d7fb0d8bcb4885ec6048bfb8a199392",
+                     "previous_attempts":  [
+                                               "ENAMETOOLONG before execution",
+                                               "GraphQL HTTP 499; ref unchanged",
+                                               "PowerShell h alias; before any write"
+                                           ],
+                     "staged_sha256":  "f92800f993d456e5ad5a50202bfd88d8d2cd4cdb434b28b640aecb2bb2304ae0",
+                     "approach":  "REST Git object writes and non-forced exact-parent ref advance; no change to product or permissions",
+                     "scope_authority_new":  false
+                 }
+}
