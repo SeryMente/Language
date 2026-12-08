@@ -581,6 +581,27 @@ try{
  const vocabList=async cookies=>(await expectJSON(exchange,{cookies})).items.filter(x=>x.kind==="vocabulary-entry");
  const listA=await vocabList(newStudent);assert.equal(listA.length,2);assert.ok(listA.some(x=>x.id===manual.id&&x.sourceWordId===null));assert.ok(listA.some(x=>x.id===savedVocab.id));assert.deepEqual(await vocabList(owner),listA);assert.deepEqual(await vocabList(freshB),[]);assert.deepEqual(await vocabList(fixtureC),[]);assert.deepEqual((await reqPreview(idA)).items.filter(x=>x.kind==="vocabulary-entry"),listA);assert.deepEqual((await reqPreview(idB)).items.filter(x=>x.kind==="vocabulary-entry"),[]);
  check("LAN-18: teacher vocabulary list, exact retry, provenance, actor, assigned-student and read-only preview isolation");
+ // LAN-42: preserve question as its own authorized audio task, not a plan.
+ const questionBytes=wav(4800),questionInit={...init,draftId:randomUUID(),sizeBytes:questionBytes.length,sha256:sha(questionBytes),task:"language-question-v1",expectedStudentId:idA};
+ assert.equal((await req("/api/practice/samples",{cookies:newStudent,method:"POST",body:{...questionInit,storage:false}})).status,503);
+ assert.equal((await req("/api/practice/samples",{cookies:newStudent,method:"POST",body:{...questionInit,planAgreementId:"unrelated-agreement"}})).status,503);
+ assert.equal((await req("/api/practice/samples",{cookies:owner,method:"POST",body:questionInit})).status,401);
+ const questionTicket=await expectJSON("/api/practice/samples",{cookies:newStudent,method:"POST",body:questionInit});assert.equal(questionTicket.done,false);
+ assert.equal((await req("/api/practice/upload",{cookies:freshB,method:"POST",headers:{"x-abdf-upload":questionTicket.token,"x-abdf-offset":"0","Content-Type":"application/octet-stream"},body:questionBytes})).status,503);
+ const question=(await expectJSON("/api/practice/upload",{cookies:newStudent,method:"POST",headers:{"x-abdf-upload":questionTicket.token,"x-abdf-offset":"0","Content-Type":"application/octet-stream"},body:questionBytes})).sample;
+ assert.equal(question.task,questionInit.task);assert.equal(question.studentId,idA);assert.equal(question.sha256,questionInit.sha256);assert.equal(question.planAgreementId,undefined);
+ assert.deepEqual((await expectJSON("/api/practice/samples",{cookies:newStudent,method:"POST",body:questionInit})).sample,question);
+ assert.equal((await req("/api/practice/samples",{cookies:newStudent,method:"POST",body:{...questionInit,task:"john4-well-v1"}})).status,503);
+ const questionPath="/api/practice/audio/"+question.id;const qread=await req(questionPath,{cookies:owner});assert.equal(qread.status,200);assert.equal(sha(Buffer.from(await qread.arrayBuffer())),question.sha256);
+ assert.equal((await req(questionPath,{cookies:freshB})).status,404);assert.equal((await req(questionPath,{cookies:fixtureC})).status,404);
+ const questions=async cookies=>(await expectJSON("/api/practice/samples",{cookies})).samples.filter(x=>x.task==="language-question-v1");
+ assert.deepEqual(await questions(owner),[question]);assert.deepEqual(await questions(newStudent),[question]);assert.deepEqual(await questions(freshB),[]);assert.deepEqual(await questions(fixtureC),[]);
+ const qFeedback={kind:"feedback",requestId:randomUUID(),sampleId:question.id,observation:"Synthetic answer to the recorded question",nextStep:"Try another example if useful",action:"more-evidence",share:true};
+ assert.equal((await req(exchange,{cookies:newStudent,method:"POST",body:qFeedback})).status,403);
+ const answer=(await expectJSON(exchange,{cookies:owner,method:"POST",body:qFeedback})).item;assert.equal(answer.sampleId,question.id);assert.deepEqual((await expectJSON(exchange,{cookies:owner,method:"POST",body:qFeedback})).item,answer);
+ assert.deepEqual((await expectJSON(exchange,{cookies:newStudent})).items.filter(x=>x.kind==="feedback"&&x.sampleId===question.id),[answer]);assert.deepEqual((await expectJSON(exchange,{cookies:freshB})).items.filter(x=>x.sampleId===question.id),[]);
+ const qPreview=await reqPreview(idA);assert.deepEqual(qPreview.samples.filter(x=>x.task===question.task),[question]);assert.ok(qPreview.items.some(x=>x.id===answer.id&&x.sampleId===question.id));assert.deepEqual((await reqPreview(idB)).samples.filter(x=>x.id===question.id),[]);
+ check("LAN-42: audio question consent, exact task and receipt, teacher original and answer, learner reload, cross-account denial and read-only projection");
  await expectJSON("/api/practice/auth",{cookies:newStudent,method:"DELETE"});assert.equal((await req(audioPath,{cookies:newStudent})).status,401);
  await expectJSON("/api/auth/logout",{cookies:owner,method:"POST"});assert.equal((await req(audioPath,{cookies:owner})).status,401);check("both logouts revoke client access");
  console.log(JSON.stringify({status:"PASS_HTTP_SYNTHETIC",checks,scope:"actual compiled Next routes and synthetic Drive only; no real provider/device/production certification"}));

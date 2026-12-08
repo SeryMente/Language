@@ -9,13 +9,15 @@ import {PilotReportPanel,useStudentReport,type Report,type StudentReportView} fr
 import type {PublishedPlanDecision} from "@/lib/pilot-drive";
 import {PilotContactPanel} from "./PilotContactPanel";
 import {PilotStudentPreview} from "./PilotStudentPreview";
+import {INITIAL_TASK,QUESTION_TASK,isFreeCaptureTask,practiceTaskLabel} from "@/lib/pilot-practice-task";
 import {CheckCircle2,LogOut,Square,Upload,RefreshCw,ArrowLeft,ShieldCheck} from "lucide-react";
 type Role="owner"|"student";
 type Me={username:string;role:Role;studentId?:string;forcePasswordChange:boolean};
 type Sample={id:string;draftId:string;studentId:string;mimeType:string;sizeBytes:number;sha256:string;createdAt:string;task:string;planAgreementId?:string};
 type PracticeTask={id:string;title:string;instruction:string;steps?:string[];materials?:string;success?:string;planAgreementId?:string};
 const taskKey=(t:PracticeTask)=>t.id+(t.planAgreementId?":"+t.planAgreementId:"");
-const initialTask:PracticeTask={id:"john4-well-v1",title:"¿Cómo contarías la escena del pozo?",instruction:"Cuenta con tus propias palabras qué ocurrió en el encuentro de Jesús con la mujer en el pozo (Juan 4). ¿Qué la sorprendió y qué pasó después?"};
+const initialTask:PracticeTask={id:INITIAL_TASK,title:"¿Cómo contarías la escena del pozo?",instruction:"Cuenta con tus propias palabras qué ocurrió en el encuentro de Jesús con la mujer en el pozo (Juan 4). ¿Qué la sorprendió y qué pasó después?"};
+const questionTask:PracticeTask={id:QUESTION_TASK,title:"¿Qué duda de español surgió hoy?",instruction:"Graba tu pregunta o describe la situación lingüística que quieres consultar. Comparte solo lo que tienes derecho a grabar. Tu docente podrá escuchar y responder sin convertir la duda en una medición automática."};
 function agreedTask(report:Report,decision:PublishedPlanDecision|null):PracticeTask|null{
  if(report.status!=="published"||!report.planId||!report.exercise||decision?.planId!==report.planId||decision.decision!=="agree")return null;
  return {id:"plan-"+report.planId,planAgreementId:decision.id,title:"Tu práctica acordada",instruction:report.exercise,steps:report.plan?.steps,materials:report.plan?.materials,success:report.successMeasure};
@@ -58,10 +60,10 @@ export function SampleList({samples,loading,error,onRefresh,audioURL}:{samples:S
   {loading?<p role="status">Consultando expediente privado…</p>:null}
   {error?<p className="notice error" role="alert">{error}</p>:null}
   {samples!==null&&!loading&&!error&&samples.length===0?<p className="notice">Aún no hay muestras compartidas.</p>:null}
-  {samples?.map(s=><article className="pilot-sample" key={s.id}>
-   <div className="pilot-panel-head"><div><strong>{s.task===initialTask.id?"Relato de la escena del pozo":"Práctica del plan acordado"}</strong><p>{new Date(s.createdAt).toLocaleString("es-MX")} · {(s.sizeBytes/1048576).toFixed(2)} MB</p></div><span className="pilot-status"><CheckCircle2 size={17}/> Recibida</span></div>
-   <audio controls preload="none" aria-label="Escuchar muestra compartida" src={audioURL?audioURL(s.id):"/api/practice/audio/"+encodeURIComponent(s.id)} onError={e=>{const el=e.currentTarget;el.title="No se pudo reproducir. Vuelve a autenticarte o actualiza.";}}/>
-   <details><summary>Comprobante de integridad</summary><code className="pilot-hash">{s.sha256}</code><p>Identificador: {s.id}</p><p>Actividad: {s.task}</p>{s.planAgreementId?<p>Acuerdo: {s.planAgreementId}</p>:s.task!==initialTask.id?<p>Registro anterior sin identificador de acuerdo.</p>:null}</details>
+  {samples?.map(s=><article className="pilot-sample" data-abdf-task={s.task} data-abdf-sample={s.id} key={s.id}>
+   <div className="pilot-panel-head"><div><strong>{practiceTaskLabel(s.task)}</strong><p>{new Date(s.createdAt).toLocaleString("es-MX")} · {(s.sizeBytes/1048576).toFixed(2)} MB</p></div><span className="pilot-status"><CheckCircle2 size={17}/> Recibida</span></div>
+   <audio controls preload="none" aria-label={s.task===QUESTION_TASK?"Escuchar duda lingüística compartida":"Escuchar muestra compartida"} src={audioURL?audioURL(s.id):"/api/practice/audio/"+encodeURIComponent(s.id)} onError={e=>{const el=e.currentTarget;el.title="No se pudo reproducir. Vuelve a autenticarte o actualiza.";}}/>
+   <details><summary>Comprobante de integridad</summary><code className="pilot-hash">{s.sha256}</code><p>Identificador: {s.id}</p><p>Actividad: {s.task}</p>{s.planAgreementId?<p>Acuerdo: {s.planAgreementId}</p>:!isFreeCaptureTask(s.task)?<p>Registro anterior sin identificador de acuerdo.</p>:null}</details>
   </article>)}
  </section>;
 }
@@ -74,7 +76,7 @@ export function Capture({onSaved,studentId,readOnly=false,reportView=null,report
  const [recording,setRecording]=useState(false),[busy,setBusy]=useState(false),[elapsed,setElapsed]=useState(0);
  const [progress,setProgress]=useState<number|null>(null),[error,setError]=useState(""),[message,setMessage]=useState("");
  const [receipt,setReceipt]=useState<Sample|null>(null);
- const task=draft?.task??chosen,staleTask=task.id!==initialTask.id&&(!plan||taskKey(task)!==taskKey(plan));
+ const task=draft?.task??chosen,staleTask=!isFreeCaptureTask(task.id)&&(!plan||taskKey(task)!==taskKey(plan));
  const rec=useRef<MediaRecorder|null>(null),stream=useRef<MediaStream|null>(null),start=useRef(0),mounted=useRef(true),lock=useRef(false),ticket=useRef<{draftId:string;token:string}|null>(null);
   const previewRef=useRef("");
  const clearDraft=()=>{if(previewRef.current)URL.revokeObjectURL(previewRef.current);previewRef.current="";setPreview("");setPreviewOK(false);setDraft(null);};
@@ -148,14 +150,14 @@ export function Capture({onSaved,studentId,readOnly=false,reportView=null,report
    }
    active();
    if(!result.sample||typeof result.sample.id!=="string"||!result.sample.id||result.sample.studentId!==studentId||result.sample.mimeType!==draft.mimeType||result.sample.draftId!==draft.id||result.sample.sha256!==sha256||result.sample.sizeBytes!==draft.blob.size||result.sample.task!==draft.task.id||result.sample.planAgreementId!==draft.task.planAgreementId)throw new Error("No se recibió un comprobante coincidente. Conserva la toma.");
-   setReceipt(result.sample);setProgress(100);setMessage("Muestra recibida y comprobada. Tu docente ya puede abrirla en el expediente.");ticket.current=null;clearDraft();
+   setReceipt(result.sample);setProgress(100);setMessage(draft.task.id===QUESTION_TASK?"Duda recibida y comprobada. Tu docente ya puede escucharla en el expediente.":"Muestra recibida y comprobada. Tu docente ya puede abrirla en el expediente.");ticket.current=null;clearDraft();
    if(mounted.current)await onSaved();
   }catch(e){if(mounted.current)setError(e instanceof Error?e.message:"La toma no está confirmada. Reintenta.");}
   finally{setBusy(false);lock.current=false;}
  };
  return <section className="pilot-panel">
   <div className="pilot-panel-head"><div><span className="eyebrow">Práctica oral</span><h2 className="pilot-task-title">{task.title}</h2></div>{task.id===initialTask.id?<span className="pilot-status"><span aria-hidden="true" className="abdf-icon" data-glyph="muestras"/> 1 minuto aprox.</span>:null}</div>
-  {plan||chosen.id!==initialTask.id?<label>Actividad<select value={taskKey(chosen)} disabled={readOnly||!!draft||recording||busy} onChange={e=>setChosen(e.target.value===initialTask.id?initialTask:plan&&e.target.value===taskKey(plan)?plan:chosen)}><option value={initialTask.id}>Relato inicial</option>{plan?<option value={taskKey(plan)}>Práctica acordada</option>:null}{chosen.id!==initialTask.id&&(!plan||taskKey(chosen)!==taskKey(plan))?<option value={taskKey(chosen)}>Acuerdo anterior</option>:null}</select></label>:null}
+  <div className="field"><label htmlFor="practice-task">Actividad</label><select id="practice-task" value={taskKey(chosen)} disabled={readOnly||!!draft||recording||busy} onChange={e=>{setChosen(e.target.value===INITIAL_TASK?initialTask:e.target.value===QUESTION_TASK?questionTask:plan&&e.target.value===taskKey(plan)?plan:chosen);setRecordingConsent(false);setStorageConsent(false);setReceipt(null);setMessage("");setProgress(null);setError("");}}><option value={INITIAL_TASK}>Relato inicial</option><option value={QUESTION_TASK}>Duda lingüística</option>{plan?<option value={taskKey(plan)}>Práctica acordada</option>:null}{!isFreeCaptureTask(chosen.id)&&(!plan||taskKey(chosen)!==taskKey(plan))?<option value={taskKey(chosen)}>Acuerdo anterior</option>:null}</select></div>
   <p className="pilot-intro">{task.instruction}</p>{task.steps?.length?<ol>{task.steps.map((s,i)=><li key={i}>{s}</li>)}</ol>:null}{task.materials?<p>Materiales: {task.materials}</p>:null}{task.success?<p>Qué observar: {task.success}</p>:null}
   {task.id===initialTask.id?<p className="pilot-muted" lang="en">Tell the story in your own Spanish. Try a short retelling, listen to it, and share the take you want your teacher to hear.</p>:null}{planError?<p className="pilot-muted" role="status">{planError}</p>:null}{staleTask?<p className="notice">{reportChecking?"Verificando el acuerdo de esta práctica.":"El plan ya no está confirmado como vigente. Conserva la toma; no se reasignará a otra actividad."}</p>:null}
   <div className="pilot-consent"><ShieldCheck size={20}/><div><strong>Tú decides qué compartir.</strong><p>La grabación se guardará de forma privada y solo estará disponible para tu cuenta y tu docente. Esta práctica no envía audio a IA. Puedes escucharla antes de compartirla.</p></div></div>
@@ -163,7 +165,7 @@ export function Capture({onSaved,studentId,readOnly=false,reportView=null,report
   <label className="pilot-check"><input type="checkbox" checked={recordingConsent} disabled={readOnly||recording||busy} onChange={e=>setRecordingConsent(e.target.checked)}/> Autorizo grabar mi voz o compartir una grabación que tengo derecho a utilizar.</label>
   <label className="pilot-check"><input type="checkbox" checked={storageConsent} disabled={readOnly||busy} onChange={e=>setStorageConsent(e.target.checked)}/> Autorizo guardar esta muestra en el expediente privado y que mi docente la escuche.</label>
   <div className="pilot-actions">
-   {recording?<button className="button-danger" onClick={stop}><Square size={17}/> Detener · {Math.floor(elapsed/60)}:{String(elapsed%60).padStart(2,"0")}</button>:<button className="button-primary" disabled={readOnly||!recordingConsent||busy||staleTask} onClick={startRecording}><span aria-hidden="true" className="abdf-icon" data-glyph="grabar"/> {draft?"Grabar otra toma":"Grabar mi relato"}</button>}
+   {recording?<button className="button-danger" onClick={stop}><Square size={17}/> Detener · {Math.floor(elapsed/60)}:{String(elapsed%60).padStart(2,"0")}</button>:<button className="button-primary" disabled={readOnly||!recordingConsent||busy||staleTask} onClick={startRecording}><span aria-hidden="true" className="abdf-icon" data-glyph="grabar"/> {draft?"Grabar otra toma":task.id===QUESTION_TASK?"Grabar mi duda":"Grabar mi relato"}</button>}
    <label className="button-secondary pilot-import"><Upload size={17}/> Importar audio<input type="file" accept="audio/*,.m4a,.mp4,.mp3,.wav,.webm,.ogg,.flac,.aac,.aiff,.3gp" disabled={readOnly||!recordingConsent||busy||recording||staleTask} onChange={e=>{const f=e.target.files?.[0];if(f)void select(f,f.name);e.currentTarget.value="";}}/></label>
   </div>
   {recording?<p className="notice" role="status">Grabando… detén la toma cuando termines.</p>:null}

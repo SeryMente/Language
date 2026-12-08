@@ -4,6 +4,7 @@ import {pcmWaveDuration} from "./d02-practice-duration.mjs";
 import {oggOpusDuration,webmOpusDuration} from "./d02-opus-duration.mjs";
 import {currentPlanDecision,conversationState} from "./pilot-conversation.mjs";
 import {GOAL_PROVENANCE,GOAL_PRIORITY,GOAL_DIMENSIONS} from "./pilot-goal-core.mjs";
+import {INITIAL_TASK,isFreeCaptureTask} from "./pilot-practice-task.ts";
 
 const API="https://www.googleapis.com/drive/v3";
 const UPLOAD="https://www.googleapis.com/upload/drive/v3";
@@ -12,10 +13,10 @@ const FOLDER="application/vnd.google-apps.folder";
 export const PILOT_MAX=25*1024*1024;
 export const PILOT_CHUNK=1024*1024;
 export const NOTICE="abdf-pilot-audio-v1";
-export const TASK="john4-well-v1";
-const practiceTaskOK=(v:string)=>v===TASK||/^plan-[A-Za-z0-9_-]{5,95}$/.test(v);
+export const TASK=INITIAL_TASK;
+const practiceTaskOK=(v:string)=>isFreeCaptureTask(v)||/^plan-[A-Za-z0-9_-]{5,95}$/.test(v);
 const practiceAgreementOK=(v:unknown)=>typeof v==="string"&&/^[A-Za-z0-9_-]{5,95}$/.test(v);
-function practiceBindingOK(task:string,agreement:unknown){return practiceTaskOK(task)&&(agreement===undefined||(task!==TASK&&practiceAgreementOK(agreement)));}
+function practiceBindingOK(task:string,agreement:unknown){return practiceTaskOK(task)&&(agreement===undefined||(!isFreeCaptureTask(task)&&practiceAgreementOK(agreement)));}
 const KIND="abdf-practice-v1";
 type Props=Record<string,string>;
 type Meta={id:string;name:string;mimeType:string;size?:string;parents?:string[];shared?:boolean;trashed?:boolean;appProperties?:Props;createdTime?:string;sha256Checksum?:string;permissions?:{type:string;role:string}[]};
@@ -143,7 +144,7 @@ export async function beginPractice(x:Init){
  const matches=await list(root,[prop("abdfKind",KIND),prop("studentId",x.studentId),prop("draftId",x.draftId),prop("committed","1")]);
  if(matches.length>1)throw new Error("Hay recibos duplicados; se requiere revisión del expediente.");
  if(matches.length===1){const r=receipt(matches[0]);if(r.studentId!==x.studentId||r.draftId!==x.draftId||r.sha256!==x.sha256||r.sizeBytes!==x.sizeBytes||r.mimeType!==x.mimeType||r.task!==task||r.planAgreementId!==x.planAgreementId)throw new Error("La toma existente no corresponde al reintento.");return {done:true as const,sample:r};}
- if(task!==TASK){
+ if(!isFreeCaptureTask(task)){
   const {state}=await d02Snapshot(x.studentId,root),report=studentD02Report(state);
   if(report.status!=="published"||!("planId" in report)||"plan-"+report.planId!==task||state.planDecision?.decision!=="agree"||!practiceAgreementOK(x.planAgreementId)||state.planDecision.id!==x.planAgreementId)throw new Error("La práctica requiere el acuerdo vigente exacto; no reasignes una toma anterior.");
  }

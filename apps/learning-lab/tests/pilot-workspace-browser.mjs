@@ -601,6 +601,22 @@ try{
  assert.ok(studentHeader);
  const countMessages=async()=>{const r=await fetch(base+"/api/practice/exchange",{headers:{Cookie:studentHeader}});assert.equal(r.status,200);return (await r.json()).items.filter(x=>x.kind==="message");};
  assert.equal((await countMessages()).length,1);
+ // One explicit activity selection from the existing capture panel. The stream
+ // is a generated tone in isolated Chromium, never the physical microphone.
+ const changeTask=async value=>evaluate("(()=>{const e=document.querySelector('#practice-task');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(e,"+JSON.stringify(value)+");e.dispatchEvent(new Event('change',{bubbles:true}));})()");
+ await changeTask("language-question-v1");
+ await until(async()=>await evaluate("document.querySelector('#practice-task').value==='language-question-v1'&&Array.from(document.querySelectorAll('#practice-evidence button')).some(b=>b.disabled&&b.textContent.includes('Grabar mi duda'))"),"question selection and renewed consent");
+ await evaluate("(()=>{const p=document.querySelector('#practice-evidence');p.querySelectorAll('input[type=checkbox]').forEach(c=>{if(!c.checked)c.click()});Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,value:async()=>{const ctx=new AudioContext();await ctx.resume();const tone=ctx.createOscillator(),gain=ctx.createGain(),dest=ctx.createMediaStreamDestination();tone.frequency.value=330;gain.gain.value=.1;tone.connect(gain).connect(dest);tone.start();window.__questionFixture={ctx,tone,stream:dest.stream};return dest.stream;}});return true;})()");
+ await click("Grabar mi duda");await until(async()=>await evaluate("document.body.innerText.includes('Grabando')&&document.querySelector('#practice-task').disabled"),"actual isolated MediaRecorder active");await wait(1300);
+ await evaluate("Array.from(document.querySelectorAll('#practice-evidence button')).find(b=>b.textContent.includes('Detener')).click()");
+ await until(async()=>await evaluate("Boolean(document.querySelector('.pilot-draft audio')?.readyState>=1&&document.querySelector('#practice-task').disabled)"),"recorded question locally playable and task frozen");
+ await evaluate("(async()=>{const f=window.__questionFixture;f.tone.stop();await f.ctx.close();return f.stream.getTracks().every(t=>t.readyState==='ended');})()");
+ const questionLocalURL=await evaluate("document.querySelector('.pilot-draft audio').src");
+ await evaluate("(()=>{const old=window.fetch;window.fetch=async function(input,init){const r=await old.call(this,input,init);if(new URL(typeof input==='string'?input:input.url,location.href).pathname==='/api/practice/upload'&&r.ok){const d=await r.clone().json();if(d.done&&d.sample){window.fetch=old;d.sample.task='john4-well-v1';return new Response(JSON.stringify(d),{status:r.status,headers:{'Content-Type':'application/json'}});}}return r;};})()");
+ await click("Compartir con mi docente");await until(async()=>await evaluate("document.body.innerText.includes('No se recibió un comprobante coincidente')&&document.querySelector('.pilot-draft audio').src==="+JSON.stringify(questionLocalURL)),"wrong question task receipt preserves local recording");
+ await click("Compartir con mi docente");await until(async()=>await evaluate("document.body.innerText.includes('Duda recibida y comprobada')&&!document.querySelector('.pilot-draft audio')"),"question durable receipt");
+ const recordedQuestion=await evaluate("(async()=>{const r=await fetch('/api/practice/samples',{cache:'no-store'});return (await r.json()).samples.filter(x=>x.task==='language-question-v1');})()");assert.equal(recordedQuestion.length,1);assert.equal(recordedQuestion[0].planAgreementId,undefined);const questionReceipt=recordedQuestion[0];assert.ok(questionReceipt.sizeBytes>0);
+ console.log("PASS_BROWSER_LANGUAGE_QUESTION_CAPTURE: explicit task, renewed consent, real MediaRecorder using isolated generated tone, local playback, wrong task receipt rejected, exact durable retry.");
  await call("Network.clearBrowserCookies");await navigate(base+"/expediente");assert.equal(await authAs("owner"),200);
  await navigate(base+"/expediente");await until(async()=>await evaluate("Boolean(document.querySelector('#d02-heading'))"),"owner workspace");
  await until(async()=>await evaluate("document.body.innerText.includes('Sin objetivo acordado publicado')"),"owner goal state");
@@ -610,6 +626,15 @@ try{
  assert.deepEqual(teacherWord,wordReadback);
  assert.equal(await evaluate("document.querySelector('#exchange-word')===null"),true,"teacher has feedback form, not student word form");
  console.log("PASS_BROWSER_VOCABULARY_ROLE_READBACK: same shared word and context recovered by assigned teacher; no automatic selection or teacher vocabulary-list authoring claimed.");
+ const questionSelector='article[data-abdf-sample="'+questionReceipt.id+'"]';
+ await until(async()=>await evaluate("Boolean(document.querySelector("+JSON.stringify(questionSelector)+")?.innerText.includes('Duda lingüística'))"),"teacher sees distinct recorded question");
+ const teacherQuestionRead=await evaluate("(async()=>{const a=document.querySelector("+JSON.stringify(questionSelector)+").querySelector('audio');const r=await fetch(a.src,{cache:'no-store'});if(!r.ok)throw Error('audio '+r.status);const b=await r.arrayBuffer(),h=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),x=>x.toString(16).padStart(2,'0')).join('');return {hash:h,size:b.byteLength}})()");assert.deepEqual(teacherQuestionRead,{hash:questionReceipt.sha256,size:questionReceipt.sizeBytes});
+ await until(async()=>await evaluate("Boolean(document.querySelector('#exchange-sample')&&!document.querySelector('#exchange-sample').disabled&&Array.from(document.querySelector('#exchange-sample').options).some(o=>o.value==="+JSON.stringify(questionReceipt.id)+"&&o.textContent.includes('Duda lingüística')))"),"question linked in teacher response selector");
+ await evaluate("(()=>{const e=document.querySelector('#exchange-sample');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(e,"+JSON.stringify(questionReceipt.id)+");e.dispatchEvent(new Event('change',{bubbles:true}));})()");
+ await editWord("exchange-observation","Synthetic reviewed question answer");await editWord("exchange-next","Synthetic next example");await evaluate("document.querySelector('[name=exchangeShare]').click()");await click("Publicar devolución");
+ await until(async()=>await evaluate("document.body.innerText.includes('Devolución publicada y recuperada')&&document.body.innerText.includes('Synthetic reviewed question answer')"),"teacher response published");
+ const questionResponse=await fetch(base+"/api/practice/exchange",{headers:{Cookie:studentHeader}});assert.equal(questionResponse.status,200);const questionAnswers=(await questionResponse.json()).items.filter(x=>x.kind==="feedback"&&x.sampleId===questionReceipt.id);assert.equal(questionAnswers.length,1);assert.equal(questionAnswers[0].observation,"Synthetic reviewed question answer");
+ console.log("PASS_BROWSER_LANGUAGE_QUESTION_TEACHER: exact assigned original recovered, question-specific label and linked explicit teacher response, learner API readback.");
  await until(async()=>await evaluate("!document.querySelector('#vocab-term').disabled"),"teacher vocabulary list writable");
  await evaluate("(()=>{const el=document.querySelector('#vocab-source');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(el,"+JSON.stringify(wordReadback[0].id)+");el.dispatchEvent(new Event('change',{bubbles:true}));})()");
  await editWord("vocab-term","pozo");await editWord("vocab-note","Synthetic expression context");
@@ -803,6 +828,8 @@ try{
  await until(async()=>await evaluate("document.querySelector('[aria-label=\"Lista individual de vocabulario\"]')?.innerText.includes('Synthetic reviewed expression context')"),"learner recovers actual published vocabulary UI");
  assert.equal(await evaluate("document.querySelector('#vocab-term')===null"),true,"learner cannot author teacher vocabulary");
  console.log("PASS_BROWSER_VOCABULARY_LEARNER_VIEW: reloaded assigned learner sees exact teacher vocabulary, no authoring controls; synthetic only.");
+ await until(async()=>await evaluate("document.body.innerText.includes('Synthetic reviewed question answer')&&document.body.innerText.includes('Respuesta a tu duda')"),"student reload sees teacher answer as linked question response");
+ console.log("PASS_BROWSER_LANGUAGE_QUESTION_REPLY: reloaded learner sees the exact authorized teacher answer on the existing exchange.");
  for(const asset of historicalFormats)await verifyHistoricalPlayback(asset);
  console.log("PASS_BROWSER_HISTORY_DECODE_STUDENT: assigned learner retrieves exact M4A and MP3 bytes and decodes/plays both in existing historical players; synthetic only.");
  const historicalFeedbackStudent=await evaluate("(async()=>{const r=await fetch('/api/practice/exchange',{cache:'no-store'});if(!r.ok)throw Error('exchange '+r.status);return (await r.json()).items.filter(x=>x.kind==='history-feedback'&&x.sampleId==="+JSON.stringify(historicalAsset.id)+")})()");
