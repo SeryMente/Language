@@ -5697,7 +5697,13 @@
         "nextEvidence": "Fórmulas y umbrales aprobados por operador.",
         "productStatus": "H-not-classified"
       }
-    ]
+    ],
+    "sourceMetadataCheck": {
+      "fnv1a32": "4f12429c",
+      "bytes": 3254,
+      "rows": 84,
+      "scope": "coincidencia de localizador, ID, fase, paquete y referencias de fuente con metadatos extraídos del original cuyo SHA-256 fue verificado; FNV solo cotejo de transcripción"
+    }
   },
   "reportingRule": {
     "authority": "Interprete; instrucción expresa ciclo 28, sin inventar LAN ni transferir titularidad",
@@ -5788,6 +5794,1063 @@
       "firstRead": "stale immediately after write; no second write",
       "secondRead": "PR and branch exact SHA verified",
       "merged": false
+    },
+    "partialProofAudit": {
+      "rows": 56,
+      "withSelectedRelatedMarkers": 43,
+      "noSelectedIndividualCIMarkers": 13,
+      "previousIndividualProof": 1,
+      "newIndividualPartialLinks": 42,
+      "markerAssociations": 80
     }
+  },
+  "partialEvidenceLedger": {
+    "status": "PARTIAL_RELATION_NOT_ACCEPTANCE",
+    "productSha": "731cb6d66679dc11d724d0bdd20f3137f7293b0f",
+    "ci": 47949614272,
+    "job": 147083967204,
+    "sourceSha256": "ccc9ccf87fbb1021dc06e83a75e367e311769eb79c0de96f6d9dbbc76e36c3eb",
+    "sourceMetadataCheck": {
+      "fnv1a32": "0ea94336",
+      "bytes": 1879,
+      "scope": "transcription check only; original source SHA separately verified"
+    },
+    "counts": {
+      "rows": 56,
+      "withSelectedRelatedMarkers": 43,
+      "noSelectedIndividualCIMarkers": 13,
+      "previousIndividualProof": 1,
+      "newIndividualPartialLinks": 42,
+      "markerAssociations": 80
+    },
+    "scope": "Todos P históricos disponen de cotejo individual de evidencia parcial y límite. La relación de marcadores no equivale a oráculo completo y no cambia E/P/U. No seleccionado significa falta de evidencia pertinente en este cotejo, no inexistencia universal.",
+    "rows": [
+      {
+        "id": "R-COSTO-CERO",
+        "package": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/44",
+        "sourceTestFamilies": [
+          "T00-01",
+          "T00-02",
+          "T00-03",
+          "T00-04",
+          "T00-05"
+        ],
+        "status": "P-historical",
+        "proofKind": "no-individual-CI-proof-selected",
+        "markers": [],
+        "observed": "La CI no acredita consumo ni costo efectivo.",
+        "remainingGate": "release",
+        "nextEvidence": "Medir cuotas y consumos efectivos de proveedor, almacenamiento, despliegue y BD del proyecto original; recibos de cero costo incremental y límite aplicado.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-APPLE-CORREO",
+        "package": "W01",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/57",
+        "sourceTestFamilies": [
+          "T02-02",
+          "T02-06"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "authenticated contact change: two independent mailbox proofs"
+        ],
+        "observed": "Dos buzones sintéticos verificados; no demuestra recepción iCloud/Gmail ni correo productivo.",
+        "remainingGate": "real",
+        "nextEvidence": "Acreditar recepción real autorizada con cuenta iCloud/Apple, enlace válido y confirmación; no SSO.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-PWA-SIN-TIENDA",
+        "package": "W01",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/136",
+        "sourceTestFamilies": [
+          "T01-05"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "PASS_BROWSER_PWA_PUBLIC_CACHE",
+          "PASS_BROWSER_WORKSPACE"
+        ],
+        "observed": "Caché público y espacio web probado; no instalación real desde navegador.",
+        "remainingGate": "physical",
+        "nextEvidence": "Instalación desde navegador en dispositivo real, sin tienda, con evidencia de plataforma y versión.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-PWA-INSTALABLE",
+        "package": "W01",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/137",
+        "sourceTestFamilies": [
+          "T01-05"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "PASS_BROWSER_PWA_PUBLIC_CACHE",
+          "PASS_BROWSER_WORKSPACE"
+        ],
+        "observed": "Recursos y navegación web comprobados; sin instalación iPhone/Android.",
+        "remainingGate": "physical",
+        "nextEvidence": "Manifest/service worker más instalación y apertura real desde icono en dispositivo objetivo.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-PWA-FIABLE",
+        "package": "W01",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/139",
+        "sourceTestFamilies": [
+          "T01-05"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "PASS_BROWSER_PWA_PUBLIC_CACHE",
+          "PASS_BROWSER_WORKSPACE"
+        ],
+        "observed": "Controles web y caché privado excluido; sin estrés PWA en iPhone real.",
+        "remainingGate": "physical",
+        "nextEvidence": "Verificar sesión, reanudación, red/estado interrumpido y almacenamiento en PWA real; sin perder datos.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-RESPONSIVE",
+        "package": "W01",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/180",
+        "sourceTestFamilies": [
+          "T01-05"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "PASS_BROWSER_WORKSPACE"
+        ],
+        "observed": "Diseño adaptable en Chromium; sin Safari iOS ni aceptación Android física.",
+        "remainingGate": "visual",
+        "nextEvidence": "Prototipo final y dispositivos/ancho objetivos; cotejar capturas reales sin obstrucción ni pérdida de operación.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-PERFIL-BASICO",
+        "package": "W01",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/203",
+        "sourceTestFamilies": [
+          "T01-01",
+          "T01-03"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "Multi-student read-only teacher preview: exact A/B parity, unaffiliated C denied",
+          "authenticated contact change: two independent mailbox proofs"
+        ],
+        "observed": "Identidad asignada y correo verificado; faltan foto/teléfono y contrato final de campos.",
+        "remainingGate": "source",
+        "nextEvidence": "Recuperar campos obligatorios/optativos exactos de V1.2 y comparar edición, acceso y persistencia existentes.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-CHAT",
+        "package": "W02",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/60",
+        "sourceTestFamilies": [
+          "T02-01",
+          "T02-02"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "PASS_BROWSER_PRIVATE_INBOX",
+          "PASS_BROWSER_EXCHANGE_RECEIPT_SCOPE"
+        ],
+        "observed": "Intercambio privado y reintento exacto; no prueba chat distinto del inbox.",
+        "remainingGate": "source",
+        "nextEvidence": "Distinguir inbox existente de conversación exigida por V1.2; cotejar roles, hilos y persistencia exactos.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-DUDAS-RAPIDAS",
+        "package": "W03",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/89",
+        "sourceTestFamilies": [
+          "T03-01",
+          "T03-03"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "PASS_BROWSER_NATIVE_STUDENT_IMPORT",
+          "student vocabulary and explicit teacher feedback persist, with sample authorization, consent, replay and role checks"
+        ],
+        "observed": "Importación autónoma y contexto de vocabulario; no recorrido de captura rápida de dudas validado.",
+        "remainingGate": "source",
+        "nextEvidence": "Recuperar modalidad de duda rápida y contrato de respuesta; cotejar inbox antes de construir.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-DUDAS-RECEPCION",
+        "package": "W03",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/90",
+        "sourceTestFamilies": [
+          "T03-01",
+          "T03-03"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "student vocabulary and explicit teacher feedback persist, with sample authorization, consent, replay and role checks",
+          "PASS_BROWSER_FEEDBACK_SHARE_SCOPE"
+        ],
+        "observed": "Palabra y devolución se comparten; no contrato de recepción de duda específico.",
+        "remainingGate": "source",
+        "nextEvidence": "Recuperar recepción/confirmación de duda, destinatario y estado requerido; no equiparar intercambio genérico.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-COR-INTERACCIONES",
+        "package": "W03",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/93",
+        "sourceTestFamilies": [
+          "T03-01",
+          "T03-03"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "PASS_BROWSER_NATIVE_STUDENT_IMPORT",
+          "student vocabulary and explicit teacher feedback persist, with sample authorization, consent, replay and role checks"
+        ],
+        "observed": "Prácticas y palabras autorizadas persistentes; no inventario de todos los tipos de interacción.",
+        "remainingGate": "source",
+        "nextEvidence": "Recuperar taxonomía de interacción y reglas de inclusión en corpus; cotejar registros existentes.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-COR-INTEGRAL",
+        "package": "W03",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/94",
+        "sourceTestFamilies": [
+          "T03-01",
+          "T03-03"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "historical owner-only import, consent, original and multipart native sessions",
+          "PASS_BROWSER_NATIVE_STUDENT_IMPORT"
+        ],
+        "observed": "Originales y prácticas diferenciados; no cobertura integral de corpus real.",
+        "remainingGate": "source",
+        "nextEvidence": "Recuperar inventario completo del corpus, cobertura por fuentes y exclusiones; no declarar integral con muestras parciales.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-AUDIO-FORMATOS",
+        "package": "W03",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/99",
+        "sourceTestFamilies": [
+          "T03-01",
+          "T03-05"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "PASS_BROWSER_HISTORY_DECODE_OWNER",
+          "PASS_BROWSER_HISTORY_DECODE_STUDENT",
+          "PASS_BROWSER_NATIVE_STUDENT_IMPORT"
+        ],
+        "observed": "Decodificación e importación de formatos probados; sin matriz completa de códecs/dispositivos.",
+        "remainingGate": "physical",
+        "nextEvidence": "Oráculo V1.2 de formatos y dispositivos, originales autorizados y corpus representativo; M4A/MP3 y WAV sintéticos no agotan formatos.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-SES-GRABAR-WEB",
+        "package": "W03",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/128",
+        "sourceTestFamilies": [
+          "T03-02"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "desktop Chromium MediaRecorder Opus (synthetic oscillator) matches decoded samples",
+          "two-chunk upload, interruption/resume"
+        ],
+        "observed": "Captura MediaRecorder y recuperación sintéticas; sin Safari/Chrome físicos.",
+        "remainingGate": "physical",
+        "nextEvidence": "Registro real web/micrófono autorizado en entorno objetivo, permisos y duración; fixtures no acreditan dispositivo.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-SES-CALIDAD",
+        "package": "W03",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/129",
+        "sourceTestFamilies": [
+          "T03-02"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "desktop Chromium MediaRecorder Opus (synthetic oscillator) matches decoded samples"
+        ],
+        "observed": "Muestras decodificadas coherentes con oscilador sintético; no calidad acústica humana.",
+        "remainingGate": "physical",
+        "nextEvidence": "Validar calidad de captura con original autorizado, escucha humana y medidas definidas; no inferir por PCM sintético.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-PWA-AUDIO",
+        "package": "W03",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/138",
+        "sourceTestFamilies": [
+          "T03-02"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "desktop Chromium MediaRecorder Opus (synthetic oscillator) matches decoded samples",
+          "two-chunk upload, interruption/resume"
+        ],
+        "observed": "Captura y reanudación web sintética; no máxima fidelidad PWA real.",
+        "remainingGate": "physical",
+        "nextEvidence": "Grabar, importar, reproducir y recuperar toma en PWA real; permiso y bytes intactos.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-SES-ASR",
+        "package": "W03",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/181",
+        "sourceTestFamilies": [
+          "T03-06"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "private language flow reserves explicit authorization, verifies time and speaker, and rejects fabricated model findings",
+          "All 203 reviewed student segments in three exact blocks"
+        ],
+        "observed": "Autorización y transcripciones revisadas de fixture; no ASR Groq efectivo.",
+        "remainingGate": "real",
+        "nextEvidence": "Original autorizado, proveedor/cupo/consentimiento y transcripción real con revisión; no equivaler fixture.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-SES-ASR-BILINGUE",
+        "package": "W03",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/182",
+        "sourceTestFamilies": [
+          "T03-06"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "private language flow reserves explicit authorization, verifies time and speaker, and rejects fabricated model findings",
+          "All 203 reviewed student segments in three exact blocks"
+        ],
+        "observed": "Protección de entrada y segmentación revisada; no fidelidad bilingüe demostrada.",
+        "remainingGate": "real",
+        "nextEvidence": "Corpus bilingüe autorizado, proveedor operativo y cotejo de segmentos/idioma por revisión.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-TRANS-LECTURA",
+        "package": "W03",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/200",
+        "sourceTestFamilies": [
+          "T03-07"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "PASS_BROWSER_TRANSCRIPT_SYNC",
+          "PASS_BROWSER_LONG_TRANSCRIPT_REVIEW"
+        ],
+        "observed": "Lectura/revisión extensa docente y sincronía con audio sintético; falta criterio de visibilidad final por rol y transcript real.",
+        "remainingGate": "real",
+        "nextEvidence": "Transcripción real con sincronía y lectura de revisión, con referencia temporal al original autorizado.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-EXPLORACION",
+        "package": "W04",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/76",
+        "sourceTestFamilies": [
+          "T04-01",
+          "T04-02",
+          "T04-03",
+          "T04-04"
+        ],
+        "status": "P-historical",
+        "proofKind": "no-individual-CI-proof-selected",
+        "markers": [],
+        "observed": "No se acredita sesión exploratoria por existencia de pantalla de objetivos.",
+        "remainingGate": "real",
+        "nextEvidence": "Realizar exploración con alumno y registrar evidencia/acta autorizada, no poblar como hecho.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-EXPLICA-METODO",
+        "package": "W04",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/77",
+        "sourceTestFamilies": [
+          "T04-01",
+          "T04-02",
+          "T04-03",
+          "T04-04"
+        ],
+        "status": "P-historical",
+        "proofKind": "no-individual-CI-proof-selected",
+        "markers": [],
+        "observed": "No hay recepción o comprensión del método por alumno acreditada.",
+        "remainingGate": "real",
+        "nextEvidence": "Explicar método al alumno y acreditar comprensión/acuerdo, con versión y recepción.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-OBJ-RECOLECCION",
+        "package": "W04",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/78",
+        "sourceTestFamilies": [
+          "T04-01",
+          "T04-02",
+          "T04-03",
+          "T04-04"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "PASS_BROWSER_GOAL_DELIBERATION"
+        ],
+        "observed": "Deliberación de objetivos sintéticos; no recolección durante exploración real.",
+        "remainingGate": "real",
+        "nextEvidence": "Recuperar objetivos reales acordados, fecha, evidencia y revisión bilateral.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-EXPLORACION-REC",
+        "package": "W04",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/79",
+        "sourceTestFamilies": [
+          "T04-01",
+          "T04-02",
+          "T04-03",
+          "T04-04"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "historical owner-only import, consent, original and multipart native sessions"
+        ],
+        "observed": "Carga de sesión con permiso; no grabación exploratoria específica.",
+        "remainingGate": "conditional",
+        "nextEvidence": "Confirmar necesidad y alcance de grabación de exploración; original y autorización específicos o acta manual permitida.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-MED-TEMPRANA",
+        "package": "W05",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/96",
+        "sourceTestFamilies": [
+          "T05-02",
+          "T05-05"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "PASS_BROWSER_REVIEWED_MEASUREMENT",
+          "empty cohort does not turn no estimate into 0 percent"
+        ],
+        "observed": "Primera medición computable con evidencia revisada y abstención sin evidencia; sin tiempo real.",
+        "remainingGate": "real",
+        "nextEvidence": "Primera medición sobre originales y objetivos autorizados, con revisión y fecha; no puntaje simulado.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-AOP-ABSTRACCION",
+        "package": "W05",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/102",
+        "sourceTestFamilies": [
+          "T05-03"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "taxonomy and co-reviewed evidence preserve context without making causal or diagnostic claims"
+        ],
+        "observed": "Preservación de contexto en taxonomía; no demuestra agotamiento de profundidad.",
+        "remainingGate": "real",
+        "nextEvidence": "Abstracción fundada en hallazgos reales revisados; comprobar trazabilidad y no inventar contenido.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-CAT-IA",
+        "package": "W05",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/107",
+        "sourceTestFamilies": [
+          "T05-03"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "taxonomy and co-reviewed evidence preserve context without making causal or diagnostic claims",
+          "private language flow reserves explicit authorization, verifies time and speaker, and rejects fabricated model findings"
+        ],
+        "observed": "Validación de hallazgos y rechazo de fabricación; no categorización IA efectiva del catálogo.",
+        "remainingGate": "source",
+        "nextEvidence": "Recuperar definición del catálogo generado/revisado por IA y oráculo exacto; no equiparar motor estático.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-CAT-INCREMENTAL",
+        "package": "W05",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/108",
+        "sourceTestFamilies": [
+          "T05-03"
+        ],
+        "status": "P-historical",
+        "proofKind": "no-individual-CI-proof-selected",
+        "markers": [],
+        "observed": "No se equipara versionado de informe con ingesta incremental de catálogo.",
+        "remainingGate": "source",
+        "nextEvidence": "Recuperar regla de actualización incremental, conflicto, versión y nueva evidencia.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-CAT-CALIDAD",
+        "package": "W05",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/109",
+        "sourceTestFamilies": [
+          "T05-03"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "taxonomy and co-reviewed evidence preserve context without making causal or diagnostic claims",
+          "PASS_BROWSER_ALGORITHM_EXPERIMENT"
+        ],
+        "observed": "Cotejo de contexto y variante algorítmica aislada; no oráculo de calidad de categorías final.",
+        "remainingGate": "source",
+        "nextEvidence": "Recuperar criterios de calidad, revisión y corrección del catálogo; medir contra casos autorizados.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-CAT-PUBLICACION",
+        "package": "W05",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/111",
+        "sourceTestFamilies": [
+          "T05-04"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "Published cut remains readable after new evidence, pauses after correction and resumes only after explicit reviewed republication",
+          "teacher report is a selected immutable projection and rejects unmeasured groups"
+        ],
+        "observed": "Corte del informe autorizado e inmutable; no se afirma catálogo universal congelado.",
+        "remainingGate": "source",
+        "nextEvidence": "Recuperar autoridad de publicación, visibilidad y control de versiones; cotejar flujo existente.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-CAT-REPUBLICAR",
+        "package": "W05",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/112",
+        "sourceTestFamilies": [
+          "T05-04"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "Published cut remains readable after new evidence, pauses after correction and resumes only after explicit reviewed republication",
+          "PASS_BROWSER_WITHDRAWAL_SCOPE"
+        ],
+        "observed": "Nueva revisión explícita del corte; no sustituye republicación de catálogo.",
+        "remainingGate": "source",
+        "nextEvidence": "Recuperar condiciones de republicación, revisión y linaje; no reemplazar historia.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-KPI-DERIVACION",
+        "package": "W05",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/115",
+        "sourceTestFamilies": [
+          "T05-02",
+          "T05-05"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "PASS_BROWSER_REVIEWED_MEASUREMENT",
+          "empty cohort does not turn no estimate into 0 percent"
+        ],
+        "observed": "Cálculo revisado y denominador; no derivación de KPI de dos sesiones reales.",
+        "remainingGate": "real",
+        "nextEvidence": "Derivar indicadores del objetivo/hallazgo real revisado y reglas aprobadas; unidad y fuente.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-KPI-VALORES",
+        "package": "W05",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/116",
+        "sourceTestFamilies": [
+          "T05-02",
+          "T05-05"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "PASS_BROWSER_REVIEWED_MEASUREMENT",
+          "empty cohort does not turn no estimate into 0 percent"
+        ],
+        "observed": "Cálculo y abstención de fixtures; sin mediciones reales.",
+        "remainingGate": "real",
+        "nextEvidence": "Medir valores reales comparables, baseline y contexto; no completar por inferencia.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-SEG-PLAN",
+        "package": "W06",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/117",
+        "sourceTestFamilies": [
+          "T06-05"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "same session followup cannot establish retention; later session can",
+          "plan lifecycle distinguishes actual agreement, performed intervention and comparable reviewed evaluation"
+        ],
+        "observed": "Retención y ciclo de plan relacionados; no prueba plan para cada resolución.",
+        "remainingGate": "real",
+        "nextEvidence": "Plan acordado sobre evidencia real con acciones, plazo y seguimiento, linaje y revisión.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-SEG-PREVIENE",
+        "package": "W06",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/119",
+        "sourceTestFamilies": [
+          "T06-05"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "documented regression reopens area",
+          "same session followup cannot establish retention; later session can"
+        ],
+        "observed": "Reapertura y seguimiento distinguibles; no eficacia preventiva real.",
+        "remainingGate": "real",
+        "nextEvidence": "Verificar condiciones de prevención/alerta sobre casos autorizados, criterio y aceptación del docente.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-PLAN-LINEA-BASE",
+        "package": "W06",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/127",
+        "sourceTestFamilies": [
+          "T06-01",
+          "T06-02",
+          "T06-03",
+          "T06-04",
+          "T06-05",
+          "T06-06"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "no approved goal means no measurements or actions",
+          "teacher report is a selected immutable projection and rejects unmeasured groups",
+          "plan lifecycle distinguishes actual agreement, performed intervention and comparable reviewed evaluation"
+        ],
+        "observed": "Sin objetivo no se mide; informe excluye grupos sin medir; falta criterio suficiente de baseline y decisión inicial real.",
+        "remainingGate": "real",
+        "nextEvidence": "Baseline real verificable, vinculada a plan, objetivos y evidencias revisadas.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-SIN-CURRICULO-LIBRO",
+        "package": "W06",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/147",
+        "sourceTestFamilies": [
+          "T06-01",
+          "T06-02"
+        ],
+        "status": "P-historical",
+        "proofKind": "no-individual-CI-proof-selected",
+        "markers": [],
+        "observed": "No se infiere ausencia de currículo de libro desde formulario.",
+        "remainingGate": "source",
+        "nextEvidence": "Cotejar prohibición y alcance metodológico final, evidencia de ejercicio original y ausencia de currículo de libro.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-EJE-ORIGINAL",
+        "package": "W06",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/150",
+        "sourceTestFamilies": [
+          "T06-01",
+          "T06-02"
+        ],
+        "status": "P-historical",
+        "proofKind": "no-individual-CI-proof-selected",
+        "markers": [],
+        "observed": "No se prueba originalidad del ejercicio por texto sintético.",
+        "remainingGate": "real",
+        "nextEvidence": "Ejercicio original autorizado, congruente con hallazgos y objetivo, criterio de revisión; no reutilizar libro sin permiso.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-EJE-MODALIDAD",
+        "package": "W06",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/151",
+        "sourceTestFamilies": [
+          "T06-01",
+          "T06-02"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "plan lifecycle distinguishes actual agreement, performed intervention and comparable reviewed evaluation",
+          "PASS_BROWSER_WORKSPACE"
+        ],
+        "observed": "Práctica digital y ciclo de plan; no modalidad imprimible acreditada.",
+        "remainingGate": "source",
+        "nextEvidence": "Recuperar modalidades de ejercicio autorizadas y criterios de selección/aceptación.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-ESTR-GENERAR",
+        "package": "W06",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/196",
+        "sourceTestFamilies": [
+          "T06-01",
+          "T06-02"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "teacher report is a selected immutable projection and rejects unmeasured groups",
+          "plan lifecycle distinguishes actual agreement, performed intervention and comparable reviewed evaluation"
+        ],
+        "observed": "Publicación y ciclo del plan ligado a resultados; no generación de estrategia por IA real.",
+        "remainingGate": "real",
+        "nextEvidence": "Generación fundada en observación real, reglas aprobadas y revisión docente; sin inventar rendimiento.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-ESTR-RETROALIMENTACION",
+        "package": "W06",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/217",
+        "sourceTestFamilies": [
+          "T06-01",
+          "T06-02"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "PASS_BROWSER_FEEDBACK_SHARE_SCOPE",
+          "PASS_BROWSER_PLAN_RECEIPT_SCOPE"
+        ],
+        "observed": "Devolución exacta y decisión confirmada; falta oráculo específico de dificultad/ajuste bilateral (candidato separado).",
+        "remainingGate": "real",
+        "nextEvidence": "Devolución real revisada con evidencias y objetivos, recepción y confirmación de ambos roles.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-VOC-LISTA",
+        "package": "W06",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/33",
+        "sourceTestFamilies": [
+          "T06-03",
+          "T06-04"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "PASS_BROWSER_CONTEXTUAL_VOCABULARY",
+          "PASS_BROWSER_VOCABULARY_ROLE_READBACK",
+          "PASS_BROWSER_FEEDBACK_SHARE_SCOPE"
+        ],
+        "observed": "Intercambio contextual de palabras y devolución; no lista de trabajo completa, autoría docente o selección automática. Vínculo individual previo preservado.",
+        "remainingGate": "source",
+        "nextEvidence": "Recuperar contrato de lista didáctica, visibilidad y procedencia; cotejar intercambio parcial existente.",
+        "previousIndividualProof": true
+      },
+      {
+        "id": "R-ESTETICA-ALTA",
+        "package": "W07",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/28",
+        "sourceTestFamilies": [
+          "T07-01",
+          "T07-02",
+          "T07-03",
+          "T07-04"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "PASS_BROWSER_BRAND_GLYPHS",
+          "PASS_BROWSER_WORKSPACE"
+        ],
+        "observed": "Marca y espacio web probados; sin sistema final ni comparación de alta/baja complejidad.",
+        "remainingGate": "visual",
+        "nextEvidence": "Cotejar activos y criterios originales Astra más evidencia de revisión visual comparativa; no confundir presencia de marca con excelencia acreditada.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-ESTETICA-MATE",
+        "package": "W07",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/32",
+        "sourceTestFamilies": [
+          "T07-01",
+          "T07-02",
+          "T07-03",
+          "T07-04"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "PASS_BROWSER_BRAND_GLYPHS",
+          "navy text and main control colors satisfy 4.5:1 contrast"
+        ],
+        "observed": "Activos y contraste de marca; no juicio visual definitivo de acabado mate.",
+        "remainingGate": "visual",
+        "nextEvidence": "Cotejar paleta mate azul marino, tipografía, contraste y estados con sistema final y capturas; registrar discrepancias.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-DATOS-DIFERENCIACION",
+        "package": "W07",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/146",
+        "sourceTestFamilies": [
+          "T07-03",
+          "T07-04"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "longitudinal report preserves reviewed counts, separates phases and publishes only selected fields",
+          "PASS_BROWSER_REVIEWED_MEASUREMENT"
+        ],
+        "observed": "Lectura cuantitativa revisada y fases; no superioridad o diferenciación real demostrada.",
+        "remainingGate": "real",
+        "nextEvidence": "Medir en evidencia real las distinciones requeridas, procedencia y criterio de comparación.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-VIS-N1",
+        "package": "W07",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/161",
+        "sourceTestFamilies": [
+          "T07-03",
+          "T07-04"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "longitudinal report preserves reviewed counts, separates phases and publishes only selected fields",
+          "PASS_BROWSER_WORKSPACE"
+        ],
+        "observed": "Series de fase y UI sintética; falta inventario exacto de gráficas del diseño.",
+        "remainingGate": "visual",
+        "nextEvidence": "Identificar gráficas N1 autorizadas y comprobar datos, unidad, lectura, accesibilidad y utilidad decisional; no agregar gráficas ornamentales.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-INF-GROQ",
+        "package": "W07",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/195",
+        "sourceTestFamilies": [
+          "T07-01",
+          "T07-02"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "Explicit reviewed report publication, private run isolation, exact retry and student-only projection",
+          "private language flow reserves explicit authorization, verifies time and speaker, and rejects fabricated model findings"
+        ],
+        "observed": "Corte revisado y flujo de lenguaje protegido; no generación productiva/cupo Groq acreditados.",
+        "remainingGate": "real",
+        "nextEvidence": "Acreditar proveedor Groq operativo, consentimiento y cupo; informe real revisado, sin enviar datos sin autorización.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-ONBOARDING",
+        "package": "W08",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/125",
+        "sourceTestFamilies": [
+          "T08-01"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "PASS_BROWSER_SECURE_DELIVERY"
+        ],
+        "observed": "Entrega de nota privada segura de fixture; no incorporación integral real.",
+        "remainingGate": "real",
+        "nextEvidence": "Comprobar recorrido de incorporación real, titularidad, acceso y aceptación del alumno.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-ONB-CORREOS",
+        "package": "W08",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/126",
+        "sourceTestFamilies": [
+          "T08-01"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "PASS_BROWSER_SECURE_DELIVERY"
+        ],
+        "observed": "Entrega segura de nota; no envío/recepción de secuencia de correos.",
+        "remainingGate": "real",
+        "nextEvidence": "Acreditar correos autorizados, envío/recepción y contenido correcto; no usar simulación como entrega.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-SOPORTE",
+        "package": "W08",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/133",
+        "sourceTestFamilies": [
+          "T08-01",
+          "T08-02",
+          "T08-03",
+          "T08-04",
+          "T08-05"
+        ],
+        "status": "P-historical",
+        "proofKind": "no-individual-CI-proof-selected",
+        "markers": [],
+        "observed": "No se acredita atención humana a partir de CI.",
+        "remainingGate": "manual",
+        "nextEvidence": "Cotejar proceso de soporte existente, canal y evidencia de atención autorizada; no crear nuevo sistema por defecto.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-COMERCIAL",
+        "package": "W08",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/134",
+        "sourceTestFamilies": [
+          "T08-01",
+          "T08-02",
+          "T08-03",
+          "T08-04",
+          "T08-05"
+        ],
+        "status": "P-historical",
+        "proofKind": "no-individual-CI-proof-selected",
+        "markers": [],
+        "observed": "No se acredita gestión comercial humana a partir de CI.",
+        "remainingGate": "manual",
+        "nextEvidence": "Cotejar gestión comercial humana, términos vigentes y comprobante autorizado; no construir CRM ni cobrar.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-OFFBOARD",
+        "package": "W08",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/135",
+        "sourceTestFamilies": [
+          "T08-01",
+          "T08-02",
+          "T08-03",
+          "T08-04",
+          "T08-05"
+        ],
+        "status": "P-historical",
+        "proofKind": "related-mechanism-not-acceptance",
+        "markers": [
+          "both logouts revoke client access"
+        ],
+        "observed": "Cierre de sesión revoca acceso; no procedimiento de salida/retención.",
+        "remainingGate": "manual",
+        "nextEvidence": "Cotejar procedimiento de salida, solicitud, entrega/retención autorizada y evidencia; no ejecutar borrado.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-OBS-MEJORA",
+        "package": "W08",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/144",
+        "sourceTestFamilies": [
+          "T08-04"
+        ],
+        "status": "P-historical",
+        "proofKind": "no-individual-CI-proof-selected",
+        "markers": [],
+        "observed": "No se equipara CI de regresión con telemetría voluntaria de usuario.",
+        "remainingGate": "source",
+        "nextEvidence": "Recuperar objetivos y mecanismos autorizados de mejora/observabilidad; distinguir registros técnicos necesarios de telemetría voluntaria.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-ONB-FECHA",
+        "package": "W08",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/156",
+        "sourceTestFamilies": [
+          "T08-01"
+        ],
+        "status": "P-historical",
+        "proofKind": "no-individual-CI-proof-selected",
+        "markers": [],
+        "observed": "Fecha histórica requiere constancia real de envío, no marca CI.",
+        "remainingGate": "historical",
+        "nextEvidence": "Recuperar fecha histórica, vigencia y decisión actual; no convertir en compromiso ni cumplimiento automático.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-ONB-COORDINA",
+        "package": "W08",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/157",
+        "sourceTestFamilies": [
+          "T08-01"
+        ],
+        "status": "P-historical",
+        "proofKind": "no-individual-CI-proof-selected",
+        "markers": [],
+        "observed": "No se demuestra coordinación humana de mensajes mediante pruebas.",
+        "remainingGate": "real",
+        "nextEvidence": "Acreditar coordinación humana efectivamente acordada y recepción, sin duplicar agenda ni enviar sin permiso.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-ONB-VALOR",
+        "package": "W08",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/159",
+        "sourceTestFamilies": [
+          "T08-01"
+        ],
+        "status": "P-historical",
+        "proofKind": "no-individual-CI-proof-selected",
+        "markers": [],
+        "observed": "No se demuestra recepción de valor por alumno mediante pruebas.",
+        "remainingGate": "real",
+        "nextEvidence": "Acreditar explicación de valor y recepción/aceptación real, sin sustituir por presencia de pantalla.",
+        "previousIndividualProof": false
+      },
+      {
+        "id": "R-N1-FECHA",
+        "package": "W09",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/158",
+        "sourceTestFamilies": [
+          "T09-01",
+          "T09-02",
+          "T09-03",
+          "T09-04",
+          "T09-05"
+        ],
+        "status": "P-historical",
+        "proofKind": "no-individual-CI-proof-selected",
+        "markers": [],
+        "observed": "Fecha histórica requiere aceptación exacta de alcance final y momento; no se reajusta retroactivamente.",
+        "remainingGate": "historical",
+        "nextEvidence": "Cotejar fecha histórica con horizonte actual y aceptación efectiva; no marcar cumplido por fecha.",
+        "previousIndividualProof": false
+      }
+    ]
   }
 }
