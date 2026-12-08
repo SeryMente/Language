@@ -4536,5 +4536,1198 @@
       "postgres": 11,
       "marker": "base auth schema supports rotation and recovery before optional contact migration; change fails closed"
     }
+  },
+  "historicalPhaseDispositionLedger": {
+    "scope": "F30 histórico, no V1.2 final. Índice por unidad; no acredita implementación ni ratificación de fase.",
+    "sourceSha256": "ccc9ccf87fbb1021dc06e83a75e367e311769eb79c0de96f6d9dbbc76e36c3eb",
+    "beforeIndividual": 0,
+    "afterIndividual": 84,
+    "anchors": 113,
+    "byPhase": {
+      "N2": 1,
+      "N3": 1,
+      "PROCESO": 31,
+      "PROCESO_CONDICIONAL": 12,
+      "DISENO": 37,
+      "FUTURO": 1,
+      "EJECUCION": 1
+    },
+    "rows": [
+      {
+        "id": "R-CDD-VERDAD",
+        "phase": "PROCESO",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/0",
+        "sourceRefs": [
+          "H01",
+          "H01"
+        ],
+        "anchorCount": 2,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "CDD íntegro, resolver divergencia con literal.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-CDD-PROPIO",
+        "phase": "PROCESO",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/1",
+        "sourceRefs": [
+          "H01"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "CDD único y filiación.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-PRIORIDAD",
+        "phase": "PROCESO_CONDICIONAL",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/2",
+        "sourceRefs": [
+          "H02"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Ratificar vigencia de prioridad Language; no ampliar autoridad.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-SINC-REPO",
+        "phase": "PROCESO_CONDICIONAL",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/3",
+        "sourceRefs": [
+          "H04"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Conciliar clon/remoto SHA y diferencias.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-CONTEXTO-ASISTENTE",
+        "phase": "PROCESO_CONDICIONAL",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/4",
+        "sourceRefs": [
+          "H05",
+          "H05"
+        ],
+        "anchorCount": 2,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Estado vivo y fuentes del asistente, revisión.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-MPA-BARRIL",
+        "phase": "PROCESO_CONDICIONAL",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/5",
+        "sourceRefs": [
+          "H06"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Barril vigente y aplicabilidad MP-A.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-ARRANQUE-SEPARADO",
+        "phase": "PROCESO_CONDICIONAL",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/6",
+        "sourceRefs": [
+          "H06"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Cotejar arranque e IPZ vigente.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-ROLES-MP",
+        "phase": "PROCESO_CONDICIONAL",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/7",
+        "sourceRefs": [
+          "H07"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Rol/destino/contrato de prompts.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-PUENTE-MANUAL",
+        "phase": "PROCESO_CONDICIONAL",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/8",
+        "sourceRefs": [
+          "H08"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Puente AI Studio solo si autoridad y necesidad.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-ADSCRIPCION",
+        "phase": "PROCESO",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/9",
+        "sourceRefs": [
+          "H09",
+          "H11",
+          "H11",
+          "H14"
+        ],
+        "anchorCount": 4,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "ID exacto localizado; faltan inscripción plena y filiación.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-ENTRADA-OCP",
+        "phase": "PROCESO",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/10",
+        "sourceRefs": [
+          "H10",
+          "H13"
+        ],
+        "anchorCount": 2,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "OCP y CDD históricos; contrato vivo/IPZ.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-CANONIZACION-MANUAL",
+        "phase": "PROCESO",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/11",
+        "sourceRefs": [
+          "H11"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Acreditar aprobación, no inferir de conversación.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-SYNC-AUTO",
+        "phase": "PROCESO_CONDICIONAL",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/12",
+        "sourceRefs": [
+          "H11"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Permisos de sincronía; no merge implícito.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-CI-LOCAL",
+        "phase": "PROCESO",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/13",
+        "sourceRefs": [
+          "H11"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "CI-LAB local cuando equipo autorizado disponible.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-CI-FALLBACK",
+        "phase": "PROCESO_CONDICIONAL",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/14",
+        "sourceRefs": [
+          "H11",
+          "H12"
+        ],
+        "anchorCount": 2,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "CI GitHub exacta, no sustituye ratificación metodológica.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-AISLAMIENTO",
+        "phase": "PROCESO",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/15",
+        "sourceRefs": [
+          "H11"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Ramas aisladas, lease, relectura.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-PR-FORMAL",
+        "phase": "PROCESO_CONDICIONAL",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/16",
+        "sourceRefs": [
+          "H11"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "PR29 draft, falta aceptación y permiso de merge.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-IDENTIDAD-CODEX",
+        "phase": "PROCESO",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/17",
+        "sourceRefs": [
+          "H12"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "IDs observados, no activar Codex.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-REGISTRO-ENCARGOS",
+        "phase": "PROCESO",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/18",
+        "sourceRefs": [
+          "H12"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Expedientes y autorización literal.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-NO-EVASION-CI",
+        "phase": "PROCESO",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/19",
+        "sourceRefs": [
+          "H12"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "CI sin bypass y privacidad.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-FLUJO-GIT-CI",
+        "phase": "PROCESO_CONDICIONAL",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/20",
+        "sourceRefs": [
+          "H12"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Commit CI readback, permiso liberación.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-SEPARA-CERTIFICACION",
+        "phase": "PROCESO",
+        "packageId": "W09",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/21",
+        "sourceRefs": [
+          "H12"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Separar integridad documental, diseño, CI y aceptación.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-TRASPASO-CANONICO",
+        "phase": "PROCESO_CONDICIONAL",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/22",
+        "sourceRefs": [
+          "H13"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Traspaso vigente antes de delegar.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-AGENTES-ENTRADA",
+        "phase": "PROCESO",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/23",
+        "sourceRefs": [
+          "H13"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "AGENTS, rol, ruta y CI actuales.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-SIGLA-CDD",
+        "phase": "PROCESO",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/24",
+        "sourceRefs": [
+          "H14"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "CDD sin sustituir por resumen.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-ORDEN-DISENO",
+        "phase": "DISENO",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/25",
+        "sourceRefs": [
+          "B01"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Orden de diseño por complejidad y ratificación.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-PALETA",
+        "phase": "DISENO",
+        "packageId": "W07",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/26",
+        "sourceRefs": [
+          "B02"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Paleta y adenda Astra frente a sistema final.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-PUBLICO",
+        "phase": "DISENO",
+        "packageId": "W07",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/27",
+        "sourceRefs": [
+          "B02"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Audiencia/tono final, no cambiar lengua.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-ELEMENTOS-COMUNES",
+        "phase": "DISENO",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/30",
+        "sourceRefs": [
+          "B03"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Compartidos y RBAC vs arquitectura aprobada.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-DIAGRAMAS-LOGICOS",
+        "phase": "DISENO",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/31",
+        "sourceRefs": [
+          "B03",
+          "B04"
+        ],
+        "anchorCount": 2,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Diagramas originales y opciones.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-OCP-INCREMENTAL",
+        "phase": "PROCESO",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/39",
+        "sourceRefs": [
+          "B05",
+          "B08",
+          "B15",
+          "B32"
+        ],
+        "anchorCount": 4,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Literal, evidencia delta, revisión viva.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-FON-IDEAL",
+        "phase": "N3",
+        "packageId": "W06",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/40",
+        "sourceRefs": [
+          "B06"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "N3, contraste medible legítimo tras ratificación.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-FLUJOS-INCREMENTAL",
+        "phase": "DISENO",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/41",
+        "sourceRefs": [
+          "B06"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Borradores y selección, no congelar por UI.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-NIVELES-FEATURE",
+        "phase": "DISENO",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/42",
+        "sourceRefs": [
+          "B07",
+          "B10",
+          "B14"
+        ],
+        "anchorCount": 3,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Niveles exactos y partición V1.2.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-IDEAL-COMPETITIVO",
+        "phase": "DISENO",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/43",
+        "sourceRefs": [
+          "B07",
+          "B10"
+        ],
+        "anchorCount": 2,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Criterios comparables por función.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-FIDELIDAD",
+        "phase": "PROCESO",
+        "packageId": "W09",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/45",
+        "sourceRefs": [
+          "B08",
+          "B32"
+        ],
+        "anchorCount": 2,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Conciliar 226 históricos y 232 finales.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-CDD-INCREMENTAL",
+        "phase": "PROCESO",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/46",
+        "sourceRefs": [
+          "B08"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Directrices y fuentes; integrar solo con autoridad.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-NO-SIMULACION",
+        "phase": "PROCESO",
+        "packageId": "W09",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/50",
+        "sourceRefs": [
+          "B08",
+          "B36"
+        ],
+        "anchorCount": 2,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Fixtures no prueban piloto.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-COTEJO-POR-FEATURE",
+        "phase": "PROCESO",
+        "packageId": "W09",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/52",
+        "sourceRefs": [
+          "B10"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Contrastar literal, mecanismo y límite.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-VALIDACION-FINAL",
+        "phase": "DISENO",
+        "packageId": "W09",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/53",
+        "sourceRefs": [
+          "B11"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Diseño ratificado y aceptación real.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-DICTADO-PROVEEDOR",
+        "phase": "DISENO",
+        "packageId": "W02",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/64",
+        "sourceRefs": [
+          "B12"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Proveedor y excepción dictado vs ASR.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-PREMIUM-GRATIS",
+        "phase": "DISENO",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/67",
+        "sourceRefs": [
+          "B13"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Prácticas gratuitas y nivel, no alta.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-N1-URGENCIA",
+        "phase": "DISENO",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/68",
+        "sourceRefs": [
+          "B14"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Piso y plazo ratificados sin omisiones.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-N2-MADUREZ",
+        "phase": "N2",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/69",
+        "sourceRefs": [
+          "B14"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "N2 posterior sujeto a ratificación.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-AUTONOMIA",
+        "phase": "PROCESO",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/75",
+        "sourceRefs": [
+          "B15",
+          "B37",
+          "B44",
+          "E05P10",
+          "B54"
+        ],
+        "anchorCount": 5,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Trabajo útil sin consultas rutinarias, límites.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-TERMINOS",
+        "phase": "DISENO",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/83",
+        "sourceRefs": [
+          "B17",
+          "B17"
+        ],
+        "anchorCount": 2,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Terminología operativa/comercial aprobada.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-ALG-RESERVA",
+        "phase": "DISENO",
+        "packageId": "W05",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/85",
+        "sourceRefs": [
+          "B17"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Especificación formal aprobada, no heurística por defecto.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-OBJ-NOMBRE",
+        "phase": "DISENO",
+        "packageId": "W04",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/86",
+        "sourceRefs": [
+          "B18"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Objetivos de aprendizaje, cotejar denominación final.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-ALG-CASCADA",
+        "phase": "DISENO",
+        "packageId": "W05",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/103",
+        "sourceRefs": [
+          "B21"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Orden y precedencia de cascada.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-ALG-VERSION",
+        "phase": "DISENO",
+        "packageId": "W05",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/104",
+        "sourceRefs": [
+          "B21"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Operaciones, versiones y conflictos ratificados.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-WALTER-FOCO",
+        "phase": "DISENO",
+        "packageId": "W05",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/121",
+        "sourceRefs": [
+          "B24"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Procedencia y acuerdo reales del piloto.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-NO-GENERALIZAR",
+        "phase": "DISENO",
+        "packageId": "W05",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/122",
+        "sourceRefs": [
+          "B24"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "No inferir eficacia poblacional.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-GENERALIZA-EVIDENCIA",
+        "phase": "FUTURO",
+        "packageId": "W05",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/123",
+        "sourceRefs": [
+          "B24",
+          "B24"
+        ],
+        "anchorCount": 2,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Futuro, nuevo estudiante real/consentimiento.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-SERVICIO-EXCLUIR",
+        "phase": "DISENO",
+        "packageId": "W08",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/124",
+        "sourceRefs": [
+          "B27"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "No repetir captación, revisar acuerdo real.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-DATOS-PRIMACIA",
+        "phase": "DISENO",
+        "packageId": "W07",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/145",
+        "sourceRefs": [
+          "B33",
+          "B36"
+        ],
+        "anchorCount": 2,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Jerarquía final, datos útiles.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-DIDACTICA-REFERENTES",
+        "phase": "DISENO",
+        "packageId": "W06",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/148",
+        "sourceRefs": [
+          "B33"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Fuentes legítimas y criterio, no ranking.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-DIDACTICA-ESTRUCTURA",
+        "phase": "DISENO",
+        "packageId": "W06",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/149",
+        "sourceRefs": [
+          "B33"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Estructura elegida, excepción libros.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-TAXONOMIA",
+        "phase": "DISENO",
+        "packageId": "W05",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/153",
+        "sourceRefs": [
+          "B33"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Taxonomía reconocida/versionada, granularidad.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-DIDACTICA-CRITERIO",
+        "phase": "DISENO",
+        "packageId": "W06",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/154",
+        "sourceRefs": [
+          "B35"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Criterio propio aprobado, literal interrumpido.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-DIDACTICA-NO-DESCARGA",
+        "phase": "DISENO",
+        "packageId": "W06",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/155",
+        "sourceRefs": [
+          "B35"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Sin adquisición de libros completos.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-ETHOS-ESTADISTICO",
+        "phase": "DISENO",
+        "packageId": "W07",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/160",
+        "sourceRefs": [
+          "B36"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Identidad analítica con denominadores y límites.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-UTILIDAD",
+        "phase": "DISENO",
+        "packageId": "W07",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/162",
+        "sourceRefs": [
+          "B36"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Utilidad de cada visualización/control sin bloat.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-NO-PROMESAS",
+        "phase": "PROCESO",
+        "packageId": "W09",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/164",
+        "sourceRefs": [
+          "B36"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Sin éxito real inferido de CI.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-OCP-ENTRADA-CODEX",
+        "phase": "PROCESO",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/166",
+        "sourceRefs": [
+          "B37"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Expediente autosuficiente solo T autorizada.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-DISENO-NORMATIVO",
+        "phase": "DISENO",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/167",
+        "sourceRefs": [
+          "B37"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Diseño formal versionado y aprobado.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-TRAZA-RESULTADO",
+        "phase": "PROCESO",
+        "packageId": "W09",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/168",
+        "sourceRefs": [
+          "B37",
+          "B42",
+          "B44"
+        ],
+        "anchorCount": 3,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "ID→fuente→resultado y justificación.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-DELTA",
+        "phase": "PROCESO",
+        "packageId": "W09",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/169",
+        "sourceRefs": [
+          "B37"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Antes/después denominador fijo.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-DELTA-FALLOS",
+        "phase": "PROCESO",
+        "packageId": "W09",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/170",
+        "sourceRefs": [
+          "B37",
+          "B38",
+          "B44"
+        ],
+        "anchorCount": 3,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Fallo causa corrección revisión saldo.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-OPCIONES-FLUJOS",
+        "phase": "DISENO",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/171",
+        "sourceRefs": [
+          "B38"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Opciones genuinas ambos roles.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-ELECCION-OPERADOR",
+        "phase": "DISENO",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/172",
+        "sourceRefs": [
+          "B17",
+          "B31",
+          "B38"
+        ],
+        "anchorCount": 3,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Literal selección de operador.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-CIERRE-DESPUES-ELECCION",
+        "phase": "DISENO",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/173",
+        "sourceRefs": [
+          "B38"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Conciliar elección y diseño final.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-EJECUCION-INTEGRA",
+        "phase": "EJECUCION",
+        "packageId": "W09",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/174",
+        "sourceRefs": [
+          "B38"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Ejecutar partes independientes acreditadas.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-C-MIN",
+        "phase": "PROCESO",
+        "packageId": "W09",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/175",
+        "sourceRefs": [
+          "B45"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "No minimizar C artificialmente.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-ABC-PARTICION",
+        "phase": "PROCESO",
+        "packageId": "W09",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/176",
+        "sourceRefs": [
+          "B45"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "N final exacto y A/B/C, no E/P/U.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-FE-ACTUALIZACION",
+        "phase": "PROCESO",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/177",
+        "sourceRefs": [
+          "E01P01"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Commit/blob/relectura o delta pendiente.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-AGILIDAD-OPERATIVA",
+        "phase": "PROCESO",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/178",
+        "sourceRefs": [
+          "E01P01"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Evitar retornos rutinarios conservando controles.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-ARCHIVO-CONVERSACIONAL",
+        "phase": "PROCESO",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/179",
+        "sourceRefs": [
+          "E01P01"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Localizadores y hashes privados, no publicar.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-OBJ-VALIDAR",
+        "phase": "DISENO",
+        "packageId": "W04",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/184",
+        "sourceRefs": [
+          "E01P04"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Procedencia, criterios operacionales, acuerdo.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-APP-INDEPENDIENTE",
+        "phase": "PROCESO",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/192",
+        "sourceRefs": [
+          "E02P14"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "No modificar KHORA, recursos separados.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-REUSO-PRODUCTO",
+        "phase": "PROCESO",
+        "packageId": "W00",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/206",
+        "sourceRefs": [
+          "E05P11"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Preservar cuentas, componentes y datos.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-OBJ-MEDIBLE",
+        "phase": "DISENO",
+        "packageId": "W04",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/210",
+        "sourceRefs": [
+          "E02P12"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Tarea/conducta/contexto/evidencia/criterio.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-ALG-DENOMINADOR",
+        "phase": "DISENO",
+        "packageId": "W05",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/212",
+        "sourceRefs": [
+          "E02P12"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Denominadores, recurrencia, exclusiones.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-ALG-ACUSTICA",
+        "phase": "DISENO",
+        "packageId": "W05",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/213",
+        "sourceRefs": [
+          "E02P12"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Audio original tiempo atribución; no ASR fonético.",
+        "productStatus": "H-not-classified"
+      },
+      {
+        "id": "R-ALG-CONTROL-OPERADOR",
+        "phase": "DISENO",
+        "packageId": "W05",
+        "sourceLocator": "F30-BASE-SEMANTICA.json#/units/225",
+        "sourceRefs": [
+          "B53"
+        ],
+        "anchorCount": 1,
+        "disposition": "H: fuera del denominador N1; conservar y cotejar alcance/autoridad de su fase",
+        "nextEvidence": "Fórmulas y umbrales aprobados por operador.",
+        "productStatus": "H-not-classified"
+      }
+    ]
+  },
+  "reportingRule": {
+    "authority": "Interprete; instrucción expresa ciclo 28, sin inventar LAN ni transferir titularidad",
+    "literal": [
+      "Este es el reporte que mas me interesa y que necesito ciclo a ciclo.",
+      "Siempre muestrame la reduccion de la brecha documental."
+    ],
+    "requiredOutput": [
+      "Trazabilidad individual antes/después con denominador fijo",
+      "Brecha pendiente de correspondencia y acreditación",
+      "E/P/U y H separados sin reclasificar sin prueba",
+      "Referencias probatorias antes/después, delta y evidencia exacta",
+      "Identificar corpus y límites, pendientes de matriz final 232",
+      "Persistir y releer resultados"
+    ],
+    "execution": "Maximizar trabajo útil independiente por ciclo; no devolver control por noticias triviales; no afirmar duración mínima garantizada ni operar fuera de permisos."
+  },
+  "cycle28Delta": {
+    "historicalTrace": {
+      "before": 142,
+      "after": 226,
+      "total": 226,
+      "added": 84,
+      "remaining": 0
+    },
+    "n1Trace": {
+      "before": 142,
+      "after": 142,
+      "total": 142
+    },
+    "otherPhasesTrace": {
+      "before": 0,
+      "after": 84,
+      "total": 84
+    },
+    "n1Counts": {
+      "before": {
+        "E": 54,
+        "P": 56,
+        "U": 32
+      },
+      "after": {
+        "E": 54,
+        "P": 56,
+        "U": 32
+      }
+    },
+    "newHistoricalAnchorsLinked": 113,
+    "sourceLimit": "226 F30 históricos no son matriz final 232. 84 H fuera de N1; no los contar como aceptados.",
+    "candidate": {
+      "sha": "731cb6d66679dc11d724d0bdd20f3137f7293b0f",
+      "run": 47949614272,
+      "status": "CI pending at this documentary write"
+    }
   }
 }
