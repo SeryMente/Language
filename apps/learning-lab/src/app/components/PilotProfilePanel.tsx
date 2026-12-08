@@ -23,7 +23,7 @@ export function PilotProfilePanel({expectedActor}:{expectedActor:string}){
   }catch(e){if(epoch.current===n&&!controller.signal.aborted){setView(null);setError(e instanceof Error?e.message:"No se confirmó el perfil.");}}
   finally{if(epoch.current===n){setBusy(false);active.current=null;}}
  },[expectedActor,apply]);
- useEffect(()=>{let mounted=true;void Promise.resolve().then(()=>{if(mounted)void read();});return()=>{mounted=false;epoch.current++;fileEpoch.current++;active.current?.abort();};},[read]);
+ useEffect(()=>()=>{epoch.current++;fileEpoch.current++;active.current?.abort();},[]);
  async function choose(file:File|undefined){
   if(!file||busy)return;const n=++fileEpoch.current;setError("");setNotice("");setReading(true);
   try{
@@ -47,7 +47,7 @@ export function PilotProfilePanel({expectedActor}:{expectedActor:string}){
   finally{saving.current=false;if(epoch.current===n){setBusy(false);active.current=null;}}
  }
  const dirty=Boolean(view&&(name!==view.name||phone!==view.phone||photo.action!=="keep"));
- return <details className="pilot-panel" id="pilot-profile"><summary>Mi perfil</summary>
+ return <details className="pilot-panel" id="pilot-profile" onToggle={e=>{if(e.currentTarget.open&&!busy&&!dirty)void read();}}><summary>Mi perfil</summary>
   {busy&&!view?<p role="status">Consultando perfil…</p>:null}
   {view?<div className="pilot-exchange-form"><div className="pilot-actions">{view.photo?<Image src={view.photo} width={72} height={72} alt="Tu fotografía de perfil" unoptimized style={{objectFit:"contain",borderRadius:8}}/>:null}<div><strong>{view.name||view.username}</strong><p>Usuario: {view.username}</p><p>Correo verificado: {view.email??"Sin verificar"}</p></div></div>
   {view.enabled?<form onSubmit={e=>{e.preventDefault();void save();}} className="pilot-exchange-form">

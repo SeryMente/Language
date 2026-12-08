@@ -113,7 +113,7 @@ try{
  await navigate(base+"/practica");
  await until(async()=>await evaluate("Boolean(document.querySelector('#username'))"),"student sign-in after recovery");
  await setField("#username","fixture-student");await setField("#password","new8Stu1");await click("Entrar");
- await until(async()=>await evaluate("Boolean(document.querySelector('#pilot-profile'))"),"student profile surface");
+ await until(async()=>await evaluate("Boolean(document.querySelector('#pilot-profile'))"),"student profile surface");assert.equal(await evaluate("document.querySelector('#profile-name')===null"),true,"closed profile does not eagerly read private fields");
  await evaluate("document.querySelector('#pilot-profile summary').click()");
  await until(async()=>await evaluate("Boolean(document.querySelector('#profile-name'))"),"student profile available");
  await setField("#profile-name","Synthetic Learner");await setField("#profile-phone","+52 442 123 4567");
