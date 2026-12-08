@@ -8099,5 +8099,145 @@
     "LAN-97 restricts verification to authorized desktop; LAN-103/104/105/106 gate communication and actual access.",
     "Exact row SHA256 of UTF-8 line without line terminator; same/changed compares formulation, not all source precedence or acceptance changes."
   ],
-  "next": "Review prioritized 25 then 148 N1 incl conditional/minimum. Desktop acceptance, brand integration, release gates and authorized real corpus."
+  "next": "Reconcile V1.2 priority 25 and N1 148 under applicable frozen scope, verify desktop tests, integrate exact Astra assets, validate real corpus coverage/attribution and report after authorization, obtain original Vercel effective access and release prerequisites. Keep R4 conditioned; no automatic ABC or historical EPU promotion.",
+  "cycle29Evidence": {
+    "corpus": {
+      "status": "THREE_OF_THREE_ORIGINALS_HASH_MATCH_HISTORICAL_REAL_READBACK",
+      "historicalReceipt": {
+        "name": "HISTORICO-LECTURA-REAL-20261204-114509.json",
+        "sha256": "b6fc37cf36adb9b701b99c7661efab47af523d401813ccbd9d53ec291bed8e07",
+        "status": "PASS_REAL_HISTORICAL_READBACK",
+        "deployedSHA": "f6c52c7dd3b7a1f27cf9c0d215865588753e6ad3"
+      },
+      "originals": [
+        {
+          "session": 1,
+          "part": 1,
+          "extension": "m4a",
+          "bytes": 7837559,
+          "sha256": "7d066e9504f6544fb2318cf9d43ab223c91cfd94f4a9bc9e960581b72023c97e"
+        },
+        {
+          "session": 2,
+          "part": 1,
+          "extension": "mp3",
+          "bytes": 16345467,
+          "sha256": "6d2ab3d0bda386196f5f3cf5f92590802b8e5a3bffe61f314cc445c6f35ac6b4"
+        },
+        {
+          "session": 2,
+          "part": 2,
+          "extension": "mp3",
+          "bytes": 8045631,
+          "sha256": "aa69f609dc0be912e1f2fe7524a458e017ae4b425f96536ed11564301f908a6a"
+        }
+      ],
+      "preparedCopies": [
+        {
+          "session": 2,
+          "part": 1,
+          "extension": "m4a",
+          "bytes": 7286219,
+          "sha256": "bea7bd9ca1f9192c21990f116f283f79ffd7cb883a19aef173c0baff3d02399f"
+        },
+        {
+          "session": 2,
+          "part": 2,
+          "extension": "m4a",
+          "bytes": 3578771,
+          "sha256": "8b0e32b94a4440734a8fc88ad05f8c272863ed65510e4f034aeda442a2447233"
+        }
+      ],
+      "combinedLocal": {
+        "bytes": 24390819,
+        "sha256": "80194c2587ba5103aea5e9f0f88652b8965e413c71776b4bfc483822fed3e82d",
+        "status": "DIFFERENT_FROM_HISTORICAL_PLAYBACK_NO_SUBSTITUTION",
+        "historicalBytes": 24390476,
+        "historicalSHA256": "d586a8db9ae61c4846e9b2d99dc466d35c88d99be64378c18c86512c1b59d783"
+      },
+      "transcriptFiles": [
+        {
+          "session": 1,
+          "bytes": 270126,
+          "sha256": "634db2ddd3264d2d380f47f2b6c1223a7564598a59cefae474e72f6d923a2764"
+        },
+        {
+          "session": 2,
+          "bytes": 191360,
+          "sha256": "4f8fb411de8fffce9e35b0caa69da19a6988ad18febe82efab6611be720b3e4"
+        }
+      ],
+      "limits": "Original bytes recovered on authorized desktop; no new upload, playback, decoding or ASR. ffprobe unavailable in PATH; no duration/quality claim. Existing transcript files located, not validated for full coverage, attribution, times or review. No source private contents committed."
+    },
+    "realHistoricalReceipts": {
+      "goalAgreement": {
+        "sha256": "908b0603c33619bcc1105fec8d3a4f1e0f6354d0ed6e920b2b940abc46b7f2ee",
+        "status": "GOAL_AUTHENTIC_PRIOR_AGREEMENT_VERIFIED_OPERATIONALIZATION_TEACHER_DERIVED"
+      },
+      "goalPublication": {
+        "sha256": "266bed6c85cae60665a9f8cb887fb7b176cea83d45af2c1446f7b6d8948c07af",
+        "status": "PASS_REAL_GOAL_PUBLISHED_AND_REOPENED",
+        "deployedSHA": "06748f381e1730a71649578fc92ca6d96d9d5127"
+      },
+      "bootstrap": {
+        "sha256": "8b7a04089038d089f3eaba1561cc4b01bce1cbce9f23a2d58b876f27b5510f04",
+        "status": "PASS_REAL_BOOTSTRAP_ACCESS",
+        "deployedSHA": "359457448ecb9fa37918b8a9511dcdf4faa427a9"
+      },
+      "ownerRecovery": {
+        "sha256": "34a82f555b477a743657db5f074491dc05defa723f7ccc7fa1e9c6f6ba2f82fa"
+      },
+      "limit": "Historical receipts do not certify current production access or acceptance by current candidate."
+    },
+    "vercel": {
+      "projectId": "prj_7JDzJTnYaAdSlhJ7j9JeDoYZiDj5",
+      "teamId": "team_QBa5UlffJWznZ8ogFfKjaGQb",
+      "localProjectLinksMatching": 11,
+      "slug": "victorhugotorresmendez-8991s-projects",
+      "getProjectStatus": 404,
+      "listDeploymentsStatus": 403,
+      "cliAvailableInPATH": false,
+      "status": "EXACT_PROJECT_IDENTIFIED_EFFECTIVE_PERMISSION_BLOCKED",
+      "action": "Grant effective access to existing project/team through authorized connector or user-controlled approved CLI; no new project, deploy, secret access or billing."
+    },
+    "desktop": {
+      "historicalPhysicalGateCount": 7,
+      "scope": "LAN-97 desktop only; no mobile or personal learner device testing",
+      "rows": [
+        {
+          "id": "R-PWA-SIN-TIENDA",
+          "next": "Install via supported desktop browser without store."
+        },
+        {
+          "id": "R-PWA-INSTALABLE",
+          "next": "Desktop install and reopen actual app, preserve assets."
+        },
+        {
+          "id": "R-PWA-FIABLE",
+          "next": "Desktop recovery/offline/reload under approved conditions."
+        },
+        {
+          "id": "R-AUDIO-FORMATOS",
+          "next": "Real M4A/MP3 decoding and invalid file rejection in app; 3/3 originals hash-matched but not decoded in current revision."
+        },
+        {
+          "id": "R-SES-GRABAR-WEB",
+          "next": "Authorized desktop Chrome recording, consent and recovered original; no mobile."
+        },
+        {
+          "id": "R-SES-CALIDAD",
+          "next": "Measure effective acoustic quality, not extension only."
+        },
+        {
+          "id": "R-PWA-AUDIO",
+          "next": "Desktop actual capture quality, recovery and comparison with source."
+        },
+        {
+          "id": "R-RESPONSIVE",
+          "next": "Desktop layout and authorized actions; no mobile."
+        }
+      ],
+      "limit": "Scope correction is not a test pass; historical gate count retained."
+    }
+  }
 }
