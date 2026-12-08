@@ -1,0 +1,99 @@
+name: OBS-SAT C06 isolated native smoke
+on:
+  push:
+    branches:
+      - ocp/observabilidad/OBS-SAT-C06-native-20261208
+permissions:
+  contents: read
+  issues: read
+concurrency:
+  group: obs-sat-c06-native-smoke
+  cancel-in-progress: false
+jobs:
+  native-smoke:
+    runs-on: windows-2022
+    timeout-minutes: 3
+    env:
+      GH_TOKEN: ${{ github.token }}
+      OBS_SAT_LAB_SCOPE: OBS-SAT-NATIVE-SMOKE-ISOLATED
+    steps:
+      - name: Verify independent exact-SHA admission and obtain immutable sources
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:GITHUB_REPOSITORY -cne 'SeryMente/Language' -or $env:GITHUB_REF -cne 'refs/heads/ocp/observabilidad/OBS-SAT-C06-native-20261208') { throw 'Repository/ref not admitted' }
+          if ($env:GITHUB_ACTIONS -cne 'true' -or $env:RUNNER_ENVIRONMENT -cne 'github-hosted' -or $env:RUNNER_OS -cne 'Windows' -or -not [Environment]::Is64BitProcess) { throw 'Runner not admitted' }
+          $api = "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY"
+          $headers = @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28' }
+          $auth = Invoke-RestMethod -Uri "$api/issues/comments/7527615420" -Headers $headers
+          if ($auth.user.login -cne '1interprete1' -or $auth.issue_url -cne "$api/issues/30" -or $auth.body -notmatch 'Tienes autorizacion') { throw 'Operator authorization receipt missing' }
+          $comments = @(Invoke-RestMethod -Uri "$api/issues/30/comments?per_page=100" -Headers $headers)
+          $reviews = @($comments | Where-Object { $_.user.login -ceq '1interprete1' -and $_.issue_url -ceq "$api/issues/30" -and $_.body.StartsWith('OBS-SAT-C06-REVIEW-v1') })
+          if ($reviews.Count -ne 1) { throw 'Independent reviewed commit receipt missing or ambiguous' }
+          $m = [regex]::Matches($reviews[0].body, '(?m)^OBS_SAT_REVIEWED_SHA=([0-9a-f]{40})\r?$')
+          if ($m.Count -ne 1) { throw 'Invalid review SHA' }
+          $expected = $m[0].Groups[1].Value
+          if ($expected -cne $env:GITHUB_SHA) { throw 'Exact revision mismatch' }
+          $lab = Join-Path $env:RUNNER_TEMP 'obs-sat-c06'
+          New-Item -ItemType Directory -Path $lab -ErrorAction Stop | Out-Null
+          $specs = @(
+            @{ path = 'frentes/signal-interpreter/frentes/observabilidad/tareas-externas/OBS-SAT-PREPARACION-20261208/C03/Native-fixture-dependency.cs'; name = 'Native-fixture-dependency.cs'; blob = '10d1785a2692baa7ecd0565713be87bcb80c7dbf'; sha = '103BFA4B37B6A0331A41839530EA1B8F5A2F596CF2FF8F3CC3CF8F667C0AA083' },
+            @{ path = 'frentes/signal-interpreter/frentes/observabilidad/tareas-externas/OBS-SAT-PREPARACION-20261208/C05/ObsSatNativeProbeLab-r2.cs'; name = 'ObsSatNativeProbeLab-r2.cs'; blob = '2c988faaef77b9a36d686aa699f164d3e771a666'; sha = 'EC0524A086BEDA2DB4DCA997044B96427EBDB0DCE88C3B24CF1A2120A54B19CC' }
+          )
+          foreach ($s in $specs) {
+            $entry = Invoke-RestMethod -Uri "$api/contents/$($s.path)?ref=$expected" -Headers $headers
+            if ($entry.sha -cne $s.blob -or $entry.encoding -cne 'base64' -or $entry.path -cne $s.path) { throw 'Source identity mismatch' }
+            $p = Join-Path $lab $s.name
+            [IO.File]::WriteAllBytes($p, [Convert]::FromBase64String($entry.content))
+            if ((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -cne $s.sha) { throw 'Source SHA256 mismatch' }
+            Write-Output "$($s.name) SHA256=$($s.sha)"
+          }
+          "OBS_SAT_EXPECTED_SHA=$expected" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "OBS_SAT_LAB_DIR=$lab" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Output "REVIEWED_SHA=$expected; REVIEW_COMMENT=$($reviews[0].id)"
+      - name: Compile and execute bounded native smoke
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $lab = $env:OBS_SAT_LAB_DIR
+          if ([string]::IsNullOrEmpty($lab) -or $env:OBS_SAT_EXPECTED_SHA -cne $env:GITHUB_SHA) { throw 'Admission missing' }
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+          $exe = Join-Path $lab 'ObsSatNativeProbeLab-r2.exe'
+          $evidence = Join-Path $lab 'evidence'
+          New-Item -ItemType Directory -Path $evidence -ErrorAction Stop | Out-Null
+          & $csc /nologo /target:exe /platform:x64 /optimize+ /warnaserror+ /r:System.Web.Extensions.dll /main:ObsSat.Preparation.NativeProbeLab /out:$exe (Join-Path $lab 'Native-fixture-dependency.cs') (Join-Path $lab 'ObsSatNativeProbeLab-r2.cs')
+          if ($LASTEXITCODE -ne 0) { throw 'Compilation failed' }
+          $tests = @(& $exe --self-test)
+          $code = $LASTEXITCODE
+          $tests | Set-Content -LiteralPath (Join-Path $evidence 'selftest.txt') -Encoding utf8
+          $tests | Write-Output
+          if ($code -ne 0 -or $tests[-1] -cne 'RESULT 22/22 FAIL=0 NATIVE_CALLS=0') { throw 'Self-test failed' }
+          $out = Join-Path $evidence 'native-smoke.json'
+          $err = Join-Path $evidence 'native-smoke.stderr.txt'
+          $p = Start-Process -FilePath $exe -ArgumentList '--probe' -PassThru -NoNewWindow -RedirectStandardOutput $out -RedirectStandardError $err
+          if (-not $p.WaitForExit(30000)) {
+            $p.Kill()
+            $p.WaitForExit()
+            throw 'Native smoke exceeded 30-second watchdog'
+          }
+          $exit = $p.ExitCode
+          $p.Dispose()
+          Write-Output "PROBE_EXIT=$exit"
+          if ((Get-Item -LiteralPath $out).Length -gt 0) {
+            Write-Output "NATIVE_SMOKE_SHA256=$((Get-FileHash -LiteralPath $out -Algorithm SHA256).Hash)"
+            $j = Get-Content -LiteralPath $out -Raw -Encoding utf8 | ConvertFrom-Json
+            $j | Select-Object schema,scope,commit,nativeCalls,result,logicalCores,expectedSamples,warmup,valid,continuity,sourceSession,elapsedMs,processCpuMs,processCpuPctMachine,peakPrivateBytes,maxCollectMs,overheadAcceptance,clockCalibration,causalAttribution | ConvertTo-Json -Compress | Write-Output
+            foreach ($sample in $j.samples) { Write-Output ("SAMPLE " + $sample.sequence + " " + $sample.quality + " " + $sample.state + " " + $sample.durationMs) }
+            if ($exit -ne 0 -or $j.schema -cne 'obs-sat-native-smoke/v2' -or $j.result -cne 'NATIVE_SMOKE_PASS' -or $j.nativeCalls -ne $true -or $j.commit -cne $env:GITHUB_SHA -or $j.warmup -ne 1 -or $j.valid -ne 10 -or $j.continuity -ne $true -or @($j.samples).Count -ne 11) { throw 'Native smoke failed acceptance' }
+          } else {
+            Get-Content -LiteralPath $err | Write-Output
+            throw 'Native smoke emitted no receipt'
+          }
+      - name: Retain native evidence
+        if: always() && env.OBS_SAT_LAB_DIR != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: obs-sat-c06-native-evidence
+          path: ${{ env.OBS_SAT_LAB_DIR }}/evidence
+          if-no-files-found: error
+          retention-days: 7
