@@ -1,0 +1,125 @@
+{
+    "ocp_id":  "local:signal-interpreter/transcripcion",
+    "task":  "TRN-WHISPER-01",
+    "revision":  44,
+    "date":  "2026-12-08",
+    "document_base":  "e7336f22ef0e8924b8d0f7c82f73d9120bd8902a",
+    "authority":  {
+                      "F":  "PRESERVED",
+                      "R4":  true,
+                      "contract":  "0.1.0",
+                      "scope":  "PAO R83; TRN-05/06/09/10/11; no new directive, spend, permissions or scope"
+                  },
+    "product":  {
+                    "pr":  115,
+                    "version":  "0.10.63",
+                    "head":  "2353c7313995a83f67c94cdfc03c59792f370efc",
+                    "base":  "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
+                    "draft":  true,
+                    "mergeStateStatus":  "UNSTABLE",
+                    "labels":  [
+
+                               ],
+                    "code_changes":  0,
+                    "provider":  {
+                                     "prior_job":  147626765238,
+                                     "prior_result":  "PASS",
+                                     "approval_variable":  "ABSENT, repository variable names reread",
+                                     "repository_secret_name":  "MSI_GROQ_API_KEY",
+                                     "secret_value_read":  false,
+                                     "new_requests":  0
+                                 },
+                    "independent":  {
+                                        "scope":  {
+                                                      "run":  48103933605,
+                                                      "result":  "startup_failure"
+                                                  },
+                                        "version":  {
+                                                        "run":  48103936510,
+                                                        "result":  "startup_failure"
+                                                    },
+                                        "obs":  {
+                                                    "run":  48103939521,
+                                                    "result":  "FAIL"
+                                                }
+                                    },
+                    "production":  {
+                                       "background_blob":  "cd6d03aa43fbe9e94368fc228af1ca67e680b358",
+                                       "manifest_blob":  "ac33056f53303362bf6c7df7d666d3be9e0f6b2d",
+                                       "endpoint":  "null",
+                                       "dedicated_CSP_origin":  "ABSENT",
+                                       "environments":  [
+                                                            "Production",
+                                                            "Preview"
+                                                        ],
+                                       "environment_secret_names":  [
+
+                                                                    ],
+                                       "environment_variable_names":  [
+
+                                                                      ],
+                                       "latest_observed_deployment":  {
+                                                                          "id":  7127084597,
+                                                                          "date":  "2026-10-16",
+                                                                          "sha":  "19678c08e6036ca6bcff2d4100c1367887282617"
+                                                                      },
+                                       "dedicated_tra_deployment":  "NOT_ATTESTED; historical deployments and OBS relay do not establish TRA endpoint",
+                                       "related_repos_observed":  [
+                                                                      "signal-interpreter",
+                                                                      "groq-chat"
+                                                                  ],
+                                       "authority_blob":  "92ed186206c383d95b6ce1b6061552ef09cdc542",
+                                       "relay_blob":  "b59df5831e7198f090773e0339fe185c7ad145e6",
+                                       "needed":  "existing approved dedicated HTTPS locator, exact extension origin, server-side signing key \u003e=32 bytes and independent revocable readAuthority; quota/cost, ZDR and processing authority for continuous service; no secrets in document"
+                                   },
+                    "source":  {
+                                   "source_context_blob":  "869eb84bd2e8b2b8b9e9a99213f1624cb151f138",
+                                   "constraint":  "one outgoing guard track and one or two remote rendered tracks, exact reference to outgoing and remote objects in document; fail closed if outgoing reference absent. Actual nonclinical platform topology and participant proof not attested. Do not introduce hooks, modify WebRTC or probe clinical calls."
+                               },
+                    "bilingual":  {
+                                      "transport_blob":  "232dceab82a5cc9d5a1470f2c6563a6bf1df07cb",
+                                      "engine_test_blob":  "349b745d4fcb3e20a2c3211e97d57debc3db1fed",
+                                      "assessment":  "R42 independent EN and ES windows PASS. Provider response assigns global data.language to segments; mixed-language within a single window and full literal/turn/overlap/loss acceptance not attested. No speculative code change or provider rerun."
+                                  },
+                    "release":  "NOT_MERGED_NOT_INSTALLED_NOT_DEPLOYED"
+                },
+    "document_ci":  {
+                        "sha":  "e7336f22ef0e8924b8d0f7c82f73d9120bd8902a",
+                        "run":  48119308730,
+                        "job":  147665229900,
+                        "conclusion":  "success"
+                    },
+    "local_sync":  {
+                       "base":  "e7336f22ef0e8924b8d0f7c82f73d9120bd8902a",
+                       "path":  "C:\\Users\\fila4\\Desktop\\Ser y Mente\\Language\\frentes\\signal-interpreter\\frentes\\transcripcion",
+                       "blobs":  82,
+                       "verified":  82,
+                       "mismatches":  0,
+                       "extras_preserved":  8,
+                       "other_clone":  "SeryMente/Language remains unchanged; not authoritative snapshot"
+                   },
+    "central":  {
+                    "source":  "SeryMente/metodologia main DIRECTORIO-WORKSPACE.json",
+                    "blob":  "e88156e8ccd6748061b78bdd464b9131bdf20647",
+                    "revision":  "R49-20261207",
+                    "registered_id":  "local:signal-interpreter/transcripcion",
+                    "source_ref":  "0979dc2aa24071fa6bce0008f781d9c8810d37a5",
+                    "state":  "R4_CONDICIONADA",
+                    "current_link":  "UNATTESTED",
+                    "owner":  "Integridad serialized writer",
+                    "new_entry":  false
+                },
+    "pending":  {
+                    "P0_candidate_pass":  1,
+                    "P0_open":  10,
+                    "P1_open":  1,
+                    "NI_open":  8,
+                    "latency_numeric_threshold":  "NOT_RATIFIED",
+                    "new_release_criteria":  0
+                },
+    "next":  "Owner resolves independent checks and OBS; Integridad reconciles single registry entry. Obtain existing approved MSI service locator and independently verifiable grant authority, production account evidence and nonclinical source topology; if no approved noninvasive source, keep TRA disabled. Do not repeat accepted Groq assay or use clinical calls.",
+    "source":  {
+                   "path":  "fuentes/20261208-continuacion-r44.txt",
+                   "sha256":  "e903a6f7fee43f9457620c6f2bd1cfbe3388b88d9f2caf43ec48c447fd537515"
+               }
+}
