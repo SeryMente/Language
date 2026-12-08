@@ -1,0 +1,113 @@
+{
+    "ocp_id":  "local:signal-interpreter/transcripcion",
+    "task":  "TRN-WHISPER-01",
+    "revision":  45,
+    "date":  "2026-12-08",
+    "document_base":  "f54aabbda647c5182a71f620dfab0ad38c78209e",
+    "authority":  {
+                      "F":  "PRESERVED",
+                      "R4":  true,
+                      "contract":  "0.1.0",
+                      "scope":  "TRN-05/06/09/10/11; finite closure unchanged; PAO R44/R45 remains operative per Integridad R91; no expansion",
+                      "pao_evidence":  {
+                                           "source":  "metodologia/frentes/integridad/evidencia-R91-refresco-20261208/FUENTE-RECUPERACION-R91.md",
+                                           "sha256":  "a13a0722323296ca22fe5285a4e3f2a29c7291b1b34bd2897c779b1332632dcf",
+                                           "historical_ref":  "1958206789b2ee01b159f31c3cf9603c87c9442f",
+                                           "finding":  "PAO remains current mode; its remaining methodological verification is deferred, not closed. Exhaust feasible actions, not artificial duration."
+                                       }
+                  },
+    "product":  {
+                    "pr":  115,
+                    "version":  "0.10.63",
+                    "head":  "2353c7313995a83f67c94cdfc03c59792f370efc",
+                    "base":  "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
+                    "draft":  true,
+                    "code_changes":  0,
+                    "labels":  [
+
+                               ],
+                    "mergeStateStatus":  "UNSTABLE",
+                    "provider":  {
+                                     "prior_acceptance_job":  147626765238,
+                                     "prior_result":  "PASS",
+                                     "new_requests":  0,
+                                     "approval_reused":  false
+                                 },
+                    "manual_diagnostics":  {
+                                               "scope":  {
+                                                             "run":  48125701244,
+                                                             "job":  147687984121,
+                                                             "conclusion":  "success",
+                                                             "event":  "workflow_dispatch",
+                                                             "workflow_blob":  "717a6abdb9be0cf99a5077635fdfc2f54fb39598",
+                                                             "trusted_checkout":  "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
+                                                             "input_base":  "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
+                                                             "input_head":  "2353c7313995a83f67c94cdfc03c59792f370efc",
+                                                             "log_result":  "SCOPE_LOCK=PASS",
+                                                             "changed_files":  69,
+                                                             "critical_files":  11,
+                                                             "maintainer_label_step":  "SKIPPED_BY_EVENT"
+                                                         },
+                                               "version":  {
+                                                               "run":  48125707819,
+                                                               "job":  147688005070,
+                                                               "conclusion":  "success",
+                                                               "event":  "workflow_dispatch",
+                                                               "workflow_blob":  "945fa61cffef7bf2f739c9b71b4de922e0572289",
+                                                               "trusted_checkout":  "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
+                                                               "input_head":  "2353c7313995a83f67c94cdfc03c59792f370efc",
+                                                               "log_result":  "VERSION_CONSISTENCY=PASS version=0.10.63; INVENTORY_SHA256=PASS entries=70 verified=70"
+                                                           },
+                                               "meaning":  "Exact current candidate under existing trusted policy. Manual diagnostics not a substitute for PR automatic checks or maintainer approval; no policy change, label, privilege or release."
+                                           },
+                    "independent":  {
+                                        "scope":  {
+                                                      "run":  48103933605,
+                                                      "result":  "startup_failure"
+                                                  },
+                                        "version":  {
+                                                        "run":  48103936510,
+                                                        "result":  "startup_failure"
+                                                    },
+                                        "obs":  {
+                                                    "run":  48103939521,
+                                                    "result":  "FAIL"
+                                                }
+                                    },
+                    "release":  "NOT_MERGED_NOT_INSTALLED_NOT_DEPLOYED"
+                },
+    "coordination":  {
+                         "parent":  "local:signal-interpreter/default",
+                         "parent_local_ocp_sha256":  "aba9fbf841ba1afaa84e7a6905b843067c5c53970832508dd10e186eaca955a8",
+                         "parent_task":  "SI-GEN-T-EXT018-RECONCILIACION-20261208",
+                         "parent_partial_return_sha256":  "47ab5aeee76822514f682e810f9379a651f0e4dc9c1e943d9ed654b4cbb1cd25",
+                         "autoanswer_successor":  "a88fcd031b06b760399019363326745862076ba7",
+                         "autoanswer_scope_dispatch":  48105962731,
+                         "autoanswer_version_dispatch":  48105975804,
+                         "autoanswer_package_integrity":  48105639441,
+                         "assessment":  "Parent local return establishes distinct EXT-018 SHA, 2/2 three-way partial adaptation and 4/4 directed tests; not integrated or package certified. No candidate or owner PR edited by TRA. Do not transfer old certificates to combined SHA. Parent local update not asserted remotely canonical."
+                     },
+    "document_ci":  {
+                        "sha":  "f54aabbda647c5182a71f620dfab0ad38c78209e",
+                        "run":  48124767204,
+                        "conclusion":  "success"
+                    },
+    "local_sync":  {
+                       "prior_revision":  44,
+                       "verified":  84,
+                       "extras_preserved":  8,
+                       "base":  "f54aabbda647c5182a71f620dfab0ad38c78209e"
+                   },
+    "pending":  {
+                    "P0_candidate_pass":  1,
+                    "P0_open":  10,
+                    "P1_open":  1,
+                    "NI_open":  8,
+                    "latency_numeric_threshold":  "NOT_RATIFIED"
+                },
+    "next":  "Owner/Integridad: restore genuine automatic independent checks, exact critical maintainer approval, and preserve OBS audit guarantees; coordinate isolated EXT-018 successor. TRA: obtain approved service locator and independent production authority, quota/cost/ZDR/processing evidence and authorized nonclinical topology. Then revalidate final SHA once with applicable criteria. No routine repeat of these diagnostics, no repeat of R42 provider assay on consumed approval, no clinical calls or production activation. If no authorized noninvasive source keep TRA disabled.",
+    "source":  {
+                   "path":  "fuentes/20261208-continuacion-r45.txt",
+                   "sha256":  "a0c6a51547aa821deba40eb0405ca424008b4c1e661e813f059d27c9fa752c6d"
+               }
+}
