@@ -17,13 +17,13 @@ const preload=new URL("./fixtures/http-mock-drive.mjs",import.meta.url).href;
 const server=spawn(process.execPath,["--import",preload,next,"start","--hostname","127.0.0.1","--port",String(port)],{stdio:"ignore",env:{...process.env,NEXT_TELEMETRY_DISABLED:"1"},windowsHide:true});
 let browser,ws,seq=0;
 const pending=new Map();
-async function call(method,params={}){
+async function call(method,params={},sessionId){
  if(ws.readyState!==WebSocket.OPEN)throw Error("Browser connection closed.");
  const id=++seq;
  return new Promise((resolve,reject)=>{
   const timer=setTimeout(()=>{pending.delete(id);reject(Error("Browser command timeout: "+method));},12000);
   pending.set(id,{resolve:v=>{clearTimeout(timer);resolve(v);},reject:e=>{clearTimeout(timer);reject(e);}});
-  ws.send(JSON.stringify({id,method,params}));
+  ws.send(JSON.stringify({id,method,params,...(sessionId?{sessionId}:{})}));
  });
 }
 async function evaluate(expression){
@@ -359,6 +359,10 @@ try{
   await until(async()=>await evaluate(catalogUI+".querySelectorAll('article.pilot-sample').length===1&&"+catalogUI+".querySelector('select').value==="+JSON.stringify(selectedStudent)),"filtered catalogue displays one assignment");
   await evaluate(catalogUI+".querySelector('summary').click()");
   console.log("PASS_BROWSER_CATALOG: assigned teacher catalogue general and individual, frozen reviewed cut; synthetic only.");
+  await click("Ver como estudiante");await click("Consultar vista");await until(async()=>await evaluate("document.body.innerText.includes('Solo consulta')&&Boolean(document.querySelector('[data-abdf-print-content]'))"),"owner preview of published report");
+  await evaluate("(()=>{const old=document.body.appendChild;document.body.appendChild=function(n){const r=old.call(this,n);if(n instanceof HTMLIFrameElement&&n.hasAttribute('data-abdf-report-print-frame')){n.contentWindow.print=()=>{const d=n.contentDocument;window.__abdfPrint={text:d.body.textContent,html:d.body.innerHTML,styles:d.head.querySelector('style')?.textContent};n.contentWindow.dispatchEvent(new Event('afterprint'));};}return r;};return true;})()");
+  await click("Imprimir informe");await until(async()=>await evaluate("Boolean(window.__abdfPrint)"),"teacher revalidated print");const teacherPrintReceipt=await evaluate("window.__abdfPrint");
+  await click("Volver al expediente");await until(async()=>await evaluate("Boolean(document.querySelector('#d02-heading'))"),"return after teacher print");
   // Retain only the synthetic teacher session in the harness, not in the student page.
   const teacherCookies=await call("Network.getCookies",{urls:[base]});
   const teacherCookie=teacherCookies.cookies.find(c=>c.name==="learning_lab_session");assert.ok(teacherCookie);
@@ -376,6 +380,20 @@ try{
   assert.equal(await evaluate("document.body.innerText.includes('Medición manual:')"),false);
   assert.equal(await evaluate("document.body.innerText.includes('Criterios y evidencia · Evidencia calculada')"),false);
   await viewport(390,844);await fit("student relation mobile");await viewport(1440,900);await fit("student relation desktop");
+  // Intercept only the native print dialog of the isolated frame. No private
+  // workspace or unsaved controls may enter the printable document.
+  await evaluate("(()=>{const old=document.body.appendChild;document.body.appendChild=function(n){const r=old.call(this,n);if(n instanceof HTMLIFrameElement&&n.hasAttribute('data-abdf-report-print-frame')){n.contentWindow.print=()=>{const d=n.contentDocument;window.__abdfPrint={text:d.body.textContent,html:d.body.innerHTML,styles:d.head.querySelector('style')?.textContent};n.contentWindow.dispatchEvent(new Event('afterprint'));};}return r;};return true;})()");
+  await click("Imprimir informe");await until(async()=>await evaluate("Boolean(window.__abdfPrint)"),"verified report print frame");
+  const printReceipt=await evaluate("window.__abdfPrint");assert.ok(printReceipt.text.includes("ABDF")&&printReceipt.text.includes("Synthetic coobservation is not causality.")&&printReceipt.text.includes("Objetivo v"+report.goalVersion)&&printReceipt.text.includes("Criterios v"+report.rubricVersion));
+  assert.ok(printReceipt.text.includes(report.teacherNote)&&printReceipt.text.includes(report.nextStep));assert.ok(!/<(?:button|input|textarea|audio|iframe|script)\b/i.test(printReceipt.html));assert.ok(!printReceipt.text.includes("fixture-student")&&!printReceipt.text.includes("Compartir mi decisión"));assert.match(printReceipt.styles,/@page/);
+  assert.equal(await evaluate("document.querySelector('[data-abdf-report-print-frame]')===null"),true);
+  assert.equal(printReceipt.text,teacherPrintReceipt.text,"exact same report printed by assigned teacher and student");
+  const printTarget=await call("Target.createTarget",{url:"about:blank",background:true});
+  try{const {sessionId}=await call("Target.attachToTarget",{targetId:printTarget.targetId,flatten:true});await call("Page.enable",{},sessionId);const tree=await call("Page.getFrameTree",{},sessionId);await call("Page.setDocumentContent",{frameId:tree.frameTree.frame.id,html:"<!doctype html><html lang=es><head><meta charset=utf-8><style>"+printReceipt.styles+"</style></head><body>"+printReceipt.html+"</body></html>"},sessionId);const printed=await call("Page.printToPDF",{printBackground:true,preferCSSPageSize:true},sessionId);const pdf=Buffer.from(printed.data,"base64");assert.equal(pdf.subarray(0,5).toString(),"%PDF-");assert.ok(pdf.length>2000&&pdf.includes(Buffer.from("%%EOF")),"Chromium produced a complete printable synthetic report");console.log("PASS_BROWSER_REPORT_PDF: native Chromium renders the exact isolated synthetic printable content to PDF.");}finally{await call("Target.closeTarget",{targetId:printTarget.targetId});}
+  await evaluate("(()=>{window.__abdfPrint=null;const old=window.fetch;window.fetch=async function(input,init){const r=await old.call(this,input,init);if(new URL(typeof input==='string'?input:input.url,location.href).pathname==='/api/practice/report'&&r.ok){window.fetch=old;const d=await r.clone().json();d.report={status:'review-required'};d.planDecision=null;return new Response(JSON.stringify(d),{headers:{'Content-Type':'application/json'}});}return r;};return true;})()");
+  await click("Imprimir informe");await until(async()=>await evaluate("document.body.innerText.includes('El corte cambió o no pudo confirmarse')"),"unconfirmed report cannot print");assert.equal(await evaluate("window.__abdfPrint"),null);
+  await click("Actualizar informe");await until(async()=>await evaluate("document.body.innerText.includes('Synthetic coobservation is not causality.')"),"restore exact report after denied print");
+  console.log("PASS_BROWSER_REPORT_PRINT: current reviewed report, exact version and text, isolated print frame, no controls or private workspace, changed cut refused; synthetic dialog interception only.");
   await corruptExchangeReceipt("plan-decision","note","Synthetic altered note");
   await click("Compartir mi decisión");
   await until(async()=>await evaluate("document.body.innerText.includes('No se recibió un comprobante coincidente')"),"altered decision note rejected");
