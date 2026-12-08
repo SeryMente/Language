@@ -1,0 +1,124 @@
+{
+    "revision":  49,
+    "date":  "2026-12-08",
+    "task":  "TRN-WHISPER-01",
+    "base_document":  "a0dec83bb25b39e47624f2e93ff192a143023888",
+    "authority":  "F TRA; T General R47; PAO/IF01/frugalidad; TRN-05 nube; sin autoaprobacion",
+    "literal":  {
+                    "sha256":  "123f31fe634632763d3c9bfdef7bfc460d5acbbf3c5a0ad81ea7e4e6cd5d8512",
+                    "path":  "fuentes/20261208-continuacion-r49.txt"
+                },
+    "product":  {
+                    "final_head":  "4ad592535cbf24e9dfc50760d2922432a731f716",
+                    "initial_head":  "0fbf6317744b64292750b4c314f847cf0e66e6c0",
+                    "version_candidate":  "0.10.63",
+                    "merge_state":  "UNSTABLE",
+                    "readback":  "7/7",
+                    "scope_declaration_blob":  "cf0f3495d8e582970759252c450955172f621d53",
+                    "changed_paths":  {
+                                          "tools/tra-opi/grant-authority.mjs":  "61dd7e544ae1bc7d57a2b92422166c5e1539b2b0e9755d9c28a780ee1ecb5574",
+                                          "extension/tra-opi/protocol.js":  "5e60deb599483bceb466977aba3e94c1ee6dcff283df3686e10b72fc090c5aab",
+                                          "extension/tra-opi/relay-client.mjs":  "02706e37a841011e55bdf8903aaf78a80f5e5ddbd72882c96363cb3e10af023d",
+                                          "tools/tra-opi/authority.test.mjs":  "776fac16c3809757ab159e086d7c603fb95cf5499509b2738b3fbf94f4fea9b0",
+                                          "payload-sha256.json":  "ef0b656dad95633ab388892f6d4b3f3d813b922e1e984de4ca0322dea038e0c0",
+                                          "extension/tra-opi/live-broker.js":  "7711da6ab10aad576c2e15400c7b24b497437de215dad8cf020c50a928283b87",
+                                          "tools/tra-opi/live-broker.test.mjs":  "03bc4e68240c51a0391e1695276ee2ea27c447862b4cacf41f46af5764317fad"
+                                      },
+                    "additional_tests":  6,
+                    "draft":  true,
+                    "labels":  [
+
+                               ],
+                    "trusted_base":  "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
+                    "pr":  115,
+                    "grant_max_seconds":  900
+                },
+    "evidence":  {
+                     "package_integrity":  {
+                                               "result":  "success",
+                                               "run":  48133380565
+                                           },
+                     "scope_automatic":  {
+                                             "previous_run":  48130565807,
+                                             "result":  "NOT_ACCREDITED_ON_NEW_HEAD",
+                                             "previous_result":  "startup_failure"
+                                         },
+                     "version_manual":  {
+                                            "inventory":  "70/70",
+                                            "run":  48133674750,
+                                            "result":  "PASS",
+                                            "independent_automatic":  false,
+                                            "head_exact":  true
+                                        },
+                     "provider":  {
+                                      "previous_run":  48103939732,
+                                      "previous_requests":  2,
+                                      "new_requests":  0,
+                                      "fixture":  "PASS",
+                                      "previous_job":  147626765238,
+                                      "job":  147716301275,
+                                      "real":  "NOT_RUN_EXACT_SHA_APPROVAL_REQUIRED",
+                                      "call_audio_sent":  0,
+                                      "previous_acceptance_head":  "2353c7313995a83f67c94cdfc03c59792f370efc"
+                                  },
+                     "scope_manual":  {
+                                          "run":  48133668312,
+                                          "result":  "PASS",
+                                          "independent_automatic":  false,
+                                          "head_exact":  true
+                                      },
+                     "version_automatic":  {
+                                               "result":  "startup_failure",
+                                               "run":  48133374951
+                                           },
+                     "package":  {
+                                     "artifact_bytes":  333459,
+                                     "artifact":  16201062335,
+                                     "loopback":  {
+                                                      "pressure_packets_each":  1320,
+                                                      "concealed_samples":  0,
+                                                      "pressure_stopped_and_drained":  true,
+                                                      "phases":  6,
+                                                      "packets_lost":  0,
+                                                      "provider_requests":  0,
+                                                      "original_tracks_preserved":  true,
+                                                      "asr_only_revoked":  true
+                                                  },
+                                     "packaged_document":  "PASS",
+                                     "job":  147715262226,
+                                     "run":  48133380390,
+                                     "synthetic":  "78/78",
+                                     "inventory":  "70/70",
+                                     "chromium":  "2/2",
+                                     "existing_tab":  "PASS",
+                                     "result":  "success"
+                                 },
+                     "obs":  {
+                                 "run":  48133380661,
+                                 "static_triage":  14,
+                                 "architecture_mismatch":  10,
+                                 "first_failure":  "extension/live-caption-core.js retired",
+                                 "result":  "failure",
+                                 "migration_applied":  false,
+                                 "preserve_or_conditional":  4
+                             }
+                 },
+    "saldo":  {
+                  "NI_open":  8,
+                  "central_reconciliation":  "PENDING",
+                  "P0_candidate_historical":  "1/11",
+                  "release":  "BLOCKED",
+                  "P1_open":  1,
+                  "P0_open":  10
+              },
+    "boundaries":  {
+                       "merge":  false,
+                       "clinical_capture":  false,
+                       "new_spend":  false,
+                       "install":  false,
+                       "independent_approval":  false,
+                       "scope_expansion":  false,
+                       "deploy":  false
+                   },
+    "next":  "Exact OBS scope and independent controls; MSI endpoint, independent grants/revocation, quota/cost/ZDR and treatment authority; authorized nonclinical topology and exact-SHA acceptance. F/CDD unchanged. No General prompt."
+}
