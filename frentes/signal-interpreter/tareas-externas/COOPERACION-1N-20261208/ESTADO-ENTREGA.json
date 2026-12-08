@@ -1,0 +1,120 @@
+{
+  "schema": "si-cooperacion-entrega/v1",
+  "mandate": "COOP-SI-1N-20261208",
+  "authority": "Mandato directo de Interprete; vigente desde 2026-12-08 durante 1.n, reevaluar en 1.x",
+  "literal": "MANDATO.md",
+  "sharedChannel": "https://github.com/SeryMente/Language/issues/13",
+  "canonicalRef": "refs/heads/ocp/si-cooperacion-1n",
+  "ownerIds": [
+    "local:signal-interpreter/observabilidad",
+    "local:signal-interpreter/autocontestador",
+    "local:signal-interpreter/transcripcion",
+    "local:signal-interpreter/overlays"
+  ],
+  "architecturalAuthority": "local:signal-interpreter/default (no quinto hilo requerido)",
+  "acknowledgments": {
+    "observabilidad": null,
+    "autocontestador": null,
+    "transcripcion": null,
+    "overlays": null
+  },
+  "delivery": {
+    "id": "SI-20261208-0.10.63-01",
+    "state": "EN_PREPARACION",
+    "base": {
+      "repository": "SeryMente/signal-interpreter",
+      "pr": 115,
+      "head": "28f70825f8debe2c71c419f1ac98a1ad9853a514",
+      "branch": "ocp/consolidacion/si-0.10.62-tra-r33-20261207",
+      "version": "0.10.63",
+      "draft": true
+    },
+    "operational": {
+      "version": "0.10.60",
+      "path": "C:/Users/fila4/Desktop/Ser y Mente/Language/frentes/signal-interpreter/SignalInterpreter-0.10.60",
+      "loaded": "NO_VERIFICADA_EN_ESTE_CORTE"
+    },
+    "frozenSha": null,
+    "certifiedPackageSha256": null,
+    "certifiedPackageLocator": null,
+    "adjudicataire": null,
+    "lock": null,
+    "receipt": null,
+    "observedContributions": {
+      "observabilidad": {
+        "state": "PENDIENTE",
+        "ocpRevision": "b8185f1a9eb5e7825db40453f4477a32585036cfac519c745380b98b0ba92bbb",
+        "evidence": "https://github.com/SeryMente/signal-interpreter/pull/115#issuecomment-7531478310",
+        "pending": [
+          "publishHistory",
+          "modelContextAccess"
+        ]
+      },
+      "autocontestador": {
+        "state": "RETORNO_A_RECONCILIAR",
+        "ocpRevision": "c2872968ba266a36a1b70b6ed68b2518ca7f98e10301ea4672b3a688edecb10a",
+        "evidence": "https://github.com/SeryMente/Language/issues/13#issuecomment-7531191751",
+        "pending": [
+          "EXT-017/018 composición aislada; corrección geométrica OVE pendiente de revisión AC"
+        ]
+      },
+      "transcripcion": {
+        "state": "PENDIENTE",
+        "ocpRevision": "685938cb147c175cf2b6cea797310b8ac2faf871cb20b72228c4a07c4098ada5",
+        "evidence": "https://github.com/SeryMente/signal-interpreter/actions/runs/48159839748",
+        "pending": [
+          "R55 auditoría 48/49; recuperar disposición titular de compuertas TRA aplicables"
+        ]
+      },
+      "overlays": {
+        "state": "RETORNO_A_RECONCILIAR",
+        "ocpRevision": "27da5569e4fe3f3d63d922c84a7b35e00ef099d808fcdd05f9e7461fbd95f5da",
+        "evidence": "https://github.com/SeryMente/Language/issues/13#issuecomment-7531593578",
+        "pending": [
+          "C06 parche aislado ba1f8e1a939abc5adb1c946b76036d2c0960d5041797900db7ce256206e229fa; AC/TRA revisión y CI exacta"
+        ]
+      }
+    },
+    "readinessAttestations": {
+      "observabilidad": null,
+      "autocontestador": null,
+      "transcripcion": null,
+      "overlays": null
+    },
+    "gates": {
+      "audit": "FAIL 292/294, 48/49",
+      "scopeVersion": "PASS en cotejo previo del HEAD; no transferir al sucesor",
+      "package": "PASS para HEAD observado, no paquete final certificado",
+      "fullIntegration": "NO_ACREDITADA",
+      "requiredNoRegression": "NO_ACREDITADA_EN_CORTE_FINAL"
+    },
+    "blockers": [
+      "OBS publishHistory y modelContextAccess",
+      "Reconciliar AC/OVE y TRA con base vigente",
+      "4 declaraciones por corte + CI final exacta + paquete único"
+    ],
+    "operation": "NO_INICIADA"
+  },
+  "atomicProtocol": {
+    "source": "Este archivo bajo el ref único, issue #13 solo expedientes/retornos y referencias; no segundo estado mutable",
+    "initialCreate": "Creación exclusiva del ref, no actualizar si ya existe: recuperar y conciliar",
+    "update": "Leer HEAD del ref, estado y evidencias actuales; preparar commit hijo directo del HEAD que cambia solo estado. Actualizar con expected_sha=HEAD y force=false (fast-forward exclusivo); si rechazo, releer y reconciliar; nunca forzar ni crear otra rama de entrega. Releer ref, commit y estado; verificar que solo cambió lo autorizado.",
+    "claim": "Solo si LISTA_PARA_ENTREGA, cuatro declaraciones exactas y todas las precondiciones; transición en un mismo commit a EN_ENTREGA con id/SHA/hash/identidad exacta y token de operación único, CAS y relectura positiva antes de RDC; conservar todos los demás campos. No adjudicar otro ID mientras exista EN_ENTREGA o resultado incierto.",
+    "recovery": "Sin TTL ni reasignación por expiración. Leer recibo, estado de instalación y carpeta; si conflicto o interrupción, conciliar evidencia, preservar titular temporal hasta recuperación acreditada.",
+    "finish": "Recibo único con todos los campos del mandato, relectura de destino y evidencia en el mismo commit o referencia inmutable; transición terminal y liberación lógica del candado por CAS del mismo propietario. Separar carpeta, carga Chrome, aceptación. No borrar historial; siguiente corte con ID nuevo solo tras conciliación del anterior.",
+    "allowedTransitions": [
+      "EN_PREPARACION->LISTA_PARA_ENTREGA",
+      "LISTA_PARA_ENTREGA->EN_PREPARACION (cambio material, recertificar antes de adjudicación)",
+      "LISTA_PARA_ENTREGA->EN_ENTREGA",
+      "EN_ENTREGA->EN_ENTREGA (checkpoint y recuperación por adjudicatario, sin expiración)",
+      "EN_ENTREGA->ENTREGA_COMPLETADA (recibo y relectura)",
+      "EN_ENTREGA->REVERSION_VERIFICADA (recibo y relectura; no éxito)"
+    ],
+    "scope": "No merge/publicación, gastos, permisos nuevos, cambios de carga/instalación Chrome no autorizados, no llamada/mic; no cambio F/T/DG/NI."
+  },
+  "validation": {
+    "install": "0/4 acuses acreditados al inicializar; cada titular registra únicamente su propio acuse después de CDD/checklist guardado/releído",
+    "realCoordinatedDelivery": "PENDIENTE",
+    "noSimulation": true
+  }
+}
