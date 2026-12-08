@@ -1,0 +1,72 @@
+{
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "task": "TRN-WHISPER-01",
+  "revision": 39,
+  "date": "2026-12-08",
+  "document_base": "0dd47ba7eeeaf3fa3c6c40be07dc72c4630012e6",
+  "source": {
+    "path": "fuentes/20261208-calidad-cierre-plan.txt",
+    "sha256": "7b73401faccc31990d7d26fa696b2b4600295e743bef4789be0f8d3788f571c1"
+  },
+  "authority": {
+    "F": "PRESERVED",
+    "R4": true,
+    "contract": "0.1.0",
+    "scope": "TRN-05/06/09/10/11 unchanged; finite closure; no new normative ID"
+  },
+  "product": {
+    "pr": 115,
+    "version": "0.10.63",
+    "head": "919fdc766d108073b365eae0485b21b3fd4cfdb2",
+    "draft": true,
+    "previous": "53e181355625e9c1f20fbb1831c5a9fded5faf67",
+    "paths": [
+      "extension/tra-opi/live-controller.mjs",
+      "tools/tra-opi/live-controller.test.mjs",
+      "payload-sha256.json"
+    ],
+    "package_run": 48095720060,
+    "job": 147581147667,
+    "synthetic": "70/70",
+    "browser": "2/2",
+    "inventory": "70/70",
+    "artifact_id": 16182179292,
+    "zip_sha256": "40a0da5d93fe79d3c65976797cfa599012d90635ce1266919dbc59e9d4b4a223",
+    "internal_integrity": {
+      "run": 48095720137,
+      "pass": "3/3"
+    },
+    "manual_diagnostics": {
+      "head": "53e181355625e9c1f20fbb1831c5a9fded5faf67",
+      "scope": 48094512229,
+      "version": 48094519741,
+      "result": "PASS_DIAGNOSTIC_ONLY",
+      "pr_label_step": "NOT_RUN"
+    },
+    "independent_version": {
+      "run": 48095714342,
+      "result": "startup_failure"
+    },
+    "independent_scope": "PASS_NOT_ATTESTED",
+    "obs_audit": {
+      "run": 48095720066,
+      "result": "FAIL_MODULE_NOT_FOUND"
+    },
+    "provider": {
+      "job": 147582270284,
+      "result": "NOT_RUN_EXACT_SHA_APPROVAL_REQUIRED",
+      "requests": 0,
+      "consumed_approval": "RETIRED_AND_ABSENCE_REREAD"
+    },
+    "local_operational": "0.10.60_UNCHANGED"
+  },
+  "pending": {
+    "P0": 11,
+    "P1": 2,
+    "NI": 8,
+    "latency_numeric_threshold": "NOT_RATIFIED; NO_INVENTED_STATISTICAL_BENCHMARK",
+    "local_sync": "PENDING",
+    "central_link": "PENDING"
+  },
+  "next": "Satisfy exact-SHA controls, provider preconditions, real synthetic acceptance, source/role and bilateral functional NI, final operator acceptance. Close finite scope; no speculative improvements."
+}
