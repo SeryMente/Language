@@ -1,6 +1,7 @@
 "use client";
 import {useCallback,useEffect,useRef,useState} from "react";
 import {TAXONOMY} from "@/lib/d02-taxonomy.mjs";
+import {compareLongitudinalSeries} from "@/lib/d02-longitudinal.mjs";
 import {PilotPlanDecision} from "./PilotPlanDecision";
 import {createReportPrintFrame} from "@/lib/report-print";
 import type {PublishedPlanDecision} from "@/lib/pilot-drive";
@@ -16,6 +17,25 @@ function Progress({series}:{series:Point[]}){
  {!series.some(p=>p.phase!=="base")?<p className="pilot-muted">Todavía no hay una producción posterior elegible para comparar.</p>:null}
  </div>;
 }
+
+const percent=(n:number)=>new Intl.NumberFormat("es-MX",{maximumSignificantDigits:4}).format(n);
+const signed=(n:number)=> (n>0?"+":"")+percent(n);
+function Comparison({item}:{item:Item}){
+ const result=compareLongitudinalSeries(item.series??[],item);
+ if(!result)return <p role="status" className="notice">No se pudo reconciliar la comparación con la línea base publicada. No se presenta una variación.</p>;
+ return <section aria-label="Comparación longitudinal revisada" data-report-comparison>
+  <h4>Comparación con la línea base</h4>
+  <p className="pilot-muted">Proporción de logros en oportunidades comparables del mismo criterio. Cada fase conserva su denominador. Son cambios observados, no una atribución causal ni una garantía de retención.</p>
+  {result.items.map((phase:{phase:Point["phase"];successes:number;difficulties:number;denominator:number;rate:number|null;deltaPoints:number|null;relativePercent:number|null;direction:string})=><div className="pilot-sample" key={phase.phase} data-comparison-phase={phase.phase}>
+   <strong>{phaseLabels[phase.phase]}</strong>
+   {phase.rate===null?<p className="pilot-muted">Sin oportunidades comparables acreditadas en esta fase. No se estima un porcentaje.</p>:<>
+    <p>{phase.successes}/{phase.denominator} logros ({percent(100*phase.rate)} %) · {phase.difficulties} dificultades</p>
+    {phase.deltaPoints!==null?<p>{phase.direction==="increase"?"Aumento observado":phase.direction==="decrease"?"Disminución observada":"Sin variación observada"}: {signed(phase.deltaPoints)} puntos porcentuales respecto a la línea base.{phase.relativePercent===null?" Variación relativa no definida con línea base de cero.":" Variación relativa: "+signed(phase.relativePercent)+" %."}</p>:null}
+   </>}
+  </div>)}
+ </section>;
+}
+
 export type FrozenCatalog={status:"empty"|"unavailable"}|{status:"review-required";version:string;createdAt:string;goalVersion:number;rubricVersion:number}|{status:"published";version:string;createdAt:string;goalVersion:number;rubricVersion:number;items:{ordinal:number;criterion:string;category:string|null;label:string|null;comparison:{taskClass:string;context:string;modality:string;language:string;help:string}}[]};
 export type StudentReportView={report:Report;catalog?:FrozenCatalog;planDecision:PublishedPlanDecision|null;writeMode:"atomic-v2"|"anchor-required"};
 type ReadState={key:string;view:StudentReportView|null;checking:boolean;failed:boolean};
@@ -78,7 +98,7 @@ export function PilotReportPanel({view,expectedActor,checking=false,failed=false
   {catalog?.status==="published"?<div className="pilot-muted"><p>Categorización autorizada por tu docente · {new Date(catalog.createdAt).toLocaleString("es-MX")} · Criterios v{catalog.rubricVersion}. Solo cambia con una nueva publicación.</p>{!sameCatalog?<ul>{catalog.items.map(item=><li key={item.ordinal}><strong>{item.label??"Sin categoría publicada"}</strong> · {item.criterion} · {item.comparison.taskClass} / {item.comparison.context}</li>)}</ul>:null}</div>:null}
   {data===null?<p role="status">{failed?"No se pudo confirmar el informe. Vuelve a consultar.":"Consultando informe…"}</p>:data.status==="empty"?<p className="pilot-muted">Tu docente aún no ha compartido un informe revisado. Tus prácticas y objetivos siguen disponibles.</p>:data.status==="review-required"?<p role="status" className="notice">El informe necesita una nueva revisión de tu docente. Tus grabaciones y acuerdos anteriores se conservan; consulta el informe cuando se haya revisado nuevamente.</p>:data.status==="unavailable"?<p role="status" className="notice">No se pudo confirmar el informe. Vuelve a consultar.</p>:<>
   <div ref={content} data-abdf-print-content="published"><p className="pilot-muted">{data.review?"Informe v"+data.review.version+" · Revisado por docente · ":""}Publicado el {new Date(data.createdAt).toLocaleString("es-MX")} · Objetivo v{data.goalVersion} · Criterios v{data.rubricVersion}. Este corte describe las oportunidades observadas, no tu nivel general.</p>
-  {data.items.map((item,i)=><article className="pilot-sample" key={i}><strong>{item.criterion}</strong>{item.taxonomy?<span className="pilot-muted">{sameCatalog&&catalog?.status==="published"?catalog.items[i]?.label:TAXONOMY[item.taxonomy]?.label}</span>:null}<span className="pilot-status">{states[item.state]??"Observación revisada"}</span><p>{item.comparison.taskClass} · {item.comparison.context}</p><p>{item.successes} logros · {item.difficulties} dificultades · {item.denominator} ocasiones evaluables</p>{item.insufficient||item.excluded?<p className="pilot-muted">Evidencia insuficiente: {item.insufficient} · Observaciones excluidas: {item.excluded}</p>:null}{item.series?<Progress series={item.series}/>:null}</article>)}
+  {data.items.map((item,i)=><article className="pilot-sample" key={i}><strong>{item.criterion}</strong>{item.taxonomy?<span className="pilot-muted">{sameCatalog&&catalog?.status==="published"?catalog.items[i]?.label:TAXONOMY[item.taxonomy]?.label}</span>:null}<span className="pilot-status">{states[item.state]??"Observación revisada"}</span><p>{item.comparison.taskClass} · {item.comparison.context}</p><p>{item.successes} logros · {item.difficulties} dificultades · {item.denominator} ocasiones evaluables</p>{item.insufficient||item.excluded?<p className="pilot-muted">Evidencia insuficiente: {item.insufficient} · Observaciones excluidas: {item.excluded}</p>:null}{item.series?<><Comparison item={item}/><Progress series={item.series}/></>:null}</article>)}
   {data.relationships?.length?<section aria-label="Relaciones revisadas de la narración"><h3>Cómo se relacionan tus capacidades</h3><p className="pilot-muted">Son relaciones observadas en la evidencia revisada, no una prueba de causa y efecto.</p>{data.relationships.map((r,i)=><article className="pilot-sample" key={i}><strong>{data.items[r.narrativeItem]?.criterion} ↔ {data.items[r.supportItem]?.criterion}</strong><p className="pilot-muted">{TAXONOMY[r.supportTaxonomy]?.label} · {r.productionCount} {r.productionCount===1?"producción coobservada":"producciones coobservadas"}</p><p style={{whiteSpace:"pre-wrap"}}>{r.interpretation}</p><p><strong>Límites:</strong> {r.limitations}</p></article>)}</section>:null}
   <div><h3>Comentario de tu docente</h3><p style={{whiteSpace:"pre-wrap"}}>{data.teacherNote}</p></div><div><h3>Próxima acción para acordar</h3><p style={{whiteSpace:"pre-wrap"}}>{data.nextStep}</p></div>{data.exercise?<div><h3>Tu próxima práctica</h3><p style={{whiteSpace:"pre-wrap"}}>{data.exercise}</p>{data.plan?<div className="pilot-plan-fields"><h4>Objetivo</h4><p>{data.plan.objective}</p><h4>Por qué esta práctica</h4><p>{data.plan.rationale}</p><h4>Pasos</h4><ol>{data.plan.steps.map((s,i)=><li key={i}>{s}</li>)}</ol><h4>Materiales</h4><p>{data.plan.materials}</p><h4>Evidencia</h4><p>{data.plan.evidence}</p><h4>Cómo compararemos</h4><p>{data.plan.comparison}</p></div>:null}<h4>Cómo reconoceremos el resultado</h4><p style={{whiteSpace:"pre-wrap"}}>{data.successMeasure}</p>{data.planId?<div data-print-exclude><PilotPlanDecision key={data.planId} expectedActor={expectedActor} planId={data.planId} current={view?.planDecision??null} readOnly={readOnly} checking={checking||failed} writable={view?.writeMode==="atomic-v2"} onRefresh={onRefresh}/></div>:null}</div>:null}</div>
   </>}

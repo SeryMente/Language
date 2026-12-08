@@ -529,3 +529,17 @@ test("LAN-44: private longitudinal source inventory distinguishes occurrence, in
  assert.deepEqual(projectCorpusInventory([session],practice,{...state,practiceIssues:[{id:"missing_original",reason:"Original no recuperado"}]}).missing,[{key:"practice:missing_original",sourceId:"missing_original",reason:"Original no recuperado"}]);
  assert.throws(()=>projectCorpusInventory([session],[...practice,practice[0]],state));assert.throws(()=>projectCorpusInventory([session],practice,{...state,sources:sources.slice(1)}));
 });
+
+test("LAN-81: longitudinal comparison reconciles denominators, preserves small and negative changes and never invents a rate",async()=>{
+ const {compareLongitudinalSeries}=await import("../src/lib/d02-longitudinal.mjs");
+ const p=(phase,order,successes,denominator)=>({phase,order,successes,difficulties:denominator-successes,denominator});
+ const a=[p("base",1,1,4),p("base",2,1,4),p("new",3,3,10),p("followup",4,1,10)];
+ const original=JSON.stringify(a),b={successes:2,difficulties:6,denominator:8};
+ const q=compareLongitudinalSeries(a,b);assert.deepEqual(q.items.map(x=>[x.phase,x.successes,x.difficulties,x.denominator,x.direction]),[["base",2,6,8,"baseline"],["new",3,7,10,"increase"],["followup",1,9,10,"decrease"]]);
+ assert.equal(q.items[1].deltaPoints,5);assert.equal(q.items[1].relativePercent,20);assert.equal(q.items[2].deltaPoints,-15);assert.equal(q.items[2].relativePercent,-60);assert.equal(JSON.stringify(a),original);
+ const zero=compareLongitudinalSeries([p("base",1,0,4),p("new",2,1,4)],{successes:0,difficulties:4,denominator:4});
+ assert.equal(zero.items[1].deltaPoints,25);assert.equal(zero.items[1].relativePercent,null);assert.equal(zero.items[2].rate,null);assert.equal(zero.items[2].deltaPoints,null);
+ const equal=compareLongitudinalSeries([p("base",1,1,2),p("new",2,2,4)],{successes:1,difficulties:1,denominator:2});assert.equal(equal.items[1].direction,"unchanged");assert.equal(equal.items[1].deltaPoints,0);
+ const small=compareLongitudinalSeries([p("base",1,500,1000),p("new",2,501,1000)],{successes:500,difficulties:500,denominator:1000});assert.equal(small.items[1].deltaPoints,0.1);assert.equal(small.items[1].direction,"increase");
+ for(const bad of [[...a,a[1]],a.slice(1),[...a,p("wrong",5,0,1)],[...a,{...p("new",5,0,1),difficulties:2}],[...a,p("new",5,0,0)]])assert.equal(compareLongitudinalSeries(bad,b),null);
+});
