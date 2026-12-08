@@ -26,8 +26,8 @@ function Comparison({item}:{item:Item}){
  return <section aria-label="Comparación longitudinal revisada" data-report-comparison>
   <h4>Comparación con la línea base</h4>
   <p className="pilot-muted">Proporción de logros en oportunidades comparables del mismo criterio. Cada fase conserva su denominador. Son cambios observados, no una atribución causal ni una garantía de retención.</p>
-  {result.items.map((phase:{phase:Point["phase"];successes:number;difficulties:number;denominator:number;rate:number|null;deltaPoints:number|null;relativePercent:number|null;direction:string})=><div className="pilot-sample" key={phase.phase} data-comparison-phase={phase.phase}>
-   <strong>{phaseLabels[phase.phase]}</strong>
+  {result.items.map(phase=><div className="pilot-sample" key={phase.phase} data-comparison-phase={phase.phase}>
+   <strong>{phaseLabels[phase.phase as Point["phase"]]}</strong>
    {phase.rate===null?<p className="pilot-muted">Sin oportunidades comparables acreditadas en esta fase. No se estima un porcentaje.</p>:<>
     <p>{phase.successes}/{phase.denominator} logros ({percent(100*phase.rate)} %) · {phase.difficulties} dificultades</p>
     {phase.deltaPoints!==null?<p>{phase.direction==="increase"?"Aumento observado":phase.direction==="decrease"?"Disminución observada":"Sin variación observada"}: {signed(phase.deltaPoints)} puntos porcentuales respecto a la línea base.{phase.relativePercent===null?" Variación relativa no definida con línea base de cero.":" Variación relativa: "+signed(phase.relativePercent)+" %."}</p>:null}
