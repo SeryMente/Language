@@ -958,7 +958,7 @@ async function d02Snapshot(studentId:string,root:string){
   if(successors.some(Boolean))continue;
   const goals=pedagogy.goals;
   const sources=history.flatMap(s=>s.assets.filter(a=>a.slot!=="playback").map(a=>({id:a.id,sessionId:s.id,kind:"formal-original",sha256:a.sha256,durationMs:a.durationMs,sizeBytes:a.sizeBytes,mimeType:a.mimeType,title:s.title+" · "+a.name,sequence:s.sequence,slot:a.slot,recordedDate:s.recordedAt})));
-  const resolved=resolveD02(ledger.events,goals.current,sources,practice);
+  const resolved=resolveD02(ledger.events,goals.current,sources,practice,pedagogy.records.filter((r):r is ExchangeRecord=>r.stream==="exchange"));
   const plan=resolved.publication?.request.kind==="publication"&&resolved.publication.request.reportFormat==="longitudinal-v1"?resolved.publication:null;
   const planDecision=plan?currentPlanDecision(pedagogy.items,plan.id):null;
   return{...ledger,pedagogyWriteMode:pedagogy.writeMode,state:{...resolved,planDecision,writeMode:ledger.writeMode,languageEnabled:process.env.ABDF_PILOT_LANGUAGE_ENABLED==="1"&&Boolean(process.env.GROQ_API_KEY)}};
@@ -1014,7 +1014,7 @@ export async function appendD02(studentId:string,value:unknown,languageContext:{
  const replay=events.find(e=>e.request.requestId===req.requestId);
  if(replay){if(JSON.stringify(replay.request)!==JSON.stringify(req))throw new D02Conflict("La solicitud ya existe con otro contenido.");return{event:replay,state};}
  if(req.expectedHead!==state.head)throw new D02Conflict("El expediente cambió. Actualiza y vuelve a revisar.");
- if(req.kind==="source-note"){
+ if(["source-note","practice-source","interaction-review"].includes(req.kind)){
   if((state.goal?.id??null)!==req.goalId)throw new D02Conflict("El contexto de objetivo vigente cambió.");
  }else if(req.kind!=="withdraw-publication"&&(!state.goal||state.goal.id!==req.goalId))throw new D02Invalid("Se requiere un objetivo publicado y acordado vigente.");
  if(!nextSlot)throw new D02Conflict("Escritura D02 en pausa hasta configurar el ancla de almacenamiento atómico.");

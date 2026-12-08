@@ -651,6 +651,45 @@ try{
  await until(async()=>await evaluate("document.body.innerText.includes('Devolución publicada y recuperada')&&document.body.innerText.includes('Synthetic reviewed question answer')"),"teacher response published");
  const questionResponse=await fetch(base+"/api/practice/exchange",{headers:{Cookie:studentHeader}});assert.equal(questionResponse.status,200);const questionAnswers=(await questionResponse.json()).items.filter(x=>x.kind==="feedback"&&x.sampleId===questionReceipt.id);assert.equal(questionAnswers.length,1);assert.equal(questionAnswers[0].observation,"Synthetic reviewed question answer");
  console.log("PASS_BROWSER_LANGUAGE_QUESTION_TEACHER: exact assigned original recovered, question-specific label and linked explicit teacher response, learner API readback.");
+ // Before any approved goal, the teacher can register the question original and
+ // review a written interaction; neither action may become a measurement.
+ await until(async()=>await evaluate("Boolean(document.querySelector('#d02-practice-source')&&document.querySelector('#interaction-corpus')&&!document.querySelector('#d02-practice-source select')?.disabled)"),"private corpus available without goal");
+ await evaluate("document.querySelector('#d02-practice-source summary').click()");
+ const questionSourceSelect="document.querySelector('#d02-practice-source select')";
+ await until(async()=>await evaluate("Array.from("+questionSourceSelect+".options).some(o=>o.value==="+JSON.stringify(questionReceipt.id)+")"),"question candidate for private intake");
+ await evaluate("(()=>{const el="+questionSourceSelect+";Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(el,"+JSON.stringify(questionReceipt.id)+");el.dispatchEvent(new Event('change',{bubbles:true}));})()");
+ await evaluate("(()=>{const el=document.querySelector('#d02-practice-source textarea');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(el,'Synthetic original reviewed; occurrence date unknown');el.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#d02-practice-source [name=reviewedSession]').click();})()");
+ await click("Acreditar original de práctica");
+ await until(async()=>await evaluate("document.body.innerText.includes('Registro privado recuperado')&&document.querySelector('#d02-practice-source').innerText.includes('No hay prácticas nuevas')"),"question source persisted before goal");
+ const registeredQuestion=await evaluate("(async()=>{const r=await fetch('/api/d02',{cache:'no-store'});const d=await r.json();return {goal:d.state.goal,source:d.state.sources.find(x=>x.id==="+JSON.stringify(questionReceipt.id)+"),observations:d.state.observations.length,runs:d.state.runs.length};})()");
+ assert.equal(registeredQuestion.goal,null);assert.equal(registeredQuestion.source.task,"language-question-v1");assert.equal(registeredQuestion.source.sha256,questionReceipt.sha256);assert.equal(registeredQuestion.source.recordedDate,null);assert.equal(registeredQuestion.observations,0);assert.equal(registeredQuestion.runs,0);
+ await evaluate("document.querySelector('#interaction-corpus summary').click()");
+ const candidate=await evaluate("(async()=>{const r=await fetch('/api/d02',{cache:'no-store'});const d=await r.json();return d.state.interactionCorpus.rows.find(c=>c.field==='text'&&c.text==='Synthetic student message through UI');})()");
+ assert.ok(candidate);assert.equal(candidate.status,"pending");
+ const candidateKey=JSON.stringify([candidate.sourceId,candidate.field]);
+ const changeCorpus=async(id,value)=>evaluate("(()=>{const e=document.getElementById("+JSON.stringify(id)+");Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e),'value').set.call(e,"+JSON.stringify(value)+");e.dispatchEvent(new Event(e instanceof HTMLSelectElement?'change':'input',{bubbles:true}));})()");
+ await changeCorpus("interaction-source",candidateKey);
+ await until(async()=>await evaluate("document.querySelector('#interaction-original')?.value==='Synthetic student message through UI'"),"exact interaction original");
+ await changeCorpus("interaction-disposition","production");await changeCorpus("interaction-reason","Synthetic teacher confirms this written fragment");
+ await evaluate("(()=>{const e=document.querySelector('#interaction-original');e.setSelectionRange(10,25);return true;})()");
+ await click("Usar fragmento seleccionado");assert.equal(await evaluate("document.querySelector('#interaction-excerpt').textContent"),candidate.text.slice(10,25));
+ await evaluate("document.querySelector('#interaction-confirm').click()");await changeCorpus("interaction-reason","Synthetic teacher confirms revised attribution");
+ assert.equal(await evaluate("document.querySelector('#interaction-confirm').checked"),false);
+ await evaluate("document.querySelector('#interaction-confirm').click()");
+ // Persisted mutation succeeds but the reply is altered: the client must retain the exact draft.
+ await evaluate("(()=>{const old=window.fetch;window.fetch=async function(input,init){const r=await old.call(this,input,init);if(new URL(typeof input==='string'?input:input.url,location.href).pathname==='/api/d02'&&init?.method==='POST'&&r.ok){const d=await r.clone().json();if(d.event?.request?.kind==='interaction-review'){window.fetch=old;d.event.request.end=1;return new Response(JSON.stringify(d),{status:r.status,headers:{'Content-Type':'application/json'}});}}return r;};})()");
+ await click("Guardar revisión de interacción");
+ await until(async()=>await evaluate("document.body.innerText.includes('Comprobante de interacción no coincidente')&&document.querySelector('#interaction-reason').value==='Synthetic teacher confirms revised attribution'"),"altered interaction receipt preserves draft");
+ await click("Reintentar registro");
+ await until(async()=>await evaluate("document.body.innerText.includes('Registro privado recuperado')&&document.querySelector('#interaction-corpus').innerText.includes('1 fragmentos atribuidos')"),"exact interaction review recovered");
+ const corpusCut=await evaluate("(async()=>{const d=await(await fetch('/api/d02')).json();return {accepted:d.state.interactionCorpus.accepted,history:d.state.interactionCorpus.history,observations:d.state.observations,runs:d.state.runs,goal:d.state.goal};})()");
+ assert.equal(corpusCut.accepted.length,1);assert.equal(corpusCut.accepted[0].text,candidate.text.slice(10,25));assert.equal(corpusCut.accepted[0].modality,"written");assert.equal(corpusCut.history.length,1);assert.equal(corpusCut.goal,null);assert.deepEqual(corpusCut.observations,[]);assert.deepEqual(corpusCut.runs,[]);
+ await click("Actualizar evaluación");
+ await until(async()=>await evaluate("document.querySelector('#interaction-corpus').innerText.includes('1 fragmentos atribuidos')"),"exact corpus survives refresh");
+ console.log("PASS_BROWSER_INTERACTION_CORPUS: assigned teacher accredits audio question before goals, reviews exact written fragment, altered receipt preserves draft, idempotent private recovery and no automatic observation or score; synthetic only.");
+ await evaluate("document.querySelector('#interaction-corpus summary').click()");
+ await evaluate("document.querySelector('#d02-practice-source summary').click()");
+
  await until(async()=>await evaluate("!document.querySelector('#vocab-term').disabled"),"teacher vocabulary list writable");
  await evaluate("(()=>{const el=document.querySelector('#vocab-source');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(el,"+JSON.stringify(wordReadback[0].id)+");el.dispatchEvent(new Event('change',{bubbles:true}));})()");
  await editWord("vocab-term","pozo");await editWord("vocab-note","Synthetic expression context");

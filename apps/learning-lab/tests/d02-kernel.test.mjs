@@ -476,3 +476,39 @@ test("goal receipts preserve exact provenance, date, review, agreement and publi
   for(const key of Object.keys(fields).filter(k=>k!=="kind"))assert.equal(goalReceiptMatches(input,{...receipt,[key]:"wrong"},actor),false,key);
  }
 });
+
+test("LAN-43: reviewed written interaction sources preserve exact text, provenance, exclusions and revision lineage without scoring",async()=>{
+ const {resolveInteractionCorpus,interactionCandidates,prepareInteractionReview,normalizeInteractionReview}=await import("../src/lib/pilot-interaction-corpus.mjs");
+ const studentId="11111111-1111-4111-8111-111111111111",createdAt="2026-12-08T12:00:00Z";
+ const record=(id,fields,sha="a".repeat(64))=>({stream:"exchange",recordSha256:sha,event:{id,studentId,createdAt,sampleId:null,...fields}});
+ const msg=record("message_student",{kind:"message",sender:"student",text:"Admin. Yo fui al pozo. 😀"});
+ const word=record("word_student",{kind:"word",word:"well",context:"Buscaba una palabra",sampleId:"sample_audio"});
+ const note=record("decision_student",{kind:"plan-decision",note:"Me costó narrar"});
+ const empty=record("empty_decision",{kind:"plan-decision",note:""});
+ const teacher=record("message_teacher",{kind:"message",sender:"owner",text:"No atribuir esta frase al alumno"});
+ const feedback=record("feedback_teacher",{kind:"feedback",observation:"Teacher wording"});
+ const receipt=record("read_receipt",{kind:"read-receipt"});
+ const records=[msg,word,note,empty,teacher,feedback,receipt],initial=resolveInteractionCorpus([],records);
+ assert.equal(initial.rows.length,4);assert.equal(initial.excluded.length,4);assert.equal(initial.accepted.length,0);
+ assert.ok(initial.rows.every(x=>x.status==="pending"));assert.deepEqual(new Set(initial.excluded.map(x=>x.reason)),new Set(["teacher-reference","system-receipt","empty"]));
+ assert.throws(()=>interactionCandidates([...records,msg]));assert.throws(()=>interactionCandidates([...records,record("other_student",{kind:"word",studentId:"other",word:"x",context:""})]));
+ const core={kind:"interaction-review",requestId:"22222222-2222-4222-8222-222222222222",goalId:null,confirm:true,expectedHead:"0".repeat(64)};
+ const request=normalizeInteractionReview({sourceId:msg.event.id,field:"text",sourceSha256:msg.recordSha256,baseId:null,disposition:"production",start:7,end:22,occurredDate:null,reason:"Reviewed original phrase",reviewed:true},core);
+ const state={goal:null,interactionCorpus:initial};
+ const payload=prepareInteractionReview(request,state);
+ assert.equal(payload.scope,"private-written-interaction-not-scored");assert.equal(payload.ingestedAt,createdAt);assert.equal(payload.occurredDate,null);
+ const event={id:"review_first",actor:"owner",createdAt,request,payload};
+ const resolved=resolveInteractionCorpus([event],records);
+ assert.deepEqual(resolved.accepted.map(x=>[x.modality,x.text,x.scope]),[["written",msg.event.text.slice(7,22),"reviewed-production-not-scored"]]);
+ assert.equal(resolved.accepted[0].sourceSha256,msg.recordSha256);assert.equal(resolved.accepted[0].reviewId,event.id);
+ assert.throws(()=>prepareInteractionReview({...request,sourceSha256:"b".repeat(64)},state));assert.throws(()=>prepareInteractionReview({...request,sourceId:teacher.event.id},state));assert.throws(()=>prepareInteractionReview({...request,start:msg.event.text.length-1,end:msg.event.text.length},state));
+ assert.throws(()=>normalizeInteractionReview({...request,reviewed:false},core));assert.throws(()=>normalizeInteractionReview({...request,disposition:"administrative"},core));
+ assert.throws(()=>prepareInteractionReview(request,{goal:null,interactionCorpus:resolved}));
+ const revision=normalizeInteractionReview({...request,baseId:event.id,disposition:"reference",start:null,end:null,reason:"Revised as a quotation"},core);
+ const second={id:"review_second",actor:"owner",createdAt,request:revision,payload:prepareInteractionReview(revision,{goal:null,interactionCorpus:resolved})};
+ const revised=resolveInteractionCorpus([event,second],records);assert.equal(revised.accepted.length,0);assert.equal(revised.history.length,2);assert.equal(revised.rows.find(c=>c.sourceId===msg.event.id).status,"reference");
+ assert.throws(()=>resolveInteractionCorpus([event,{...second,request:{...second.request,baseId:null}}],records));
+ const changed=resolveInteractionCorpus([event],[{...msg,recordSha256:"b".repeat(64)},...records.slice(1)]);assert.equal(changed.accepted.length,0);assert.equal(changed.missing.length,1);
+ const missing=resolveInteractionCorpus([event],records.slice(1));assert.equal(missing.accepted.length,0);assert.equal(missing.missing[0].sourceId,msg.event.id);
+ const invalid={...event,payload:{...payload,scope:"oral-scored"}};assert.throws(()=>resolveInteractionCorpus([invalid],records));
+});

@@ -184,6 +184,36 @@ try{
  assert.ok(!JSON.stringify(await expectJSON(exchange,{cookies:newStudent})).includes("PRIVATE corrected note"));
  assert.ok(!JSON.stringify(await expectJSON("/api/practice/report",{cookies:newStudent})).includes("sourceNoteHistory"));
  check("Private free source notes before goals, exact original, revision, stale rejection, withdrawal and student isolation");
+ // LAN-43: after original consent, corpus intake is possible before a goal.
+ // Use a separate independent practice, retaining the earlier fixture for legacy assertions.
+ const intakeBytes=wav(12800),intakeInit={...init,draftId:randomUUID(),task:"language-question-v1",sha256:sha(intakeBytes),sizeBytes:intakeBytes.length,expectedStudentId:bootstrap.studentId};
+ const intakeTicket=await expectJSON("/api/practice/samples",{cookies:newStudent,method:"POST",body:intakeInit});
+ const intakeSample=(await expectJSON("/api/practice/upload",{cookies:newStudent,method:"POST",headers:{"x-abdf-upload":intakeTicket.token,"x-abdf-offset":"0","Content-Type":"application/octet-stream"},body:intakeBytes})).sample;
+ let intake=(await expectJSON(privateD02,{cookies:owner})).state;assert.equal(intake.goal,null);
+ const intakeReq={kind:"practice-source",requestId:randomUUID(),expectedHead:intake.head,goalId:null,confirm:true,sampleId:intakeSample.id,recordedDate:null,sessionReason:"Synthetic source date not known",reviewedSession:true};
+ assert.equal((await req(privateD02,{cookies:newStudent,method:"POST",body:intakeReq})).status,403);
+ const intakeSaved=await expectJSON(privateD02,{cookies:owner,method:"POST",body:intakeReq});
+ const intakeSource=intakeSaved.state.sources.find(x=>x.id===intakeSample.id);assert.equal(intakeSource.task,"language-question-v1");assert.match(intakeSource.title,/Duda lingüística/);assert.equal(intakeSource.sha256,intakeSample.sha256);assert.equal(intakeSource.recordedDate,null);assert.equal(intakeSource.receiptId,intakeSaved.event.id);assert.equal(intakeSaved.state.observations.length,0);assert.equal(intakeSaved.state.runs.length,0);
+ assert.equal((await expectJSON(privateD02,{cookies:owner,method:"POST",body:intakeReq})).event.id,intakeSaved.event.id);
+ assert.notEqual((await req(privateD02,{cookies:owner,method:"POST",body:{...intakeReq,requestId:randomUUID(),expectedHead:intakeSaved.state.head}})).status,200);
+ intake=intakeSaved.state;
+ const candidates=intake.interactionCorpus.rows;const wordCandidate=candidates.find(x=>x.sourceId===w.item.id&&x.field==="word"),contextCandidate=candidates.find(x=>x.sourceId===w.item.id&&x.field==="context");assert.ok(wordCandidate&&contextCandidate);assert.equal(wordCandidate.sampleId,done.sample.id);assert.equal(contextCandidate.status,"pending");assert.ok(intake.interactionCorpus.excluded.some(x=>x.sourceId===f.item.id&&x.reason==="teacher-reference"));assert.equal(intake.interactionCorpus.accepted.length,0);
+ const ir={kind:"interaction-review",requestId:randomUUID(),expectedHead:intake.head,goalId:null,confirm:true,sourceId:contextCandidate.sourceId,field:"context",sourceSha256:contextCandidate.sourceSha256,baseId:null,disposition:"production",start:0,end:contextCandidate.text.length,occurredDate:null,reason:"Synthetic teacher reviewed written context",reviewed:true};
+ assert.equal((await req(privateD02,{cookies:newStudent,method:"POST",body:ir})).status,403);
+ assert.equal((await req(privateD02,{cookies:owner,method:"POST",body:{...ir,sourceSha256:"0".repeat(64)}})).status,400);
+ assert.equal((await req(privateD02,{cookies:owner,method:"POST",body:{...ir,sourceId:f.item.id}})).status,400);
+ assert.equal((await req(privateD02,{cookies:owner,method:"POST",body:{...ir,end:9999}})).status,400);
+ const iSaved=await expectJSON(privateD02,{cookies:owner,method:"POST",body:ir});assert.equal(iSaved.event.payload.scope,"private-written-interaction-not-scored");assert.equal(iSaved.state.interactionCorpus.accepted.length,1);assert.equal(iSaved.state.interactionCorpus.accepted[0].text,contextCandidate.text);assert.equal(iSaved.state.interactionCorpus.accepted[0].modality,"written");assert.equal(iSaved.state.interactionCorpus.accepted[0].sampleId,done.sample.id);assert.equal(iSaved.state.interactionCorpus.accepted[0].reviewId,iSaved.event.id);
+ assert.equal(iSaved.state.observations.length,0);assert.equal(iSaved.state.runs.length,0);assert.equal(iSaved.state.goal,null);
+ const iReplay=await expectJSON(privateD02,{cookies:owner,method:"POST",body:ir});assert.equal(iReplay.event.id,iSaved.event.id);assert.equal(iReplay.state.interactionCorpus.history.length,1);
+ assert.equal((await req(privateD02,{cookies:owner,method:"POST",body:{...ir,reason:"Different source reason"}})).status,409);
+ const iRevision={...ir,requestId:randomUUID(),expectedHead:iSaved.state.head,baseId:iSaved.event.id,disposition:"reference",start:null,end:null,reason:"Synthetic correction: reference rather than production"};
+ const iRev=await expectJSON(privateD02,{cookies:owner,method:"POST",body:iRevision});assert.equal(iRev.state.interactionCorpus.accepted.length,0);assert.equal(iRev.state.interactionCorpus.history.length,2);assert.equal(iRev.state.interactionCorpus.rows.find(x=>x.sourceId===ir.sourceId&&x.field==="context").status,"reference");
+ assert.equal((await req(privateD02,{cookies:owner,method:"POST",body:{...iRevision,requestId:randomUUID(),expectedHead:iRev.state.head,baseId:null}})).status,409);
+ const iReload=(await expectJSON(privateD02,{cookies:owner})).state;assert.deepEqual(iReload.interactionCorpus,iRev.state.interactionCorpus);assert.equal(iReload.sources.find(x=>x.id===intakeSample.id).receiptId,intakeSaved.event.id);
+ assert.ok(!JSON.stringify(await expectJSON("/api/practice/report",{cookies:newStudent})).includes("interactionCorpus"));assert.ok(!JSON.stringify(await expectJSON(exchange,{cookies:newStudent})).includes(iRevision.reason));
+ check("LAN-43: corpus intake before goals, exact audio question and written fragment, explicit exclusions, immutable revision and replay, teacher-only private projection without score");
+
  const goals="/api/goals";
  assert.equal((await req(goals)).status,401);
  const g0=await expectJSON(goals,{cookies:newStudent});assert.equal(g0.state.current,null);assert.equal(g0.writeMode,"atomic-v2");assert.deepEqual(Object.keys(g0).sort(),["role","state","studentId","writeMode"]);assert.equal(g0.studentId,bootstrap.studentId);
