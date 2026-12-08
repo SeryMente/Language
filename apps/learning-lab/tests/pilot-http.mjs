@@ -430,6 +430,11 @@ try{
  assert.equal((await req("/api/practice/audio/"+done.sample.id,{cookies:freshB})).status,404);
  assert.equal((await req("/api/practice/audio/"+cSample.id,{cookies:owner})).status,404);
  const historical=await req(previewAudio(original.id,idA,"history"),{cookies:owner,headers:{Range:"bytes=0-15"}});assert.equal(historical.status,206);
+ const historicalDirect="/api/history/audio/"+encodeURIComponent(original.id);
+ const originalRead=await req(historicalDirect,{cookies:owner});assert.equal(originalRead.status,200);const originalBytes=Buffer.from(await originalRead.arrayBuffer());assert.equal(sha(originalBytes),original.sha256);
+ for(const cookies of [owner,newStudent]){const read=await req(historicalDirect,{cookies,headers:{Range:"bytes=16-31"}});assert.equal(read.status,206);assert.deepEqual(Buffer.from(await read.arrayBuffer()),originalBytes.subarray(16,32));assert.ok(read.headers.get("content-range").startsWith("bytes 16-31/"));assert.match(read.headers.get("cache-control"),/private, no-store/);}
+ assert.equal((await req(historicalDirect,{cookies:freshB})).status,404);assert.equal((await req(historicalDirect,{cookies:fixtureC})).status,404);assert.equal((await req(historicalDirect)).status,401);
+ check("historical native audio transport: exact original bytes, assigned role ranges and cross-account denial");
  assert.equal((await req(previewAudio(original.id,idB,"history"),{cookies:owner})).status,404);
  assert.equal((await req("/api/practice/samples",{cookies:owner,method:"POST",body:init})).status,401);
  assert.equal((await req(exchange,{cookies:owner,method:"POST",body:bWord})).status,403);

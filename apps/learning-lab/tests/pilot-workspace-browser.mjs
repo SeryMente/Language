@@ -388,6 +388,7 @@ try{
   assert.ok(printReceipt.text.includes(report.teacherNote)&&printReceipt.text.includes(report.nextStep));assert.ok(!/<(?:button|input|textarea|audio|iframe|script)\b/i.test(printReceipt.html));assert.ok(!printReceipt.text.includes("fixture-student")&&!printReceipt.text.includes("Compartir mi decisión"));assert.match(printReceipt.styles,/@page/);
   assert.equal(await evaluate("document.querySelector('[data-abdf-report-print-frame]')===null"),true);
   assert.equal(printReceipt.text,teacherPrintReceipt.text,"exact same report printed by assigned teacher and student");
+  assert.ok(report.exercise&&report.plan&&report.successMeasure);for(const value of [report.exercise,report.successMeasure,report.plan.objective,report.plan.rationale,...report.plan.steps,report.plan.materials,report.plan.evidence,report.plan.comparison])assert.ok(printReceipt.text.includes(value),"approved printable exercise contains "+value);
   const printTarget=await call("Target.createTarget",{url:"about:blank",background:true});
   try{const {sessionId}=await call("Target.attachToTarget",{targetId:printTarget.targetId,flatten:true});await call("Page.enable",{},sessionId);const tree=await call("Page.getFrameTree",{},sessionId);await call("Page.setDocumentContent",{frameId:tree.frameTree.frame.id,html:"<!doctype html><html lang=es><head><meta charset=utf-8><style>"+printReceipt.styles+"</style></head><body>"+printReceipt.html+"</body></html>"},sessionId);const printed=await call("Page.printToPDF",{printBackground:true,preferCSSPageSize:true},sessionId);const pdf=Buffer.from(printed.data,"base64");assert.equal(pdf.subarray(0,5).toString(),"%PDF-");assert.ok(pdf.length>2000&&pdf.includes(Buffer.from("%%EOF")),"Chromium produced a complete printable synthetic report");console.log("PASS_BROWSER_REPORT_PDF: native Chromium renders the exact isolated synthetic printable content to PDF.");}finally{await call("Target.closeTarget",{targetId:printTarget.targetId});}
   await evaluate("(()=>{window.__abdfPrint=null;const old=window.fetch;window.fetch=async function(input,init){const r=await old.call(this,input,init);if(new URL(typeof input==='string'?input:input.url,location.href).pathname==='/api/practice/report'&&r.ok){window.fetch=old;const d=await r.clone().json();d.report={status:'review-required'};d.planDecision=null;return new Response(JSON.stringify(d),{headers:{'Content-Type':'application/json'}});}return r;};return true;})()");
@@ -415,6 +416,21 @@ try{
   await until(async()=>await evaluate("document.body.innerText.includes('Plan acordado.')&&Array.from(document.querySelectorAll('option')).some(o=>o.textContent==='Práctica acordada')"),"re-agreement uses updated exact base");
   const afterAgree=await(await fetch(base+"/api/practice/report",{headers:studentPlanHeaders})).json();assert.equal(afterAgree.planDecision.decision,"agree");assert.notEqual(afterAgree.planDecision.id,agreedView.planDecision.id);
   console.log("PASS_BROWSER_SHARED_REPORT_CUT: one coordinated read for report, exact current decision and practice; other caller adjusts then UI re-agrees from fresh base.");
+  // Same authorized exercise is also available as a digital oral practice.
+  const exerciseTask="plan-"+report.planId+":"+afterAgree.planDecision.id;
+  const chooseExercise=async(value)=>evaluate("(()=>{const el=document.querySelector('#practice-task');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(el,"+JSON.stringify(value)+");el.dispatchEvent(new Event('change',{bubbles:true}));})()");
+  await chooseExercise(exerciseTask);
+  const digitalText=await until(async()=>await evaluate("(()=>{const p=document.querySelector('#practice-evidence');return p.querySelector('#practice-task').value==="+JSON.stringify(exerciseTask)+"?p.innerText:null;})()"),"approved digital exercise selected");
+  for(const value of [report.exercise,...report.plan.steps,report.plan.materials,report.successMeasure])assert.ok(digitalText.includes(value),"exact digital practice content "+value);
+  await evaluate("(()=>{document.querySelector('#practice-evidence').querySelectorAll('input[type=checkbox]').forEach(c=>{if(!c.checked)c.click()});})()");
+  const exerciseBytes=wav(6400),exerciseDigest=sha(exerciseBytes);
+  await evaluate("(()=>{const el=document.querySelector('#practice-evidence input[type=file]'),tr=new DataTransfer();tr.items.add(new File([Uint8Array.from(atob("+JSON.stringify(exerciseBytes.toString("base64"))+"),c=>c.charCodeAt(0))],'synthetic-exercise.wav',{type:'audio/wav'}));el.files=tr.files;el.dispatchEvent(new Event('change',{bubbles:true}));})()");
+  await until(async()=>await evaluate("Boolean(document.querySelector('.pilot-draft audio')?.readyState>=1)"),"digital exercise local evidence");await click("Compartir con mi docente");
+  await until(async()=>await evaluate("document.body.innerText.includes('Muestra recibida y comprobada')&&!document.querySelector('.pilot-draft audio')"),"digital exercise receipt");
+  const exerciseSamples=(await(await fetch(base+"/api/practice/samples",{headers:studentPlanHeaders})).json()).samples.filter(s=>s.sha256===exerciseDigest);assert.equal(exerciseSamples.length,1);const exerciseReceipt=exerciseSamples[0];assert.equal(exerciseReceipt.task,"plan-"+report.planId);assert.equal(exerciseReceipt.planAgreementId,afterAgree.planDecision.id);
+  const teacherExercise=await fetch(base+"/api/practice/audio/"+encodeURIComponent(exerciseReceipt.id),{headers:teacherHeaders});assert.equal(teacherExercise.status,200);assert.equal(sha(Buffer.from(await teacherExercise.arrayBuffer())),exerciseDigest);
+  await chooseExercise("john4-well-v1");
+  console.log("PASS_BROWSER_EXERCISE_MODALITY: exact published exercise instructions, objective, materials, evidence and evaluation in native printable report; same agreed digital oral task and exact private attempt receipt, teacher readback; synthetic only.");
   // Exercise the actual learner feedback form and the teacher's assigned
   // feedback channel. Opinion must not become measured achievement.
   const beforeOpinion=(await(await fetch(base+"/api/d02",{headers:teacherHeaders})).json()).state;
@@ -758,13 +774,35 @@ try{
   await until(async()=>await evaluate("Boolean("+player+")"),"persisted historical player "+asset.mimeType);
   const decoded=await evaluate("(async()=>{const a="+player+";const r=await fetch(a.src,{cache:'no-store'});if(!r.ok)throw Error('media '+r.status);const bytes=await r.arrayBuffer();const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');const ctx=new AudioContext();try{const pcm=await ctx.decodeAudioData(bytes);const signal=pcm.getChannelData(0).some(v=>Math.abs(v)>0.001);return {digest,length:pcm.length,channels:pcm.numberOfChannels,signal};}finally{await ctx.close();}})()");
   assert.equal(decoded.digest,asset.sha256);assert.ok(decoded.length>0&&decoded.channels>0&&decoded.signal,"decoded synthetic non-silent audio "+asset.mimeType);
-  await evaluate("(async()=>{const a="+player+";a.muted=true;await a.play();return true;})()");
-  await until(async()=>await evaluate("(()=>{const a="+player+";return a&&!a.error&&a.currentTime>0;})()"),"actual playback "+asset.mimeType);
-  await evaluate("(()=>{const a="+player+";a.pause();a.currentTime=0;return true;})()");
+  await evaluate("(()=>{const a="+player+";a.muted=true;a.preload='metadata';a.load();return true;})()");
+  const md=await until(async()=>await evaluate("(()=>{const a="+player+";return a&&a.readyState>=1&&!a.error&&Number.isFinite(a.duration)&&a.duration>0?{duration:a.duration,controls:a.controls}:null;})()"),"confirmed media duration "+asset.mimeType);
+  assert.equal(md.controls,true);assert.ok(Math.abs(md.duration*1000-asset.durationMs)<=Math.max(150,asset.durationMs*.05),"recorded duration and native metadata differ: "+JSON.stringify({mime:asset.mimeType,server:asset.durationMs,browser:md.duration*1000}));
+  const jump=md.duration*.35;
+  await evaluate("(()=>{const a="+player+";a.pause();a.currentTime="+jump+";return true;})()");
+  await until(async()=>await evaluate("(()=>{const a="+player+";return !a.seeking&&!a.error&&Math.abs(a.currentTime-"+jump+")<.09;})()"),"accurate paused seek "+asset.mimeType);
+  await evaluate("(async()=>{const a="+player+";await a.play();return true;})()");
+  await until(async()=>await evaluate("(()=>{const a="+player+";return a&&!a.error&&a.currentTime>"+(jump+.015)+";})()"),"actual playback after seek "+asset.mimeType);
+  const paused=await evaluate("(()=>{const a="+player+";a.pause();return {time:a.currentTime,paused:a.paused};})()");assert.equal(paused.paused,true);
+  await wait(160);assert.ok(Math.abs(await evaluate("("+player+").currentTime")-paused.time)<.05,"pause holds position");
+  await evaluate("(()=>{const a="+player+";a.currentTime=0;return true;})()");
+  await until(async()=>await evaluate("(()=>{const a="+player+";return a.paused&&!a.seeking&&a.currentTime<.05;})()"),"rewind "+asset.mimeType);
  };
  const historicalFormats=[nativeSession.assets[0],persistedMP3.assets[0]];
  for(const asset of historicalFormats)await verifyHistoricalPlayback(asset);
  console.log("PASS_BROWSER_HISTORY_DECODE_OWNER: M4A and MP3 imported through existing forms, exact persisted bytes, non-silent decoded PCM and real media playback; synthetic originals only.");
+ // An actual blocked media fetch must show its own failure; do not mark a
+ // missing source as playable or touch the other original.
+ const retryRoute="/api/history/audio/"+encodeURIComponent(historicalFormats[0].id);
+ const retryPlayer="Array.from(document.querySelectorAll('.pilot-history-session audio')).find(a=>new URL(a.src).pathname==="+JSON.stringify(retryRoute)+")";
+ await call("Network.setBlockedURLs",{urls:[base+retryRoute+"*"]});
+ try{
+  await evaluate("(()=>{const a="+retryPlayer+";a.preload='metadata';a.load();return true;})()");
+  await until(async()=>await evaluate("("+retryPlayer+").closest('.pilot-history-playback').innerText.includes('No se pudo abrir esta grabación')"),"visible original playback failure");
+ }finally{await call("Network.setBlockedURLs",{urls:[]});}
+ await click("Reintentar reproducción");
+ await until(async()=>await evaluate("(()=>{const a="+retryPlayer+";return a.readyState>=1&&!a.error&&!a.closest('.pilot-history-playback').innerText.includes('No se pudo abrir');})()"),"same original retry recovered");
+ await verifyHistoricalPlayback(historicalFormats[0]);
+ console.log("PASS_BROWSER_HISTORY_PLAYER_RETRY: blocked original media fetch, visible failure and same-source metadata retry; native controls preserved.");
 
  // Historical feedback has two independent confirmations: evidence reviewed
  // and exact text approved for sharing. Test actual controls on a synthetic original.
@@ -832,6 +870,7 @@ try{
  console.log("PASS_BROWSER_LANGUAGE_QUESTION_REPLY: reloaded learner sees the exact authorized teacher answer on the existing exchange.");
  for(const asset of historicalFormats)await verifyHistoricalPlayback(asset);
  console.log("PASS_BROWSER_HISTORY_DECODE_STUDENT: assigned learner retrieves exact M4A and MP3 bytes and decodes/plays both in existing historical players; synthetic only.");
+ console.log("PASS_BROWSER_HISTORY_NATIVE_TRANSPORT: both authorized roles, M4A and MP3, finite duration consistent with original, paused position, temporal seek, actual playback and rewind in isolated Chromium; no physical-device acceptance claimed.");
  const historicalFeedbackStudent=await evaluate("(async()=>{const r=await fetch('/api/practice/exchange',{cache:'no-store'});if(!r.ok)throw Error('exchange '+r.status);return (await r.json()).items.filter(x=>x.kind==='history-feedback'&&x.sampleId==="+JSON.stringify(historicalAsset.id)+")})()");
  assert.deepEqual(historicalFeedbackStudent,historicalFeedback);
  await until(async()=>await evaluate("document.body.innerText.includes('Synthetic revised historical observation')&&document.body.innerText.includes('Hablante sin identificar')"),"assigned learner reads exact unresolved historical review");
