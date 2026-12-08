@@ -6951,5 +6951,39 @@
         "sha": "f1d447222e89d508e7a85c062bb69c2aea73607e"
       }
     ]
+  },
+  "cycle29Reconciliation": {
+    "date": "2026-12-08",
+    "v12": {
+      "path": "frentes/abdf/fuentes/COTEJO-V12-20261208.json",
+      "commit": "60527034f40e1ded8c6fe4c7d74f85c300bbc57b",
+      "blob": "bbd7c3cc64dc6498f415bad30f703611ea1d3e85",
+      "unique": 232,
+      "N1": 148,
+      "priorityQueue": 25
+    },
+    "historic": {
+      "matched": 226,
+      "identicalFormulations": 218,
+      "reworded": 8,
+      "added": 6,
+      "removed": 0,
+      "E": 55,
+      "P": 55,
+      "U": 32,
+      "residual": 87
+    },
+    "sourceAvailability": {
+      "before": 45,
+      "after": 0,
+      "meaning": "Absence of V1.2 criterion resolved; no historical E/P/U or requirement acceptance transition."
+    },
+    "originals": {
+      "before": 0,
+      "after": 3,
+      "limit": "Hash match with historical receipt, no new processing or current acceptance."
+    },
+    "desktopScope": "LAN-97; preserve historical classifications, use authorized desktop criteria for present V1.2.",
+    "authority": "R4 conditioned; no responsibility transfer or canonical activation."
   }
 }
