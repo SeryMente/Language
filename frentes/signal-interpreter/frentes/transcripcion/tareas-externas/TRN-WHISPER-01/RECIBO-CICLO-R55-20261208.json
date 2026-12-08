@@ -1,0 +1,196 @@
+{
+  "schema": "TRA-CYCLE-RECEIPT/v1",
+  "revision": 55,
+  "date": "2026-12-08T21:02:45.446Z",
+  "previous_documentary_sha": "141f1c69734621d8ab1835b80ee7c4a7255ce86e",
+  "source": "fuentes/20261208-autorizacion-obs-r55.txt",
+  "authority": {
+    "literal": "Si si autorizo. \n\nsi no necesitas nada de mi ahora. Rsuelve bajo e stricto pao,  de extremo a extremo maximizando   el aprovechamiento delciclo.",
+    "plan": "tareas-externas/TRN-WHISPER-01/PLAN-RESIDUAL-OBS-R54.json",
+    "plan_sha256": "c34f1fd975a8c32e2c7e4c8ec00f2c0b03648d1c2557fd65a3431f14ef1dad28",
+    "approved_paths": [
+      {
+        "path": ".github/sprint-scope.json",
+        "base_blob": "b5cd5af21c4b3e1f4784fea93e6ef4017fca92a0"
+      },
+      {
+        "path": "tools/platform-screenshot-test.mjs",
+        "base_blob": "1dfdf1f39ea76613a6ad1be4f19dd7da7d168bbd"
+      },
+      {
+        "path": "tools/pipeline-hotkey-consistency-test.mjs",
+        "base_blob": "266a402bb055465866e33167faa26814d280f7ca"
+      },
+      {
+        "path": "tools/earnings-overlay-tests.mjs",
+        "base_blob": "76f49e18f432d7809adc8d99b81a8296984a3dad"
+      }
+    ],
+    "interpretation": "Exact four residual test/scope paths, no functional changes or external authority inferred."
+  },
+  "ipz": {
+    "ocp_sha256": "0530749d219294e8a674fd52e68ea5ac95f95af65289bed9a66042a85df01084",
+    "effective_substitution_sha256": "90d159645722f327e5d754873e4bcfb88802ba2499eb37c12d9475bf030078ad",
+    "text_match": true,
+    "settings_inspection": false
+  },
+  "product": {
+    "repo": "SeryMente/signal-interpreter",
+    "pr": 115,
+    "draft": true,
+    "version": "0.10.63",
+    "before": "75cd633234dd272092136a770e2b86509c212cc4",
+    "head": "28f70825f8debe2c71c419f1ac98a1ad9853a514",
+    "delta": [
+      {
+        "path": ".github/sprint-scope.json",
+        "blob": "8190d5f90031b77103694386dcc49182cad1f6a5",
+        "status": "modified"
+      },
+      {
+        "path": "tools/earnings-overlay-tests.mjs",
+        "blob": "99c6d3711109acb967ffa0d5982888110db73602",
+        "status": "modified"
+      },
+      {
+        "path": "tools/pipeline-hotkey-consistency-test.mjs",
+        "blob": "bcd78bbe507664ff6d7d01a41ea5b988d5b455f8",
+        "status": "modified"
+      },
+      {
+        "path": "tools/platform-screenshot-test.mjs",
+        "blob": "32ef082dbbc030469dd6c49d126d99584fd7da98",
+        "status": "modified"
+      }
+    ],
+    "runtime_changed": false,
+    "package_payload_changed": false
+  },
+  "audit": {
+    "executions": 49,
+    "pass": 48,
+    "fail": 1,
+    "static_pass": 292,
+    "static_fail": 2,
+    "static_total": 294,
+    "tests": {
+      "screenshot_public_denial": "PASS; zero privileged calls",
+      "screenshot_historical_helper": "PASS mock-only, no current authorization",
+      "hotkey": "PASS serialized fresh writes, policy isolation, failed write recovery",
+      "earnings": "PASS current category presentation without policy ratification"
+    },
+    "remaining_static": [
+      "publishHistory",
+      "modelContextAccess"
+    ]
+  },
+  "runs": [
+    {
+      "id": 48159839748,
+      "name": "signal-observability-audit",
+      "head_sha": "28f70825f8debe2c71c419f1ac98a1ad9853a514",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48159839748"
+    },
+    {
+      "id": 48159839833,
+      "name": "Package integrity",
+      "head_sha": "28f70825f8debe2c71c419f1ac98a1ad9853a514",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48159839833"
+    },
+    {
+      "id": 48159839935,
+      "name": "Signal Interpreter extension package",
+      "head_sha": "28f70825f8debe2c71c419f1ac98a1ad9853a514",
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48159839935"
+    },
+    {
+      "id": 48159863106,
+      "name": "Scope Lock",
+      "head_sha": "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48159863106"
+    },
+    {
+      "id": 48159872118,
+      "name": "Version Consistency",
+      "head_sha": "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48159872118"
+    },
+    {
+      "id": 48159830089,
+      "name": "Scope Lock",
+      "head_sha": "28f70825f8debe2c71c419f1ac98a1ad9853a514",
+      "status": "completed",
+      "conclusion": "startup_failure",
+      "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48159830089"
+    },
+    {
+      "id": 48159832844,
+      "name": "Version Consistency",
+      "head_sha": "28f70825f8debe2c71c419f1ac98a1ad9853a514",
+      "status": "completed",
+      "conclusion": "startup_failure",
+      "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48159832844"
+    }
+  ],
+  "pkg": {
+    "run": "in_progress",
+    "conclusion": null,
+    "package_job": "success",
+    "loopback": "success",
+    "real_provider_job": "in_progress",
+    "real_step": "NOT_PRESENT_AT_CUT"
+  },
+  "independent_gates": {
+    "manual_scope": "PASS exact head; maintainer label skipped",
+    "manual_version": "PASS exact head",
+    "automatic_scope": "startup_failure",
+    "automatic_version": "startup_failure"
+  },
+  "remaining": {
+    "p0_historical": 1,
+    "p0_open": 10,
+    "p1_open": 1,
+    "ni_acoustic_open": 8,
+    "owners": [
+      {
+        "obligation": "publishHistory",
+        "evidence": "Popup render has verified Drive local sync fallback lastAutomaticPublishAt/lastManualPublishAt, but relay getStatus has no history return, and cross-device/recovery continuity has not been established. Original OBS-003/01 authorizes migration of new data to Drive, not abandonment of history. Keep existing assertion red.",
+        "owner": "Observabilidad / General",
+        "required": "Return authoritative scope and verified private Drive history/recovery equivalence, or express retirement of the independent obligation. No return to GitHub for new private data."
+      },
+      {
+        "obligation": "modelContextAccess",
+        "evidence": "Popup reads info.modelContextAccess.accessedAt; current Drive getStatus has no equivalent. Legacy CLI uses observations GitHub branch; not valid for new private Drive data.",
+        "owner": "Observabilidad / General",
+        "required": "Approved developer-bound, read-only, privacy-minimized model-context provenance or explicit owner decision; no synthetic PASS."
+      }
+    ],
+    "production": [
+      "Independent automatic Scope Lock and Version Consistency startup_failure; maintainer label skipped by manual runs.",
+      "Production MSI relay endpoint/grants/authority, ZDR, quota, nonclinical topology and exact SHA acceptance."
+    ],
+    "scope_residual_authorized_completed": true,
+    "ni": "ABIERTO_NO_VALIDADO"
+  },
+  "limits": {
+    "no_local_ci": true,
+    "no_provider_requests_dispatched_manually": true,
+    "no_real_audio": true,
+    "no_install": true,
+    "no_deploy": true,
+    "no_merge": true,
+    "no_labels": true,
+    "no_runtime_edit": true
+  },
+  "closure": "PAO: agotadas acciones de reparacion autorizadas; no eliminar obligaciones independientes. Retorno preparado no remitido; OCP abierto."
+}
