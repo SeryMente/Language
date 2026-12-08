@@ -1,0 +1,109 @@
+{
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "task": "TRN-WHISPER-01",
+  "revision": 41,
+  "date": "2026-12-08",
+  "document_base": "a0125facae3b3542db6144dc130cf295375748e4",
+  "source": {
+    "path": "fuentes/20261208-continuacion-r41-pao.txt",
+    "sha256": "b74f4c9aadc5918744bde48382b96c43f84d430c4aff3b368dc69e86cd5debee"
+  },
+  "authority": {
+    "F": "PRESERVED",
+    "R4": true,
+    "contract": "0.1.0",
+    "pao": "R83 applied by explicit operator mandate; no new normative ID; TRN-05/06/09/10/11 and finite scope unchanged",
+    "pao_source": "https://github.com/SeryMente/metodologia/blob/1958206789b2ee01b159f31c3cf9603c87c9442f/ENTREGABLES/OCP-ALCANCE-INMEDIATO-1N-R28-20261206.md"
+  },
+  "product": {
+    "version": "0.10.63",
+    "pr": 115,
+    "base": "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
+    "previous": "919fdc766d108073b365eae0485b21b3fd4cfdb2",
+    "head": "2353c7313995a83f67c94cdfc03c59792f370efc",
+    "draft": true,
+    "changes": [
+      {
+        "commit": "c3e031479959941870916186565834bedf62c2a2",
+        "path": ".github/workflows/extension-package.yml",
+        "reason": "Signed Ubuntu official archive, reuse tools, bounded setup, no-credential fixture preparation; unchanged generator, profile, phrases and exact-SHA gate",
+        "readback": true,
+        "package_run": 48102649611,
+        "package_result": "FAIL",
+        "browser": "1/2",
+        "failure": "call-not-attested",
+        "bilateral_pass": true,
+        "provider_step": "SKIPPED"
+      },
+      {
+        "commit": "2353c7313995a83f67c94cdfc03c59792f370efc",
+        "path": "tools/tra-opi/source-context.test.mjs",
+        "reason": "Require real route/start attestation in synthetic isolated browser; remove direct state injection; preserve production guard and network isolation",
+        "readback": true,
+        "package_run": 48103939732,
+        "package_job": 147610430944,
+        "package_result": "PASS",
+        "synthetic": "70/70",
+        "browser": "2/2",
+        "inventory": "70/70",
+        "artifact_id": 16185738713,
+        "zip_sha256": "a55ec388ba46cfa6b39c6095393cc131d9b5fbae166a53eb50ca4f7e6675ed74"
+      }
+    ],
+    "bilateral": {
+      "pressure_packets_each": 1319,
+      "lost_each": 0,
+      "concealed_each": 0,
+      "continuity": true,
+      "originalTracksPreserved": true,
+      "asrOnlyRevoked": true,
+      "pressureStoppedAndDrained": true,
+      "production_equivalence": "UNATTESTED"
+    },
+    "internal_integrity": {
+      "run": 48103939564,
+      "result": "PASS"
+    },
+    "independent": {
+      "scope": {
+        "run": 48103933605,
+        "result": "startup_failure"
+      },
+      "version": {
+        "run": 48103936510,
+        "result": "startup_failure"
+      },
+      "obs": {
+        "run": 48103939521,
+        "result": "FAIL"
+      }
+    },
+    "provider": {
+      "run": 48103939732,
+      "job": 147611721950,
+      "preparation": "IN_PROGRESS_AT_CHECKPOINT",
+      "approval_variable_absent": true,
+      "credential_name_present": true,
+      "credential_value_read": false,
+      "real_acceptance": "NOT_AUTHORIZED_TO_RUN_WITH_ABSENT_APPROVAL",
+      "audio_requests": 0,
+      "quota_cost": "UNATTESTED; do not infer spending or repeat consumed approval"
+    },
+    "runtime_changed": false,
+    "release": "NOT_MERGED_NOT_INSTALLED_NOT_DEPLOYED"
+  },
+  "sync": {
+    "R40": "76/76 remote blobs matched in active FILA4 workspace; 8 historical extras preserved",
+    "R41": "PENDING_READBACK_AFTER_COMMIT"
+  },
+  "pending": {
+    "P0_before": 11,
+    "P0_after": 11,
+    "P1_before": 1,
+    "P1_after": 1,
+    "NI": 8,
+    "central_link": "PENDING",
+    "threshold": "NOT_RATIFIED"
+  },
+  "next": "Observe credential-free setup result; if PASS, satisfy existing exact-SHA synthetic quota/cost authorization preconditions before one approved bounded provider job; no automatic repeat. Resolve independent checks, OBS and central linkage through responsible owners; attest production authority, quota, ZDR, endpoint, sources/roles and bilateral functional NI; no new feature or policy."
+}

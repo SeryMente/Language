@@ -10,3 +10,7 @@ TRA local:signal-interpreter/transcripcion; F preservada, R4 condicionada, contr
 5. Reconciliar únicamente registro R49 y vínculo conversacional por Integridad; IPZ y contrato cotejados locales. FILA4 snapshot documental R39 73/73 verificado, ocho históricos preservados; clon remoto tracking R39 verificado sin checkout ni sobrescribir 14 cambios. No declarar PR #22 integrado ni canon total.
 
 Retorno exigible: evidencia exacta, autoridad, estado antes/después, riesgos, pruebas y saldo por P0/P1; no merge/instalación hasta condición terminal §9 del OCP. No producir nuevos requerimientos.
+
+## Actualización R41 — candidato y pruebas
+
+El HEAD de referencia de producto queda sustituido para la continuación por `2353c7313995a83f67c94cdfc03c59792f370efc` (PR #115 draft). Cambios únicamente en workflow de paquete y fixture sintético; ningún cambio de runtime, Scope Lock, Version Consistency ni auditoría OBS. Paquete 70/70, Chromium 2/2, inventario 70/70 y controles internos PASS. Scope 48103933605 y Version 48103936510 startup_failure; auditoría 48103939521 FAIL. No existe etiqueta crítica ni política aplicable acreditada; mantener retorno al propietario, sin autoaprobación. Preparación sintética sin credencial job 147611721950 en curso al corte; no emitir solicitudes reales sin precondiciones. FILA4 R40 76/76 cotejado. Mismo retorno, misma autoridad, sin nuevos requisitos. [Recibo R41](RECIBO-CICLO-R41-20261208.json).
