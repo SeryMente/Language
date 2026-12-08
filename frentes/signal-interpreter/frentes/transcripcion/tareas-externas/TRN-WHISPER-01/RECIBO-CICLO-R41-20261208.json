@@ -62,7 +62,8 @@
     },
     "internal_integrity": {
       "run": 48103939564,
-      "result": "PASS"
+      "result": "PASS",
+      "jobs": "3/3 PASS"
     },
     "independent": {
       "scope": {
@@ -81,13 +82,19 @@
     "provider": {
       "run": 48103939732,
       "job": 147611721950,
-      "preparation": "IN_PROGRESS_AT_CHECKPOINT",
+      "preparation": "PASS",
       "approval_variable_absent": true,
       "credential_name_present": true,
       "credential_value_read": false,
-      "real_acceptance": "NOT_AUTHORIZED_TO_RUN_WITH_ABSENT_APPROVAL",
+      "real_acceptance": "SKIPPED_EXACT_SHA_APPROVAL_REQUIRED",
       "audio_requests": 0,
-      "quota_cost": "UNATTESTED; do not infer spending or repeat consumed approval"
+      "quota_cost": "UNATTESTED; do not infer spending or repeat consumed approval",
+      "generator_versions": {
+        "espeak_ng": "1.51",
+        "ffmpeg": "6.1.1-3ubuntu5"
+      },
+      "result": "SUCCESS; TRA_FIXTURE_PREPARATION=PASS; CALL_AUDIO_SENT=0",
+      "blocking": "Quota/cost authority unverified for bounded synthetic request; no payment inference"
     },
     "runtime_changed": false,
     "release": "NOT_MERGED_NOT_INSTALLED_NOT_DEPLOYED"
@@ -105,5 +112,10 @@
     "central_link": "PENDING",
     "threshold": "NOT_RATIFIED"
   },
-  "next": "Observe credential-free setup result; if PASS, satisfy existing exact-SHA synthetic quota/cost authorization preconditions before one approved bounded provider job; no automatic repeat. Resolve independent checks, OBS and central linkage through responsible owners; attest production authority, quota, ZDR, endpoint, sources/roles and bilateral functional NI; no new feature or policy."
+  "next": "Preparation PASS. Obtain sanitized account quota/cost authorization for bounded EN/ES test; then exact SHA approval and one existing provider job per TRN-06, with readback and retirement. Owner/Integridad restore independent checks, OBS and central linkage. Attest production authority, quota, ZDR, endpoint, sources/roles and bilateral functional NI; no new feature, spend or policy.",
+  "document_ci": {
+    "checkpoint": "bf507378c7c0d89863ace2f80074fd853c44edea",
+    "run": 48104573538,
+    "conclusion": "success"
+  }
 }
