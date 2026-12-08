@@ -1,0 +1,169 @@
+{
+  "schema": "TRA-CYCLE-RECEIPT/v1",
+  "revision": 54,
+  "date": "2026-12-08",
+  "previous_documentary_sha": "2e769126c64d908f2fd3cd35f35ebc51b3d6f4c2",
+  "product": {
+    "head": "75cd633234dd272092136a770e2b86509c212cc4",
+    "pr": 115,
+    "draft": true,
+    "previous": "7b9380b9837a15556736e42b4df2d2c0c462a673",
+    "delta": [
+      "tools/observability-static-audit.mjs"
+    ],
+    "runtime_changed": false
+  },
+  "authority": {
+    "previous": "R50/R53 exact 17 routes; existing static audit within scope",
+    "current_literal": "si no necesitas nada de mi ahora. Rsuelve bajo e stricto pao,  de extremo a extremo maximizando   el aprovechamiento delciclo.",
+    "missed_calls_source": {
+      "path": "frentes/signal-interpreter/frentes/observabilidad/tareas-externas/OBS-003-google-drive/intentos/05/PROMPT.txt",
+      "sha256": "bf3047387a5427f702c62d1824f3e81feb20b5cb363c641428a3aba19049bb35"
+    },
+    "drive_source": {
+      "path": "frentes/signal-interpreter/frentes/observabilidad/tareas-externas/OBS-003-google-drive/intentos/01/PROMPT.txt",
+      "sha256": "0b472f4f6f3dd0a9fe5a5496edef0d7d126c4c89196a7cb7403055daa3e7ccc8"
+    }
+  },
+  "ipz": {
+    "ocp_sha256": "0530749d219294e8a674fd52e68ea5ac95f95af65289bed9a66042a85df01084",
+    "effective_substitution_sha256": "90d159645722f327e5d754873e4bcfb88802ba2499eb37c12d9475bf030078ad",
+    "text_match": true,
+    "settings_inspection": false
+  },
+  "audit": {
+    "steps_pass": 45,
+    "steps_fail": 4,
+    "static_pass": 292,
+    "static_fail": 2,
+    "static_total": 294,
+    "official_notice_synthetic": "PASS",
+    "failures": [
+      "platform-screenshot-test",
+      "earnings-overlay-tests",
+      "pipeline-hotkey-consistency-test",
+      "observability-static-audit: publishHistory/modelContextAccess"
+    ]
+  },
+  "runs": [
+    {
+      "id": 48157535120,
+      "name": "signal-observability-audit",
+      "sha": "75cd633234dd272092136a770e2b86509c212cc4",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48157535120"
+    },
+    {
+      "id": 48157535320,
+      "name": "Package integrity",
+      "sha": "75cd633234dd272092136a770e2b86509c212cc4",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48157535320"
+    },
+    {
+      "id": 48157535258,
+      "name": "Signal Interpreter extension package",
+      "sha": "75cd633234dd272092136a770e2b86509c212cc4",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48157535258"
+    },
+    {
+      "id": 48157600097,
+      "name": "Scope Lock",
+      "sha": "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48157600097"
+    },
+    {
+      "id": 48157618073,
+      "name": "Version Consistency",
+      "sha": "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48157618073"
+    },
+    {
+      "id": 48157530091,
+      "name": "Scope Lock",
+      "sha": "75cd633234dd272092136a770e2b86509c212cc4",
+      "status": "completed",
+      "conclusion": "startup_failure",
+      "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48157530091"
+    },
+    {
+      "id": 48157527676,
+      "name": "Version Consistency",
+      "sha": "75cd633234dd272092136a770e2b86509c212cc4",
+      "status": "completed",
+      "conclusion": "startup_failure",
+      "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48157527676"
+    }
+  ],
+  "pkg": {
+    "package": "success",
+    "provider_job": {
+      "status": "completed",
+      "conclusion": "success",
+      "real_step": "skipped"
+    }
+  },
+  "independent_gate": "Manual diagnostics PASS exact head, critical label not applied; automatic gates startup_failure",
+  "remaining": {
+    "p0_open": 10,
+    "p1_open": 1,
+    "acoustic_ni_open": 8,
+    "product_certified": false,
+    "proposal": "tareas-externas/TRN-WHISPER-01/PLAN-RESIDUAL-OBS-R54.json",
+    "approval_required": [
+      {
+        "path": ".github/sprint-scope.json",
+        "base_blob": "b5cd5af21c4b3e1f4784fea93e6ef4017fca92a0"
+      },
+      {
+        "path": "tools/platform-screenshot-test.mjs",
+        "base_blob": "1dfdf1f39ea76613a6ad1be4f19dd7da7d168bbd"
+      },
+      {
+        "path": "tools/pipeline-hotkey-consistency-test.mjs",
+        "base_blob": "266a402bb055465866e33167faa26814d280f7ca"
+      },
+      {
+        "path": "tools/earnings-overlay-tests.mjs",
+        "base_blob": "76f49e18f432d7809adc8d99b81a8296984a3dad"
+      }
+    ],
+    "owner_contracts": [
+      {
+        "obligation": "publishHistory",
+        "evidence": "Popup render has verified Drive local sync fallback lastAutomaticPublishAt/lastManualPublishAt, but relay getStatus has no history return, and cross-device/recovery continuity has not been established. Original OBS-003/01 authorizes migration of new data to Drive, not abandonment of history. Keep existing assertion red.",
+        "owner": "Observabilidad / General",
+        "required": "Return authoritative scope and verified private Drive history/recovery equivalence, or express retirement of the independent obligation. No return to GitHub for new private data."
+      },
+      {
+        "obligation": "modelContextAccess",
+        "evidence": "Popup reads info.modelContextAccess.accessedAt; current Drive getStatus has no equivalent. Legacy CLI uses observations GitHub branch; not valid for new private Drive data.",
+        "owner": "Observabilidad / General",
+        "required": "Approved developer-bound, read-only, privacy-minimized model-context provenance or explicit owner decision; no synthetic PASS."
+      }
+    ],
+    "production_preconditions": [
+      "Independent automatic Scope Lock and Version Consistency startup_failure; maintainer label skipped by manual runs.",
+      "Production MSI relay endpoint/grants/authority, ZDR, quota, nonclinical topology and exact SHA acceptance."
+    ]
+  },
+  "operations": {
+    "provider_requests": 0,
+    "clinical_audio": false,
+    "local_ci": false,
+    "installation": false,
+    "deployment": false,
+    "merge": false,
+    "labels": false
+  },
+  "source": "fuentes/20261208-continuacion-r54.txt",
+  "closure": "NO_ACCION_VIABLE_WITHIN_CURRENT_SCOPE after residual preparation; NI remains open"
+}
