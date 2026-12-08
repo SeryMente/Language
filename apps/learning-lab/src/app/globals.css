@@ -23,7 +23,7 @@
 /* Identidad V1 de Astra: superficies mates y controles accesibles. */
 :root{--ink:#18202D;--muted:#4B596A;--paper:#F8F7F2;--card:#fff;--line:#D5D9E0;--teal:#142B45;--teal-dark:#0D1E33;--gold:#8FA8D8;--shadow:0 2px 8px rgba(24,32,45,.06)}
 html{font-size:16px}body{font-family:"Segoe UI",system-ui,sans-serif;font-size:16px}
-.abdf-brand-art{display:block;width:min(100%,235px);height:64px;background:url("/abdf/logo.svg") left center/contain no-repeat}
+.abdf-brand-art{display:block;width:min(100%,190px);height:54px;background:url("/abdf/logo.svg") left center/contain no-repeat}
 .sidebar .abdf-brand-art{background-image:url("/abdf/logo-inverso.svg")}
 .sidebar{background:#0D1E33}.nav-button:hover,.nav-button.active{background:#203B5E}
 .login-screen{background:var(--paper)}.card,.login-card{border-radius:8px;box-shadow:var(--shadow)}
@@ -52,7 +52,7 @@ button,.field input,.field select{min-height:44px}.button-primary,.button-second
 .pilot-panel audio{display:block;width:100%;max-width:100%}.pilot-hash{overflow-wrap:anywhere;font-size:12px;white-space:normal}
 .pilot-back{display:inline-flex;align-items:center;gap:8px;color:#142B45;font-size:14px;margin:8px 0}
 .login-card form{display:grid;gap:14px}.login-card form .button-primary{justify-content:center}.pilot-panel progress{width:60%;accent-color:#142B45}
-@media(max-width:580px){.pilot-shell{width:calc(100% - 24px);gap:14px;padding-top:12px}.pilot-top .abdf-brand-art{width:170px;height:44px}.pilot-actions>*{max-width:100%}.pilot-panel-head{align-items:flex-start}.pilot-panel .button-primary,.pilot-panel .button-secondary{min-height:46px}}
+@media(max-width:580px){.pilot-shell{width:calc(100% - 24px);gap:14px;padding-top:12px}.pilot-top .abdf-brand-art{width:170px;height:44px;background-image:url("/abdf/logo-compacto.svg")}.pilot-actions>*{max-width:100%}.pilot-panel-head{align-items:flex-start}.pilot-panel .button-primary,.pilot-panel .button-secondary{min-height:46px}}
 
 
 .pilot-exchange-form{display:grid;gap:14px}.pilot-exchange-item{overflow-wrap:anywhere}.pilot-exchange-item h3{margin:0;font-size:18px}.pilot-exchange-item p{white-space:pre-wrap}.pilot-exchange-item .pilot-panel-head strong{display:inline-flex;align-items:center;gap:6px}
@@ -155,3 +155,13 @@ button,.field input,.field select{min-height:44px}.button-primary,.button-second
 .abdf-icon[data-glyph="vocabulario"]{--abdf-glyph:url("/abdf/iconos/vocabulario.svg")}
 .abdf-icon[data-glyph="publicar"]{--abdf-glyph:url("/abdf/iconos/publicar.svg")}
 @media(forced-colors:active){.abdf-icon{forced-color-adjust:none;background-color:currentColor}}
+
+.abdf-icon[data-glyph="agenda"]{--abdf-glyph:url("/abdf/iconos/agenda.svg")}
+.abdf-icon[data-glyph="areas"]{--abdf-glyph:url("/abdf/iconos/areas.svg")}
+.abdf-icon[data-glyph="detener"]{--abdf-glyph:url("/abdf/iconos/detener.svg")}
+.abdf-icon[data-glyph="ejercicios"]{--abdf-glyph:url("/abdf/iconos/ejercicios.svg")}
+.abdf-icon[data-glyph="importar"]{--abdf-glyph:url("/abdf/iconos/importar.svg")}
+.abdf-icon[data-glyph="laboratorio"]{--abdf-glyph:url("/abdf/iconos/laboratorio.svg")}
+.abdf-icon[data-glyph="repetir"]{--abdf-glyph:url("/abdf/iconos/repetir.svg")}
+.abdf-icon[data-glyph="reproducir"]{--abdf-glyph:url("/abdf/iconos/reproducir.svg")}
+.abdf-icon[data-glyph="seguimiento"]{--abdf-glyph:url("/abdf/iconos/seguimiento.svg")}

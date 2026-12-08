@@ -3,6 +3,7 @@ import {spawn} from "node:child_process";
 import {createServer} from "node:net";
 import {fileURLToPath} from "node:url";
 import {randomUUID} from "node:crypto";
+import {readFileSync} from "node:fs";
 import {wav,sha} from "./fixtures/mock-drive.mjs";
 const port=await new Promise((resolve,reject)=>{const s=createServer();s.once("error",reject);s.listen(0,"127.0.0.1",()=>{const p=s.address().port;s.close(()=>resolve(p));});});
 const base="http://127.0.0.1:"+port;
@@ -28,6 +29,9 @@ try{
  assert.ok(ready,"Server started");
  for(const path of ["/","/practica","/expediente","/manifest.webmanifest"]){assert.equal((await req(path)).status,200);}
  check("compiled entry, practice, teacher and manifest routes");
+ const brand=JSON.parse(readFileSync(new URL("./fixtures/abdf-brand-assets.json",import.meta.url),"utf8"));assert.equal(brand.assets.length,34);
+ for(const a of brand.assets){const r=await req("/"+a.path.replace(/^public\//,""));assert.equal(r.status,200,a.path);const b=Buffer.from(await r.arrayBuffer());assert.equal(b.length,a.size,a.path);assert.equal(sha(b),a.sha256,a.path);const mime=r.headers.get("content-type")||"";assert.ok(a.path.endsWith(".svg")?mime.includes("image/svg+xml"):a.path.endsWith(".png")?mime.includes("image/png"):/image\/(?:x-icon|vnd\.microsoft\.icon)/.test(mime),a.path+" "+mime);}
+ const manifest=await expectJSON("/manifest.webmanifest",{});assert.equal(manifest.id,"/");assert.equal(manifest.start_url,"/");assert.equal(manifest.scope,"/");assert.equal(manifest.name,"ABDF Language Lab");assert.deepEqual(manifest.icons.map(x=>x.src),["/abdf/icon-192.png","/abdf/icon-512.png","/abdf/maskable-512.png"]);assert.equal(manifest.icons[2].purpose,"maskable");check("ABDF approved brand: exact 34 public assets, MIME, dynamic manifest and stable install scope");
  const h=await expectJSON("/api/setup/status",{});assert.equal(h.authConfigured,true);assert.equal(h.studentAuthConfigured,true);assert.equal(h.driveConfigured,true);check("runtime setup status on synthetic configuration");
  assert.equal((await req("/api/practice/samples")).status,401);check("anonymous evidence denied");
  const student=jar(),owner=jar();

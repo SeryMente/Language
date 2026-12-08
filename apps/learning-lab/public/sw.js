@@ -1,5 +1,5 @@
-const CACHE = "abdf-public-assets-v3";
-const PUBLIC = new Set(["/manifest.webmanifest","/abdf/logo.svg","/abdf/logo-inverso.svg","/abdf/favicon.svg","/abdf/icon-192.png","/abdf/icon-512.png","/abdf/maskable-512.png","/abdf/apple-touch-icon.png"]);
+const CACHE = "abdf-public-assets-v4";
+const PUBLIC = new Set(["/manifest.webmanifest","/abdf/logo.svg","/abdf/logo-inverso.svg","/abdf/logo-compacto.svg","/abdf/favicon.svg","/abdf/icon-192.png","/abdf/icon-512.png","/abdf/maskable-512.png","/abdf/apple-touch-icon.png"]);
 // This worker is not an offline expediente. Never intercept navigation,
 // API requests, uploads, media originals, authenticated or ranged requests.
 const publicRequest = request => {
