@@ -246,7 +246,100 @@
       }
     },
     "readinessAttestations": {
-      "observabilidad": null,
+      "observabilidad": {
+        "ocpId": "local:signal-interpreter/observabilidad",
+        "deliveryId": "SI-20261208-0.10.63-01",
+        "sha": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+        "status": "LISTA",
+        "scope": "OWN_CONTRIBUTION_ONLY",
+        "additionalChanges": "SIN_CAMBIOS",
+        "ocpRevision": "98d6a6876d06fcaee884cc8acd8bfc950264cab4e17b26108ec87d5276791dd3",
+        "cddRevision": "cdf25fa38f0aebb72d160d507ff8dd89a99f21bea8f7f1cb909b5f875f7ff28a",
+        "evidence": "https://github.com/SeryMente/signal-interpreter/actions/runs/48202703455",
+        "receipt": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/ESTADO-ENTREGA.json#/delivery/readinessAttestations/observabilidad",
+        "globalReady": false,
+        "realAcceptance": "PENDIENTE_SEPARADA",
+        "condition": "OWN_CODE_READY_EXACT_CUT; no productive Drive activation or live access certification implied; preserve authorized binding, call and no-regression guards; no waiver of applicable critical release prerequisites",
+        "invalidateOnMaterialChange": true,
+        "receiptDetails": {
+          "schema": "OBS-CORTE-0.10.63/v1",
+          "authority": "Encargo prioritario directo Interprete, 2026-12-09; F 20261204-094757; OBS-13",
+          "literal": "Resuelve bajo estricto PAO, de extremo a extremo, todos los bloqueantes atribuibles a Observabilidad para la entrega acumulativa.",
+          "identity": {
+            "id": "local:signal-interpreter/observabilidad",
+            "directoryMatches": 1,
+            "bindingStatus": "ACTIVE_VERIFIED",
+            "registeredUrl": "https://chatgpt.com/c/6b182f16-aec8-83e8-935f-424cba44af3a",
+            "Fsha256": "f95268840d7c8c2c300264fc70374f14d40ad1cf1f0a71873b8bab6fee6ee46c",
+            "ipzSha256": "0530749d219294e8a674fd52e68ea5ac95f95af65289bed9a66042a85df01084",
+            "localOcpAndCddMatchRegistry": true,
+            "settingsInspected": false,
+            "cooperation": "4/4 canonical adoptions in shared state"
+          },
+          "sourceBase": "f1b12524169fa992624f56bd2b222855b1195b9d",
+          "reconciliationReceipt": "https://github.com/SeryMente/Language/blob/92ad0b31318a8eaf6971496038f21f2818c74e74/frentes/signal-interpreter/frentes/transcripcion/tareas-externas/TRN-WHISPER-01/REVISION-OBS-R59.json",
+          "sourceVerification": [
+            {
+              "path": "extension/observability-relay.js",
+              "blob": "68e467f6d9d0007bca8048e359ff171a5b11a6d9",
+              "result": "IDENTICAL_TO_OBS"
+            },
+            {
+              "path": "extension/ui/popup.js",
+              "blob": "d7e5c0dfd4849746b6104dd325c5e98ba980f0fa",
+              "result": "RECONCILED_TRA_AC_OVE; publication history/manual/automatic/context and storage refresh preserved; exact R59 bidirectional merge receipt"
+            },
+            {
+              "path": "payload-sha256.json",
+              "blob": "6116e046e276c1d5712e0a029f3af40bcc1c9680",
+              "result": "RECOMPUTED; exact R59 and candidate package inventory 70/70"
+            },
+            {
+              "path": "tools/observability-model-context-access.mjs",
+              "blob": "dda973e8b64fe0ebeb491f80fbbe351757f83bfb",
+              "result": "IDENTICAL_TO_OBS"
+            },
+            {
+              "path": "tools/observability-static-audit.mjs",
+              "blob": "8a122bb20b75dcb44f1b7ea4f4c7feda52d28b79",
+              "result": "IDENTICAL_TO_OBS"
+            },
+            {
+              "path": "tools/observability-drive-context-test.mjs",
+              "blob": "a3701501228e713356476319e5c6193e74a981bc",
+              "result": "IDENTICAL_TO_OBS"
+            }
+          ],
+          "checks": {
+            "auditRun": 48202703455,
+            "auditJob": 147958794800,
+            "conclusion": "success",
+            "exactHead": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+            "suites": "49/49",
+            "static": "295/295",
+            "functionalMock": "14/14",
+            "lifecycle": "PASS (2 uploads, 2 ACK, proof retry frozen, checkpoint gap retained)",
+            "integrityRun": 48202703457,
+            "packageRun": 48202703160,
+            "inventory": "70/70",
+            "candidatePackageSha256": "215619744bb8d69e120d2f498fd5a52768ea0cc6452bae503d006d1349eda457",
+            "manifestPermissionsOAuthCspContentScriptsBackground": "UNCHANGED vs 28f70825",
+            "testsRepeated": false,
+            "liveDriveCalls": 0
+          },
+          "ownBlockers": "NONE_IDENTIFIED_FOR_TECHNICAL_CONTRIBUTION_ON_EXACT_SHA",
+          "deferred": [
+            "Live Drive: existing same-app authorization and actual constructor read/ACK not certified. No credential extraction, scope extension, or activation performed. Separate productive acceptance, not inferred from mock PASS.",
+            "OBS-SAT C12, long-term custody and integral observation overhead remain open in F; not newly required for this technical contribution."
+          ],
+          "globalBlockersPreserved": [
+            "Independent automatic Scope/Version startup_failure and independent maintainer label",
+            "Four exact-cut owner attestations; authorized real Drive/Whisper and acoustic acceptance as applicable",
+            "Freeze exact SHA and unique package only after all critical prerequisites"
+          ],
+          "notes": "No product commit, rerun, approval, merge, publication, release, installation, microphone or real call. Independent Scope/Version automatic gates and maintainer label remain pending as recorded; own LISTA does not declare release ready. Other owners' attestations and delivery state unchanged. Persisted atomically in shared record; commit metadata supplies actual time."
+        }
+      },
       "autocontestador": null,
       "transcripcion": {
         "ocpId": "local:signal-interpreter/transcripcion",
