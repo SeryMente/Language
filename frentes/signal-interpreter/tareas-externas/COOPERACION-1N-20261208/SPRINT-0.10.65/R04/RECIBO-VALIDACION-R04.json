@@ -1,0 +1,70 @@
+{
+  "sprint": "SI-SPRINT-20261209-0.10.65",
+  "revision": "R04",
+  "state": "DISENO_VALIDADO_LISTO_PARA_DESARROLLO",
+  "contract": "1n-r02",
+  "authority": "Mandato directo de Interprete para cierre y desarrollo simultáneo de cuatro hilos; mandato de cooperación 1.n, blob 2e84f6696652fb2c917561df103f41cccec23397",
+  "files": [
+    {
+      "name": "ADENDA-MANDATO.txt",
+      "blob": "f39836cc88e7fd6fc9d6f5145325a7027bb223cd",
+      "sha256": "0d656875f53373168fff83d40a22547d1a388eadcb550df972cc7b2eac654b86"
+    },
+    {
+      "name": "CONCILIACION-Y-ARRANQUE.json",
+      "blob": "5d14f62e5701c13c31ed7d5339c8a37d0b603928",
+      "sha256": "841074d1f5eeafdff80c0e85e5bf926ae4f1e69c8e7d208cd44390faa7621031"
+    },
+    {
+      "name": "DICTAMEN.md",
+      "blob": "c64f3d4af7f30bff41871f440af47961ea41c19a",
+      "sha256": "aab97efa9e275fe5720557f1d11ac85c809580b0e61b3ea05e567450662461e8"
+    },
+    {
+      "name": "ENCARGOS.md",
+      "blob": "009a8e6b37ffca1d666bcf4a78df6b76044044ab",
+      "sha256": "e31a10ce73ed0a9eaf4db702158fcb30be56573cc435596fb76825cf663dace4"
+    },
+    {
+      "name": "ESPECIFICACION.json",
+      "blob": "357e7671141a6d7562d7437301c24f3aba49663c",
+      "sha256": "810fb0a9917fecd06bad7fceb5064aec4c812345b87c37ecce03c70244f4cb55"
+    }
+  ],
+  "validator": {
+    "conforme": true,
+    "gateDocumental": true,
+    "semanticaVerificada": false,
+    "disenoValidado": false,
+    "avance": null,
+    "errores": [],
+    "conteo": {
+      "A": 0,
+      "B": 0,
+      "C": 15
+    },
+    "N": 15,
+    "requiresSemanticReview": true,
+    "requiresAdvanceEvidence": false,
+    "advanceStatus": "NO_CUT_ND",
+    "revisionContrato": "1n-r02",
+    "exitCode": 0,
+    "source": "RDC CLI PID 24984, readback exact SHA-256 before blob creation; PID 40644 all 5 Git blob identities match local hash-object."
+  },
+  "semanticReview": {
+    "status": "ACREDITADA_POR_REVISION_PROPIA_DEL_DISENO",
+    "invariants": 12,
+    "components": 9,
+    "document": "DICTAMEN.md",
+    "blob": "c64f3d4af7f30bff41871f440af47961ea41c19a",
+    "note": "Validator does not certify semantic truth; manual design review and reconciled horizon/NI/binding close V07/V11. No peer attestations or product acceptance inferred."
+  },
+  "binding": {
+    "obs": "ACTIVE_VERIFIED; exact actual URL and content; OCP, CDD and receipt hashes matched, history preserved",
+    "registry": "2f36ae937dd579fd6f41136e0c1f6c7cedef280eb389205deeadcad0752ec262",
+    "otherThreads": "Registered links; OVE receipt/revision match, AC/TRA receipt match and registered revision field absent. Each checks own actual URL/authority/revision and adopts R04 on resume."
+  },
+  "scope": "Same 15 requirements and criteria as R03, same sprint/NI. No new F/T, no product change or installation. .64 remains operative.",
+  "progress": "N/D; no INT72 execution cut; A0 B0 C15",
+  "next": "Open the four registered conversations, each resumes R04, verifies own identity, authority and revision, acknowledges exact cut, and develops isolated assigned scope under PAO."
+}

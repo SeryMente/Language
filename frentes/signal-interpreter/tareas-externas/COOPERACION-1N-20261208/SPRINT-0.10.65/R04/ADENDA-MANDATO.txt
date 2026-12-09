@@ -1,0 +1,1 @@
+Bien, cierra la especificación del sprint y dime cuando ya esté listo para abrir las tabs en mi navegador involucradas, o sea, que corresponden a KOCP y empezar a desarrollar de manera simultánea en los hilos.

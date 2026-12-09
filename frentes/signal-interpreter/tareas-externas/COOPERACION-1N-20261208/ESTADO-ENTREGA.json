@@ -137,16 +137,15 @@
     "lock": null,
     "receipt": null,
     "readinessAttestations": {},
-    "operation": "CONFIGURACION_SPRINT_R03_NO_VALIDADO_NO_INSTALAR",
+    "operation": "SPRINT_R04_LISTO_PARA_DESARROLLO_NO_INSTALAR",
     "gates": {
-      "design": "R03 estructura conforme; 0 errores; NO_VALIDADO por V07/V11; 15 C; INT72 N/D",
+      "design": "PASS documentary INT69-R02 9/9; semantic design review 12/12, V07/V11 reconciled; no product acceptance",
       "implementation": "NOT_STARTED",
       "release": "NOT_READY"
     },
     "blockers": [
-      "Adscripción formal DG/horizonte y NI común conforme INT-69-R02 e INT-71; preservar NI OBS-SAT previo. V07/V11 no acreditadas.",
-      "Vínculo OBS nuevo URL previamente dado por operador; Barril aún contiene URL anterior; R4 condicionado, no simular refresco.",
-      "Aportes y acuses propios de titulares, pruebas comparativas, CI, evidencia de no regresión y aceptación."
+      "Owner resume checks and exact R04 acknowledgments; AC/TRA registered OCP revision fields require owner reconciliation before dependent work.",
+      "Execution, data sources and controls, contributions, comparative tests, CI and acceptance pending before LISTA_PARA_ENTREGA."
     ],
     "reconciliation": {
       "reason": "Three independent registers generated concurrently after same direct mandate; no owner/claim/receipt/final SHA on any observed register.",
@@ -184,44 +183,48 @@
     },
     "sprint": {
       "id": "SI-SPRINT-20261209-0.10.65",
-      "revision": "R03",
+      "revision": "R04",
       "origin": "local:signal-interpreter/observabilidad",
       "version": "0.10.65",
-      "specPath": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/ESPECIFICACION.json",
-      "specBlob": "2ae70df63a860b22269032177245e08f52948c16",
+      "specPath": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R04/ESPECIFICACION.json",
+      "specBlob": "357e7671141a6d7562d7437301c24f3aba49663c",
       "mandateBlob": "d85b6ff0bcfdb2f5477dc777b88f9273b9aad97a",
-      "dictamenBlob": "7aef64024aaebb0e8d47e2de7656f344d14a0c72",
+      "dictamenBlob": "c64f3d4af7f30bff41871f440af47961ea41c19a",
       "contractRevision": "1n-r02",
       "normRevision": "e1e412bf519c694ddd4fc4f15318b065d279c8159932636feda912e621690463",
-      "status": "PREPARADO_NO_VALIDADO",
+      "status": "DISENO_VALIDADO_LISTO_PARA_DESARROLLO",
       "requirements": 15,
       "progress": "N/D",
-      "reason": "R03 strengthened criteria, 15 C, V07/V11 pending, no INT72 execution cut",
+      "reason": "Design validated R04, no execution cut INT72, 15 C.",
       "ownerContributions": {
-        "observabilidad": "R01-R05,R07,R09,R10: protocolo causal factorial R03, pendiente ejecución",
-        "overlays": "R06,R12-R14; pendiente acuse propio y ejecución",
-        "transcripcion": "R08,R15; pendiente acuse propio y ejecución",
-        "autocontestador": "R11; no-regresión, SIN_CAMBIOS o delta propio si procede; pendiente acuse",
-        "general": "R11 arquitectura/integración; no quinta conversación"
+        "observabilidad": "R01-R05,R07,R09,R10; origin design R04 ready, own binding verified; execution pending",
+        "overlays": "R06,R12-R14; ready to adopt exact R04 on owner resume; execution pending",
+        "transcripcion": "R08,R15; owner retoma and revision reconciliation, R04 acknowledgment and execution pending",
+        "autocontestador": "R11; owner retoma and revision reconciliation, R04 acknowledgment; preserve guards, delta or SIN_CAMBIOS",
+        "general": "R11 architecture/integration; no fifth conversation"
       },
       "previousNi": "OBS-SAT EN_CURSO_NO_VALIDADO preservado; no nuevo horizonte por inferencia",
-      "adendaBlob": "c897ba9341dee81ab0c76246921d205347c2f1d1",
+      "adendaBlob": "f39836cc88e7fd6fc9d6f5145325a7027bb223cd",
       "handoff": {
-        "path": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/ENCARGOS.md",
-        "blob": "0f1d92a7911d716ade260c8720095bcfcdd501be"
+        "path": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R04/ENCARGOS.md",
+        "blob": "009a8e6b37ffca1d666bcf4a78df6b76044044ab"
       },
       "previousRevision": {
-        "revision": "R02",
-        "commit": "598f0434919aec2346bd7db16726195cef62111d",
-        "specBlob": "63a0460fdbe0c89d021b836164c176c1e5c7d345"
+        "revision": "R03",
+        "commit": "ca94fcc0614a57e9613d9bb7ca6b18df22637641",
+        "specBlob": "2ae70df63a860b22269032177245e08f52948c16"
       },
       "protocol": {
         "path": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/PROTOCOLO-CAUSAL-AUDIO.md",
         "blob": "c0fc841b550874cd0c9ff209fc37628f82de953b"
       },
       "validationReceipt": {
-        "path": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/RECIBO-VALIDACION-R03.json",
-        "blob": "bc3491d23d6a144f3e4f75ebd0b24f536803a572"
+        "path": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R04/RECIBO-VALIDACION-R04.json",
+        "blob": "2e3acff4c3171588ee39a92313509d8026c52722"
+      },
+      "startup": {
+        "path": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R04/CONCILIACION-Y-ARRANQUE.json",
+        "blob": "5d14f62e5701c13c31ed7d5339c8a37d0b603928"
       }
     },
     "integrationObservations": {
@@ -229,7 +232,8 @@
       "policy": "PR118 independiente no activado; controles actuales permanecen",
       "baseReceipt": "https://github.com/SeryMente/Language/blob/3405a3a571c89ded2353583be92556f494732914/frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/ESTADO-ENTREGA.json",
       "display": "Mandato: overlay movible, ocho zonas resize, maximizar a pestaña, minimizar a overlay cerrando pestaña, cerrar/restaurar menú; revisión todos overlays. R12-R15, contrato TRA/OVE y señal OBS.",
-      "causalAudio": "Protocolo R03: E0/E64/E65 x H0/H1, red separada, testigo independiente, efectos/intervalos, causalidad SI directa/mediada, host, interacción y alternativas, NO-GO por riesgo material propio."
+      "causalAudio": "Protocolo R03: E0/E64/E65 x H0/H1, red separada, testigo independiente, efectos/intervalos, causalidad SI directa/mediada, host, interacción y alternativas, NO-GO por riesgo material propio.",
+      "startup": "Single R04 spec, 15 unchanged requirements, explicit cooperation horizon and NI; OBS current URL fixed and read back; other owners verify their current bindings on resume. Parallel isolated branches, shared path preimages, four contributions, no fifth thread or routine approvals."
     }
   },
   "atomicProtocol": {
