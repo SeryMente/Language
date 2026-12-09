@@ -1,0 +1,194 @@
+diff --git a/extension/content.js b/extension/content.js
+index 2254957..1f163ea 100644
+--- a/extension/content.js
++++ b/extension/content.js
+@@ -595,7 +595,64 @@
+       .replace(/^\/call\/[^/]+/, "/call/<ID>")
+       .replace(/^\/profile\/[^/]+/, "/profile/<ID>");
+   }
+-  function emit(action, payload, level) {
++  // OBS C02 isolated-world producer. No DOM, timers, media, or storage added.
++  function createObservationHealth(readContext,clock,nonce,enqueue) {
++    var current=null,subscriber=null,scheduled=false;
++    function eligible(ctx){return ctx&&ctx.enabled===true&&typeof ctx.call==="string"&&ctx.call.length>0&&typeof ctx.version==="string";}
++    function number(x,min,max){return typeof x==="number"&&Number.isFinite(x)&&x>=min&&x<=max;}
++    function matches(ctx,s){return eligible(ctx)&&s&&ctx.call===s.call&&ctx.version===s.version;}
++    function snapshot(){
++      var now=null,ctx=null,s=current;
++      try{now=clock();ctx=readContext();}catch(_){}
++      var cover={browser:"UNKNOWN",host:"UNKNOWN",media:"UNKNOWN",geometry:"UNKNOWN",components:"UNKNOWN",custody:"UNKNOWN"};
++      var out={schema:"si-call-observation-health/v1",state:"UNAVAILABLE",capture:"UNKNOWN",sampleCommit:"UNKNOWN",localCustody:"UNKNOWN",remoteCustody:"UNKNOWN",coverage:cover,reasons:[],expiresMonoMs:null,version:eligible(ctx)?ctx.version:null};
++      if(!matches(ctx,s)||!number(now,0,Number.MAX_SAFE_INTEGER)||now<s.sentAt||now>=s.expires){out.reasons=[!eligible(ctx)?"OUTSIDE_AUTHORIZED_SCOPE":"NO_FRESH_SAME_CALL_HEARTBEAT"];return out;}
++      out.state="DEGRADED";out.expiresMonoMs=s.expires;out.coverage.browser="DIRECT";
++      out.reasons=["HOST_UNKNOWN","MEDIA_UNKNOWN","GEOMETRY_PARTIAL","COMPONENTS_PARTIAL","CONTINUITY_UNKNOWN"];
++      if(s.response===null){out.reasons.push("COMMIT_PENDING");return out;}
++      if(s.response===false){out.reasons.push("COMMIT_UNAVAILABLE");return out;}
++      var r=s.response;out.capture="LIVE";
++      out.sampleCommit=r.dbSucceeded&&r.ringSucceeded?"VERIFIED":"DEGRADED";
++      if(out.sampleCommit==="DEGRADED"||r.custodyState!=="TRACKED"||r.queueWaitMs>5000||r.eventAgeMs>5000){out.localCustody="DEGRADED";out.reasons.push("LOCAL_CUSTODY_OR_QUEUE_DEGRADED");}
++      else out.reasons.push("SAMPLE_COMMIT_VERIFIED_FULL_CUSTODY_UNPROVEN");
++      // Per-event write ACK is not independent readback of all event sequences.
++      // Missing coverage/continuity never promotes to ACTIVE.
++      return out;
++    }
++    function notify(){
++      if(!subscriber||scheduled)return;scheduled=true;
++      try{enqueue(function(){scheduled=false;var f=subscriber;if(f)try{f(snapshot());}catch(_){}});}catch(_){scheduled=false;}
++    }
++    function reset(){if(current){current=null;notify();}}
++    function begin(){
++      var ctx,now,ref;
++      try{ctx=readContext();now=clock();ref=nonce();}catch(_){reset();return null;}
++      if(!eligible(ctx)||!number(now,0,Number.MAX_SAFE_INTEGER)){reset();return null;}
++      var interval=number(ctx.intervalMs,10000,60000)?ctx.intervalMs:30000;
++      if(typeof ref!=="string"||!/^[a-f0-9]{32}$/i.test(ref)){reset();return null;}
++      var s={call:ctx.call,version:ctx.version,ref,sentAt:now,expires:now+Math.min(120000,interval*2),response:null};
++      current=s;notify();
++      return {ref,finish:function(reply){
++        var ctx,now;
++        try{ctx=readContext();now=clock();}catch(_){if(current===s)reset();return;}
++        if(current!==s||!matches(ctx,s)||!number(now,s.sentAt,s.expires)||now>=s.expires)return;
++        var r=reply&&reply.ok===true&&reply.observationReceipt;
++        var good=r&&r.schema==="si-observation-commit-receipt/v1"&&r.requestRef===s.ref&&r.runtimeVersion===s.version&&Number.isSafeInteger(r.sequence)&&r.sequence>0&&typeof r.dbSucceeded==="boolean"&&r.ringSucceeded===true&&["TRACKED","RING_ONLY","LEGACY_QUARANTINED","LEGACY_UNVERIFIED"].includes(r.custodyState)&&number(r.queueWaitMs,0,120000)&&number(r.eventAgeMs,0,120000)&&r.eventAgeMs>=r.queueWaitMs;
++        if(s.response!==null)return;
++        s.response=good?{dbSucceeded:r.dbSucceeded,ringSucceeded:r.ringSucceeded,custodyState:r.custodyState,queueWaitMs:r.queueWaitMs,eventAgeMs:r.eventAgeMs}:false;
++        notify();
++      }};
++    }
++    function subscribe(fn){
++      if(typeof fn!=="function"||subscriber!==null)return function(){};
++      subscriber=fn;notify();return function(){if(subscriber===fn)subscriber=null;};
++    }
++    return {begin,reset,getSnapshot:snapshot,subscribe};
++  }
++  var obsHealth = createObservationHealth(function(){return {enabled:runtimeMarker.active===true&&config.observationEnabled===true&&config.performanceTelemetryEnabled===true&&window.top===window&&location.origin===AUTHORIZED_PROFILE_ORIGIN,call:currentCallId(),version:RUNTIME_VERSION,intervalMs:Math.max(10,Number(config.telemetryHeartbeatSeconds||30))*1000};},function(){return performance.now();},function(){return crypto.randomUUID().replace(/-/g,"");},function(f){queueMicrotask(f);});
++  try{globalThis.SignalObservationHealth=Object.freeze({getSnapshot:obsHealth.getSnapshot,subscribe:obsHealth.subscribe});}catch(_){}
++  var obsPreviousTiming=null;
++  function emit(action, payload, level, obsRequest) {
+     var callId = payload && payload.callId || currentCallId();
+     var eventPayload = payload && typeof payload === "object" ? Object.assign({}, payload) : {};
+     var event = {
+@@ -615,10 +672,13 @@
+         "[SIGNAL-INTERPRETER]", event.timestamp, action, event.payload
+       );
+       try {
++        if(obsRequest)event.payload.obsReceiptRef=obsRequest.ref;
+         var messagePromise = chrome.runtime.sendMessage({ type: "EFFECTIF_EVENT", event: event });
+-        if (messagePromise && typeof messagePromise.catch === "function") messagePromise.catch(function () {});
+-      } catch (_) {}
+-    } catch (_) {}
++        if(obsRequest&&messagePromise&&typeof messagePromise.then==="function")messagePromise.then(obsRequest.finish,function(){obsRequest.finish(null);}).catch(function(){});
++        else if(obsRequest)obsRequest.finish(null);
++        else if (messagePromise && typeof messagePromise.catch === "function") messagePromise.catch(function () {});
++      } catch (_) {if(obsRequest)try{obsRequest.finish(null);}catch(_){}}
++    } catch (_) {if(obsRequest)try{obsRequest.finish(null);}catch(_){}}
+   }
+ 
+   // Fallback en la pestaña de Cloud Interpreter: sigue funcionando aunque
+@@ -813,6 +873,7 @@
+       ? lastCallEndMeasurement.platformSeconds : null;
+     route = next;
+     callRouteId = nextCallId;
++    if(previousCallId!==nextCallId){obsHealth.reset();obsPreviousTiming=null;}
+     emitAutoAnswerReadiness("route:" + reason);
+     if (leavingCall) {
+       if (!Number.isFinite(endMeasurement)) endMeasurement = ratingMatch ? null : parsePlatformSeconds();
+@@ -1655,7 +1716,8 @@
+     return sample;
+   }
+   function performanceSnapshot(reason, associatedCallId) {
+-    if (!config.observationEnabled || !config.performanceTelemetryEnabled) return;
++    if (!config.observationEnabled || !config.performanceTelemetryEnabled) {obsHealth.reset();obsPreviousTiming=null;return;}
++    var obsStart=performance.now();
+     var navigation = performance.getEntriesByType("navigation")[0];
+     var connection = navigator.connection || {};
+     var memory = performance.memory || {};
+@@ -1675,7 +1737,14 @@
+     mutationAggregate = { batches: 0, addedNodes: 0, removedNodes: 0, attributes: 0, textChanges: 0 };
+     portalStructureSnapshot("heartbeat", false);
+     payload.surfacePoint=observationSurfacePoint();
+-    emit("PERFORMANCE_HEARTBEAT", payload);
++    var obsEnd=performance.now(),obsCall=currentCallId(),obsRequest=null;
++    if(obsCall&&(!associatedCallId||associatedCallId===obsCall)){
++      var p=obsPreviousTiming,l=performanceAggregate.longTasks,t=performanceAggregate.longTaskTotalMs;
++      payload.obsTiming={schema:"si-obs-heartbeat-timing/v1",sampleMs:Math.max(0,obsEnd-obsStart),windowMs:p&&p.call===obsCall&&obsStart>=p.at?obsStart-p.at:null,longTaskDelta:p&&p.call===obsCall&&l>=p.tasks?l-p.tasks:null,longTaskMsDelta:p&&p.call===obsCall&&t>=p.total?t-p.total:null};
++      obsPreviousTiming={call:obsCall,at:obsStart,tasks:l,total:t};
++      obsRequest=obsHealth.begin();
++    }else{obsHealth.reset();obsPreviousTiming=null;}
++    emit("PERFORMANCE_HEARTBEAT", payload, undefined, obsRequest);
+   }
+   function startRichTelemetry() {
+     if (!telemetryStarted) {
+@@ -2831,6 +2900,7 @@
+   }
+ 
+   function stop(reason) {
++    obsHealth.reset();obsPreviousTiming=null;
+     if (observer) {
+       observer.disconnect();
+       observer = null;
+@@ -2844,6 +2914,7 @@
+   }
+   function apply(next) {
+     config = Object.assign({}, config, next || {});
++    if(config.observationEnabled!==true||config.performanceTelemetryEnabled!==true){obsHealth.reset();obsPreviousTiming=null;}
+     if (isTarget() && earningsOverlayEnabled()) startOverlayActivationWatchdog("config-applied");
+     else stopOverlayActivationWatchdog(!earningsOverlayEnabled() ? (config.overlaysGlobalEnabled === false ? "global-overlays-hidden" : "preference-disabled") : "host-mismatch");
+     if (isTarget() && (config.autoAnswerEnabled || config.observationEnabled)) start();
+diff --git a/extension/background.js b/extension/background.js
+index d5ffec4..70649fe 100644
+--- a/extension/background.js
++++ b/extension/background.js
+@@ -1431,7 +1431,9 @@ importScripts("tra-opi/source-context.js","tra-opi/protocol.js","tra-opi/live-br
+       }, input || {});
+       event.sequence=sequence;
+       delete event.apiKey; delete event.audio; delete event.text;
++      var obsReceiptRef=event.action==="PERFORMANCE_HEARTBEAT"&&event.source==="content"&&typeof event.payload?.obsReceiptRef==="string"&&/^[a-f0-9]{32}$/i.test(event.payload.obsReceiptRef)?event.payload.obsReceiptRef:null;
+       if (event.payload) {
++        delete event.payload.obsReceiptRef;
+         delete event.payload.apiKey; delete event.payload.audio;
+         delete event.payload.text; delete event.payload.dialogText;
+       }
+@@ -1471,7 +1473,7 @@ importScripts("tra-opi/source-context.js","tra-opi/protocol.js","tra-opi/live-br
+       rememberRingCustody(ringCustody,custodyState,true);
+       log(event.level, event.action || "EVENT", event.payload);
+       try{if(typeof SignalObservationSync!=="undefined"&&SignalObservationSync&&SignalObservationSync.noteEvent)SignalObservationSync.noteEvent(event)}catch(_){}
+-      if (callback) callback(event);
++      if (callback) callback(event,obsReceiptRef?{schema:"si-observation-commit-receipt/v1",runtimeVersion:chrome.runtime.getManifest().version,requestRef:obsReceiptRef,sequence,dbSucceeded,ringSucceeded:true,custodyState,queueDepth:eventQueueDepth,queueWaitMs:queueStartedMonoMs-receivedMonoMs,eventAgeMs:performance.now()-receivedMonoMs,queueFailures:eventQueueFailures,sequenceGap:null}:null);
+       try { if(missedCallMonitor)missedCallMonitor.observe(event).catch(function(){}); } catch(_) {}
+     }).catch(function (error) {
+       eventQueueFailures++;
+@@ -3708,7 +3710,14 @@ importScripts("tra-opi/source-context.js","tra-opi/protocol.js","tra-opi/live-br
+           observedTabUrl: String(sender.tab.url || "").replace(/\?.*$/, "").slice(0, 500)
+         });
+       }
+-      appendEvent(event, function (persisted) { sendResponse(persisted?{ok:true}:{ok:false,reasonCode:"observation-write-failed"}); });
++      // OBS own-event receipt is optional; unchanged legacy response for all others.
++      var obsReceiptRequested=event.action==="PERFORMANCE_HEARTBEAT"&&event.source==="content"&&sender.id===chrome.runtime.id&&sender.frameId===0&&sender.documentLifecycle==="active"&&typeof sender.documentId==="string"&&/^(?:[a-f0-9]{32}|[a-f0-9-]{36})$/i.test(sender.documentId)&&sender.tab&&sender.tab.discarded!==true&&!sender.tab.pendingUrl&&sender.url===sender.tab.url&&isCloudCallUrl(sender.url)&&typeof event.payload?.obsReceiptRef==="string"&&/^[a-f0-9]{32}$/i.test(event.payload.obsReceiptRef);
++      appendEvent(event, function (persisted,commitReceipt) {
++        if(!persisted){sendResponse({ok:false,reasonCode:"observation-write-failed"});return;}
++        var result={ok:true};
++        if(obsReceiptRequested&&commitReceipt&&commitReceipt.requestRef===event.payload.obsReceiptRef)result.observationReceipt=commitReceipt;
++        sendResponse(result);
++      });
+       if (event.action === "PLATFORM_SESSION_STARTED" || event.action === "PLATFORM_SESSION_ENDED") handleSession(event);
+       if (event.action === "AVAILABILITY_STATE") {
+         var eventTabId = sender.tab && sender.tab.id;
+diff --git a/extension/observability-relay.js b/extension/observability-relay.js
+index ffc29b4..efcbceb 100644
+--- a/extension/observability-relay.js
++++ b/extension/observability-relay.js
+@@ -347,6 +347,13 @@ async function projectTaxonomy(batch,forensic=false){
+     if(raw==="NETWORK_REQUEST_ERROR"){const endpoint=await endpointSummary(p,opaque);if(endpoint)details.network=endpoint;}
+     if(raw==="PERFORMANCE_HEARTBEAT"&&Array.isArray(p.resources?.slowest))details.slowestResources=(await Promise.all(p.resources.slowest.slice(0,12).map(x=>endpointSummary(x,opaque)))).filter(Boolean);
+     if(raw==="MEDIA_HEALTH"&&Array.isArray(p.media))details.media=p.media.slice(0,16).map(x=>cleanFields(x));
++    if(raw==="PERFORMANCE_HEARTBEAT"&&p.obsTiming?.schema==="si-obs-heartbeat-timing/v1"){
++      const q=p.obsTiming,o={schema:"si-obs-heartbeat-timing/v1",scope:"OWN_HEARTBEAT_SYNC_AND_DOCUMENT_LONGTASK_PROXY"};
++      for(const k of ["sampleMs","windowMs","longTaskDelta","longTaskMsDelta"]){
++        const v=q[k];o[k]=typeof v==="number"&&Number.isFinite(v)&&v>=0&&v<=120000?(k==="longTaskDelta"&&!Number.isSafeInteger(v)?null:v):null;
++      }
++      details.obsTiming=o;
++    }
+     // Revision 9: retain only typed, already-emitted diagnostic facts. No new
+     // runtime listener, platform query, media operation or UI mutation.
+     if(mc10&&raw==="PERFORMANCE_HEARTBEAT"&&p.surfacePoint?.schema==="si-surface-point/v1"){

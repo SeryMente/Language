@@ -1,0 +1,87 @@
+{
+  "schema": "si65-r03-factorial-preregistration-preparation/v1",
+  "scope": "PROPOSED BEFORE EXECUTION; not a result or a change to R04",
+  "base64": "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
+  "candidate65": null,
+  "controls": {
+    "environment": "Separate authorized Windows/Chrome lab; no real platform origin traffic, no actual calls, microphone, speakers or new permissions; same fixture/profile/hardware within block.",
+    "native": "Reuse OBS-SAT C02/C09 PDH with time anchors and provider error handling; C09 24 valid intervals/4 pairs verified historically. Need process PID/start and parent identity, direct queue/overhead, network and actual synthetic media witness.",
+    "pcm": "Digital MessagePort pre-calibration 14/14; not codec/acoustic/real-time acceptance. Next calibrate independent source/receiver in actual isolated browser media transport, distinguishing expected silence, loss, concealment, delay and distortion."
+  },
+  "conditions": [
+    "E0H0",
+    "E64H0",
+    "E65H0",
+    "E0H1",
+    "E64H1",
+    "E65H1"
+  ],
+  "blocks": [
+    [
+      "E0H0",
+      "E64H0",
+      "E65H1",
+      "E65H0",
+      "E64H1",
+      "E0H1"
+    ],
+    [
+      "E64H0",
+      "E65H0",
+      "E0H0",
+      "E0H1",
+      "E65H1",
+      "E64H1"
+    ],
+    [
+      "E65H0",
+      "E0H1",
+      "E64H0",
+      "E64H1",
+      "E0H0",
+      "E65H1"
+    ],
+    [
+      "E0H1",
+      "E64H1",
+      "E65H0",
+      "E65H1",
+      "E64H0",
+      "E0H0"
+    ],
+    [
+      "E64H1",
+      "E65H1",
+      "E0H1",
+      "E0H0",
+      "E65H0",
+      "E64H0"
+    ],
+    [
+      "E65H1",
+      "E0H0",
+      "E64H1",
+      "E64H0",
+      "E0H1",
+      "E65H0"
+    ]
+  ],
+  "proposal": {
+    "independentBlocks": 6,
+    "measuredSecondsPerCell": 20,
+    "warmupAndRecovery": "calibrate and freeze before candidate; do not reuse samples from warmup",
+    "gapFrameMs": 10,
+    "initialThresholdMs": 20,
+    "stats": "paired block differences and 95% intervals; no zero-event equivalence or non-significant p-value; separate each direction and additional reproducible cuts. No material-margin value imposed before media witness sensitivity and owner agreement.",
+    "network": "N0 stable for factorial; N1 separate controlled perturbation only in authorized fixture. Do not pool.",
+    "load": "H0/H1 assigned external loads; independently measure per-core/process and memory/IO, distinguish load assigned from total observed. No pressure test on operator PC.",
+    "budget": "Separate lab blocks; bound time/resources before execution, no infinite retries; if inadequate precision -> INDETERMINATE."
+  },
+  "gates": [
+    "Exact frozen .65 SHA/package and four contributions before E65 comparisons.",
+    "Exact CI/lab admission and verified independent real media witness sensitivity/clock resolution before executing.",
+    "Preinscribe numeric practical noninferiority margin and load targets after calibration but before candidate data; user R03 no-reproducible-additional-cuts rule remains absolute.",
+    "No claims of historical cause from fixture. No product readiness if material risk unresolved. Preserve negatives."
+  ],
+  "status": "PROPOSED_NOT_EXECUTED"
+}

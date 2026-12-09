@@ -1,0 +1,309 @@
+{
+  "schema": "si-obs-digital-pcm-calibration-result/v1",
+  "scope": "IN_MEMORY_EXACT_PCM_MESSAGEPORT",
+  "passed": 14,
+  "total": 14,
+  "rows": [
+    {
+      "id": "NEG_CONTINUOUS",
+      "direction": "RX",
+      "expected": {
+        "gaps": 0,
+        "ms": 0,
+        "shortMs": 0,
+        "damaged": 0,
+        "missing": 0,
+        "invalid": 0
+      },
+      "actual": {
+        "gaps": 0,
+        "ms": 0,
+        "shortMs": 0,
+        "damaged": 0,
+        "missing": 0,
+        "invalid": 0
+      },
+      "pass": true
+    },
+    {
+      "id": "NEG_OTHER_DIRECTION",
+      "direction": "TX",
+      "expected": {
+        "gaps": 0,
+        "ms": 0,
+        "shortMs": 0,
+        "damaged": 0,
+        "missing": 0,
+        "invalid": 0
+      },
+      "actual": {
+        "gaps": 0,
+        "ms": 0,
+        "shortMs": 0,
+        "damaged": 0,
+        "missing": 0,
+        "invalid": 0
+      },
+      "pass": true
+    },
+    {
+      "id": "POS_RX_DROP_30MS",
+      "direction": "RX",
+      "expected": {
+        "gaps": 1,
+        "ms": 30,
+        "shortMs": 0,
+        "damaged": 0,
+        "missing": 3,
+        "invalid": 0
+      },
+      "actual": {
+        "gaps": 1,
+        "ms": 30,
+        "shortMs": 0,
+        "damaged": 0,
+        "missing": 3,
+        "invalid": 0
+      },
+      "pass": true
+    },
+    {
+      "id": "POS_TX_DROP_20MS",
+      "direction": "TX",
+      "expected": {
+        "gaps": 1,
+        "ms": 20,
+        "shortMs": 0,
+        "damaged": 0,
+        "missing": 2,
+        "invalid": 0
+      },
+      "actual": {
+        "gaps": 1,
+        "ms": 20,
+        "shortMs": 0,
+        "damaged": 0,
+        "missing": 2,
+        "invalid": 0
+      },
+      "pass": true
+    },
+    {
+      "id": "POS_RX_ZERO_FILL",
+      "direction": "RX",
+      "expected": {
+        "gaps": 1,
+        "ms": 20,
+        "shortMs": 0,
+        "damaged": 2,
+        "missing": 0,
+        "invalid": 0
+      },
+      "actual": {
+        "gaps": 1,
+        "ms": 20,
+        "shortMs": 0,
+        "damaged": 2,
+        "missing": 0,
+        "invalid": 0
+      },
+      "pass": true
+    },
+    {
+      "id": "POS_TX_REPEAT",
+      "direction": "TX",
+      "expected": {
+        "gaps": 1,
+        "ms": 20,
+        "shortMs": 0,
+        "damaged": 2,
+        "missing": 0,
+        "invalid": 0
+      },
+      "actual": {
+        "gaps": 1,
+        "ms": 20,
+        "shortMs": 0,
+        "damaged": 2,
+        "missing": 0,
+        "invalid": 0
+      },
+      "pass": true
+    },
+    {
+      "id": "POS_RX_MISSING_SILENCE",
+      "direction": "RX",
+      "expected": {
+        "gaps": 1,
+        "ms": 30,
+        "shortMs": 0,
+        "damaged": 0,
+        "missing": 3,
+        "invalid": 0
+      },
+      "actual": {
+        "gaps": 1,
+        "ms": 30,
+        "shortMs": 0,
+        "damaged": 0,
+        "missing": 3,
+        "invalid": 0
+      },
+      "pass": true
+    },
+    {
+      "id": "NEG_TX_PLANNED_SILENCE",
+      "direction": "TX",
+      "expected": {
+        "gaps": 0,
+        "ms": 0,
+        "shortMs": 0,
+        "damaged": 0,
+        "missing": 0,
+        "invalid": 0
+      },
+      "actual": {
+        "gaps": 0,
+        "ms": 0,
+        "shortMs": 0,
+        "damaged": 0,
+        "missing": 0,
+        "invalid": 0
+      },
+      "pass": true
+    },
+    {
+      "id": "POS_TX_SEPARATE_GAPS",
+      "direction": "TX",
+      "expected": {
+        "gaps": 2,
+        "ms": 50,
+        "shortMs": 0,
+        "damaged": 0,
+        "missing": 5,
+        "invalid": 0
+      },
+      "actual": {
+        "gaps": 2,
+        "ms": 50,
+        "shortMs": 0,
+        "damaged": 0,
+        "missing": 5,
+        "invalid": 0
+      },
+      "pass": true
+    },
+    {
+      "id": "POS_RX_SHORT",
+      "direction": "RX",
+      "expected": {
+        "gaps": 0,
+        "ms": 0,
+        "shortMs": 10,
+        "damaged": 0,
+        "missing": 1,
+        "invalid": 0
+      },
+      "actual": {
+        "gaps": 0,
+        "ms": 0,
+        "shortMs": 10,
+        "damaged": 0,
+        "missing": 1,
+        "invalid": 0
+      },
+      "pass": true
+    },
+    {
+      "id": "POS_TX_CORRUPT",
+      "direction": "TX",
+      "expected": {
+        "gaps": 1,
+        "ms": 20,
+        "shortMs": 0,
+        "damaged": 2,
+        "missing": 0,
+        "invalid": 0
+      },
+      "actual": {
+        "gaps": 1,
+        "ms": 20,
+        "shortMs": 0,
+        "damaged": 2,
+        "missing": 0,
+        "invalid": 0
+      },
+      "pass": true
+    },
+    {
+      "id": "POS_RX_DUPLICATE",
+      "direction": "RX",
+      "expected": {
+        "gaps": 0,
+        "ms": 0,
+        "shortMs": 0,
+        "damaged": 0,
+        "missing": 0,
+        "invalid": 1
+      },
+      "actual": {
+        "gaps": 0,
+        "ms": 0,
+        "shortMs": 0,
+        "damaged": 0,
+        "missing": 0,
+        "invalid": 1
+      },
+      "pass": true
+    },
+    {
+      "id": "POS_TX_REORDER",
+      "direction": "TX",
+      "expected": {
+        "gaps": 0,
+        "ms": 0,
+        "shortMs": 0,
+        "damaged": 0,
+        "missing": 0,
+        "invalid": 1
+      },
+      "actual": {
+        "gaps": 0,
+        "ms": 0,
+        "shortMs": 0,
+        "damaged": 0,
+        "missing": 0,
+        "invalid": 1
+      },
+      "pass": true
+    },
+    {
+      "id": "POS_RX_WRONG_DIRECTION",
+      "direction": "RX",
+      "expected": {
+        "gaps": 0,
+        "ms": 0,
+        "shortMs": 10,
+        "damaged": 0,
+        "missing": 1,
+        "invalid": 1
+      },
+      "actual": {
+        "gaps": 0,
+        "ms": 0,
+        "shortMs": 10,
+        "damaged": 0,
+        "missing": 1,
+        "invalid": 1
+      },
+      "pass": true
+    }
+  ],
+  "limits": [
+    "No real media/device/codec/jitter buffer or browser extension execution",
+    "No timing of physical delivery, no host load or network manipulation",
+    "Frame sequence and exact digital sample oracle only; scheduled timestamps not physical timing",
+    "Silence lost is transport/frame coverage failure, not proof of audible gap",
+    "No product or historical causal acceptance"
+  ]
+}

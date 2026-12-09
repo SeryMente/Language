@@ -1,0 +1,117 @@
+{
+  "schema": "si65-obs-r05-reconciled-inventory/v1",
+  "sprint": "SI-SPRINT-20261209-0.10.65",
+  "revision": "R04",
+  "base": "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
+  "oveEvidence": {
+    "receiptSha256": "649db8f2bc9e69a5fd62572497434f165e6f337c451efcd3a5b4d0addce72e77",
+    "auditSha256": "30a1f6f0877f9a95f2b91777db27157f50a75852576368ad2f403b0e2d225471",
+    "patchSha256": "3b6ca9f4d5cfad2250c99458ccdca29f50a102b34c10a71226c99b36eb21d7b3",
+    "comment": "https://github.com/SeryMente/Language/issues/13#issuecomment-7566226157"
+  },
+  "states": [
+    "OBSERVED",
+    "NOT_APPLICABLE_VERIFIED",
+    "UNKNOWN"
+  ],
+  "rows": [
+    {
+      "id": "EARNINGS",
+      "phase": "INCALL",
+      "document": "CALL",
+      "kind": "INTERACTIVE",
+      "source": "OVE calculated placement",
+      "geometry": "relative viewport",
+      "owner": "OVE"
+    },
+    {
+      "id": "MIC_REMINDER",
+      "phase": "INCALL",
+      "document": "CALL",
+      "kind": "SAFETY_CONTEXTUAL",
+      "source": "OVE lifecycle/placement; not a mic probe",
+      "geometry": "relative viewport",
+      "owner": "OVE"
+    },
+    {
+      "id": "QUICK_WIDGET",
+      "phase": "PRECALL",
+      "document": "PROFILE",
+      "kind": "INTERACTIVE",
+      "source": "OVE existing layout/lifecycle",
+      "geometry": "relative profile viewport",
+      "owner": "OVE"
+    },
+    {
+      "id": "INCOMING_NOTICE",
+      "phase": "PRECALL_TRANSITION",
+      "document": "EXTENSION_NOTIFICATION_OR_OWNER_VIEW",
+      "kind": "AC_CONTEXTUAL",
+      "source": "AC existing notification/lifecycle only",
+      "geometry": "NOT_APPLICABLE unless actual same-document box supplied",
+      "owner": "AC"
+    },
+    {
+      "id": "SCREENSHOT_MASK",
+      "phase": "CAPTURE_PREPARATION",
+      "document": "CALL_OR_PROFILE",
+      "kind": "PRIVACY_TECHNICAL",
+      "source": "Disabled for this sprint; no screenshot/test activation. Prove inactive by existing owner config/state, not new query",
+      "geometry": "UNKNOWN unless verified applicable; never request capture",
+      "owner": "OVE/OBS existing privacy surface"
+    },
+    {
+      "id": "TRANSCRIPT_OVERLAY",
+      "phase": "INCALL",
+      "document": "CALL",
+      "kind": "INTERACTIVE",
+      "source": "OVE getObservation() cached geometry; TRA same-session technical binding",
+      "geometry": "relative call viewport",
+      "owner": "OVE"
+    },
+    {
+      "id": "TRANSCRIPT_TAB",
+      "phase": "INCALL_OR_AUTHORIZED_HISTORY",
+      "document": "OWNED_READER",
+      "kind": "VIEW",
+      "source": "TRA/OVE authorized owned-tab lifecycle and viewport",
+      "geometry": "relative reader viewport only, never compare to platform controls",
+      "owner": "OVE/TRA"
+    },
+    {
+      "id": "READER_FOCUS",
+      "phase": "AUTHORIZED_READER",
+      "document": "OWNED_READER",
+      "kind": "READER_CONTEXTUAL",
+      "source": "OVE existing focus view lifecycle, no text",
+      "geometry": "relative reader viewport only",
+      "owner": "OVE/TRA"
+    },
+    {
+      "id": "OBS_INDICATOR",
+      "phase": "INCALL",
+      "document": "CALL",
+      "kind": "PASSIVE_POINTER_NONE",
+      "source": "OVE cached placement and OBS producer health",
+      "geometry": "relative call viewport",
+      "owner": "OVE"
+    },
+    {
+      "id": "POSTCALL_TEARDOWN",
+      "phase": "RATING_END",
+      "document": "CALL_OR_RATING",
+      "kind": "LIFECYCLE_CHECK_NOT_OVERLAY",
+      "source": "OVE existing verified teardown, no new persistent overlay",
+      "geometry": "NOT_APPLICABLE after verified teardown",
+      "owner": "OVE"
+    }
+  ],
+  "rules": [
+    "Do not combine rectangles from different document/viewport epochs.",
+    "Coverage completeness requires every relevant surface either observed or explicitly not applicable with verified lifecycle/source. An omitted surface is UNKNOWN, never implicitly absent.",
+    "Report same-document protected-control overlap only with complete protected geometry from existing owner layout. No forced layout reads, screenshots, text, or extra polling.",
+    "renderCount reported by OVE placement callback is count of recorded material placement changes unless owner proves actual render count. Browser paint/relayout cost and frequency remain UNKNOWN if not directly measured.",
+    "Use integer bounded counters, pseudonymous session/doc reference and monotonic anchor; no private strings or raw call IDs in OBS export. Reconcile final inventory with OVE before integrating producer."
+  ],
+  "status": "DESIGN_RECONCILED_FROM_EXACT_OVE_SOURCE; OWNER_RUNTIME_SIGNALS_PENDING"
+}
