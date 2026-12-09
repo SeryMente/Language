@@ -47,7 +47,34 @@
       },
       "canonicalAdoption": "PENDIENTE_CONFIRMACION_TITULAR"
     },
-    "transcripcion": null,
+    "transcripcion": {
+      "ocpId": "local:signal-interpreter/transcripcion",
+      "mandate": "COOP-SI-1N-20261208",
+      "status": "INSTALADO_Y_RELEIDO",
+      "role": "Asistente titular TRA; no firma humana",
+      "rule": "TRN-13",
+      "checklist": "OCP.md §10, nueve controles CDC preservados",
+      "cddSha256": "178e2722c8fadb7a527d59195771a7cb8fce5c9e7bc0533d4c1247720d82e26d",
+      "ocpSha256": "3da607132af56710577a32da86c0ce7b2696c686bdabd21be794048278d9489c",
+      "literalSha256": "d6d5eb6dd2fbb3e543cb7246f39db5834c7fef698e090c955aac12bda747d571",
+      "receipt": {
+        "path": "Language/frentes/signal-interpreter/frentes/transcripcion/fuentes/RECIBO-COOPERACION-R56.json",
+        "sha256": "17c3ca309e89503033705b40dcde21123a05deb98813e36ab4e00e48cecefa32",
+        "commit": "b276038f27c97ee09f4b372a89e6611a50d38e3c",
+        "url": "https://github.com/SeryMente/Language/blob/b276038f27c97ee09f4b372a89e6611a50d38e3c/frentes/signal-interpreter/frentes/transcripcion/fuentes/RECIBO-COOPERACION-R56.json"
+      },
+      "independentReadback": "110/110",
+      "ci": {
+        "conclusion": "success",
+        "databaseId": 48197327906,
+        "headSha": "b276038f27c97ee09f4b372a89e6611a50d38e3c",
+        "name": "CI-Lab documental en nube",
+        "status": "completed",
+        "url": "https://github.com/SeryMente/Language/actions/runs/48197327906"
+      },
+      "scope": "Own CDD/checklist; no contribution readiness or product change",
+      "canonicalAdoption": "ACREDITADA"
+    },
     "overlays": {
       "ocpId": "local:signal-interpreter/overlays",
       "mandate": "COOP-SI-1N-20261208",
@@ -108,10 +135,11 @@
       },
       "transcripcion": {
         "state": "PENDIENTE",
-        "ocpRevision": "685938cb147c175cf2b6cea797310b8ac2faf871cb20b72228c4a07c4098ada5",
+        "ocpRevision": "3da607132af56710577a32da86c0ce7b2696c686bdabd21be794048278d9489c",
         "evidence": "https://github.com/SeryMente/signal-interpreter/actions/runs/48159839748",
         "pending": [
-          "R55 auditoría 48/49; recuperar disposición titular de compuertas TRA aplicables"
+          "R55 48/49; two OBS contracts red; independent automatic gates startup_failure; productive Whisper conditions and NI remain unverified",
+          "Reconcile AC/OVE returns and exact final cut"
         ]
       },
       "overlays": {
@@ -140,7 +168,8 @@
       "AC y OVE: confirmar adopción del ref compartido y actualizar referencias propias; TRA acuse pendiente. Los registros locales están archivados y no adjudicables.",
       "OBS publishHistory y modelContextAccess",
       "Reconciliar AC/OVE y TRA con base vigente",
-      "4 declaraciones por corte + CI final exacta + paquete único"
+      "4 declaraciones por corte + CI final exacta + paquete único",
+      "AC/OVE: confirmar adopción del ref canónico y referencias propias antes de LISTA_PARA_ENTREGA."
     ],
     "operation": "NO_INICIADA",
     "reconciliation": {
@@ -189,7 +218,7 @@
     "scope": "No merge/publicación, gastos, permisos nuevos, cambios de carga/instalación Chrome no autorizados, no llamada/mic; no cambio F/T/DG/NI."
   },
   "validation": {
-    "install": "3/4 acuses propios comprobados; OBS canonical, AC/OVE canonical adoption pending, TRA missing. No readiness or global operation accredited.",
+    "install": "4/4 acuses propios comprobados; OBS y TRA adoptan ref canónico; AC/OVE pendientes confirmación titular. Alternativas archivadas por OBS. No readiness or global operation accredited.",
     "realCoordinatedDelivery": "PENDIENTE",
     "noSimulation": true
   }
