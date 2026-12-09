@@ -137,9 +137,9 @@
     "lock": null,
     "receipt": null,
     "readinessAttestations": {},
-    "operation": "CONFIGURACION_SPRINT_NO_VALIDADO_NO_INSTALAR",
+    "operation": "CONFIGURACION_SPRINT_R02_NO_VALIDADO_NO_INSTALAR",
     "gates": {
-      "design": "ESTRUCTURA_CONFORME; NO_VALIDADO; validador INT69-R02 sin errores, compuerta documental negativa por V07/V11 pendientes",
+      "design": "R02 PREPARADO_NO_VALIDADO; V07/V11 pendientes; validador por ejecutar",
       "implementation": "NOT_STARTED",
       "release": "NOT_READY"
     },
@@ -184,35 +184,43 @@
     },
     "sprint": {
       "id": "SI-SPRINT-20261209-0.10.65",
-      "revision": "R01",
+      "revision": "R02",
       "origin": "local:signal-interpreter/observabilidad",
       "version": "0.10.65",
-      "specPath": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/ESPECIFICACION.json",
-      "specBlob": "984495e48e51577c9715252c803641e65d4617c2",
+      "specPath": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R02/ESPECIFICACION.json",
+      "specBlob": "63a0460fdbe0c89d021b836164c176c1e5c7d345",
       "mandateBlob": "d85b6ff0bcfdb2f5477dc777b88f9273b9aad97a",
-      "dictamenBlob": "7e383d0c0c8d9b9547f1f02583f220017b9139c5",
+      "dictamenBlob": "877ebf5e9d0b25a61a0b03a2eb4abaddea4c28db",
       "contractRevision": "1n-r02",
       "normRevision": "e1e412bf519c694ddd4fc4f15318b065d279c8159932636feda912e621690463",
       "status": "PREPARADO_NO_VALIDADO",
-      "requirements": 11,
+      "requirements": 15,
       "progress": "N/D",
-      "reason": "No validated catalog/cut INT72",
+      "reason": "R02 material scope delta; 15 C; V07/V11 pending; no INT72 execution cut",
       "ownerContributions": {
-        "observabilidad": "DISEÑO_PREPARADO; propia instrumentación/diagnóstico y custodia",
-        "overlays": "PENDIENTE_ACUSE; indicador",
-        "transcripcion": "PENDIENTE_ACUSE; cadena Whisper",
-        "autocontestador": "PENDIENTE_ACUSE; preservar guardias y corrección delimitada si evidencia propia"
+        "observabilidad": "R01-R05,R07,R09,R10; diseño actualizado, pendiente ejecución",
+        "overlays": "R06,R12-R14; pendiente acuse propio y ejecución",
+        "transcripcion": "R08,R15; pendiente acuse propio y ejecución",
+        "autocontestador": "R11; no-regresión, SIN_CAMBIOS o delta propio si procede; pendiente acuse",
+        "general": "R11 arquitectura/integración; no quinta conversación"
       },
       "previousNi": "OBS-SAT EN_CURSO_NO_VALIDADO preservado; no nuevo horizonte por inferencia",
-      "validationReceipt": {
-        "path": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/RECIBO-VALIDACION-R02.json",
-        "blob": "5011f4151705970d88c49aefc25cb5af870bba2e"
+      "adendaBlob": "5b9110a0623182c7ac2195b3cd53c327170aa791",
+      "handoff": {
+        "path": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R02/ENCARGOS.md",
+        "blob": "76e5133a91a928c5108dd230e546a714f8c37212"
+      },
+      "previousRevision": {
+        "revision": "R01",
+        "commit": "b293e1098733d23ab87dd95e36e1272811c7746b",
+        "specBlob": "984495e48e51577c9715252c803641e65d4617c2"
       }
     },
     "integrationObservations": {
       "incident": "Operador reporta llamada natural .64 aceptada, audio choppy pese a cierre de procesos y pestañas, sin transcripción visible; etiología no demostrada",
       "policy": "PR118 independiente no activado; controles actuales permanecen",
-      "baseReceipt": "https://github.com/SeryMente/Language/blob/3405a3a571c89ded2353583be92556f494732914/frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/ESTADO-ENTREGA.json"
+      "baseReceipt": "https://github.com/SeryMente/Language/blob/3405a3a571c89ded2353583be92556f494732914/frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/ESTADO-ENTREGA.json",
+      "display": "Mandato: overlay movible, ocho zonas resize, maximizar a pestaña, minimizar a overlay cerrando pestaña, cerrar/restaurar menú; revisión todos overlays. R12-R15, contrato TRA/OVE y señal OBS."
     }
   },
   "atomicProtocol": {
