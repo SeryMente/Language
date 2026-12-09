@@ -1,0 +1,38 @@
+{
+  "sprint": "SI-SPRINT-20261209-0.10.65",
+  "revision": "R02",
+  "contract": "1n-r02",
+  "specBlob": "63a0460fdbe0c89d021b836164c176c1e5c7d345",
+  "localReadback": {
+    "mandate": "40a47b0a87a0d9ca0dfc13a6cb7fecf5adfe3b8163173183c0548d7411cf3ce7",
+    "dictamen": "fc556f4be29d4da2533a27f0363d73e8ca70fafea630138665f2008a75dab281",
+    "handoffs": "4eeba7ed46a91120376c9bb2b2df24f70e49719d5f92dc8ed8b19b7171814470",
+    "spec": "3ffdadcb988c826e055c3347c259ea1821187aefbc14c7d43f3fa9cb8d52ff97"
+  },
+  "validator": {
+    "conforme": true,
+    "gateDocumental": false,
+    "semanticaVerificada": false,
+    "disenoValidado": false,
+    "avance": null,
+    "errores": [],
+    "conteo": {
+      "A": 0,
+      "B": 0,
+      "C": 15
+    },
+    "N": 15,
+    "requiresSemanticReview": true,
+    "requiresAdvanceEvidence": false,
+    "advanceStatus": "NO_CUT_ND",
+    "revisionContrato": "1n-r02",
+    "exitCode": 1
+  },
+  "semanticPending": [
+    "V07",
+    "V11"
+  ],
+  "source": "Actual local validator output PID 17048; 15 catalog IDs and 15 NI IDs",
+  "operational": "0.10.64 unchanged",
+  "next": "Reconcile horizon and OBS binding, acknowledge owner scopes, verify display contract; do not simulate activation."
+}

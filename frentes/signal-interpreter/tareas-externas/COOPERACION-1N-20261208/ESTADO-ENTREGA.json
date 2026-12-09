@@ -139,7 +139,7 @@
     "readinessAttestations": {},
     "operation": "CONFIGURACION_SPRINT_R02_NO_VALIDADO_NO_INSTALAR",
     "gates": {
-      "design": "R02 PREPARADO_NO_VALIDADO; V07/V11 pendientes; validador por ejecutar",
+      "design": "R02 estructura conforme; 0 errores; NO_VALIDADO por V07/V11; 15 C; INT72 N/D",
       "implementation": "NOT_STARTED",
       "release": "NOT_READY"
     },
@@ -214,6 +214,10 @@
         "revision": "R01",
         "commit": "b293e1098733d23ab87dd95e36e1272811c7746b",
         "specBlob": "984495e48e51577c9715252c803641e65d4617c2"
+      },
+      "validationReceipt": {
+        "path": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R02/RECIBO-VALIDACION-R02.json",
+        "blob": "53e0a01c665ff353362a87fa23a18018580aa551"
       }
     },
     "integrationObservations": {
