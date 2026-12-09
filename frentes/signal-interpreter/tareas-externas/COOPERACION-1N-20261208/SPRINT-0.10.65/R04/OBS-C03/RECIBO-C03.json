@@ -1,0 +1,124 @@
+{
+  "schema": "si65-obs-c03/v1",
+  "sprint": "SI-SPRINT-20261209-0.10.65",
+  "revision": "R04",
+  "cycle": "OBS-C03",
+  "status": "PREPARACION_NATIVA_Y_DOSSIER_VERIFICADOS_R4",
+  "literal": "Sigue resolviendo de extremo a extremo bajo estricto PAO.\n\n####",
+  "identity": {
+    "ocp": "local:signal-interpreter/observabilidad",
+    "F": "20261204-094757",
+    "F_sha256": "f95268840d7c8c2c300264fc70374f14d40ad1cf1f0a71873b8bab6fee6ee46c",
+    "ocpRevision": "34fea0baa4b9008ee5065d4a83ba437c930b1060995976e74d694c09153d63bd",
+    "cdd": "cdf25fa38f0aebb72d160d507ff8dd89a99f21bea8f7f1cb909b5f875f7ff28a",
+    "registry": "94ab8e8da297dd12f05d293d2aac3a81eac7dcf411e1d08b0fa5713db45ee51f",
+    "url": "https://chatgpt.com/c/6b199eec-3008-83e8-8358-055f6022a985",
+    "priorBindingReceipt": "dfb7b04fcf40dbbe12a6d0671159bc7de7510928951d6987e2fa5e364a48ccf2",
+    "currentObservation": "OTHER_SELECTED; verified unique record/OCP/CDD/prior real receipt; no new URL observation, no focus interference, R4 independent preparation only",
+    "ipz": "0530749d219294e8a674fd52e68ea5ac95f95af65289bed9a66042a85df01084",
+    "rules": [
+      [
+        "INT-67-R01",
+        "435ce1f8a46140e47cd05fd7ccce18d109523a9c7f1e9cdeb7300715a740db12",
+        "d5dc2ab232d886cec8bec3027051531a1980bddf0b542bd1d11a3b7b3b093693"
+      ],
+      [
+        "INT-68-R01",
+        "a63a623a48616e271b0640a26ee047a17b371d034951402d8ff0ca336c4e299e",
+        "b1d36bf1ed05e8c3aa288cbac7691d5e0c52084276dea1d47525826bc182c9b3"
+      ],
+      [
+        "INT-69-R02",
+        "e1e412bf519c694ddd4fc4f15318b065d279c8159932636feda912e621690463",
+        "e224626eaad42e3837432092112144441728a6fe5a0eb50e16e3ca57dc71ad87"
+      ],
+      [
+        "INT-70-R01",
+        "331539b659a8aed3f9a20837f0a24c987e6b896a1bafe5fe90c54d687f277460",
+        "22c87c80234db5b653807984e84475f5d999ff0c17b5b45918d1032941aa3940"
+      ],
+      [
+        "INT-71-R01",
+        "7b5140a40a2767dc9cfe23384da512337872a0d3f9c61835b944a26dc0e45b53",
+        "49f9b47a0f0990b24d1200ab50a12a303720ebee1afa3624b02b1ccf4acaf2b2"
+      ],
+      [
+        "INT-72-R01",
+        "364ef492ff4199ca43afa2d8e95339a0dd0a7c1c7abaf9720c5d19e1dec38875",
+        "d3de86c2172fd2a901ff67ffa7c9fb01773cd929f3a093245519ed08cd3568d4"
+      ]
+    ]
+  },
+  "base": {
+    "product": "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
+    "specBlob": "357e7671141a6d7562d7437301c24f3aba49663c",
+    "C02Receipt": "09a8adbe9b0cc03fbc503f2b23e0f44b16eece9b1a38f898ccd4c63840883311",
+    "C02Patch": "e8bc7c6689c7a6acdff29667a61882469fcba51ec2680c1844e4a655724e7d62",
+    "C09Source": "96ab43d2f96d0df9f6101a89dfd6537651361fd60a37f6283e6bc1b945a796e8",
+    "C09Adapter": "6eb8a0b4dda8bc91a25458af1b9d02364d89df56957e2d0b9b477ef00db42ef9",
+    "nativeDependency": "7e3b69f6a6c618db7bbb3e4feee94fd22b1e68a5eb9dfe237b6d00a8c57f5176"
+  },
+  "artifacts": {
+    "ObsProcessDelta.cs": "665c33b422086f1708dcbd685c9dabd3e868c85f126fbadd3295046321654a02",
+    "ObsProcessDelta.exe": "e6568cde63e27f8dcbba0929835ed6778f4df7ac66114593abe88c5838bdb71f",
+    "BUILD-NATIVE.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "SELFTEST-NATIVE.txt": "d8b045b51ab9611183469cc17a2bf4bdc37428f3b80e7bfb5719e82c0a5d108d",
+    "temporal-dossier.mjs": "44a3e6a03c81d4b85dccb9382eeacf1ab27a15f41c9cc795a6cae9447a9d6254",
+    "test-temporal-dossier.mjs": "acde68879bb2ad002bce248831bc13df47a4e8dedcf29199505bde4191f2ebaf",
+    "DOSSIER-C09-REUSE.json": "602e2002866164c772858faef48ea18e53faf754b16012b60dc6b713d3ae8544",
+    "SELFTEST-TEMPORAL.txt": "6655774baf17d9f75c8337bccb0e7bd418b323291404870a807deebf5e923d49",
+    "WEBRTC-ATTEMPT.json": "8693f362e07f8177b6a50657e7658ef0d87efa28ac29aaf4a26494cfbe639b9f"
+  },
+  "results": {
+    "native": {
+      "compile": "PASS exact C02 dependency; .NET Framework x64 warnings-as-errors",
+      "tests": "20/20",
+      "pid": 43360,
+      "nativeCalls": 0,
+      "limits": "Owned-process reader compiled, no actual live execution. Stable matched PID+creation identity and verified ancestry; incomplete source, process turnover, clock or counter changes reject full totals. Process direct counters not SI component attribution; complete inventory across interval requires separate proof."
+    },
+    "temporal": {
+      "tests": "12/12",
+      "pid": 23104,
+      "historicalWindows": "24/24",
+      "historicalEvents": "168/168",
+      "adjacentUtcBoundOverlap": 96,
+      "adjacentUtcBoundSeparated": 48,
+      "interpretation": "Adjacent phase order is known on same browser monotonic clock; 96 UTC bounds overlap and cannot support strict ordering against other sources. C09 native system intervals are 1-second aggregate, no cause, no new measurement."
+    },
+    "media": {
+      "status": "BLOCKED_BEFORE_MEASUREMENT",
+      "planBlob": "a0f01bbf819ad2e03c6cec7e789d19609dc78a36",
+      "reason": "ERR_BLOCKED_BY_ADMINISTRATOR on localhost in isolated container; no audio context or WebRTC experiment reached; no workaround attempted; exact draft source not persisted to shared registry, pre-plan and attempt retained."
+    },
+    "flaws": [
+      "First compile stopped on mistyped dependency hash; reread exact source hash before compiling, no changed dependency.",
+      "First temporal projection 23/24 accepted: collection timestamp approximation omitted provider-specific conservative bounds; preserved pre-reconcile logs/source, applied exact original C09 formula without relaxing, 24/24.",
+      "WebRTC draft failed before measurement, no fabricated PASS."
+    ],
+    "peer": {
+      "AC": "https://github.com/SeryMente/Language/issues/13#issuecomment-7566637227",
+      "TRA": "https://github.com/SeryMente/Language/issues/13#issuecomment-7566725237",
+      "OVE": "https://github.com/SeryMente/Language/issues/13#issuecomment-7566770420",
+      "findings": "AC independent exact C02 OBS 10/10 PASS, but teardown race reproduced; NO-GO pending AC/OVE/TRA coordination. TRA C02 product SHA 53ead5827fe8c8e56861fd4c32e9cb5b5f8bdfb6, 7/7 paths, technical-only onTechnicalState/getHealth contract. Adopt stage names (AVAILABILITY, SOURCE_RESOLUTION, GRANT_PREFLIGHT, CAPTURE_START, ACTIVE, RELAY_REQUEST, RELAY_RESPONSE, RELAY_FAILED, STOPPED), no text/audio. No claim final adoption or product acceptance."
+    }
+  },
+  "requirements": {
+    "R01": "C: historical choppy audio indeterminate",
+    "R02": "C: process identity/delta library compiled and fixture-tested, native reader not run, actual Chrome tree/call integration pending",
+    "R03": "C: own C02 timing + C09 dossier, owner per-component actual counters pending",
+    "R04": "C: digital witness retained; WebRTC blocked before measuring",
+    "R05": "C: C02 inventory, owner runtime data pending",
+    "R07": "C: no actual factorial or calibrated media witness, no candidate",
+    "R09": "C: independent AC confirmation of C02; no physical overhead or actual full custody proof",
+    "R10": "C: 24/24 historical native/browser dossier correlation, no new incident or Drive readback"
+  },
+  "progress": "N/D INT72; no common comparable cut, no A/B claimed",
+  "limits": [
+    ".64 unchanged, no product edits or installed extension modification, no microphone, call, platform access, host pressure, or production sampling.",
+    "No new actual URL observation this cycle. R4 preparation only; no other holder's F/T or authority changed.",
+    "Native CLI permits only self-test, not live collection. C02 product patch unchanged and still unique. CI-LAB transitional not accepted; prior C09 exact admission does not authorize a new run. No new CI run initiated.",
+    "C09 historical evidence not product .65 or acoustic acceptance. Preserve DG/NI OBS-SAT and single R04 NI."
+  ],
+  "next": "Retain and share exact sources; integrate TRA technical-only state and OVE geometry after coordinated authority/preimages, support AC lifecycle risk with timestamped evidence, complete independent media witness and native live lab capture under appropriate admitted exact revision, then factorial on common candidate; no release while material risk remains."
+}

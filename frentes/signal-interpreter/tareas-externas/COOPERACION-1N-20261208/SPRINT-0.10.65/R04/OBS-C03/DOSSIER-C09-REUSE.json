@@ -1,0 +1,2710 @@
+{
+  "schema": "si65-c03-temporal-dossier-reuse/v1",
+  "scope": "HISTORIC_C09_FIXTURE_ONLY",
+  "sourceSha256": "96ab43d2f96d0df9f6101a89dfd6537651361fd60a37f6283e6bc1b945a796e8",
+  "runId": "48152857922",
+  "commit": "c9461fb65047b765780bfcf13f8f95d0dbefc44c",
+  "rows": 24,
+  "associated": 24,
+  "notAssociated": [],
+  "ambiguousCrossClockEdges": 96,
+  "separatedCrossClockEdges": 48,
+  "events": 168,
+  "clockMaxWidthMs": 11.00439453125,
+  "windows": [
+    {
+      "status": "CONTEMPORANEOUS_FIXTURE",
+      "cpuPct": 8.265490040780787,
+      "maxCorePct": 9.745078911090765,
+      "intervalMs": 1033.786376953125,
+      "clockMaxWidthMs": 10.707275390625,
+      "events": [
+        {
+          "phase": "DETECTED",
+          "seq": 1,
+          "relativeLowerMs": 37.712890625,
+          "relativeUpperMs": 48.420166015625,
+          "widthMs": 10.707275390625
+        },
+        {
+          "phase": "REQUESTED",
+          "seq": 2,
+          "relativeLowerMs": 37.712890625,
+          "relativeUpperMs": 48.420166015625,
+          "widthMs": 10.707275390625
+        },
+        {
+          "phase": "ELIGIBLE",
+          "seq": 3,
+          "relativeLowerMs": 58.5107421875,
+          "relativeUpperMs": 69.218017578125,
+          "widthMs": 10.707275390625
+        },
+        {
+          "phase": "CLICK_INVOKED",
+          "seq": 4,
+          "relativeLowerMs": 59.0107421875,
+          "relativeUpperMs": 69.7177734375,
+          "widthMs": 10.70703125
+        },
+        {
+          "phase": "HANDLER",
+          "seq": 5,
+          "relativeLowerMs": 59.310791015625,
+          "relativeUpperMs": 70.017822265625,
+          "widthMs": 10.70703125
+        },
+        {
+          "phase": "CLICK_RETURNED",
+          "seq": 6,
+          "relativeLowerMs": 59.310791015625,
+          "relativeUpperMs": 70.017822265625,
+          "widthMs": 10.70703125
+        },
+        {
+          "phase": "TERMINAL",
+          "seq": 7,
+          "relativeLowerMs": 110.005615234375,
+          "relativeUpperMs": 120.712890625,
+          "widthMs": 10.707275390625
+        }
+      ],
+      "adjacency": [
+        {
+          "from": "DETECTED",
+          "to": "REQUESTED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "REQUESTED",
+          "to": "ELIGIBLE",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 20.800000000046566
+        },
+        {
+          "from": "ELIGIBLE",
+          "to": "CLICK_INVOKED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.5
+        },
+        {
+          "from": "CLICK_INVOKED",
+          "to": "HANDLER",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.2999999999301508
+        },
+        {
+          "from": "HANDLER",
+          "to": "CLICK_RETURNED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "CLICK_RETURNED",
+          "to": "TERMINAL",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 50.70000000006985
+        }
+      ],
+      "coverage": {
+        "hostSystem": "DIRECT_NATIVE_RATE",
+        "browserStages": "DIRECT_FIXTURE",
+        "processTree": "UNKNOWN",
+        "media": "UNKNOWN",
+        "network": "UNKNOWN",
+        "componentCost": "UNKNOWN",
+        "geometry": "UNKNOWN",
+        "custody": "UNKNOWN"
+      },
+      "causality": "NOT_ESTABLISHED",
+      "nativeSequence": 5,
+      "sourceScope": "OBS-SAT-C09-R2",
+      "block": "C09-1",
+      "attempt": "C09-1-1",
+      "condition": "idle"
+    },
+    {
+      "status": "CONTEMPORANEOUS_FIXTURE",
+      "cpuPct": 29.76265396026252,
+      "maxCorePct": 30.501994444891334,
+      "intervalMs": 1034.2890625,
+      "clockMaxWidthMs": 10.806884765625,
+      "events": [
+        {
+          "phase": "DETECTED",
+          "seq": 1,
+          "relativeLowerMs": 55.72412109375,
+          "relativeUpperMs": 66.53076171875,
+          "widthMs": 10.806640625
+        },
+        {
+          "phase": "REQUESTED",
+          "seq": 2,
+          "relativeLowerMs": 55.72412109375,
+          "relativeUpperMs": 66.53076171875,
+          "widthMs": 10.806640625
+        },
+        {
+          "phase": "ELIGIBLE",
+          "seq": 3,
+          "relativeLowerMs": 76.926025390625,
+          "relativeUpperMs": 87.732666015625,
+          "widthMs": 10.806640625
+        },
+        {
+          "phase": "CLICK_INVOKED",
+          "seq": 4,
+          "relativeLowerMs": 77.026123046875,
+          "relativeUpperMs": 87.8330078125,
+          "widthMs": 10.806884765625
+        },
+        {
+          "phase": "HANDLER",
+          "seq": 5,
+          "relativeLowerMs": 77.126220703125,
+          "relativeUpperMs": 87.93310546875,
+          "widthMs": 10.806884765625
+        },
+        {
+          "phase": "CLICK_RETURNED",
+          "seq": 6,
+          "relativeLowerMs": 77.22607421875,
+          "relativeUpperMs": 88.032958984375,
+          "widthMs": 10.806884765625
+        },
+        {
+          "phase": "TERMINAL",
+          "seq": 7,
+          "relativeLowerMs": 122.53076171875,
+          "relativeUpperMs": 133.33740234375,
+          "widthMs": 10.806640625
+        }
+      ],
+      "adjacency": [
+        {
+          "from": "DETECTED",
+          "to": "REQUESTED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "REQUESTED",
+          "to": "ELIGIBLE",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 21.20000000006985
+        },
+        {
+          "from": "ELIGIBLE",
+          "to": "CLICK_INVOKED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.09999999997671694
+        },
+        {
+          "from": "CLICK_INVOKED",
+          "to": "HANDLER",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.09999999997671694
+        },
+        {
+          "from": "HANDLER",
+          "to": "CLICK_RETURNED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.09999999997671694
+        },
+        {
+          "from": "CLICK_RETURNED",
+          "to": "TERMINAL",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 45.300000000046566
+        }
+      ],
+      "coverage": {
+        "hostSystem": "DIRECT_NATIVE_RATE",
+        "browserStages": "DIRECT_FIXTURE",
+        "processTree": "UNKNOWN",
+        "media": "UNKNOWN",
+        "network": "UNKNOWN",
+        "componentCost": "UNKNOWN",
+        "geometry": "UNKNOWN",
+        "custody": "UNKNOWN"
+      },
+      "causality": "NOT_ESTABLISHED",
+      "nativeSequence": 6,
+      "sourceScope": "OBS-SAT-C09-R2",
+      "block": "C09-1",
+      "attempt": "C09-1-2",
+      "condition": "idle"
+    },
+    {
+      "status": "CONTEMPORANEOUS_FIXTURE",
+      "cpuPct": 30.77147001192121,
+      "maxCorePct": 32.24441745847608,
+      "intervalMs": 1038.376953125,
+      "clockMaxWidthMs": 11.00439453125,
+      "events": [
+        {
+          "phase": "DETECTED",
+          "seq": 1,
+          "relativeLowerMs": 46.920166015625,
+          "relativeUpperMs": 57.920166015625,
+          "widthMs": 11
+        },
+        {
+          "phase": "REQUESTED",
+          "seq": 2,
+          "relativeLowerMs": 46.920166015625,
+          "relativeUpperMs": 57.920166015625,
+          "widthMs": 11
+        },
+        {
+          "phase": "ELIGIBLE",
+          "seq": 3,
+          "relativeLowerMs": 68.218017578125,
+          "relativeUpperMs": 79.222412109375,
+          "widthMs": 11.00439453125
+        },
+        {
+          "phase": "CLICK_INVOKED",
+          "seq": 4,
+          "relativeLowerMs": 68.218017578125,
+          "relativeUpperMs": 79.222412109375,
+          "widthMs": 11.00439453125
+        },
+        {
+          "phase": "HANDLER",
+          "seq": 5,
+          "relativeLowerMs": 68.318115234375,
+          "relativeUpperMs": 79.322509765625,
+          "widthMs": 11.00439453125
+        },
+        {
+          "phase": "CLICK_RETURNED",
+          "seq": 6,
+          "relativeLowerMs": 68.318115234375,
+          "relativeUpperMs": 79.322509765625,
+          "widthMs": 11.00439453125
+        },
+        {
+          "phase": "TERMINAL",
+          "seq": 7,
+          "relativeLowerMs": 114.8203125,
+          "relativeUpperMs": 125.8203125,
+          "widthMs": 11
+        }
+      ],
+      "adjacency": [
+        {
+          "from": "DETECTED",
+          "to": "REQUESTED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "REQUESTED",
+          "to": "ELIGIBLE",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 21.29999999993015
+        },
+        {
+          "from": "ELIGIBLE",
+          "to": "CLICK_INVOKED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "CLICK_INVOKED",
+          "to": "HANDLER",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.09999999997671694
+        },
+        {
+          "from": "HANDLER",
+          "to": "CLICK_RETURNED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "CLICK_RETURNED",
+          "to": "TERMINAL",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 46.5
+        }
+      ],
+      "coverage": {
+        "hostSystem": "DIRECT_NATIVE_RATE",
+        "browserStages": "DIRECT_FIXTURE",
+        "processTree": "UNKNOWN",
+        "media": "UNKNOWN",
+        "network": "UNKNOWN",
+        "componentCost": "UNKNOWN",
+        "geometry": "UNKNOWN",
+        "custody": "UNKNOWN"
+      },
+      "causality": "NOT_ESTABLISHED",
+      "nativeSequence": 7,
+      "sourceScope": "OBS-SAT-C09-R2",
+      "block": "C09-1",
+      "attempt": "C09-1-3",
+      "condition": "idle"
+    },
+    {
+      "status": "CONTEMPORANEOUS_FIXTURE",
+      "cpuPct": 100,
+      "maxCorePct": 100,
+      "intervalMs": 1047.26416015625,
+      "clockMaxWidthMs": 10.8076171875,
+      "events": [
+        {
+          "phase": "DETECTED",
+          "seq": 1,
+          "relativeLowerMs": 160.902099609375,
+          "relativeUpperMs": 171.70947265625,
+          "widthMs": 10.807373046875
+        },
+        {
+          "phase": "REQUESTED",
+          "seq": 2,
+          "relativeLowerMs": 160.902099609375,
+          "relativeUpperMs": 171.70947265625,
+          "widthMs": 10.807373046875
+        },
+        {
+          "phase": "ELIGIBLE",
+          "seq": 3,
+          "relativeLowerMs": 182.303955078125,
+          "relativeUpperMs": 193.111572265625,
+          "widthMs": 10.8076171875
+        },
+        {
+          "phase": "CLICK_INVOKED",
+          "seq": 4,
+          "relativeLowerMs": 182.404052734375,
+          "relativeUpperMs": 193.211669921875,
+          "widthMs": 10.8076171875
+        },
+        {
+          "phase": "HANDLER",
+          "seq": 5,
+          "relativeLowerMs": 182.404052734375,
+          "relativeUpperMs": 193.211669921875,
+          "widthMs": 10.8076171875
+        },
+        {
+          "phase": "CLICK_RETURNED",
+          "seq": 6,
+          "relativeLowerMs": 182.404052734375,
+          "relativeUpperMs": 193.211669921875,
+          "widthMs": 10.8076171875
+        },
+        {
+          "phase": "TERMINAL",
+          "seq": 7,
+          "relativeLowerMs": 236.70947265625,
+          "relativeUpperMs": 247.516845703125,
+          "widthMs": 10.807373046875
+        }
+      ],
+      "adjacency": [
+        {
+          "from": "DETECTED",
+          "to": "REQUESTED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "REQUESTED",
+          "to": "ELIGIBLE",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 21.400000000023283
+        },
+        {
+          "from": "ELIGIBLE",
+          "to": "CLICK_INVOKED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.09999999997671694
+        },
+        {
+          "from": "CLICK_INVOKED",
+          "to": "HANDLER",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "HANDLER",
+          "to": "CLICK_RETURNED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "CLICK_RETURNED",
+          "to": "TERMINAL",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 54.300000000046566
+        }
+      ],
+      "coverage": {
+        "hostSystem": "DIRECT_NATIVE_RATE",
+        "browserStages": "DIRECT_FIXTURE",
+        "processTree": "UNKNOWN",
+        "media": "UNKNOWN",
+        "network": "UNKNOWN",
+        "componentCost": "UNKNOWN",
+        "geometry": "UNKNOWN",
+        "custody": "UNKNOWN"
+      },
+      "causality": "NOT_ESTABLISHED",
+      "nativeSequence": 5,
+      "sourceScope": "OBS-SAT-C09-R2",
+      "block": "C09-2",
+      "attempt": "C09-2-1",
+      "condition": "pressure"
+    },
+    {
+      "status": "CONTEMPORANEOUS_FIXTURE",
+      "cpuPct": 66.27968490236286,
+      "maxCorePct": 72.14408752803888,
+      "intervalMs": 1037.111083984375,
+      "clockMaxWidthMs": 10.70654296875,
+      "events": [
+        {
+          "phase": "DETECTED",
+          "seq": 1,
+          "relativeLowerMs": 164.09765625,
+          "relativeUpperMs": 174.80419921875,
+          "widthMs": 10.70654296875
+        },
+        {
+          "phase": "REQUESTED",
+          "seq": 2,
+          "relativeLowerMs": 164.09765625,
+          "relativeUpperMs": 174.80419921875,
+          "widthMs": 10.70654296875
+        },
+        {
+          "phase": "ELIGIBLE",
+          "seq": 3,
+          "relativeLowerMs": 184.89990234375,
+          "relativeUpperMs": 195.606201171875,
+          "widthMs": 10.706298828125
+        },
+        {
+          "phase": "CLICK_INVOKED",
+          "seq": 4,
+          "relativeLowerMs": 185,
+          "relativeUpperMs": 195.706298828125,
+          "widthMs": 10.706298828125
+        },
+        {
+          "phase": "HANDLER",
+          "seq": 5,
+          "relativeLowerMs": 185,
+          "relativeUpperMs": 195.706298828125,
+          "widthMs": 10.706298828125
+        },
+        {
+          "phase": "CLICK_RETURNED",
+          "seq": 6,
+          "relativeLowerMs": 185.099853515625,
+          "relativeUpperMs": 195.80615234375,
+          "widthMs": 10.706298828125
+        },
+        {
+          "phase": "TERMINAL",
+          "seq": 7,
+          "relativeLowerMs": 228.80419921875,
+          "relativeUpperMs": 239.510498046875,
+          "widthMs": 10.706298828125
+        }
+      ],
+      "adjacency": [
+        {
+          "from": "DETECTED",
+          "to": "REQUESTED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "REQUESTED",
+          "to": "ELIGIBLE",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 20.800000000046566
+        },
+        {
+          "from": "ELIGIBLE",
+          "to": "CLICK_INVOKED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.09999999997671694
+        },
+        {
+          "from": "CLICK_INVOKED",
+          "to": "HANDLER",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "HANDLER",
+          "to": "CLICK_RETURNED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.09999999997671694
+        },
+        {
+          "from": "CLICK_RETURNED",
+          "to": "TERMINAL",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 43.70000000006985
+        }
+      ],
+      "coverage": {
+        "hostSystem": "DIRECT_NATIVE_RATE",
+        "browserStages": "DIRECT_FIXTURE",
+        "processTree": "UNKNOWN",
+        "media": "UNKNOWN",
+        "network": "UNKNOWN",
+        "componentCost": "UNKNOWN",
+        "geometry": "UNKNOWN",
+        "custody": "UNKNOWN"
+      },
+      "causality": "NOT_ESTABLISHED",
+      "nativeSequence": 6,
+      "sourceScope": "OBS-SAT-C09-R2",
+      "block": "C09-2",
+      "attempt": "C09-2-2",
+      "condition": "pressure"
+    },
+    {
+      "status": "CONTEMPORANEOUS_FIXTURE",
+      "cpuPct": 41.86008721540351,
+      "maxCorePct": 51.42741463565357,
+      "intervalMs": 1039.14111328125,
+      "clockMaxWidthMs": 10.70654296875,
+      "events": [
+        {
+          "phase": "DETECTED",
+          "seq": 1,
+          "relativeLowerMs": 37.572265625,
+          "relativeUpperMs": 48.27880859375,
+          "widthMs": 10.70654296875
+        },
+        {
+          "phase": "REQUESTED",
+          "seq": 2,
+          "relativeLowerMs": 37.572265625,
+          "relativeUpperMs": 48.27880859375,
+          "widthMs": 10.70654296875
+        },
+        {
+          "phase": "ELIGIBLE",
+          "seq": 3,
+          "relativeLowerMs": 58.87451171875,
+          "relativeUpperMs": 69.5810546875,
+          "widthMs": 10.70654296875
+        },
+        {
+          "phase": "CLICK_INVOKED",
+          "seq": 4,
+          "relativeLowerMs": 58.974365234375,
+          "relativeUpperMs": 69.680908203125,
+          "widthMs": 10.70654296875
+        },
+        {
+          "phase": "HANDLER",
+          "seq": 5,
+          "relativeLowerMs": 58.974365234375,
+          "relativeUpperMs": 69.680908203125,
+          "widthMs": 10.70654296875
+        },
+        {
+          "phase": "CLICK_RETURNED",
+          "seq": 6,
+          "relativeLowerMs": 58.974365234375,
+          "relativeUpperMs": 69.680908203125,
+          "widthMs": 10.70654296875
+        },
+        {
+          "phase": "TERMINAL",
+          "seq": 7,
+          "relativeLowerMs": 103.27880859375,
+          "relativeUpperMs": 113.9853515625,
+          "widthMs": 10.70654296875
+        }
+      ],
+      "adjacency": [
+        {
+          "from": "DETECTED",
+          "to": "REQUESTED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "REQUESTED",
+          "to": "ELIGIBLE",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 21.29999999993015
+        },
+        {
+          "from": "ELIGIBLE",
+          "to": "CLICK_INVOKED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.10000000009313226
+        },
+        {
+          "from": "CLICK_INVOKED",
+          "to": "HANDLER",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "HANDLER",
+          "to": "CLICK_RETURNED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "CLICK_RETURNED",
+          "to": "TERMINAL",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 44.29999999993015
+        }
+      ],
+      "coverage": {
+        "hostSystem": "DIRECT_NATIVE_RATE",
+        "browserStages": "DIRECT_FIXTURE",
+        "processTree": "UNKNOWN",
+        "media": "UNKNOWN",
+        "network": "UNKNOWN",
+        "componentCost": "UNKNOWN",
+        "geometry": "UNKNOWN",
+        "custody": "UNKNOWN"
+      },
+      "causality": "NOT_ESTABLISHED",
+      "nativeSequence": 7,
+      "sourceScope": "OBS-SAT-C09-R2",
+      "block": "C09-2",
+      "attempt": "C09-2-3",
+      "condition": "pressure"
+    },
+    {
+      "status": "CONTEMPORANEOUS_FIXTURE",
+      "cpuPct": 43.144136236502625,
+      "maxCorePct": 48.31285112409329,
+      "intervalMs": 1035.578125,
+      "clockMaxWidthMs": 10.506591796875,
+      "events": [
+        {
+          "phase": "DETECTED",
+          "seq": 1,
+          "relativeLowerMs": 37.2412109375,
+          "relativeUpperMs": 47.747802734375,
+          "widthMs": 10.506591796875
+        },
+        {
+          "phase": "REQUESTED",
+          "seq": 2,
+          "relativeLowerMs": 37.2412109375,
+          "relativeUpperMs": 47.747802734375,
+          "widthMs": 10.506591796875
+        },
+        {
+          "phase": "ELIGIBLE",
+          "seq": 3,
+          "relativeLowerMs": 58.5390625,
+          "relativeUpperMs": 69.04541015625,
+          "widthMs": 10.50634765625
+        },
+        {
+          "phase": "CLICK_INVOKED",
+          "seq": 4,
+          "relativeLowerMs": 58.63916015625,
+          "relativeUpperMs": 69.1455078125,
+          "widthMs": 10.50634765625
+        },
+        {
+          "phase": "HANDLER",
+          "seq": 5,
+          "relativeLowerMs": 58.7392578125,
+          "relativeUpperMs": 69.24560546875,
+          "widthMs": 10.50634765625
+        },
+        {
+          "phase": "CLICK_RETURNED",
+          "seq": 6,
+          "relativeLowerMs": 58.7392578125,
+          "relativeUpperMs": 69.24560546875,
+          "widthMs": 10.50634765625
+        },
+        {
+          "phase": "TERMINAL",
+          "seq": 7,
+          "relativeLowerMs": 101.73486328125,
+          "relativeUpperMs": 112.2412109375,
+          "widthMs": 10.50634765625
+        }
+      ],
+      "adjacency": [
+        {
+          "from": "DETECTED",
+          "to": "REQUESTED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "REQUESTED",
+          "to": "ELIGIBLE",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 21.300000000046566
+        },
+        {
+          "from": "ELIGIBLE",
+          "to": "CLICK_INVOKED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.09999999997671694
+        },
+        {
+          "from": "CLICK_INVOKED",
+          "to": "HANDLER",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.09999999997671694
+        },
+        {
+          "from": "HANDLER",
+          "to": "CLICK_RETURNED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "CLICK_RETURNED",
+          "to": "TERMINAL",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 43
+        }
+      ],
+      "coverage": {
+        "hostSystem": "DIRECT_NATIVE_RATE",
+        "browserStages": "DIRECT_FIXTURE",
+        "processTree": "UNKNOWN",
+        "media": "UNKNOWN",
+        "network": "UNKNOWN",
+        "componentCost": "UNKNOWN",
+        "geometry": "UNKNOWN",
+        "custody": "UNKNOWN"
+      },
+      "causality": "NOT_ESTABLISHED",
+      "nativeSequence": 5,
+      "sourceScope": "OBS-SAT-C09-R2",
+      "block": "C09-3",
+      "attempt": "C09-3-1",
+      "condition": "pressure"
+    },
+    {
+      "status": "CONTEMPORANEOUS_FIXTURE",
+      "cpuPct": 41.27331583169117,
+      "maxCorePct": 44.990194576520835,
+      "intervalMs": 1028.507568359375,
+      "clockMaxWidthMs": 10.5068359375,
+      "events": [
+        {
+          "phase": "DETECTED",
+          "seq": 1,
+          "relativeLowerMs": 42.715087890625,
+          "relativeUpperMs": 53.2216796875,
+          "widthMs": 10.506591796875
+        },
+        {
+          "phase": "REQUESTED",
+          "seq": 2,
+          "relativeLowerMs": 42.715087890625,
+          "relativeUpperMs": 53.2216796875,
+          "widthMs": 10.506591796875
+        },
+        {
+          "phase": "ELIGIBLE",
+          "seq": 3,
+          "relativeLowerMs": 63.9169921875,
+          "relativeUpperMs": 74.423828125,
+          "widthMs": 10.5068359375
+        },
+        {
+          "phase": "CLICK_INVOKED",
+          "seq": 4,
+          "relativeLowerMs": 64.016845703125,
+          "relativeUpperMs": 74.523681640625,
+          "widthMs": 10.5068359375
+        },
+        {
+          "phase": "HANDLER",
+          "seq": 5,
+          "relativeLowerMs": 64.1171875,
+          "relativeUpperMs": 74.623779296875,
+          "widthMs": 10.506591796875
+        },
+        {
+          "phase": "CLICK_RETURNED",
+          "seq": 6,
+          "relativeLowerMs": 64.1171875,
+          "relativeUpperMs": 74.623779296875,
+          "widthMs": 10.506591796875
+        },
+        {
+          "phase": "TERMINAL",
+          "seq": 7,
+          "relativeLowerMs": 110.2216796875,
+          "relativeUpperMs": 120.728515625,
+          "widthMs": 10.5068359375
+        }
+      ],
+      "adjacency": [
+        {
+          "from": "DETECTED",
+          "to": "REQUESTED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "REQUESTED",
+          "to": "ELIGIBLE",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 21.199999999953434
+        },
+        {
+          "from": "ELIGIBLE",
+          "to": "CLICK_INVOKED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.10000000009313226
+        },
+        {
+          "from": "CLICK_INVOKED",
+          "to": "HANDLER",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.09999999997671694
+        },
+        {
+          "from": "HANDLER",
+          "to": "CLICK_RETURNED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "CLICK_RETURNED",
+          "to": "TERMINAL",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 46.09999999997672
+        }
+      ],
+      "coverage": {
+        "hostSystem": "DIRECT_NATIVE_RATE",
+        "browserStages": "DIRECT_FIXTURE",
+        "processTree": "UNKNOWN",
+        "media": "UNKNOWN",
+        "network": "UNKNOWN",
+        "componentCost": "UNKNOWN",
+        "geometry": "UNKNOWN",
+        "custody": "UNKNOWN"
+      },
+      "causality": "NOT_ESTABLISHED",
+      "nativeSequence": 6,
+      "sourceScope": "OBS-SAT-C09-R2",
+      "block": "C09-3",
+      "attempt": "C09-3-2",
+      "condition": "pressure"
+    },
+    {
+      "status": "CONTEMPORANEOUS_FIXTURE",
+      "cpuPct": 42.04112890616379,
+      "maxCorePct": 47.17672507903535,
+      "intervalMs": 1042.4521484375,
+      "clockMaxWidthMs": 11.004150390625,
+      "events": [
+        {
+          "phase": "DETECTED",
+          "seq": 1,
+          "relativeLowerMs": 51.294921875,
+          "relativeUpperMs": 62.294921875,
+          "widthMs": 11
+        },
+        {
+          "phase": "REQUESTED",
+          "seq": 2,
+          "relativeLowerMs": 51.294921875,
+          "relativeUpperMs": 62.294921875,
+          "widthMs": 11
+        },
+        {
+          "phase": "ELIGIBLE",
+          "seq": 3,
+          "relativeLowerMs": 72.492919921875,
+          "relativeUpperMs": 83.4970703125,
+          "widthMs": 11.004150390625
+        },
+        {
+          "phase": "CLICK_INVOKED",
+          "seq": 4,
+          "relativeLowerMs": 72.492919921875,
+          "relativeUpperMs": 83.4970703125,
+          "widthMs": 11.004150390625
+        },
+        {
+          "phase": "HANDLER",
+          "seq": 5,
+          "relativeLowerMs": 72.5927734375,
+          "relativeUpperMs": 83.596923828125,
+          "widthMs": 11.004150390625
+        },
+        {
+          "phase": "CLICK_RETURNED",
+          "seq": 6,
+          "relativeLowerMs": 72.5927734375,
+          "relativeUpperMs": 83.596923828125,
+          "widthMs": 11.004150390625
+        },
+        {
+          "phase": "TERMINAL",
+          "seq": 7,
+          "relativeLowerMs": 124.294921875,
+          "relativeUpperMs": 135.294921875,
+          "widthMs": 11
+        }
+      ],
+      "adjacency": [
+        {
+          "from": "DETECTED",
+          "to": "REQUESTED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "REQUESTED",
+          "to": "ELIGIBLE",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 21.199999999953434
+        },
+        {
+          "from": "ELIGIBLE",
+          "to": "CLICK_INVOKED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "CLICK_INVOKED",
+          "to": "HANDLER",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.10000000009313226
+        },
+        {
+          "from": "HANDLER",
+          "to": "CLICK_RETURNED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "CLICK_RETURNED",
+          "to": "TERMINAL",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 51.699999999953434
+        }
+      ],
+      "coverage": {
+        "hostSystem": "DIRECT_NATIVE_RATE",
+        "browserStages": "DIRECT_FIXTURE",
+        "processTree": "UNKNOWN",
+        "media": "UNKNOWN",
+        "network": "UNKNOWN",
+        "componentCost": "UNKNOWN",
+        "geometry": "UNKNOWN",
+        "custody": "UNKNOWN"
+      },
+      "causality": "NOT_ESTABLISHED",
+      "nativeSequence": 7,
+      "sourceScope": "OBS-SAT-C09-R2",
+      "block": "C09-3",
+      "attempt": "C09-3-3",
+      "condition": "pressure"
+    },
+    {
+      "status": "CONTEMPORANEOUS_FIXTURE",
+      "cpuPct": 6.817022853222765,
+      "maxCorePct": 6.817022853222765,
+      "intervalMs": 1034.054931640625,
+      "clockMaxWidthMs": 10.40625,
+      "events": [
+        {
+          "phase": "DETECTED",
+          "seq": 1,
+          "relativeLowerMs": 37.92236328125,
+          "relativeUpperMs": 48.32861328125,
+          "widthMs": 10.40625
+        },
+        {
+          "phase": "REQUESTED",
+          "seq": 2,
+          "relativeLowerMs": 37.92236328125,
+          "relativeUpperMs": 48.32861328125,
+          "widthMs": 10.40625
+        },
+        {
+          "phase": "ELIGIBLE",
+          "seq": 3,
+          "relativeLowerMs": 59.12451171875,
+          "relativeUpperMs": 69.53076171875,
+          "widthMs": 10.40625
+        },
+        {
+          "phase": "CLICK_INVOKED",
+          "seq": 4,
+          "relativeLowerMs": 59.324462890625,
+          "relativeUpperMs": 69.730712890625,
+          "widthMs": 10.40625
+        },
+        {
+          "phase": "HANDLER",
+          "seq": 5,
+          "relativeLowerMs": 59.324462890625,
+          "relativeUpperMs": 69.730712890625,
+          "widthMs": 10.40625
+        },
+        {
+          "phase": "CLICK_RETURNED",
+          "seq": 6,
+          "relativeLowerMs": 59.324462890625,
+          "relativeUpperMs": 69.730712890625,
+          "widthMs": 10.40625
+        },
+        {
+          "phase": "TERMINAL",
+          "seq": 7,
+          "relativeLowerMs": 100.32861328125,
+          "relativeUpperMs": 110.73486328125,
+          "widthMs": 10.40625
+        }
+      ],
+      "adjacency": [
+        {
+          "from": "DETECTED",
+          "to": "REQUESTED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "REQUESTED",
+          "to": "ELIGIBLE",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 21.20000000006985
+        },
+        {
+          "from": "ELIGIBLE",
+          "to": "CLICK_INVOKED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.19999999995343387
+        },
+        {
+          "from": "CLICK_INVOKED",
+          "to": "HANDLER",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "HANDLER",
+          "to": "CLICK_RETURNED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "CLICK_RETURNED",
+          "to": "TERMINAL",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 41
+        }
+      ],
+      "coverage": {
+        "hostSystem": "DIRECT_NATIVE_RATE",
+        "browserStages": "DIRECT_FIXTURE",
+        "processTree": "UNKNOWN",
+        "media": "UNKNOWN",
+        "network": "UNKNOWN",
+        "componentCost": "UNKNOWN",
+        "geometry": "UNKNOWN",
+        "custody": "UNKNOWN"
+      },
+      "causality": "NOT_ESTABLISHED",
+      "nativeSequence": 5,
+      "sourceScope": "OBS-SAT-C09-R2",
+      "block": "C09-4",
+      "attempt": "C09-4-1",
+      "condition": "idle"
+    },
+    {
+      "status": "CONTEMPORANEOUS_FIXTURE",
+      "cpuPct": 5.815210380164104,
+      "maxCorePct": 6.55682289685573,
+      "intervalMs": 1031.0478515625,
+      "clockMaxWidthMs": 10.407470703125,
+      "events": [
+        {
+          "phase": "DETECTED",
+          "seq": 1,
+          "relativeLowerMs": 36.873779296875,
+          "relativeUpperMs": 47.281005859375,
+          "widthMs": 10.4072265625
+        },
+        {
+          "phase": "REQUESTED",
+          "seq": 2,
+          "relativeLowerMs": 36.873779296875,
+          "relativeUpperMs": 47.281005859375,
+          "widthMs": 10.4072265625
+        },
+        {
+          "phase": "ELIGIBLE",
+          "seq": 3,
+          "relativeLowerMs": 57.671630859375,
+          "relativeUpperMs": 68.0791015625,
+          "widthMs": 10.407470703125
+        },
+        {
+          "phase": "CLICK_INVOKED",
+          "seq": 4,
+          "relativeLowerMs": 57.771484375,
+          "relativeUpperMs": 68.178955078125,
+          "widthMs": 10.407470703125
+        },
+        {
+          "phase": "HANDLER",
+          "seq": 5,
+          "relativeLowerMs": 57.9716796875,
+          "relativeUpperMs": 68.37890625,
+          "widthMs": 10.4072265625
+        },
+        {
+          "phase": "CLICK_RETURNED",
+          "seq": 6,
+          "relativeLowerMs": 57.9716796875,
+          "relativeUpperMs": 68.37890625,
+          "widthMs": 10.4072265625
+        },
+        {
+          "phase": "TERMINAL",
+          "seq": 7,
+          "relativeLowerMs": 109.466552734375,
+          "relativeUpperMs": 119.873779296875,
+          "widthMs": 10.4072265625
+        }
+      ],
+      "adjacency": [
+        {
+          "from": "DETECTED",
+          "to": "REQUESTED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "REQUESTED",
+          "to": "ELIGIBLE",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 20.79999999993015
+        },
+        {
+          "from": "ELIGIBLE",
+          "to": "CLICK_INVOKED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.10000000009313226
+        },
+        {
+          "from": "CLICK_INVOKED",
+          "to": "HANDLER",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.19999999995343387
+        },
+        {
+          "from": "HANDLER",
+          "to": "CLICK_RETURNED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "CLICK_RETURNED",
+          "to": "TERMINAL",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 51.5
+        }
+      ],
+      "coverage": {
+        "hostSystem": "DIRECT_NATIVE_RATE",
+        "browserStages": "DIRECT_FIXTURE",
+        "processTree": "UNKNOWN",
+        "media": "UNKNOWN",
+        "network": "UNKNOWN",
+        "componentCost": "UNKNOWN",
+        "geometry": "UNKNOWN",
+        "custody": "UNKNOWN"
+      },
+      "causality": "NOT_ESTABLISHED",
+      "nativeSequence": 6,
+      "sourceScope": "OBS-SAT-C09-R2",
+      "block": "C09-4",
+      "attempt": "C09-4-2",
+      "condition": "idle"
+    },
+    {
+      "status": "CONTEMPORANEOUS_FIXTURE",
+      "cpuPct": 5.892600683389116,
+      "maxCorePct": 7.3630287977111575,
+      "intervalMs": 1040.22998046875,
+      "clockMaxWidthMs": 10.70703125,
+      "events": [
+        {
+          "phase": "DETECTED",
+          "seq": 1,
+          "relativeLowerMs": 36.4404296875,
+          "relativeUpperMs": 47.1474609375,
+          "widthMs": 10.70703125
+        },
+        {
+          "phase": "REQUESTED",
+          "seq": 2,
+          "relativeLowerMs": 36.4404296875,
+          "relativeUpperMs": 47.1474609375,
+          "widthMs": 10.70703125
+        },
+        {
+          "phase": "ELIGIBLE",
+          "seq": 3,
+          "relativeLowerMs": 57.73828125,
+          "relativeUpperMs": 68.445068359375,
+          "widthMs": 10.706787109375
+        },
+        {
+          "phase": "CLICK_INVOKED",
+          "seq": 4,
+          "relativeLowerMs": 57.73828125,
+          "relativeUpperMs": 68.445068359375,
+          "widthMs": 10.706787109375
+        },
+        {
+          "phase": "HANDLER",
+          "seq": 5,
+          "relativeLowerMs": 57.9384765625,
+          "relativeUpperMs": 68.645263671875,
+          "widthMs": 10.706787109375
+        },
+        {
+          "phase": "CLICK_RETURNED",
+          "seq": 6,
+          "relativeLowerMs": 57.9384765625,
+          "relativeUpperMs": 68.645263671875,
+          "widthMs": 10.706787109375
+        },
+        {
+          "phase": "TERMINAL",
+          "seq": 7,
+          "relativeLowerMs": 105.7333984375,
+          "relativeUpperMs": 116.4404296875,
+          "widthMs": 10.70703125
+        }
+      ],
+      "adjacency": [
+        {
+          "from": "DETECTED",
+          "to": "REQUESTED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "REQUESTED",
+          "to": "ELIGIBLE",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 21.300000000046566
+        },
+        {
+          "from": "ELIGIBLE",
+          "to": "CLICK_INVOKED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "CLICK_INVOKED",
+          "to": "HANDLER",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.19999999995343387
+        },
+        {
+          "from": "HANDLER",
+          "to": "CLICK_RETURNED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "CLICK_RETURNED",
+          "to": "TERMINAL",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 47.800000000046566
+        }
+      ],
+      "coverage": {
+        "hostSystem": "DIRECT_NATIVE_RATE",
+        "browserStages": "DIRECT_FIXTURE",
+        "processTree": "UNKNOWN",
+        "media": "UNKNOWN",
+        "network": "UNKNOWN",
+        "componentCost": "UNKNOWN",
+        "geometry": "UNKNOWN",
+        "custody": "UNKNOWN"
+      },
+      "causality": "NOT_ESTABLISHED",
+      "nativeSequence": 7,
+      "sourceScope": "OBS-SAT-C09-R2",
+      "block": "C09-4",
+      "attempt": "C09-4-3",
+      "condition": "idle"
+    },
+    {
+      "status": "CONTEMPORANEOUS_FIXTURE",
+      "cpuPct": 43.468844279284326,
+      "maxCorePct": 47.139698546863265,
+      "intervalMs": 1041.826904296875,
+      "clockMaxWidthMs": 10.60693359375,
+      "events": [
+        {
+          "phase": "DETECTED",
+          "seq": 1,
+          "relativeLowerMs": 53.06005859375,
+          "relativeUpperMs": 63.6669921875,
+          "widthMs": 10.60693359375
+        },
+        {
+          "phase": "REQUESTED",
+          "seq": 2,
+          "relativeLowerMs": 53.06005859375,
+          "relativeUpperMs": 63.6669921875,
+          "widthMs": 10.60693359375
+        },
+        {
+          "phase": "ELIGIBLE",
+          "seq": 3,
+          "relativeLowerMs": 74.362060546875,
+          "relativeUpperMs": 84.968994140625,
+          "widthMs": 10.60693359375
+        },
+        {
+          "phase": "CLICK_INVOKED",
+          "seq": 4,
+          "relativeLowerMs": 74.462158203125,
+          "relativeUpperMs": 85.069091796875,
+          "widthMs": 10.60693359375
+        },
+        {
+          "phase": "HANDLER",
+          "seq": 5,
+          "relativeLowerMs": 74.562255859375,
+          "relativeUpperMs": 85.169189453125,
+          "widthMs": 10.60693359375
+        },
+        {
+          "phase": "CLICK_RETURNED",
+          "seq": 6,
+          "relativeLowerMs": 74.562255859375,
+          "relativeUpperMs": 85.169189453125,
+          "widthMs": 10.60693359375
+        },
+        {
+          "phase": "TERMINAL",
+          "seq": 7,
+          "relativeLowerMs": 123.6669921875,
+          "relativeUpperMs": 134.27392578125,
+          "widthMs": 10.60693359375
+        }
+      ],
+      "adjacency": [
+        {
+          "from": "DETECTED",
+          "to": "REQUESTED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "REQUESTED",
+          "to": "ELIGIBLE",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 21.300000000046566
+        },
+        {
+          "from": "ELIGIBLE",
+          "to": "CLICK_INVOKED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.09999999997671694
+        },
+        {
+          "from": "CLICK_INVOKED",
+          "to": "HANDLER",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.09999999997671694
+        },
+        {
+          "from": "HANDLER",
+          "to": "CLICK_RETURNED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "CLICK_RETURNED",
+          "to": "TERMINAL",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 49.09999999997672
+        }
+      ],
+      "coverage": {
+        "hostSystem": "DIRECT_NATIVE_RATE",
+        "browserStages": "DIRECT_FIXTURE",
+        "processTree": "UNKNOWN",
+        "media": "UNKNOWN",
+        "network": "UNKNOWN",
+        "componentCost": "UNKNOWN",
+        "geometry": "UNKNOWN",
+        "custody": "UNKNOWN"
+      },
+      "causality": "NOT_ESTABLISHED",
+      "nativeSequence": 5,
+      "sourceScope": "OBS-SAT-C09-R2",
+      "block": "C09-5",
+      "attempt": "C09-5-1",
+      "condition": "pressure"
+    },
+    {
+      "status": "CONTEMPORANEOUS_FIXTURE",
+      "cpuPct": 41.985441689882805,
+      "maxCorePct": 47.93565279861277,
+      "intervalMs": 1027.947021484375,
+      "clockMaxWidthMs": 10.60693359375,
+      "events": [
+        {
+          "phase": "DETECTED",
+          "seq": 1,
+          "relativeLowerMs": 39.8974609375,
+          "relativeUpperMs": 50.50439453125,
+          "widthMs": 10.60693359375
+        },
+        {
+          "phase": "REQUESTED",
+          "seq": 2,
+          "relativeLowerMs": 39.8974609375,
+          "relativeUpperMs": 50.50439453125,
+          "widthMs": 10.60693359375
+        },
+        {
+          "phase": "ELIGIBLE",
+          "seq": 3,
+          "relativeLowerMs": 61.099609375,
+          "relativeUpperMs": 71.70654296875,
+          "widthMs": 10.60693359375
+        },
+        {
+          "phase": "CLICK_INVOKED",
+          "seq": 4,
+          "relativeLowerMs": 61.599609375,
+          "relativeUpperMs": 72.20654296875,
+          "widthMs": 10.60693359375
+        },
+        {
+          "phase": "HANDLER",
+          "seq": 5,
+          "relativeLowerMs": 61.599609375,
+          "relativeUpperMs": 72.20654296875,
+          "widthMs": 10.60693359375
+        },
+        {
+          "phase": "CLICK_RETURNED",
+          "seq": 6,
+          "relativeLowerMs": 61.599609375,
+          "relativeUpperMs": 72.20654296875,
+          "widthMs": 10.60693359375
+        },
+        {
+          "phase": "TERMINAL",
+          "seq": 7,
+          "relativeLowerMs": 108.404296875,
+          "relativeUpperMs": 119.01123046875,
+          "widthMs": 10.60693359375
+        }
+      ],
+      "adjacency": [
+        {
+          "from": "DETECTED",
+          "to": "REQUESTED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "REQUESTED",
+          "to": "ELIGIBLE",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 21.199999999953434
+        },
+        {
+          "from": "ELIGIBLE",
+          "to": "CLICK_INVOKED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.5
+        },
+        {
+          "from": "CLICK_INVOKED",
+          "to": "HANDLER",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "HANDLER",
+          "to": "CLICK_RETURNED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "CLICK_RETURNED",
+          "to": "TERMINAL",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 46.800000000046566
+        }
+      ],
+      "coverage": {
+        "hostSystem": "DIRECT_NATIVE_RATE",
+        "browserStages": "DIRECT_FIXTURE",
+        "processTree": "UNKNOWN",
+        "media": "UNKNOWN",
+        "network": "UNKNOWN",
+        "componentCost": "UNKNOWN",
+        "geometry": "UNKNOWN",
+        "custody": "UNKNOWN"
+      },
+      "causality": "NOT_ESTABLISHED",
+      "nativeSequence": 6,
+      "sourceScope": "OBS-SAT-C09-R2",
+      "block": "C09-5",
+      "attempt": "C09-5-2",
+      "condition": "pressure"
+    },
+    {
+      "status": "CONTEMPORANEOUS_FIXTURE",
+      "cpuPct": 44.25111557234332,
+      "maxCorePct": 44.99443403137874,
+      "intervalMs": 1028.5751953125,
+      "clockMaxWidthMs": 10.607421875,
+      "events": [
+        {
+          "phase": "DETECTED",
+          "seq": 1,
+          "relativeLowerMs": 50.39501953125,
+          "relativeUpperMs": 61.00244140625,
+          "widthMs": 10.607421875
+        },
+        {
+          "phase": "REQUESTED",
+          "seq": 2,
+          "relativeLowerMs": 50.39501953125,
+          "relativeUpperMs": 61.00244140625,
+          "widthMs": 10.607421875
+        },
+        {
+          "phase": "ELIGIBLE",
+          "seq": 3,
+          "relativeLowerMs": 70.797119140625,
+          "relativeUpperMs": 81.404541015625,
+          "widthMs": 10.607421875
+        },
+        {
+          "phase": "CLICK_INVOKED",
+          "seq": 4,
+          "relativeLowerMs": 70.797119140625,
+          "relativeUpperMs": 81.404541015625,
+          "widthMs": 10.607421875
+        },
+        {
+          "phase": "HANDLER",
+          "seq": 5,
+          "relativeLowerMs": 70.797119140625,
+          "relativeUpperMs": 81.404541015625,
+          "widthMs": 10.607421875
+        },
+        {
+          "phase": "CLICK_RETURNED",
+          "seq": 6,
+          "relativeLowerMs": 70.897216796875,
+          "relativeUpperMs": 81.504638671875,
+          "widthMs": 10.607421875
+        },
+        {
+          "phase": "TERMINAL",
+          "seq": 7,
+          "relativeLowerMs": 125.00244140625,
+          "relativeUpperMs": 135.60986328125,
+          "widthMs": 10.607421875
+        }
+      ],
+      "adjacency": [
+        {
+          "from": "DETECTED",
+          "to": "REQUESTED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "REQUESTED",
+          "to": "ELIGIBLE",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 20.400000000023283
+        },
+        {
+          "from": "ELIGIBLE",
+          "to": "CLICK_INVOKED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "CLICK_INVOKED",
+          "to": "HANDLER",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "HANDLER",
+          "to": "CLICK_RETURNED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.09999999997671694
+        },
+        {
+          "from": "CLICK_RETURNED",
+          "to": "TERMINAL",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 54.09999999997672
+        }
+      ],
+      "coverage": {
+        "hostSystem": "DIRECT_NATIVE_RATE",
+        "browserStages": "DIRECT_FIXTURE",
+        "processTree": "UNKNOWN",
+        "media": "UNKNOWN",
+        "network": "UNKNOWN",
+        "componentCost": "UNKNOWN",
+        "geometry": "UNKNOWN",
+        "custody": "UNKNOWN"
+      },
+      "causality": "NOT_ESTABLISHED",
+      "nativeSequence": 7,
+      "sourceScope": "OBS-SAT-C09-R2",
+      "block": "C09-5",
+      "attempt": "C09-5-3",
+      "condition": "pressure"
+    },
+    {
+      "status": "CONTEMPORANEOUS_FIXTURE",
+      "cpuPct": 5.7869137495011325,
+      "maxCorePct": 8.01241972392236,
+      "intervalMs": 1030.783935546875,
+      "clockMaxWidthMs": 10.70751953125,
+      "events": [
+        {
+          "phase": "DETECTED",
+          "seq": 1,
+          "relativeLowerMs": 36.521240234375,
+          "relativeUpperMs": 47.228515625,
+          "widthMs": 10.707275390625
+        },
+        {
+          "phase": "REQUESTED",
+          "seq": 2,
+          "relativeLowerMs": 36.521240234375,
+          "relativeUpperMs": 47.228515625,
+          "widthMs": 10.707275390625
+        },
+        {
+          "phase": "ELIGIBLE",
+          "seq": 3,
+          "relativeLowerMs": 57.819091796875,
+          "relativeUpperMs": 68.526611328125,
+          "widthMs": 10.70751953125
+        },
+        {
+          "phase": "CLICK_INVOKED",
+          "seq": 4,
+          "relativeLowerMs": 57.819091796875,
+          "relativeUpperMs": 68.526611328125,
+          "widthMs": 10.70751953125
+        },
+        {
+          "phase": "HANDLER",
+          "seq": 5,
+          "relativeLowerMs": 57.919189453125,
+          "relativeUpperMs": 68.626708984375,
+          "widthMs": 10.70751953125
+        },
+        {
+          "phase": "CLICK_RETURNED",
+          "seq": 6,
+          "relativeLowerMs": 57.919189453125,
+          "relativeUpperMs": 68.626708984375,
+          "widthMs": 10.70751953125
+        },
+        {
+          "phase": "TERMINAL",
+          "seq": 7,
+          "relativeLowerMs": 110.813720703125,
+          "relativeUpperMs": 121.521240234375,
+          "widthMs": 10.70751953125
+        }
+      ],
+      "adjacency": [
+        {
+          "from": "DETECTED",
+          "to": "REQUESTED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "REQUESTED",
+          "to": "ELIGIBLE",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 21.300000000046566
+        },
+        {
+          "from": "ELIGIBLE",
+          "to": "CLICK_INVOKED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "CLICK_INVOKED",
+          "to": "HANDLER",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.09999999997671694
+        },
+        {
+          "from": "HANDLER",
+          "to": "CLICK_RETURNED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "CLICK_RETURNED",
+          "to": "TERMINAL",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 52.90000000002328
+        }
+      ],
+      "coverage": {
+        "hostSystem": "DIRECT_NATIVE_RATE",
+        "browserStages": "DIRECT_FIXTURE",
+        "processTree": "UNKNOWN",
+        "media": "UNKNOWN",
+        "network": "UNKNOWN",
+        "componentCost": "UNKNOWN",
+        "geometry": "UNKNOWN",
+        "custody": "UNKNOWN"
+      },
+      "causality": "NOT_ESTABLISHED",
+      "nativeSequence": 5,
+      "sourceScope": "OBS-SAT-C09-R2",
+      "block": "C09-6",
+      "attempt": "C09-6-1",
+      "condition": "idle"
+    },
+    {
+      "status": "CONTEMPORANEOUS_FIXTURE",
+      "cpuPct": 6.483793461737985,
+      "maxCorePct": 7.22014154471643,
+      "intervalMs": 1038.63623046875,
+      "clockMaxWidthMs": 10.30712890625,
+      "events": [
+        {
+          "phase": "DETECTED",
+          "seq": 1,
+          "relativeLowerMs": 38.394287109375,
+          "relativeUpperMs": 48.701416015625,
+          "widthMs": 10.30712890625
+        },
+        {
+          "phase": "REQUESTED",
+          "seq": 2,
+          "relativeLowerMs": 38.394287109375,
+          "relativeUpperMs": 48.701416015625,
+          "widthMs": 10.30712890625
+        },
+        {
+          "phase": "ELIGIBLE",
+          "seq": 3,
+          "relativeLowerMs": 58.89208984375,
+          "relativeUpperMs": 69.19921875,
+          "widthMs": 10.30712890625
+        },
+        {
+          "phase": "CLICK_INVOKED",
+          "seq": 4,
+          "relativeLowerMs": 58.89208984375,
+          "relativeUpperMs": 69.19921875,
+          "widthMs": 10.30712890625
+        },
+        {
+          "phase": "HANDLER",
+          "seq": 5,
+          "relativeLowerMs": 59.092041015625,
+          "relativeUpperMs": 69.399169921875,
+          "widthMs": 10.30712890625
+        },
+        {
+          "phase": "CLICK_RETURNED",
+          "seq": 6,
+          "relativeLowerMs": 59.092041015625,
+          "relativeUpperMs": 69.399169921875,
+          "widthMs": 10.30712890625
+        },
+        {
+          "phase": "TERMINAL",
+          "seq": 7,
+          "relativeLowerMs": 109.087158203125,
+          "relativeUpperMs": 119.394287109375,
+          "widthMs": 10.30712890625
+        }
+      ],
+      "adjacency": [
+        {
+          "from": "DETECTED",
+          "to": "REQUESTED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "REQUESTED",
+          "to": "ELIGIBLE",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 20.5
+        },
+        {
+          "from": "ELIGIBLE",
+          "to": "CLICK_INVOKED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "CLICK_INVOKED",
+          "to": "HANDLER",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.2000000000698492
+        },
+        {
+          "from": "HANDLER",
+          "to": "CLICK_RETURNED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "CLICK_RETURNED",
+          "to": "TERMINAL",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 50
+        }
+      ],
+      "coverage": {
+        "hostSystem": "DIRECT_NATIVE_RATE",
+        "browserStages": "DIRECT_FIXTURE",
+        "processTree": "UNKNOWN",
+        "media": "UNKNOWN",
+        "network": "UNKNOWN",
+        "componentCost": "UNKNOWN",
+        "geometry": "UNKNOWN",
+        "custody": "UNKNOWN"
+      },
+      "causality": "NOT_ESTABLISHED",
+      "nativeSequence": 6,
+      "sourceScope": "OBS-SAT-C09-R2",
+      "block": "C09-6",
+      "attempt": "C09-6-2",
+      "condition": "idle"
+    },
+    {
+      "status": "CONTEMPORANEOUS_FIXTURE",
+      "cpuPct": 7.486808122109978,
+      "maxCorePct": 9.70712472717934,
+      "intervalMs": 1033.292724609375,
+      "clockMaxWidthMs": 10.706298828125,
+      "events": [
+        {
+          "phase": "DETECTED",
+          "seq": 1,
+          "relativeLowerMs": 35.4580078125,
+          "relativeUpperMs": 46.1640625,
+          "widthMs": 10.7060546875
+        },
+        {
+          "phase": "REQUESTED",
+          "seq": 2,
+          "relativeLowerMs": 35.4580078125,
+          "relativeUpperMs": 46.1640625,
+          "widthMs": 10.7060546875
+        },
+        {
+          "phase": "ELIGIBLE",
+          "seq": 3,
+          "relativeLowerMs": 56.656005859375,
+          "relativeUpperMs": 67.3623046875,
+          "widthMs": 10.706298828125
+        },
+        {
+          "phase": "CLICK_INVOKED",
+          "seq": 4,
+          "relativeLowerMs": 56.755859375,
+          "relativeUpperMs": 67.462158203125,
+          "widthMs": 10.706298828125
+        },
+        {
+          "phase": "HANDLER",
+          "seq": 5,
+          "relativeLowerMs": 56.85595703125,
+          "relativeUpperMs": 67.562255859375,
+          "widthMs": 10.706298828125
+        },
+        {
+          "phase": "CLICK_RETURNED",
+          "seq": 6,
+          "relativeLowerMs": 56.955810546875,
+          "relativeUpperMs": 67.662109375,
+          "widthMs": 10.706298828125
+        },
+        {
+          "phase": "TERMINAL",
+          "seq": 7,
+          "relativeLowerMs": 97.751708984375,
+          "relativeUpperMs": 108.4580078125,
+          "widthMs": 10.706298828125
+        }
+      ],
+      "adjacency": [
+        {
+          "from": "DETECTED",
+          "to": "REQUESTED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "REQUESTED",
+          "to": "ELIGIBLE",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 21.199999999953434
+        },
+        {
+          "from": "ELIGIBLE",
+          "to": "CLICK_INVOKED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.09999999997671694
+        },
+        {
+          "from": "CLICK_INVOKED",
+          "to": "HANDLER",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.09999999997671694
+        },
+        {
+          "from": "HANDLER",
+          "to": "CLICK_RETURNED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.10000000009313226
+        },
+        {
+          "from": "CLICK_RETURNED",
+          "to": "TERMINAL",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 40.79999999993015
+        }
+      ],
+      "coverage": {
+        "hostSystem": "DIRECT_NATIVE_RATE",
+        "browserStages": "DIRECT_FIXTURE",
+        "processTree": "UNKNOWN",
+        "media": "UNKNOWN",
+        "network": "UNKNOWN",
+        "componentCost": "UNKNOWN",
+        "geometry": "UNKNOWN",
+        "custody": "UNKNOWN"
+      },
+      "causality": "NOT_ESTABLISHED",
+      "nativeSequence": 7,
+      "sourceScope": "OBS-SAT-C09-R2",
+      "block": "C09-6",
+      "attempt": "C09-6-3",
+      "condition": "idle"
+    },
+    {
+      "status": "CONTEMPORANEOUS_FIXTURE",
+      "cpuPct": 5.441277662326827,
+      "maxCorePct": 5.441277662326827,
+      "intervalMs": 1035.243408203125,
+      "clockMaxWidthMs": 10.406494140625,
+      "events": [
+        {
+          "phase": "DETECTED",
+          "seq": 1,
+          "relativeLowerMs": 36.313232421875,
+          "relativeUpperMs": 46.7197265625,
+          "widthMs": 10.406494140625
+        },
+        {
+          "phase": "REQUESTED",
+          "seq": 2,
+          "relativeLowerMs": 36.313232421875,
+          "relativeUpperMs": 46.7197265625,
+          "widthMs": 10.406494140625
+        },
+        {
+          "phase": "ELIGIBLE",
+          "seq": 3,
+          "relativeLowerMs": 57.515380859375,
+          "relativeUpperMs": 67.921875,
+          "widthMs": 10.406494140625
+        },
+        {
+          "phase": "CLICK_INVOKED",
+          "seq": 4,
+          "relativeLowerMs": 57.615234375,
+          "relativeUpperMs": 68.021728515625,
+          "widthMs": 10.406494140625
+        },
+        {
+          "phase": "HANDLER",
+          "seq": 5,
+          "relativeLowerMs": 57.71533203125,
+          "relativeUpperMs": 68.121826171875,
+          "widthMs": 10.406494140625
+        },
+        {
+          "phase": "CLICK_RETURNED",
+          "seq": 6,
+          "relativeLowerMs": 57.8154296875,
+          "relativeUpperMs": 68.221923828125,
+          "widthMs": 10.406494140625
+        },
+        {
+          "phase": "TERMINAL",
+          "seq": 7,
+          "relativeLowerMs": 101.61962890625,
+          "relativeUpperMs": 112.026123046875,
+          "widthMs": 10.406494140625
+        }
+      ],
+      "adjacency": [
+        {
+          "from": "DETECTED",
+          "to": "REQUESTED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "REQUESTED",
+          "to": "ELIGIBLE",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 21.199999999953434
+        },
+        {
+          "from": "ELIGIBLE",
+          "to": "CLICK_INVOKED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.10000000009313226
+        },
+        {
+          "from": "CLICK_INVOKED",
+          "to": "HANDLER",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.09999999997671694
+        },
+        {
+          "from": "HANDLER",
+          "to": "CLICK_RETURNED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.09999999997671694
+        },
+        {
+          "from": "CLICK_RETURNED",
+          "to": "TERMINAL",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 43.800000000046566
+        }
+      ],
+      "coverage": {
+        "hostSystem": "DIRECT_NATIVE_RATE",
+        "browserStages": "DIRECT_FIXTURE",
+        "processTree": "UNKNOWN",
+        "media": "UNKNOWN",
+        "network": "UNKNOWN",
+        "componentCost": "UNKNOWN",
+        "geometry": "UNKNOWN",
+        "custody": "UNKNOWN"
+      },
+      "causality": "NOT_ESTABLISHED",
+      "nativeSequence": 5,
+      "sourceScope": "OBS-SAT-C09-R2",
+      "block": "C09-7",
+      "attempt": "C09-7-1",
+      "condition": "idle"
+    },
+    {
+      "status": "CONTEMPORANEOUS_FIXTURE",
+      "cpuPct": 7.774186273200323,
+      "maxCorePct": 9.261699397826128,
+      "intervalMs": 1028.034912109375,
+      "clockMaxWidthMs": 10.807373046875,
+      "events": [
+        {
+          "phase": "DETECTED",
+          "seq": 1,
+          "relativeLowerMs": 35,
+          "relativeUpperMs": 45.807373046875,
+          "widthMs": 10.807373046875
+        },
+        {
+          "phase": "REQUESTED",
+          "seq": 2,
+          "relativeLowerMs": 35,
+          "relativeUpperMs": 45.807373046875,
+          "widthMs": 10.807373046875
+        },
+        {
+          "phase": "ELIGIBLE",
+          "seq": 3,
+          "relativeLowerMs": 56.2978515625,
+          "relativeUpperMs": 67.105224609375,
+          "widthMs": 10.807373046875
+        },
+        {
+          "phase": "CLICK_INVOKED",
+          "seq": 4,
+          "relativeLowerMs": 56.2978515625,
+          "relativeUpperMs": 67.105224609375,
+          "widthMs": 10.807373046875
+        },
+        {
+          "phase": "HANDLER",
+          "seq": 5,
+          "relativeLowerMs": 56.497802734375,
+          "relativeUpperMs": 67.30517578125,
+          "widthMs": 10.807373046875
+        },
+        {
+          "phase": "CLICK_RETURNED",
+          "seq": 6,
+          "relativeLowerMs": 56.497802734375,
+          "relativeUpperMs": 67.30517578125,
+          "widthMs": 10.807373046875
+        },
+        {
+          "phase": "TERMINAL",
+          "seq": 7,
+          "relativeLowerMs": 109.192626953125,
+          "relativeUpperMs": 120,
+          "widthMs": 10.807373046875
+        }
+      ],
+      "adjacency": [
+        {
+          "from": "DETECTED",
+          "to": "REQUESTED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "REQUESTED",
+          "to": "ELIGIBLE",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 21.29999999993015
+        },
+        {
+          "from": "ELIGIBLE",
+          "to": "CLICK_INVOKED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "CLICK_INVOKED",
+          "to": "HANDLER",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.2000000000698492
+        },
+        {
+          "from": "HANDLER",
+          "to": "CLICK_RETURNED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "CLICK_RETURNED",
+          "to": "TERMINAL",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 52.699999999953434
+        }
+      ],
+      "coverage": {
+        "hostSystem": "DIRECT_NATIVE_RATE",
+        "browserStages": "DIRECT_FIXTURE",
+        "processTree": "UNKNOWN",
+        "media": "UNKNOWN",
+        "network": "UNKNOWN",
+        "componentCost": "UNKNOWN",
+        "geometry": "UNKNOWN",
+        "custody": "UNKNOWN"
+      },
+      "causality": "NOT_ESTABLISHED",
+      "nativeSequence": 6,
+      "sourceScope": "OBS-SAT-C09-R2",
+      "block": "C09-7",
+      "attempt": "C09-7-2",
+      "condition": "idle"
+    },
+    {
+      "status": "CONTEMPORANEOUS_FIXTURE",
+      "cpuPct": 7.042297093413419,
+      "maxCorePct": 7.785958716666109,
+      "intervalMs": 1028.241943359375,
+      "clockMaxWidthMs": 10.707275390625,
+      "events": [
+        {
+          "phase": "DETECTED",
+          "seq": 1,
+          "relativeLowerMs": 35.955078125,
+          "relativeUpperMs": 46.662353515625,
+          "widthMs": 10.707275390625
+        },
+        {
+          "phase": "REQUESTED",
+          "seq": 2,
+          "relativeLowerMs": 36.05517578125,
+          "relativeUpperMs": 46.762451171875,
+          "widthMs": 10.707275390625
+        },
+        {
+          "phase": "ELIGIBLE",
+          "seq": 3,
+          "relativeLowerMs": 56.857177734375,
+          "relativeUpperMs": 67.564453125,
+          "widthMs": 10.707275390625
+        },
+        {
+          "phase": "CLICK_INVOKED",
+          "seq": 4,
+          "relativeLowerMs": 56.95703125,
+          "relativeUpperMs": 67.664306640625,
+          "widthMs": 10.707275390625
+        },
+        {
+          "phase": "HANDLER",
+          "seq": 5,
+          "relativeLowerMs": 57.05712890625,
+          "relativeUpperMs": 67.764404296875,
+          "widthMs": 10.707275390625
+        },
+        {
+          "phase": "CLICK_RETURNED",
+          "seq": 6,
+          "relativeLowerMs": 57.05712890625,
+          "relativeUpperMs": 67.764404296875,
+          "widthMs": 10.707275390625
+        },
+        {
+          "phase": "TERMINAL",
+          "seq": 7,
+          "relativeLowerMs": 108.662353515625,
+          "relativeUpperMs": 119.36962890625,
+          "widthMs": 10.707275390625
+        }
+      ],
+      "adjacency": [
+        {
+          "from": "DETECTED",
+          "to": "REQUESTED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.09999999997671694
+        },
+        {
+          "from": "REQUESTED",
+          "to": "ELIGIBLE",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 20.79999999993015
+        },
+        {
+          "from": "ELIGIBLE",
+          "to": "CLICK_INVOKED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.10000000009313226
+        },
+        {
+          "from": "CLICK_INVOKED",
+          "to": "HANDLER",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.09999999997671694
+        },
+        {
+          "from": "HANDLER",
+          "to": "CLICK_RETURNED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "CLICK_RETURNED",
+          "to": "TERMINAL",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 51.59999999997672
+        }
+      ],
+      "coverage": {
+        "hostSystem": "DIRECT_NATIVE_RATE",
+        "browserStages": "DIRECT_FIXTURE",
+        "processTree": "UNKNOWN",
+        "media": "UNKNOWN",
+        "network": "UNKNOWN",
+        "componentCost": "UNKNOWN",
+        "geometry": "UNKNOWN",
+        "custody": "UNKNOWN"
+      },
+      "causality": "NOT_ESTABLISHED",
+      "nativeSequence": 7,
+      "sourceScope": "OBS-SAT-C09-R2",
+      "block": "C09-7",
+      "attempt": "C09-7-3",
+      "condition": "idle"
+    },
+    {
+      "status": "CONTEMPORANEOUS_FIXTURE",
+      "cpuPct": 41.81269020032132,
+      "maxCorePct": 42.5492384256337,
+      "intervalMs": 1038.269287109375,
+      "clockMaxWidthMs": 10.6064453125,
+      "events": [
+        {
+          "phase": "DETECTED",
+          "seq": 1,
+          "relativeLowerMs": 38.947998046875,
+          "relativeUpperMs": 49.554443359375,
+          "widthMs": 10.6064453125
+        },
+        {
+          "phase": "REQUESTED",
+          "seq": 2,
+          "relativeLowerMs": 39.048095703125,
+          "relativeUpperMs": 49.654541015625,
+          "widthMs": 10.6064453125
+        },
+        {
+          "phase": "ELIGIBLE",
+          "seq": 3,
+          "relativeLowerMs": 60.250244140625,
+          "relativeUpperMs": 70.856689453125,
+          "widthMs": 10.6064453125
+        },
+        {
+          "phase": "CLICK_INVOKED",
+          "seq": 4,
+          "relativeLowerMs": 60.350341796875,
+          "relativeUpperMs": 70.956787109375,
+          "widthMs": 10.6064453125
+        },
+        {
+          "phase": "HANDLER",
+          "seq": 5,
+          "relativeLowerMs": 60.350341796875,
+          "relativeUpperMs": 70.956787109375,
+          "widthMs": 10.6064453125
+        },
+        {
+          "phase": "CLICK_RETURNED",
+          "seq": 6,
+          "relativeLowerMs": 60.350341796875,
+          "relativeUpperMs": 70.956787109375,
+          "widthMs": 10.6064453125
+        },
+        {
+          "phase": "TERMINAL",
+          "seq": 7,
+          "relativeLowerMs": 102.554443359375,
+          "relativeUpperMs": 113.160888671875,
+          "widthMs": 10.6064453125
+        }
+      ],
+      "adjacency": [
+        {
+          "from": "DETECTED",
+          "to": "REQUESTED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.09999999997671694
+        },
+        {
+          "from": "REQUESTED",
+          "to": "ELIGIBLE",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 21.20000000006985
+        },
+        {
+          "from": "ELIGIBLE",
+          "to": "CLICK_INVOKED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.09999999997671694
+        },
+        {
+          "from": "CLICK_INVOKED",
+          "to": "HANDLER",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "HANDLER",
+          "to": "CLICK_RETURNED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "CLICK_RETURNED",
+          "to": "TERMINAL",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 42.199999999953434
+        }
+      ],
+      "coverage": {
+        "hostSystem": "DIRECT_NATIVE_RATE",
+        "browserStages": "DIRECT_FIXTURE",
+        "processTree": "UNKNOWN",
+        "media": "UNKNOWN",
+        "network": "UNKNOWN",
+        "componentCost": "UNKNOWN",
+        "geometry": "UNKNOWN",
+        "custody": "UNKNOWN"
+      },
+      "causality": "NOT_ESTABLISHED",
+      "nativeSequence": 5,
+      "sourceScope": "OBS-SAT-C09-R2",
+      "block": "C09-8",
+      "attempt": "C09-8-1",
+      "condition": "pressure"
+    },
+    {
+      "status": "CONTEMPORANEOUS_FIXTURE",
+      "cpuPct": 42.72354243575731,
+      "maxCorePct": 53.00393225498037,
+      "intervalMs": 1041.454345703125,
+      "clockMaxWidthMs": 10.607177734375,
+      "events": [
+        {
+          "phase": "DETECTED",
+          "seq": 1,
+          "relativeLowerMs": 38.313720703125,
+          "relativeUpperMs": 48.920654296875,
+          "widthMs": 10.60693359375
+        },
+        {
+          "phase": "REQUESTED",
+          "seq": 2,
+          "relativeLowerMs": 38.313720703125,
+          "relativeUpperMs": 48.920654296875,
+          "widthMs": 10.60693359375
+        },
+        {
+          "phase": "ELIGIBLE",
+          "seq": 3,
+          "relativeLowerMs": 58.515869140625,
+          "relativeUpperMs": 69.123046875,
+          "widthMs": 10.607177734375
+        },
+        {
+          "phase": "CLICK_INVOKED",
+          "seq": 4,
+          "relativeLowerMs": 58.7158203125,
+          "relativeUpperMs": 69.322998046875,
+          "widthMs": 10.607177734375
+        },
+        {
+          "phase": "HANDLER",
+          "seq": 5,
+          "relativeLowerMs": 58.81591796875,
+          "relativeUpperMs": 69.4228515625,
+          "widthMs": 10.60693359375
+        },
+        {
+          "phase": "CLICK_RETURNED",
+          "seq": 6,
+          "relativeLowerMs": 58.81591796875,
+          "relativeUpperMs": 69.4228515625,
+          "widthMs": 10.60693359375
+        },
+        {
+          "phase": "TERMINAL",
+          "seq": 7,
+          "relativeLowerMs": 107.720947265625,
+          "relativeUpperMs": 118.327880859375,
+          "widthMs": 10.60693359375
+        }
+      ],
+      "adjacency": [
+        {
+          "from": "DETECTED",
+          "to": "REQUESTED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "REQUESTED",
+          "to": "ELIGIBLE",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 20.199999999953434
+        },
+        {
+          "from": "ELIGIBLE",
+          "to": "CLICK_INVOKED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.19999999995343387
+        },
+        {
+          "from": "CLICK_INVOKED",
+          "to": "HANDLER",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.10000000009313226
+        },
+        {
+          "from": "HANDLER",
+          "to": "CLICK_RETURNED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "CLICK_RETURNED",
+          "to": "TERMINAL",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 48.89999999990687
+        }
+      ],
+      "coverage": {
+        "hostSystem": "DIRECT_NATIVE_RATE",
+        "browserStages": "DIRECT_FIXTURE",
+        "processTree": "UNKNOWN",
+        "media": "UNKNOWN",
+        "network": "UNKNOWN",
+        "componentCost": "UNKNOWN",
+        "geometry": "UNKNOWN",
+        "custody": "UNKNOWN"
+      },
+      "causality": "NOT_ESTABLISHED",
+      "nativeSequence": 6,
+      "sourceScope": "OBS-SAT-C09-R2",
+      "block": "C09-8",
+      "attempt": "C09-8-2",
+      "condition": "pressure"
+    },
+    {
+      "status": "CONTEMPORANEOUS_FIXTURE",
+      "cpuPct": 41.31270691208062,
+      "maxCorePct": 42.05558403977581,
+      "intervalMs": 1029.260498046875,
+      "clockMaxWidthMs": 10.906494140625,
+      "events": [
+        {
+          "phase": "DETECTED",
+          "seq": 1,
+          "relativeLowerMs": 45.06591796875,
+          "relativeUpperMs": 55.972412109375,
+          "widthMs": 10.906494140625
+        },
+        {
+          "phase": "REQUESTED",
+          "seq": 2,
+          "relativeLowerMs": 45.06591796875,
+          "relativeUpperMs": 55.972412109375,
+          "widthMs": 10.906494140625
+        },
+        {
+          "phase": "ELIGIBLE",
+          "seq": 3,
+          "relativeLowerMs": 66.26806640625,
+          "relativeUpperMs": 77.174560546875,
+          "widthMs": 10.906494140625
+        },
+        {
+          "phase": "CLICK_INVOKED",
+          "seq": 4,
+          "relativeLowerMs": 66.367919921875,
+          "relativeUpperMs": 77.2744140625,
+          "widthMs": 10.906494140625
+        },
+        {
+          "phase": "HANDLER",
+          "seq": 5,
+          "relativeLowerMs": 66.468017578125,
+          "relativeUpperMs": 77.37451171875,
+          "widthMs": 10.906494140625
+        },
+        {
+          "phase": "CLICK_RETURNED",
+          "seq": 6,
+          "relativeLowerMs": 66.468017578125,
+          "relativeUpperMs": 77.37451171875,
+          "widthMs": 10.906494140625
+        },
+        {
+          "phase": "TERMINAL",
+          "seq": 7,
+          "relativeLowerMs": 109.972412109375,
+          "relativeUpperMs": 120.87890625,
+          "widthMs": 10.906494140625
+        }
+      ],
+      "adjacency": [
+        {
+          "from": "DETECTED",
+          "to": "REQUESTED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "REQUESTED",
+          "to": "ELIGIBLE",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 21.199999999953434
+        },
+        {
+          "from": "ELIGIBLE",
+          "to": "CLICK_INVOKED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.10000000009313226
+        },
+        {
+          "from": "CLICK_INVOKED",
+          "to": "HANDLER",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0.09999999997671694
+        },
+        {
+          "from": "HANDLER",
+          "to": "CLICK_RETURNED",
+          "ordering": "OVERLAPPING_BOUNDS",
+          "sameClockDeltaMs": 0
+        },
+        {
+          "from": "CLICK_RETURNED",
+          "to": "TERMINAL",
+          "ordering": "BEFORE",
+          "sameClockDeltaMs": 43.5
+        }
+      ],
+      "coverage": {
+        "hostSystem": "DIRECT_NATIVE_RATE",
+        "browserStages": "DIRECT_FIXTURE",
+        "processTree": "UNKNOWN",
+        "media": "UNKNOWN",
+        "network": "UNKNOWN",
+        "componentCost": "UNKNOWN",
+        "geometry": "UNKNOWN",
+        "custody": "UNKNOWN"
+      },
+      "causality": "NOT_ESTABLISHED",
+      "nativeSequence": 7,
+      "sourceScope": "OBS-SAT-C09-R2",
+      "block": "C09-8",
+      "attempt": "C09-8-3",
+      "condition": "pressure"
+    }
+  ],
+  "limitations": [
+    "Prior admitted fixture, not new product or host measurement.",
+    "CPU rates bound interval, not instant causal order.",
+    "No process tree, media, network, component overhead, geometry or Drive proof in C09.",
+    "No causal or no-inferiority conclusion."
+  ]
+}

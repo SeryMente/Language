@@ -1,0 +1,43 @@
+{
+  "schema": "si-obs-c03-webrtc-calibration/v1",
+  "scope": "isolated generated PCM over actual local RTCPeerConnection, no device or extension loaded",
+  "runs": 2,
+  "rate": 48000,
+  "binMs": 10,
+  "directions": {
+    "RX": 997,
+    "TX": 1499
+  },
+  "plannedSilence": [
+    [
+      1800,
+      2100
+    ]
+  ],
+  "injected": [
+    [
+      3500,
+      3520
+    ],
+    [
+      4500,
+      4540
+    ],
+    [
+      5500,
+      5580
+    ],
+    [
+      6500,
+      6700
+    ]
+  ],
+  "durationMs": 8000,
+  "thresholdRatio": 0.2,
+  "minConsecutiveBins": 2,
+  "latencyAlignment": "onset and known silence (no injection windows)",
+  "maxLatencyMs": 1000,
+  "gapMatchToleranceMs": 30,
+  "minOverlapMs": 10,
+  "knownSilenceExcludeMarginMs": 60
+}

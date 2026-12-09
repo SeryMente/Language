@@ -1,0 +1,33 @@
+{
+  "schema": "si65-obs-c03-media-calibration-attempt/v1",
+  "status": "BLOCKED_BEFORE_MEASUREMENT",
+  "environment": "isolated container, headless Chromium, Python Playwright, localhost server, no product or operator device",
+  "source": {
+    "name": "calibration.py",
+    "bytes": 6376,
+    "sha256": "2808bfca1cfe4ea3d577ec45e09355fcbeaa765b530a97ebbcc000176498ce33",
+    "gitBlobIdentity": "4553b5fc39a43687ec13cba20dfc4996bb7c00ed",
+    "persistence": "sandbox draft only; exact source not in shared registry; retain source hash and pre-registration plan, reauthor and freeze in authorized lab before executing"
+  },
+  "plan": {
+    "sha256": "77d4983a26ee5c37cf113adb65e22ea4204757eb173229eb73590565f0e07178",
+    "blob": "a0f01bbf819ad2e03c6cec7e789d19609dc78a36",
+    "scope": "48kHz generated dual direction sine source / 10ms bins, planned silence 300ms; injected gaps 20/40/80/200ms; two fresh trials, local WebRTC transport, no device or SI"
+  },
+  "attempts": [
+    {
+      "status": "NOT_EXECUTED",
+      "cause": "Container StreamingExecNotEnabledContainerError, no experiment started."
+    },
+    {
+      "status": "BLOCKED_BEFORE_NAVIGATION",
+      "cause": "Playwright Page.goto net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:33013/; local server closed in finally; no audio context or media connection created, zero raw results."
+    }
+  ],
+  "limitations": [
+    "Do not retry through alternative access to circumvent environment control. No audio or network test was executed.",
+    "Draft collects source/receiver levels and transport counters but independent acceptance analyzer remains pending; not executable acceptance protocol.",
+    "Only existing C02 digital MessagePort witness 14/14 is certified in its narrow scope, not WebRTC sensitivity. Actual .65 and fixture admission still missing."
+  ],
+  "next": "Complete/freeze a lawful fixture with independently admitted exact source, calibration analyzer and preinscribed rules; use existing authorized CI route only after scope and permissions verified. No workload or device tests on operator PC."
+}
