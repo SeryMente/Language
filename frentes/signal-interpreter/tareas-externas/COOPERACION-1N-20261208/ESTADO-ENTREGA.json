@@ -35,17 +35,23 @@
                                                     "ocpId":  "local:signal-interpreter/autocontestador",
                                                     "mandate":  "COOP-SI-1N-20261208",
                                                     "status":  "INSTALADO_Y_RELEIDO",
-                                                    "role":  "Acuse del titular AC recuperado y cotejado por OBS; no nuevo acuse emitido en su nombre",
+                                                    "role":  "Acuse propio titular AC",
                                                     "rule":  "AUTOD-21",
-                                                    "cddSha256":  "d26963c7b7ee1161bf6d0598bc8f4a1906c6a1f3151e4cc17a86428ca6623018",
-                                                    "ocpSha256":  "599c97f6299df2bb9042cc1a3016358461ddf6ecf5d3805ba04035aba4a17947",
+                                                    "checklist":  "CDC R76; 9 controls",
+                                                    "cddSha256":  "66a019aa79cf6b2f0c2a6d17f43df4b6c9ea77e62f469df687189adba59feed4",
+                                                    "ocpSha256":  "83eea239a333df8ed6f5aaa4beeeb04252065a7a3236968cc6ebf02a3e617622",
                                                     "literalSha256":  "d6d5eb6dd2fbb3e543cb7246f39db5834c7fef698e090c955aac12bda747d571",
                                                     "receipt":  {
-                                                                    "path":  "frentes/signal-interpreter/frentes/autocontestador/tareas-externas/COOPERACION-SI-1N-20261208-152729874/ACUSE-AC.json",
-                                                                    "sha256":  "9f5866774f9489f1d2da6af3db8075c8633e8f55ed68f0de5971eae786203cd5",
-                                                                    "comment":  7531781266
+                                                                    "path":  "frentes/signal-interpreter/frentes/autocontestador/tareas-externas/COOPERACION-SI-1N-20261208-152729874/ACUSE-AC-CONVERGENCIA.json",
+                                                                    "sha256":  "3e729cee36c2562913aac2f4853e36507fc837eb87ffd70c8d35f6f764924edd",
+                                                                    "comment":  7536056022
                                                                 },
-                                                    "canonicalAdoption":  "PENDIENTE_CONFIRMACION_TITULAR"
+                                                    "canonicalAdoption":  "ACREDITADA",
+                                                    "previousReceipt":  {
+                                                                            "path":  "frentes/signal-interpreter/frentes/autocontestador/tareas-externas/COOPERACION-SI-1N-20261208-152729874/ACUSE-AC.json",
+                                                                            "sha256":  "9f5866774f9489f1d2da6af3db8075c8633e8f55ed68f0de5971eae786203cd5",
+                                                                            "comment":  7531781266
+                                                                        }
                                                 },
                             "transcripcion":  {
                                                   "ocpId":  "local:signal-interpreter/transcripcion",
@@ -126,11 +132,17 @@
                                                                                       ]
                                                                       },
                                                    "autocontestador":  {
-                                                                           "state":  "RETORNO_A_RECONCILIAR",
-                                                                           "ocpRevision":  "599c97f6299df2bb9042cc1a3016358461ddf6ecf5d3805ba04035aba4a17947",
-                                                                           "evidence":  "https://github.com/SeryMente/Language/issues/13#issuecomment-7531191751",
+                                                                           "state":  "PREPARADA_AISLADA_NO_LISTA_SHA_FINAL",
+                                                                           "ocpRevision":  "83eea239a333df8ed6f5aaa4beeeb04252065a7a3236968cc6ebf02a3e617622",
+                                                                           "evidence":  "https://github.com/SeryMente/Language/issues/13#issuecomment-7536056022",
+                                                                           "patch":  {
+                                                                                         "path":  "frentes/signal-interpreter/frentes/autocontestador/tareas-externas/SI-AUTO-EXT-017-aviso-privado/intentos/03/ADOPCION-OVE-C06-28f-NO-INSTALAR/AC-EXT017-018-OVE-C06-PARA-PR115-28f.patch",
+                                                                                         "sha256":  "d85f0c20bed76fa1da22d0666b3c961870f835affeb5c5d9f5260e3ba4877b24",
+                                                                                         "base":  "28f70825f8debe2c71c419f1ac98a1ad9853a514"
+                                                                                     },
                                                                            "pending":  [
-                                                                                           "EXT-017/018 composición aislada; corrección geométrica OVE pendiente de revisión AC"
+                                                                                           "Titular acumulativo debe incorporar y certificar el SHA integrado",
+                                                                                           "Aislamiento físico y aceptación real no acreditados"
                                                                                        ]
                                                                        },
                                                    "transcripcion":  {
@@ -217,7 +229,7 @@
                            "scope":  "No merge/publicación, gastos, permisos nuevos, cambios de carga/instalación Chrome no autorizados, no llamada/mic; no cambio F/T/DG/NI."
                        },
     "validation":  {
-                       "install":  "4/4 acuses propios comprobados; OBS y TRA adoptan ref canónico; AC/OVE pendientes confirmación titular. Alternativas archivadas por OBS. No readiness or global operation accredited.",
+                       "install":  "4/4 acuses propios comprobados; 3/4 adopciones canonicas acreditadas; sin entrega real ni readiness final. Alternativas archivadas.",
                        "realCoordinatedDelivery":  "PENDIENTE",
                        "noSimulation":  true
                    }
