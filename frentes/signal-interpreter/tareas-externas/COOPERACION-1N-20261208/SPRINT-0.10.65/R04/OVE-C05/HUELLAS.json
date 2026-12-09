@@ -1,0 +1,61 @@
+{
+  "status": "PRIVATE_HANDOFF_NO_INSTALL",
+  "files": [
+    {
+      "name": "RECIBO-C05-OVE-R04.json",
+      "sha256": "20b4ecad5948a6c9105dad1fca1c71536dfdb6441439c71361594935f3ba45bf"
+    },
+    {
+      "name": "OVE-SI65-R04-C05-ACUMULATIVO.patch",
+      "sha256": "c6e9c94e84af3fa243161dd4af71acbd22e0bd52b3b9531a6724738db4527614"
+    },
+    {
+      "name": "RESULTADO-CHROMIUM-PORTS.json",
+      "sha256": "18570fbb74fcdabfd6e02b5902300dbc17b1d784e3bbd63484a082f739e3fee8"
+    },
+    {
+      "name": "ADOPCION-TRA-C04.json",
+      "sha256": "03453d3ecc9687773140fd74f9723ffeb163eb0f40540ca87e8ff59ac617921a"
+    },
+    {
+      "name": "FIXTURE-SOURCE.mjs",
+      "sha256": "3095abbef94126a7a8923cf676acbdddbf251ddb054665072ba07338765bd2ff"
+    },
+    {
+      "name": "FIXTURE-WORKER.mjs",
+      "sha256": "a657c53530c81c0b8067020f92168f0f15e58b60fca90bbebf833668f146ff9c"
+    },
+    {
+      "name": "PROBAR-PORTS.mjs",
+      "sha256": "fc38db69d8f6e7b2b87569d4ee7a5e164cd3733fcf89ca8f9c24c4a19d854225"
+    },
+    {
+      "name": "RESULTADO-CHROMIUM-PORTS-FAIL-CLOSE-DIAGNOSTICO.json",
+      "sha256": "924e6f080ad2b69f23c18e36f0448657f65f1235ad6f7bccb81ac4a7f5aa5242"
+    },
+    {
+      "name": "RESULTADO-CHROMIUM-PORTS-FAIL-CLOSE.json",
+      "sha256": "3a868a49989e724d362abdd7a42a178f2adf09ca2a378510704efdc6dab8b6b4"
+    },
+    {
+      "name": "RESULTADO-CHROMIUM-PORTS-PRE-RESTORE.json",
+      "sha256": "99ee96648dcd3df2ab096a9ed118f05931adf1dc32b7fe1d685b64442998d126"
+    },
+    {
+      "name": "RESULTADO-CHROMIUM-PORTS-PRELIMINAR.json",
+      "sha256": "36fea8a616a7d6ec95629ceb9eb34b4bc09853226d13de17683cf71d41faa033"
+    },
+    {
+      "name": "DELTA-REGISTRO-C05-NO-APLICADO.json",
+      "sha256": "4b2ab585b268e3d5730c43b515e52aab62a9b06882260930bbc2353823ac4f64"
+    },
+    {
+      "name": "RECIBO-INT63-C05.json",
+      "sha256": "c59dc01bc59763346b22a3f5f667a3bd6b10bf0f7f5303e9cc37d8271c2c0ca3"
+    },
+    {
+      "name": "TRASPASO.md",
+      "sha256": "bae0a6142f17f97387e092f51a33fdfb2152fece5e7d9ee388b22e605266cee7"
+    }
+  ]
+}

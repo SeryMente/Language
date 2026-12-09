@@ -1,0 +1,118 @@
+{
+  "status": "PASS",
+  "tests": 20,
+  "results": [
+    {
+      "name": "untrusted-gesture-rejected",
+      "pass": true
+    },
+    {
+      "name": "source-real-port-binding",
+      "pass": true
+    },
+    {
+      "name": "real-cross-document-commit-1",
+      "pass": true
+    },
+    {
+      "name": "actual-tab-semantic-renderer-1",
+      "pass": true
+    },
+    {
+      "name": "copied-token-other-document-denied",
+      "pass": true
+    },
+    {
+      "name": "legitimate-view-still-ready",
+      "pass": true
+    },
+    {
+      "name": "confirmed-erasure-then-remove-1",
+      "pass": true
+    },
+    {
+      "name": "source-document-preserved-1",
+      "pass": true
+    },
+    {
+      "name": "real-cross-document-commit-2",
+      "pass": true
+    },
+    {
+      "name": "actual-tab-semantic-renderer-2",
+      "pass": true
+    },
+    {
+      "name": "confirmed-erasure-then-remove-2",
+      "pass": true
+    },
+    {
+      "name": "source-document-preserved-2",
+      "pass": true
+    },
+    {
+      "name": "real-cross-document-commit-3",
+      "pass": true
+    },
+    {
+      "name": "actual-tab-semantic-renderer-3",
+      "pass": true
+    },
+    {
+      "name": "one-isolated-worker",
+      "pass": true
+    },
+    {
+      "name": "actual-worker-terminated",
+      "pass": true
+    },
+    {
+      "name": "disconnect-clears-actual-tab",
+      "pass": true
+    },
+    {
+      "name": "restart-not-auto-start",
+      "pass": true
+    },
+    {
+      "name": "restarted-worker-denies-orphan-token",
+      "pass": true
+    },
+    {
+      "name": "no-auto-close-or-reauthorize-orphan",
+      "pass": true
+    }
+  ],
+  "workerResults": [
+    {
+      "termination": {
+        "success": true
+      },
+      "source": {
+        "stage": "DISCONNECTED",
+        "starts": 1,
+        "stops": 1,
+        "authorizations": 6,
+        "bridge": {
+          "registered": false,
+          "busy": false,
+          "local": false,
+          "remote": true,
+          "remoteCommitted": true,
+          "erasureVerified": false,
+          "removed": false
+        },
+        "cleanup": {
+          "stage": "VIEW_ERASURE_UNVERIFIED",
+          "pending": 1
+        },
+        "health": "VIEW_CLEANUP_UNVERIFIED",
+        "embedded": false,
+        "rows": []
+      },
+      "note": "No automatic rebind or capture restart. Old remote erasure cannot be acknowledged across a dead worker; cleanup unverified is preserved pending authorized reconciliation."
+    }
+  ],
+  "error": null,
+  "qualification": "Actual isolated Chromium MV3 two-document ports; exact TRA owner/wire/renderer and OVE adapters; synthetic controller/authority and source route fixture; no real call, provider, MIC or audio. Real service worker termination only if verified."
+}

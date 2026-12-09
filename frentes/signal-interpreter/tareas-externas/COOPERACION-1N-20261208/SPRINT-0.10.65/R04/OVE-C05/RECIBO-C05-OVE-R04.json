@@ -1,0 +1,209 @@
+{
+  "schema": "ove-si65-r04-c05/v1",
+  "status": "R4_DELTA_PREPARADO_RELEIDO_NO_INSTALAR",
+  "ocp": "local:signal-interpreter/overlays",
+  "sprint": "SI-SPRINT-20261209-0.10.65",
+  "revision": "R04",
+  "deliveryId": "SI-20261209-0.10.65-01",
+  "base": "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
+  "specCommit": "95a70d3c7c21fe8f65eb679867355b3faf7e9ef5",
+  "specBlob": "357e7671141a6d7562d7437301c24f3aba49663c",
+  "literal": "Sigue resolviendo de extremo a extremo bajo estricto PAO.\n\n####",
+  "int63": {
+    "status": "NOT_REOBSERVED",
+    "registered": "https://chatgpt.com/c/6b186bd7-3f58-83e8-a13c-10e34f9cb7dc",
+    "lastActualReceipt": {
+      "actual": "https://chatgpt.com/c/6b186bd7-3f58-83e8-a13c-10e34f9cb7dc?utm_source=chatgpt.com",
+      "canonical": "https://chatgpt.com/c/6b186bd7-3f58-83e8-a13c-10e34f9cb7dc",
+      "observedUtc": "2026-12-09T21:43:44.8917533Z",
+      "restored": true,
+      "device": "PC10RCIF4EI4/fila4"
+    },
+    "device": "PC10RCIF4EI4/fila4",
+    "observedUtc": "2026-12-09T21:58:32.5839533Z",
+    "actual": null,
+    "reason": "Foreground not browser, read-only selected address in one browser window did not match. No tab selection or focus change; R4 isolated delta preparation only."
+  },
+  "ocpRevision": "1517b53ef6c57c8eb280dff3ea000fd2b49344534a4504628d9d086a2a634414",
+  "cddRevision": "0d9cf16e5aa8425606f17715b6d072384be95a15b3aba157904c2ff4492ced4d",
+  "norms": [
+    "INT-67-R01",
+    "INT-68-R01",
+    "INT-70-R01",
+    "INT-71-R01",
+    "INT-72-R01",
+    "INT-69-R03"
+  ],
+  "es": {
+    "revision": "3dc7ea672b771db8571aaf67d30555c443ef6209088ce360c2583c59a309bc2f",
+    "authority": "85aff6635cd951b681bb143a1df97f603393cca04891c8de76c1858a57543f16",
+    "contract": "a254cebb4b7d3fbee419f79115314696bf158df654a89a508fe4ea11a25cb248",
+    "validator": "8effbda4f403125e62dfe7b57835c08d1e9dc0d1cd10c63ec6ffeb50b047b468",
+    "effect": "R03 supersedes R02 without redesign, single common NI, fixed cooperative report; no new F/T, no Nexo/CDC delta."
+  },
+  "priorReceipt": "09ca3e9d07dcf0c78b265bf47147301a77734687d06e1c07860063f762d000ac",
+  "peers": {
+    "tra": {
+      "comment": 7567207615,
+      "sha": "f6e2e07dd5dff362394066456df19b4574f08bfe",
+      "blobs": {
+        "extension/tra-opi/call-document.js": "85940f94f622a3ad456f64fa244074c0d4b11246",
+        "extension/tra-opi/live-controller.mjs": "d8fc1a188f68b997c4f42bdb3cababa0419bd735",
+        "extension/tra-opi/semantic-renderer.mjs": "9accc4e1d99946b74f97741a42a34505719cc28d",
+        "extension/tra-opi/session-view-owner.mjs": "f400dc90be47df01c6c6432352c81c19e06eb3e7",
+        "extension/tra-opi/view-wire.mjs": "9e111b778f3d9b1fe051ea47a3d87bf4cd66d7a9",
+        "tools/tra-opi/live-controller.test.mjs": "720abc4be4fb4c4fc7581c2b2477e136744e9aa8",
+        "tools/tra-opi/session-view-owner.test.mjs": "9aa0334c350612d99f0534b4284e4f003dc83dcc"
+      },
+      "adoption": "03453d3ecc9687773140fd74f9723ffeb163eb0f40540ca87e8ff59ac617921a",
+      "receipt": "6b305a1756326f3ec50bed80acad534a2b93ec14eeccc97915e19b912282db70"
+    },
+    "ac": {
+      "comment": 7566879318,
+      "patch": "350c6998a249dc78c897637627f44868904aac235836f319d5c0c032a448ffbd",
+      "receipt": "966e51891c7f828886a4840915f487be650a3e54de5bb10393b520310b5ae094",
+      "merge": "35f3381df5d7020fec112dff5067bb1e8d6049d4e29760c0c3cddb8f21550c94",
+      "latestComment": 7567362230,
+      "privateCommit": "e39bb939b30b780cd6d173e5905901486562bee9"
+    },
+    "obs": {
+      "comment": 7566483256,
+      "patch": "e8bc7c6689c7a6acdff29667a61882469fcba51ec2680c1844e4a655724e7d62",
+      "bridge": "dc3588fa956bf4bc6fb253e37d0d35d80f969cbcb90376dc700bbab85ba26351",
+      "latest": 7566839162,
+      "latestReceipt": "1530eb7c08d091889ee45e7abed4d34812989491fa61fb31cf4cb5b30a1bf8cf",
+      "latestComment": 7567242969,
+      "ownerSignals": "65de02919d5b2b89ba738db6eea9cfdca8a90a381d92cedcc04f7b758e609b0b"
+    }
+  },
+  "patch": {
+    "path": "OVE-SI65-R04-C05-ACUMULATIVO.patch",
+    "sha256": "c6e9c94e84af3fa243161dd4af71acbd22e0bd52b3b9531a6724738db4527614",
+    "paths": 18,
+    "applyCheck": "PASS exact absent paths and byte equality",
+    "supersedes": "C04/C03/C02; do not stack; R4 preparation, not integration"
+  },
+  "artifacts": {
+    "extension/ove-ui/geometry.mjs": "c67c37da219a426f71ae7632f71f5442a77591e0bd8f917040dc8cdb7fc987bb",
+    "extension/ove-ui/coordinator.mjs": "ea8145e578c89d4fe5a4df4ae1f8adc730275c3a93d2e0c4514eb8e0aa4bba27",
+    "extension/ove-ui/shell.mjs": "a91d7acd1a7f905e8bd273374acd12723042a93d2cbdb00659676d971aa158d3",
+    "extension/ove-ui/obs-health-adapter.mjs": "dab6ce33eb9a6f4507c67e52667aa5f0939b435f9965095b168fa47bfb8b0028",
+    "extension/ove-ui/view-client.mjs": "b627397e1cce9f5260adaff6f8fd00c8717b6f4ddcb6b7f90c6ec38ecdbff247",
+    "extension/ove-ui/tab-owner.mjs": "e66464f332b9629a3c53084357888499071d9639180dd42ed7269d12c8635d91",
+    "extension/ove-ui/transcript-tab.mjs": "37c8b6d04bd4f0440a550d152083b844f601b583321d49e2383fd738e5854d20",
+    "extension/ove-ui/transcript-tab.html": "55fc18304a6e8531f30cd8e6192513d66e1d9fde848f91c584cbd538700b8bfb",
+    "extension/ove-ui/transcript-tab.css": "5ea105aa8868d525eb87c414423152ee1b8c1d1b970ea22f799cd4c7517e9768",
+    "extension/ove-ui/transcript-entry.mjs": "6621c66f4fd70387785c318b610a79dd2dcc08f75a07f52e97553deedc9e4122",
+    "tools/ove-r04-unit.mjs": "313f8ec93af1791596be95afea070e011d8727ed1878c1be53402a116b49d6f2",
+    "tools/ove-r04-view-unit.mjs": "e7fdc01ce30854db958a0d930e6837b1e909a0cf89f2bd421a2759341e4deeeb",
+    "extension/ove-ui/obs-bridge.mjs": "dc3588fa956bf4bc6fb253e37d0d35d80f969cbcb90376dc700bbab85ba26351",
+    "extension/ove-ui/local-presentation.mjs": "2eefde034231be9795372f3dd0484544ee5d960ed44d1094b18a24ae780c2d6b",
+    "extension/ove-ui/presentation-signals.mjs": "7de000f684107784749ed97da13a71a76fa1ac656c3d0c0bfae523d07b6a7c24",
+    "extension/ove-ui/source-view-bridge.mjs": "f1de338c2531fa9d4a91ed5770dca5e3ebd6d70dfc84eba5cb174127418f99db",
+    "extension/ove-ui/tab-bootstrap.mjs": "c21aaddee887f6a1e1b118d25cb39ee6e35bee4c652be16ddc000470a2d8ee7b",
+    "extension/ove-ui/view-broker.mjs": "d1091ffc40aa3ea2231970d6a33190e20d3a47532e15d07d8c3bd8ed7b750a8b"
+  },
+  "dependencies": {
+    "obsOwnerSignals": {
+      "path": "DEPENDENCIAS-NO-INSTALAR/obs-owner-signals.mjs",
+      "target": "extension/obs-owner-signals.mjs",
+      "sha256": "65de02919d5b2b89ba738db6eea9cfdca8a90a381d92cedcc04f7b758e609b0b",
+      "authority": "OBS C04 exact supplement; do not duplicate or claim as OVE authored"
+    },
+    "traHost": {
+      "path": "TRA-C04-call-document.js",
+      "sha256": "647ddc89269586c55d24fc7808e85d64a306f066cb2eb6afbe0b49a704bb228c",
+      "authority": "TRA C04 exact host, only acquired; not exercised as actual portal host"
+    }
+  },
+  "tests": {
+    "initial": {
+      "path": "RESULTADO-CHROMIUM-PORTS-PRELIMINAR.json",
+      "sha256": "36fea8a616a7d6ec95629ceb9eb34b4bc09853226d13de17683cf71d41faa033",
+      "status": "PASS",
+      "checks": 20
+    },
+    "recovery": {
+      "path": "RESULTADO-CHROMIUM-PORTS-PRE-RESTORE.json",
+      "sha256": "99ee96648dcd3df2ab096a9ed118f05931adf1dc32b7fe1d685b64442998d126",
+      "status": "PASS",
+      "checks": 29
+    },
+    "closeFail": {
+      "path": "RESULTADO-CHROMIUM-PORTS-FAIL-CLOSE.json",
+      "sha256": "3a868a49989e724d362abdd7a42a178f2adf09ca2a378510704efdc6dab8b6b4",
+      "status": "FAIL",
+      "checks": 5
+    },
+    "closeDiagnostic": {
+      "path": "RESULTADO-CHROMIUM-PORTS-FAIL-CLOSE-DIAGNOSTICO.json",
+      "sha256": "924e6f080ad2b69f23c18e36f0448657f65f1235ad6f7bccb81ac4a7f5aa5242",
+      "status": "FAIL",
+      "checks": 5
+    },
+    "final": {
+      "path": "RESULTADO-CHROMIUM-PORTS.json",
+      "sha256": "18570fbb74fcdabfd6e02b5902300dbc17b1d784e3bbd63484a082f739e3fee8",
+      "status": "PASS",
+      "checks": 39
+    }
+  },
+  "finalObserved": {
+    "workerTermination": {
+      "success": true
+    },
+    "cleanup": {
+      "stage": "VIEW_ERASURE_CLEAR",
+      "pending": 0
+    },
+    "traHealthHistorical": "VIEW_CLEANUP_UNVERIFIED",
+    "starts": 1,
+    "stops": 1,
+    "geometry": {
+      "x": 105,
+      "y": 145,
+      "w": 420,
+      "h": 280
+    }
+  },
+  "retainedEvidence": {
+    "priorReceipt": "09ca3e9d07dcf0c78b265bf47147301a77734687d06e1c07860063f762d000ac",
+    "qualification": "No transfer of old suite PASS to new candidate. C04 evidence retained historical; C05 final test actual browser MV3 extension fixture two documents, exact TRA owner/wire/renderer and OBS projection, synthetic controller, fixture route and authority."
+  },
+  "flaws": [
+    "Cleanup refinement initially blocked by incorrect hash-to-filename pairing; corrected against actual fixture bytes.",
+    "First expanded fixture failed embedded close; exact diagnostic confirmed trusted gesture denied by op mismatch close vs confirmedClose. Corrected own bridge; final 39/39.",
+    "Worker restart leaves owner health VIEW_CLEANUP_UNVERIFIED historical, separate producer cleanup VIEW_ERASURE_CLEAR with zero pending after actual absence. No claim active or automatic capture reauthorization.",
+    "No current INT-63 real URL, no update canonical state or installation."
+  ],
+  "requirements": {
+    "SI65-R06": {
+      "scenario": "C",
+      "proposedLevel": 2,
+      "qualification": "Partial exact-source evidence, no runtime acceptance or common cut"
+    },
+    "SI65-R12": {
+      "scenario": "C",
+      "proposedLevel": 2,
+      "qualification": "Partial exact-source evidence, no runtime acceptance or common cut"
+    },
+    "SI65-R13": {
+      "scenario": "C",
+      "proposedLevel": 2,
+      "qualification": "Partial exact-source evidence, no runtime acceptance or common cut"
+    },
+    "SI65-R14": {
+      "scenario": "C",
+      "proposedLevel": 2,
+      "qualification": "Partial exact-source evidence, no runtime acceptance or common cut"
+    }
+  },
+  "progress": "N/D common INT72 execution cut; ES N/D absent common cut",
+  "limits": [
+    "Not product wired: action-router classic worker, content/menu/WAR/manifest scopes pending jointly authorized integration; production entry remains fail-closed.",
+    "Real Chrome ports exercised only synthetic extension page source, not live platform content script or new TRA call-document host; production source route/document authorization and integrated AC lifecycle tests still pending.",
+    "No actual call, audio, MIC, provider, pressure, expense, merge or publication; old .64 70/70 verified.",
+    "TRA provider endpoint/grants/ZDR, OBS real bilateral lab/no-inferiority, complete geometry coverage and common CI/package gates pending."
+  ],
+  "next": "Reaccredit actual active URL INT-63; handoff prepared patch and exact dependencies to owners; reconcile shared entry/menu/WAR/scope and host epoch, run actual integrated .65 candidate tests and approved causal protocol, no adjudication until gates."
+}

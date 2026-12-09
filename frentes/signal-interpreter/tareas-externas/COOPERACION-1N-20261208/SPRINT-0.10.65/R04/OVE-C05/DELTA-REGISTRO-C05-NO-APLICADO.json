@@ -1,0 +1,12 @@
+{
+  "status": "PREPARADO_NO_APLICADO_INT63",
+  "baseBlob": "71d3b350e39239d5a207565d2a38f587c4098b49",
+  "deliveryId": "SI-20261209-0.10.65-01",
+  "revision": "R04",
+  "onlyPath": "delivery.sprint.ownerContributions.overlays",
+  "precondition": "Fresh actual URL, scope/authority and exact current record, CAS re-read; preserve peer contributions and N/D. Do not apply obsolete base blindly.",
+  "priorReceipt": "09ca3e9d07dcf0c78b265bf47147301a77734687d06e1c07860063f762d000ac",
+  "proposed": "OVE C05 isolated R4 preparation; 39/39 real Chromium MV3 fixture ports and worker restart, exact TRA C04 source acquired, OBS C04 signals exact. Geometry preserved, manual closure and explicit restoration, copied token denied, erasure and read-only cleanup verified only on exact absence; synthetic controller/fixture route, no product wiring or capture. 18-path cumulative patch replaces C04, .64 70/70 intact. C06/AC C07 and OBS C05 acquired. C criteria remain open; menu/WAR/host/AC production integration and common causal/CI gates pending; no LISTA.",
+  "receipt": "20b4ecad5948a6c9105dad1fca1c71536dfdb6441439c71361594935f3ba45bf",
+  "patch": "c6e9c94e84af3fa243161dd4af71acbd22e0bd52b3b9531a6724738db4527614"
+}

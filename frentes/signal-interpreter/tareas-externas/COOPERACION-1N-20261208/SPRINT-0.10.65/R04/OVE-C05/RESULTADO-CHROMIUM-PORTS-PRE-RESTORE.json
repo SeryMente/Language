@@ -1,0 +1,155 @@
+{
+  "status": "PASS",
+  "tests": 29,
+  "results": [
+    {
+      "name": "untrusted-gesture-rejected",
+      "pass": true
+    },
+    {
+      "name": "source-real-port-binding",
+      "pass": true
+    },
+    {
+      "name": "obs-exact-cached-geometry",
+      "pass": true
+    },
+    {
+      "name": "obs-no-transcript-or-session-id",
+      "pass": true
+    },
+    {
+      "name": "real-cross-document-commit-1",
+      "pass": true
+    },
+    {
+      "name": "obs-no-cross-document-geometry-1",
+      "pass": true
+    },
+    {
+      "name": "actual-tab-semantic-renderer-1",
+      "pass": true
+    },
+    {
+      "name": "copied-token-other-document-denied",
+      "pass": true
+    },
+    {
+      "name": "legitimate-view-still-ready",
+      "pass": true
+    },
+    {
+      "name": "confirmed-erasure-then-remove-1",
+      "pass": true
+    },
+    {
+      "name": "source-document-preserved-1",
+      "pass": true
+    },
+    {
+      "name": "real-cross-document-commit-2",
+      "pass": true
+    },
+    {
+      "name": "obs-no-cross-document-geometry-2",
+      "pass": true
+    },
+    {
+      "name": "actual-tab-semantic-renderer-2",
+      "pass": true
+    },
+    {
+      "name": "confirmed-erasure-then-remove-2",
+      "pass": true
+    },
+    {
+      "name": "source-document-preserved-2",
+      "pass": true
+    },
+    {
+      "name": "real-cross-document-commit-3",
+      "pass": true
+    },
+    {
+      "name": "obs-no-cross-document-geometry-3",
+      "pass": true
+    },
+    {
+      "name": "actual-tab-semantic-renderer-3",
+      "pass": true
+    },
+    {
+      "name": "one-isolated-worker",
+      "pass": true
+    },
+    {
+      "name": "actual-worker-terminated",
+      "pass": true
+    },
+    {
+      "name": "disconnect-clears-actual-tab",
+      "pass": true
+    },
+    {
+      "name": "restart-not-auto-start",
+      "pass": true
+    },
+    {
+      "name": "obs-epoch-revoked-on-disconnect",
+      "pass": true
+    },
+    {
+      "name": "restart-cleanup-read-only",
+      "pass": true
+    },
+    {
+      "name": "restarted-worker-denies-orphan-token",
+      "pass": true
+    },
+    {
+      "name": "no-auto-close-or-reauthorize-orphan",
+      "pass": true
+    },
+    {
+      "name": "other-tab-removal-not-proof",
+      "pass": true
+    },
+    {
+      "name": "exact-tab-absence-reconciled",
+      "pass": true
+    }
+  ],
+  "workerResults": [
+    {
+      "termination": {
+        "success": true
+      },
+      "source": {
+        "stage": "CLEANUP_VERIFIED",
+        "starts": 1,
+        "stops": 1,
+        "authorizations": 6,
+        "bridge": {
+          "registered": false,
+          "busy": false,
+          "local": false,
+          "remote": false,
+          "remoteCommitted": false,
+          "erasureVerified": false,
+          "removed": false,
+          "cleanupWatch": false
+        },
+        "cleanup": {
+          "stage": "VIEW_ERASURE_CLEAR",
+          "pending": 0
+        },
+        "health": "VIEW_CLEANUP_UNVERIFIED",
+        "embedded": false,
+        "rows": []
+      },
+      "note": "No automatic capture restart. Read-only cleanup channel after actual worker death, negative status retained until exact old tab absence was verified; unrelated removal did not clear pending."
+    }
+  ],
+  "error": null,
+  "qualification": "Actual isolated Chromium MV3 two-document ports; exact TRA owner/wire/renderer and OVE adapters; synthetic controller/authority and source route fixture; no real call, provider, MIC or audio. Real service worker termination only if verified."
+}

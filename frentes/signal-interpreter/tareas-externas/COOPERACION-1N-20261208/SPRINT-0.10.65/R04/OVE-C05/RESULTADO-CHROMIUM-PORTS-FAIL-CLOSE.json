@@ -1,0 +1,29 @@
+{
+  "status": "FAIL",
+  "tests": 5,
+  "results": [
+    {
+      "name": "untrusted-gesture-rejected",
+      "pass": true
+    },
+    {
+      "name": "source-real-port-binding",
+      "pass": true
+    },
+    {
+      "name": "obs-exact-cached-geometry",
+      "pass": true
+    },
+    {
+      "name": "obs-no-transcript-or-session-id",
+      "pass": true
+    },
+    {
+      "name": "trusted-drag-changes-geometry",
+      "pass": true
+    }
+  ],
+  "workerResults": [],
+  "error": "Error: timeout\n    at until (file:///C:/Users/fila4/Desktop/Ser%20y%20Mente/Language/frentes/signal-interpreter/frentes/overlays/tareas-externas/OVE-SI65-R04/C05-NO-INSTALAR/PROBAR-PORTS.mjs:15:186)\n    at async file:///C:/Users/fila4/Desktop/Ser%20y%20Mente/Language/frentes/signal-interpreter/frentes/overlays/tareas-externas/OVE-SI65-R04/C05-NO-INSTALAR/PROBAR-PORTS.mjs:40:32\nfixture state: {}",
+  "qualification": "Actual isolated Chromium MV3 two-document ports; exact TRA owner/wire/renderer and OVE adapters; synthetic controller/authority and source route fixture; no real call, provider, MIC or audio. Real service worker termination only if verified."
+}

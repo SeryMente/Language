@@ -1,0 +1,30 @@
+{
+  "status": "INT63_REACREDITADO",
+  "id": "local:signal-interpreter/overlays",
+  "literal": "https://chatgpt.com/c/6b186bd7-3f58-83e8-a13c-10e34f9cb7dc?utm_source=chatgpt.com",
+  "actual": "https://chatgpt.com/c/6b186bd7-3f58-83e8-a13c-10e34f9cb7dc?utm_source=chatgpt.com",
+  "canonical": "https://chatgpt.com/c/6b186bd7-3f58-83e8-a13c-10e34f9cb7dc",
+  "observedUtc": "2026-12-09T22:11:59.8473095+00:00",
+  "device": "PC10RCIF4EI4/fila4",
+  "uniqueRegistered": true,
+  "actualObservedVia": "RDC CLI UIAutomation address, selected and restored, target count 1",
+  "previousTabRestored": true,
+  "ocpRevision": "1517b53ef6c57c8eb280dff3ea000fd2b49344534a4504628d9d086a2a634414",
+  "cddRevision": "0d9cf16e5aa8425606f17715b6d072384be95a15b3aba157904c2ff4492ced4d",
+  "norms": [
+    "INT-67-R01",
+    "INT-68-R01",
+    "INT-70-R01",
+    "INT-71-R01",
+    "INT-72-R01",
+    "INT-69-R03"
+  ],
+  "priorReceipt": "20b4ecad5948a6c9105dad1fca1c71536dfdb6441439c71361594935f3ba45bf",
+  "historicalR4Unchanged": true,
+  "authority": "Only OVE C05 handoff and own contribution; no change to other owners, code, scope or installation",
+  "acquired": {
+    "TRA": "https://github.com/SeryMente/Language/issues/13#issuecomment-7567411851",
+    "AC": "https://github.com/SeryMente/Language/issues/13#issuecomment-7567362230",
+    "OBS": "https://github.com/SeryMente/Language/issues/13#issuecomment-7567242969"
+  }
+}

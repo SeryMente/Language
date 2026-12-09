@@ -1,0 +1,18 @@
+{
+  "status": "PREPARED",
+  "broker": "d1091ffc40aa3ea2231970d6a33190e20d3a47532e15d07d8c3bd8ed7b750a8b",
+  "source": "27fa93e582a6cab93940b141ddd929a708c722814f1b28bc9b738d76b0c319e8",
+  "tra": "f6e2e07dd5dff362394066456df19b4574f08bfe",
+  "traBlobs": {
+    "extension/tra-opi/call-document.js": "85940f94f622a3ad456f64fa244074c0d4b11246",
+    "extension/tra-opi/live-controller.mjs": "d8fc1a188f68b997c4f42bdb3cababa0419bd735",
+    "extension/tra-opi/semantic-renderer.mjs": "9accc4e1d99946b74f97741a42a34505719cc28d",
+    "extension/tra-opi/session-view-owner.mjs": "f400dc90be47df01c6c6432352c81c19e06eb3e7",
+    "extension/tra-opi/view-wire.mjs": "9e111b778f3d9b1fe051ea47a3d87bf4cd66d7a9",
+    "tools/tra-opi/live-controller.test.mjs": "720abc4be4fb4c4fc7581c2b2477e136744e9aa8",
+    "tools/tra-opi/session-view-owner.test.mjs": "9aa0334c350612d99f0534b4284e4f003dc83dcc"
+  },
+  "prior29": "99ee96648dcd3df2ab096a9ed118f05931adf1dc32b7fe1d685b64442998d126",
+  "newHost": "647ddc89269586c55d24fc7808e85d64a306f066cb2eb6afbe0b49a704bb228c",
+  "qualification": "Exact new TRA host source acquired; fixture owner/wire and synthetic host adapter, not real TRA document/provider. No shared file changes."
+}
