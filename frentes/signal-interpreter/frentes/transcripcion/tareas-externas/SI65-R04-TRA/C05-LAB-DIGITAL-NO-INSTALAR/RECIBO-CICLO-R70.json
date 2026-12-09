@@ -1,0 +1,80 @@
+{
+    "revision":  "R70",
+    "utc":  "2026-12-09T22:11:19.1333023+00:00",
+    "ocp_id":  "local:signal-interpreter/transcripcion",
+    "url":  "https://chatgpt.com/c/6b19c32f-204c-83e8-bb11-9b240515b883",
+    "binding":  "R66 verified previous actual binding, same conversation registry and revision; no new active UI read",
+    "authority":  "F vigente, continuacion PAO",
+    "literal":  "Sigue resolviendo de extremo a extremo bajo estricto PAO.",
+    "baseOCP":  "3062a09be49a6553d7426363026a80bd88e998930ba37e356e718316788514e9",
+    "baseSAM":  "fccae011a9ffebb6df4359d8fd28ec1a83e25956325099dd2c1899d072bfe068",
+    "cdd":  "178e2722c8fadb7a527d59195771a7cb8fce5c9e7bc0533d4c1247720d82e26d",
+    "norms":  [
+                  "INT-67-R01:435ce1f8a46140e47cd05fd7ccce18d109523a9c7f1e9cdeb7300715a740db12",
+                  "INT-68-R01:a63a623a48616e271b0640a26ee047a17b371d034951402d8ff0ca336c4e299e",
+                  "INT-70-R01:331539b659a8aed3f9a20837f0a24c987e6b896a1bafe5fe90c54d687f277460",
+                  "INT-71-R01:7b5140a40a2767dc9cfe23384da512337872a0d3f9c61835b944a26dc0e45b53",
+                  "INT-72-R01:364ef492ff4199ca43afa2d8e95339a0dd0a7c1c7abaf9720c5d19e1dec38875",
+                  "INT-69-R03:3dc7ea672b771db8571aaf67d30555c443ef6209088ce360c2583c59a309bc2f"
+              ],
+    "es":  "INT69-R03 acquired; no new standard",
+    "sprint":  "SI-SPRINT-20261209-0.10.65",
+    "sprintRevision":  "R04",
+    "specBlob":  "357e7671141a6d7562d7437301c24f3aba49663c",
+    "product":  "f6e2e07dd5dff362394066456df19b4574f08bfe",
+    "delta":  "NONE; isolated evidence only",
+    "peers":  [
+                  "OBS C05 7567242969 evaluator, actual media not measured",
+                  "AC C07 7567362230 C04-R02 preserved, private immutable handoff",
+                  "OVE C04 known exact; C05 work in progress observed not acquired as final"
+              ],
+    "tests":  {
+                  "digital":  "6/6 first run",
+                  "mainCaseTransfers":  5,
+                  "sources":  "14/14 before and after",
+                  "mainCaseSamples":  312000,
+                  "globalNetworkCalls":  0,
+                  "documentaryCI_R69":  "48415667804 failed before steps billing annotation",
+                  "officialProductCI":  "not run",
+                  "mainCaseSessionStarts":  1,
+                  "qualification":  "Exact code, synthetic PCM and authority, mocked browser APIs/DOM/provider; no actual recognition or physical bilateral witness"
+              },
+    "requirements":  [
+                         {
+                             "status":  "C",
+                             "levelProposed":  2,
+                             "id":  "SI65-R08"
+                         },
+                         {
+                             "status":  "C",
+                             "levelProposed":  2,
+                             "id":  "SI65-R15"
+                         }
+                     ],
+    "sprintProgress":  "N/D no integrated cut",
+    "handoff":  "https://github.com/SeryMente/Language/issues/13#issuecomment-7567411851",
+    "evidence":  [
+                     {
+                         "sha256":  "618935f9719d3a755a6b1e575487beda5f8eeebd1fcd94395b18c100c46c3c93",
+                         "path":  "FUENTES.json"
+                     },
+                     {
+                         "sha256":  "dec24ac2973caeb1e954be9d314896fbf594a912eb6f317facb0d17995f6ae20",
+                         "path":  "PROBAR-CADENA-DIGITAL.mjs"
+                     },
+                     {
+                         "sha256":  "7e611acea4f8a2292d1c11115960172c221a6f0edf553dda46a1d6a199678dc4",
+                         "path":  "TEST-CADENA-DIGITAL-R1.txt"
+                     },
+                     {
+                         "sha256":  "cdc0d2bcec7eaa1ea5bbf0cbb8554f6e80852e05a5ad1c4affbb9c90153854ef",
+                         "path":  "RETORNO-OBS-C05.md"
+                     }
+                 ],
+    "limits":  [
+                   "No real microphone, call, provider, media test, expenses, install, merge or shared route changes",
+                   "No physical numerical margins approved, require prior calibration",
+                   "Do not repeat successful digital tests until source changes"
+               ],
+    "next":  "Acquire sealed OVE composition, integrate authentic ports and OBS; admit independent bilateral witness, provider authority and final CI"
+}

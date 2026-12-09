@@ -1,0 +1,73 @@
+{
+    "product":  "f6e2e07dd5dff362394066456df19b4574f08bfe",
+    "sourceVerification":  [
+                               {
+                                   "git":  "3a5a7a87c9d9f7e47b402b675761adbc86db26a2",
+                                   "path":  "extension/tra-opi/protocol.js",
+                                   "sha256":  "5e60deb599483bceb466977aba3e94c1ee6dcff283df3686e10b72fc090c5aab"
+                               },
+                               {
+                                   "git":  "0a2caf3146d54d86a80af398ad335732a09125a7",
+                                   "path":  "extension/tra-opi/relay-client.mjs",
+                                   "sha256":  "02706e37a841011e55bdf8903aaf78a80f5e5ddbd72882c96363cb3e10af023d"
+                               },
+                               {
+                                   "git":  "d09b3f0b2bef969f51146f56796abb35da4b2ff9",
+                                   "path":  "extension/tra-opi/live-broker.js",
+                                   "sha256":  "7711da6ab10aad576c2e15400c7b24b497437de215dad8cf020c50a928283b87"
+                               },
+                               {
+                                   "git":  "d8fc1a188f68b997c4f42bdb3cababa0419bd735",
+                                   "path":  "extension/tra-opi/live-controller.mjs",
+                                   "sha256":  "49b39f8729fe90ec471c28a4c200534eddce626926cfac5fe361ebf21262287b"
+                               },
+                               {
+                                   "git":  "4f20df229f5fea912f75c1a54eaebc3ae8d97294",
+                                   "path":  "extension/tra-opi/engine.mjs",
+                                   "sha256":  "0cb260e78e24631dd2993e855cb8f1300682686b54067757174b60910a84fc4b"
+                               },
+                               {
+                                   "git":  "983f9ee186826ee1e20e6ec552cc5b57075185e1",
+                                   "path":  "extension/tra-opi/capture.mjs",
+                                   "sha256":  "96eed7b4fa68e7c6563e00d16e03807d572320638820eacf42dfe3f121e8ec83"
+                               },
+                               {
+                                   "git":  "90785f7d4d78172f94cdf775a78dfad9dc189881",
+                                   "path":  "extension/tra-opi/pcm-worklet.js",
+                                   "sha256":  "bcb833fb5802d397c15fbe87c53b36cfcf6b76b08e9f5a2c16e2df4c47b3cfc9"
+                               },
+                               {
+                                   "git":  "f400dc90be47df01c6c6432352c81c19e06eb3e7",
+                                   "path":  "extension/tra-opi/session-view-owner.mjs",
+                                   "sha256":  "90e65d72edf179b1b8c25d086e2f3ffe4ba54db1853a8033b606f3a1ac97d51e"
+                               },
+                               {
+                                   "git":  "9e111b778f3d9b1fe051ea47a3d87bf4cd66d7a9",
+                                   "path":  "extension/tra-opi/view-wire.mjs",
+                                   "sha256":  "8faeead3a834117dc4028daf83e0b5192511a7ea6c56bf0af79335c73d42b786"
+                               },
+                               {
+                                   "git":  "9accc4e1d99946b74f97741a42a34505719cc28d",
+                                   "path":  "extension/tra-opi/semantic-renderer.mjs",
+                                   "sha256":  "8d5c10363e9163869e0faddf05f5613e1d4b70bc484a128967ce3a57933d16d8"
+                               },
+                               {
+                                   "git":  "2a12f9b5f2196d3c9a297da048601bb7af052a43",
+                                   "path":  "tools/tra-opi/grant-authority.mjs",
+                                   "sha256":  "61dd7e544ae1bc7d57a2b92422166c5e1539b2b0e9755d9c28a780ee1ecb5574"
+                               },
+                               {
+                                   "git":  "b59df5831e7198f090773e0339fe185c7ad145e6",
+                                   "path":  "tools/tra-opi/relay-handler.mjs",
+                                   "sha256":  "87836590086e00fb12d494142a692c8fcd852ff42dfeda578d33a52968ae5ba2"
+                               },
+                               {
+                                   "git":  "232dceab82a5cc9d5a1470f2c6563a6bf1df07cb",
+                                   "path":  "tools/tra-opi/groq-transport.mjs",
+                                   "sha256":  "897989cb5c7d99dcc006e63a3ade54357be8df2932a61b129102908b588efa73"
+                               }
+                           ],
+    "viewClientSha256":  "b627397e1cce9f5260adaff6f8fd00c8717b6f4ddcb6b7f90c6ec38ecdbff247",
+    "limits":  "Offline digital only; no actual Chrome, WebRTC, audio device, provider or network",
+    "utc":  "2026-12-09T22:08:22.0641011+00:00"
+}
