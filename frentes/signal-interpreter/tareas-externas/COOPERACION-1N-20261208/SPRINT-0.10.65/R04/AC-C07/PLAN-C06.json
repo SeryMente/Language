@@ -1,0 +1,12 @@
+{
+  "scope": "SI65-R11 joint contract exercise with exact OVE C04, TRA C03, AC C04-R02, OBS C02 and new OBS C04 module (supplement, no production adoption). Actual Node MessageChannel asynchronous transport, injected sender authority, browser tab API and DOM/renderer stubs; no Chrome, provider, microphone, media or host load.",
+  "cases": [
+    "pending-purge-independent",
+    "verified-purge-removal-inflight",
+    "forged-port-denied",
+    "restart-before-release",
+    "second-removal",
+    "failed-purge-health-and-stale-epoch"
+  ],
+  "expected": "Same old transcript view clear before confirmed close; fresh eligible AC attempt after exact release only. Unverified erase remains pending; forged transport cannot confirm; restart/repeated invalidation fail closed. OBS technical projection retains cleanup uncertainty and rejects callbacks of retired epoch. No assertion of real Chrome authentication or audio quality."
+}

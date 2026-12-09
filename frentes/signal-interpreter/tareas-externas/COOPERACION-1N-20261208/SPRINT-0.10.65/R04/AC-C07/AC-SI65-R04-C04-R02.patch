@@ -1,0 +1,227 @@
+diff --git a/extension/content.js b/extension/content.js
+index 2254957..3f78540 100644
+--- a/extension/content.js
++++ b/extension/content.js
+@@ -1168,7 +1168,7 @@
+     if(grant&&grant.obsRpc){for(var k of ["handlerMs","startupMs","workerOriginMs"]){var v=grant.obsRpc[k];if(typeof v==="number"&&Number.isFinite(v)&&v>=0)rpc["rpcAuthorize"+k[0].toUpperCase()+k.slice(1)]=v;}}
+     if(grant&&["prepared","live"].includes(grant.verificationSource))rpc.rpcVerificationSource=grant.verificationSource;
+     if(grant&&typeof grant.preparedAgeMs==="number"&&Number.isFinite(grant.preparedAgeMs)&&grant.preparedAgeMs>=0)rpc.rpcPreparedAgeMs=grant.preparedAgeMs;
+-    var leaseGranted = !!(grant && grant.ok === true);
++    var leaseGranted = !!(grant && grant.ok === true), retryTabRemoval=false;
+     if (leaseGranted) {
+       var rpcValidateSent=performance.now();rpc.rpcBetweenMs=rpcValidateSent-rpcAuthReturned;
+       try {
+@@ -1177,6 +1177,7 @@
+         }, attemptIdForAuthorization, grant.generation);
+         rpc.rpcValidateRttMs=performance.now()-rpcValidateSent;
+         if(validated&&validated.obsRpc){for(var k of ["handlerMs","startupMs","workerOriginMs"]){var v=validated.obsRpc[k];if(typeof v==="number"&&Number.isFinite(v)&&v>=0)rpc["rpcValidate"+k[0].toUpperCase()+k.slice(1)]=v;}}
++        retryTabRemoval=!!(validated&&validated.ok===false&&validated.error==="authorization-revoked-or-expired"&&validated.retryBeforeClick==="TAB_REMOVED"&&validated.retryRequestId===authorizationRequestId);
+         if (!validated || validated.ok !== true || validated.generation !== grant.generation ||
+             validated.armIdentity !== grant.armIdentity || validated.expiresAt !== grant.expiresAt) {
+           grant = Object.assign({}, grant, { ok: false, authorizationDiagnostic:validated&&validated.authorizationDiagnostic||null, error: validated && ["authorization-ipc-timeout","authorization-ipc-quarantined","authorization-message-failed","authorization-document-revalidation-failed"].includes(validated.error) ? validated.error : "authorization-revoked-before-click" });
+@@ -1209,9 +1210,12 @@
+     if (revokedAuthorizationRequestId === authorizationRequestId) revalidationFailureCodes.push("AUTHORIZATION_REVOKED_IN_TRANSIT");
+     if (revalidationFailureCodes.length > 0) {
+       var attemptReplaced = incomingAttemptId !== attemptIdForAuthorization;
+-      if (leaseGranted) releasePresenceAuthorization(authorizationRequestId,
++      var retryHere=leaseGranted&&retryTabRemoval&&runtimeMarker.tabRemovalRetryAttempt!==attemptIdForAuthorization&&!attemptReplaced&&!clickedAttempts.has(attemptIdForAuthorization)&&grant.generation===presenceState.generation&&grant.armIdentity===presenceState.armIdentity&&Date.now()<grant.expiresAt&&revalidationFailureCodes.every(function(code){return code==="GRANT_NOT_GRANTED"||code==="AUTHORIZATION_REVOKED_IN_TRANSIT";});
++      if(retryHere){runtimeMarker.tabRemovalRetryAttempt=attemptIdForAuthorization;pendingAttempts.add(attemptIdForAuthorization);pendingConnect.add(button);}
++      var releaseStart=retryHere?performance.now():null;
++      var releasedPromise=leaseGranted?releasePresenceAuthorization(authorizationRequestId,
+         attemptReplaced ? "incoming-attempt-replaced-before-click" : "post-authorization-revalidation-failed",
+-        attemptIdForAuthorization);
++        attemptIdForAuthorization):null;
+       var authorizationError = grant && grant.error || "post-authorization-revalidation-failed";
+       emit("AUTO_ANSWER_AUTHORIZATION_BLOCKED", {
+         attemptId: attemptIdForAuthorization,
+@@ -1230,6 +1234,15 @@
+         authorizationVerificationSource: grant && grant.verificationSource || null,
+         preparedAgeMs: grant && grant.preparedAgeMs != null ? Number(grant.preparedAgeMs) : null
+       }, "warn");
++      if(retryHere){
++        var releaseTimer=null,released=null;
++        try{released=await Promise.race([releasedPromise,new Promise(function(resolve){releaseTimer=setTimeout(function(){resolve(null);},Math.max(0,120-(performance.now()-releaseStart)));})]);}catch(_){}finally{if(releaseTimer!==null)clearTimeout(releaseTimer);pendingAttempts.delete(attemptIdForAuthorization);pendingConnect.delete(button);}
++        if(released&&released.ok===true&&released.released===true&&released.generation===grant.generation&&performance.now()-releaseStart<120&&Date.now()<grant.expiresAt&&runtimeMarker.active&&!currentCallId()&&!labSafetyLock&&incomingAttemptId===attemptIdForAuthorization&&!clickedAttempts.has(attemptIdForAuthorization)&&presenceState.armed&&presenceState.generation===grant.generation&&presenceState.armIdentity===grant.armIdentity&&isAutoAnswerReady()&&incomingDialog===lastIncomingDialogElement&&Array.from(document.querySelectorAll(DIALOG)).includes(incomingDialog)&&button.isConnected&&!button.disabled&&incomingDialog.contains(button)&&visibleElement(button)&&safe(normalized(incomingDialog.innerText||incomingDialog.textContent))+"|OPI"===fingerprint){
++          emit("AUTO_ANSWER_RETRY_SCHEDULED",{attemptId:attemptIdForAuthorization,reasonCode:"tab-removal-before-validation",retry:1,delayMs:0});
++          await autoAnswer("tab-removal-retry");
++        }
++        return;
++      }
+       if (attemptReplaced && runtimeMarker.active && !currentCallId()) {
+         Promise.resolve().then(function () { if (runtimeMarker.active && !currentCallId()) autoAnswer("attempt-replaced"); });
+       } else if (!grant || grant.ok !== true) {
+diff --git a/extension/presence-guard.js b/extension/presence-guard.js
+index 672ad2b..d6e00b6 100644
+--- a/extension/presence-guard.js
++++ b/extension/presence-guard.js
+@@ -223,12 +223,14 @@
+       }, { frameId: 0 })).catch(function () {});
+     } catch (_) {}
+   }
+-  function invalidatePrepared(why, revoke) {
++  function invalidatePrepared(why, revoke, removedTabId) {
+     preparedProof = null;
+     prepareRevision++;
+     preflightStats.invalidations++;preflightStats.invalidation=why||"unknown";
+     // Do not free an outstanding reservation: a prior click may already be in transit.
++    if (revoke && activeLease && activeLease.invalidated) activeLease.retryTabRemoval=false;
+     if (revoke && activeLease && !activeLease.invalidated) {
++      activeLease.retryTabRemoval=why==="tab-removed"&&Number.isSafeInteger(removedTabId)&&removedTabId>=0&&removedTabId!==activeLease.tabId&&!activeLease.validated&&!activeLease.validating;
+       activeLease.invalidated = true;
+       notifyLeaseRevoked(activeLease, why || "prepared-state-invalidated", false);
+     }
+@@ -488,6 +490,7 @@
+       sameLeaseTab:lease?f.validTab&&lease.tabId===sender.tab.id:null,
+       sameLeaseGeneration:lease?lease.generation===generation:null,leaseInvalidated:lease?!!lease.invalidated:null,
+       leaseValidated:lease?!!lease.validated:null,leaseExpired:lease?Date.now()>=lease.grantExpiresAt:null,
++      retryBeforeClick:result.retryBeforeClick==="TAB_REMOVED"?"TAB_REMOVED":null,
+       documentProof:result.documentProof||null,routeFacts:f};
+   }
+   function queueAcDiagnostic(row) {
+@@ -629,6 +632,8 @@
+         lease.tabId===sender.tab.id&&lease.documentId===sender.documentId&&lease.generation===generation&&lease.armIdentity===armIdentity&&
+         Number.isInteger(message.generation)&&message.generation===generation&&message.armIdentity===armIdentity&&!lease.invalidated&&!lease.validated&&Date.now()<lease.grantExpiresAt;
+     }
++    if(f.core&&f.exact&&armed&&lease&&activeLease===lease&&lease.invalidated&&lease.retryTabRemoval===true&&!lease.validated&&!lease.validating&&lease.requestId===String(message.requestId||"")&&lease.attemptId&&lease.attemptId===acOpaqueId(message.attemptId)&&lease.tabId===sender.tab.id&&lease.documentId===sender.documentId&&lease.generation===generation&&message.generation===generation&&lease.armIdentity===armIdentity&&message.armIdentity===armIdentity&&Date.now()<lease.grantExpiresAt)
++      return {ok:false,error:"authorization-revoked-or-expired",retryBeforeClick:"TAB_REMOVED",retryRequestId:lease.requestId};
+     if(!f.core||(!f.exact&&!f.recoverable)||!valid()||lease.validating)return {ok:false,error:"authorization-revoked-or-expired"};
+     if(!f.exact){
+       var epoch=generation,revision=prepareRevision;lease.validating=true;
+@@ -754,7 +759,7 @@
+       if (consumed.size > 1000) { disarm("confirmation-required"); return { ok: false, error: reason }; }
+       var grantExpiresAt = Math.min(Date.now() + 500, prepared ? prepared.expiresAt : Infinity);
+       activeLease = {
+-        requestId: requestId, tabId: sender.tab.id, documentId:sender.documentId, generation: generation, armIdentity:armIdentity,
++        requestId: requestId, attemptId:acOpaqueId(message.attemptId), tabId: sender.tab.id, documentId:sender.documentId, generation: generation, armIdentity:armIdentity,
+         expiresAt: Date.now() + 15000, grantExpiresAt: grantExpiresAt, validated: false, invalidated: false
+       };
+       return { ok: true, generation: generation, armIdentity:armIdentity, expiresAt: grantExpiresAt, verificationMs: Date.now() - started,
+@@ -894,7 +899,7 @@
+         return chrome.tabs[name] && typeof chrome.tabs[name].addListener === "function";
+       })) {
+     chrome.tabs.onCreated.addListener(function () { invalidatePrepared("tab-created", true); });
+-    chrome.tabs.onRemoved.addListener(function () { invalidatePrepared("tab-removed", true); });
++    chrome.tabs.onRemoved.addListener(function (tabId) { invalidatePrepared("tab-removed", true, tabId); });
+     chrome.tabs.onReplaced.addListener(function () { invalidatePrepared("tab-replaced", true); });
+     chrome.tabs.onUpdated.addListener(function (tabId, change, tab) {
+       if (!change) return;
+diff --git a/payload-sha256.json b/payload-sha256.json
+index a82be79..82c1df3 100644
+--- a/payload-sha256.json
++++ b/payload-sha256.json
+@@ -51,7 +51,7 @@
+     },
+     {
+       "path": "extension/content.js",
+-      "sha256": "94ED126FDA23AEF14697C54007815712EEE367501C46CB7A0A0F21FA34870542"
++      "sha256": "93904E72CF73C8BE2F2F4C641A59F049A7D9D38C9A6D6564C088495987A0216D"
+     },
+     {
+       "path": "extension/dialogue-engine.js",
+@@ -115,7 +115,7 @@
+     },
+     {
+       "path": "extension/presence-guard.js",
+-      "sha256": "ED4E1306520189FF0F6607FC9B17C877181B90C2FB4A25BBC34DB1533A3EDBA1"
++      "sha256": "B5BC7895E8860C4A651C839A2AC4BBF554B7F1A73E1F272A8CDF0E499B854346"
+     },
+     {
+       "path": "extension/quick-autoanswer-widget.js",
+@@ -187,7 +187,7 @@
+     },
+     {
+       "path": "tools/autoanswer-latency-regression-test.mjs",
+-      "sha256": "37B27FF2FCB55788B34B0BF96F91760C61A6105187C07BDA6124DC05C4E9939B"
++      "sha256": "8E4881EDD5B77A6C8ACC92AA9E1A043CABD93487B5FBF17DABF7A4A24391BB94"
+     },
+     {
+       "path": "tools/autoanswer-profile-overlay-regression-test.mjs",
+diff --git a/tools/autoanswer-latency-regression-test.mjs b/tools/autoanswer-latency-regression-test.mjs
+index 873f013..5f4ba22 100644
+--- a/tools/autoanswer-latency-regression-test.mjs
++++ b/tools/autoanswer-latency-regression-test.mjs
+@@ -534,3 +534,84 @@ console.log(JSON.stringify({result:'PASS',synthetic:true,cases,leaseValidation:'
+  }
+  console.log('AC_POST063_C03=PASS (final arm identity, stale validation, OBS disabled/stalled)');
+ }
++
++/* AC R11 C04: only a fresh, fully checked authorization after exact release. */
++{
++ const loadHarness=async(f,marker)=>{const s=fs.readFileSync(f,'utf8'),i=s.indexOf(marker);assert.ok(i>=0);return (await import('data:text/javascript;base64,'+Buffer.from(s.slice(0,i)+'\nexport {harness};').toString('base64'))).harness;};
++ const W=await loadHarness('tools/presence-guard-test.mjs','const h=harness();'),D=await loadHarness('tools/presence-connect-test.mjs','let h=harness();');
++ const tick=()=>new Promise(r=>setImmediate(r));let count=0;
++ const create=async()=>{const g=W({}, {}, undefined,true);g.setNow(null);await g.guard.arm(60);await g.intervals[1]();return g;};
++ const removed=(g,id=88)=>g.chrome.tabs.onRemoved.emit(id,{windowId:12,isWindowClosing:false});
++ const req=g=>({type:'SIGNAL_PRESENCE_AUTHORIZE',modality:'OPI',requestId:crypto.randomUUID(),attemptId:crypto.randomUUID(),generation:g.guard.snapshot().generation,armIdentity:g.guard.snapshot().armIdentity});
++ for(const mode of ['eligible','own-tab','created','second-invalidation','wrong-document','wrong-attempt','wrong-request','validated','expired','rearmed','stale-generation','stale-arm','nonexact-sender','subframe','locked']){
++  const g=await create(),m=req(g),grant=await g.message(m,g.sender);assert.ok(grant.ok,mode);
++  const v={...m,type:'SIGNAL_PRESENCE_VALIDATE'};let sender=g.sender;
++  if(mode==='validated')assert.equal((await g.message(v,sender)).ok,true);
++  if(mode==='own-tab')removed(g,g.sender.tab.id);else if(mode==='created')g.chrome.tabs.onCreated.emit({id:88});else removed(g);
++  if(mode==='second-invalidation')g.chrome.tabs.onReplaced.emit(77,76);
++  if(mode==='wrong-document')sender={...sender,documentId:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'};
++  if(mode==='wrong-attempt')v.attemptId=crypto.randomUUID();
++  if(mode==='wrong-request')v.requestId=crypto.randomUUID();
++  if(mode==='expired')g.setNow(grant.expiresAt+1);
++  if(mode==='rearmed')await g.guard.arm(60);
++  if(mode==='stale-generation')v.generation--;
++  if(mode==='stale-arm')v.armIdentity=crypto.randomUUID();
++  if(mode==='nonexact-sender')sender={...sender,url:sender.url+'/statistics'};
++  if(mode==='subframe')sender={...sender,frameId:1};
++  if(mode==='locked')g.stateChanged.emit('locked');
++  const rr=await g.message(v,sender);assert.equal(rr.ok,false,mode);assert.equal(rr.retryBeforeClick==='TAB_REMOVED',mode==='eligible',mode+' hint');
++  if(mode==='eligible'){assert.equal(rr.retryRequestId,m.requestId);assert.equal(rr.authorizationDiagnostic.retryBeforeClick,'TAB_REMOVED');assert.equal((await g.message(req(g),sender)).error,'authorization-lease-active','old lease never reused');}
++  count++;
++ }
++ const cases=[['eligible',1,2],['already-validated',0,1],['release-denied',0,1],['release-timeout',0,1],['release-late',0,1],['dialog-removed',0,1],['button-detached',0,1],['button-disabled',0,1],['button-invisible',0,1],['VRI',0,1],['active-call',0,1],['rearm',0,1],['lock',0,1],['second-removal',0,2],['duplicate-trigger',1,2],['fresh-call-in-other-tab',0,2],['wrong-doc-second',0,2],['expired-grant',0,1],['normal',1,1]];
++ const results=[];
++ for(const [mode,wantClick,wantAuth] of cases){
++  const g=await create(),h=D();h.ctx.presenceState=g.guard.snapshot();h.ctx.chrome.runtime.id='id';let auths=0,vals=0,releases=0,requestIds=[],releaseUnblock,started=performance.now(),mono=0;
++  h.ctx.performance={now:()=>mono};
++  g.chrome.tabs.sendMessage=async(_,m)=>{h.ctx.revokedAuthorizationRequestId=m.requestId;};
++  h.ctx.chrome.runtime.sendMessage=async m=>{
++   if(m.type==='SIGNAL_PRESENCE_AUTHORIZE'){
++    auths++;requestIds.push(m.requestId);
++    const sender=mode==='wrong-doc-second'&&auths===2?{...g.sender,frameId:1}:g.sender;
++    const grant=await g.message(m,sender);
++    if(grant.ok&&mode!=='normal'&&mode!=='already-validated'&&(auths===1||mode==='second-removal'))removed(g);
++    return grant;
++   }
++   if(m.type==='SIGNAL_PRESENCE_VALIDATE'){
++    vals++;const rr=await g.message(m,g.sender);
++    if(mode==='already-validated'){assert.ok(rr.ok);removed(g);}
++    if(mode==='expired-grant')h.ctx.Date=class extends Date{static now(){return Date.now()+100000;}};
++    return rr;
++   }
++   if(m.type==='SIGNAL_PRESENCE_RELEASE'){
++    releases++;
++    if(releases!==1||mode==='normal')return g.message(m,g.sender);
++    if(mode==='release-denied')return {ok:false,released:false};
++    if(mode==='release-timeout')return new Promise(r=>releaseUnblock=r);
++    if(mode==='release-late')mono+=121;
++    if(mode==='dialog-removed')h.dialogVisible(false);
++    if(mode==='button-detached')h.button.isConnected=false;
++    if(mode==='button-disabled')h.button.disabled=true;
++    if(mode==='button-invisible')h.visible(false);
++    if(mode==='VRI')h.dialog.innerText='Caller is requesting interpretation Video interpreting';
++    if(mode==='active-call')h.route(true);
++    if(mode==='rearm'){await g.guard.arm(60);h.ctx.presenceState=g.guard.snapshot();}
++    if(mode==='lock'){g.stateChanged.emit('locked');h.ctx.presenceState=g.guard.snapshot();h.ctx.labSafetyLock=true;}
++    if(mode==='duplicate-trigger')await h.ctx.run();
++    if(mode==='fresh-call-in-other-tab')g.chrome.tabs.query=async opts=>opts.url?[{id:99,url:'https://app.cloudinterpreter.com/call/fixture'}]:[{id:7,url:g.sender.url}];
++    return g.message(m,g.sender);
++   }
++   throw Error('unexpected RPC '+m.type);
++  };
++  const run=h.ctx.run();
++  if(mode==='release-timeout'){
++   for(let i=0;i<20&&!releaseUnblock;i++)await tick();
++   assert.equal(typeof releaseUnblock,'function');const t=h.timers().find(x=>!x.cleared&&x.ms===120);assert.ok(t);t.fn();await run;releaseUnblock({ok:true,released:true,generation:g.guard.snapshot().generation});
++  }else await run;
++  await tick();assert.equal(h.clicks(),wantClick,mode+' clicks');assert.equal(auths,wantAuth,mode+' auths');assert.equal(new Set(requestIds).size,requestIds.length,mode+' fresh IDs');
++  assert.equal(h.events().filter(x=>x.action==='CONNECT_CLICKED').length,wantClick,mode+' event/click');
++  if(mode==='eligible'||mode==='duplicate-trigger')assert.equal(h.events().filter(x=>x.action==='AUTO_ANSWER_RETRY_SCHEDULED'&&x.payload.reasonCode==='tab-removal-before-validation').length,1);
++  results.push({mode,clicks:h.clicks(),auths,vals,releases,fixtureMs:Number((performance.now()-started).toFixed(2))});count++;
++ }
++ console.log('AC_R11_C04='+JSON.stringify({status:'PASS',count,results,synthetic:true}));
++}

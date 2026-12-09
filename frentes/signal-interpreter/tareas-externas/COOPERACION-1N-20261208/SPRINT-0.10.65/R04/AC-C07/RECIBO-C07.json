@@ -1,0 +1,133 @@
+{
+  "schema": "SI65-AC-C07-PRIVATE-HANDOFF/v1",
+  "status": "AC_DELTA_UNCHANGED_PRIVATE_HANDOFF",
+  "revision": "R04",
+  "delivery": "SI-20261209-0.10.65-01",
+  "scope": "AC R11 only; byte-identical C04-R02 delta and selected synthetic proof in private existing coordination repo. No product branch, public source, CI trigger, installation, or release.",
+  "base": "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
+  "patch": "350c6998a249dc78c897637627f44868904aac235836f319d5c0c032a448ffbd",
+  "priorCoord": "d1bed8909a42d5ddab6c9635e2406302bc53870ffeb6d408420dacb7b19b7438",
+  "ocpRevision": "67ebdf9aa6b0d4497856d5a575dd60277e2f37aa8b0c41fa7dc12cc875010b23",
+  "parentCDD": "4dd114446ff1ef1e194de2beef07c84f89ec61dd8035da7160e387191813f8d3",
+  "rules": [
+    {
+      "id": "INT-67-R01",
+      "revision": "435ce1f8a46140e47cd05fd7ccce18d109523a9c7f1e9cdeb7300715a740db12",
+      "authority": "d5dc2ab232d886cec8bec3027051531a1980bddf0b542bd1d11a3b7b3b093693"
+    },
+    {
+      "id": "INT-68-R01",
+      "revision": "a63a623a48616e271b0640a26ee047a17b371d034951402d8ff0ca336c4e299e",
+      "authority": "b1d36bf1ed05e8c3aa288cbac7691d5e0c52084276dea1d47525826bc182c9b3"
+    },
+    {
+      "id": "INT-70-R01",
+      "revision": "331539b659a8aed3f9a20837f0a24c987e6b896a1bafe5fe90c54d687f277460",
+      "authority": "22c87c80234db5b653807984e84475f5d999ff0c17b5b45918d1032941aa3940"
+    },
+    {
+      "id": "INT-71-R01",
+      "revision": "7b5140a40a2767dc9cfe23384da512337872a0d3f9c61835b944a26dc0e45b53",
+      "authority": "49f9b47a0f0990b24d1200ab50a12a303720ebee1afa3624b02b1ccf4acaf2b2"
+    },
+    {
+      "id": "INT-72-R01",
+      "revision": "364ef492ff4199ca43afa2d8e95339a0dd0a7c1c7abaf9720c5d19e1dec38875",
+      "authority": "d3de86c2172fd2a901ff67ffa7c9fb01773cd929f3a093245519ed08cd3568d4"
+    },
+    {
+      "id": "INT-69-R03",
+      "revision": "3dc7ea672b771db8571aaf67d30555c443ef6209088ce360c2583c59a309bc2f",
+      "authority": "85aff6635cd951b681bb143a1df97f603393cca04891c8de76c1858a57543f16"
+    }
+  ],
+  "sourceTRA": {
+    "head": "f6e2e07dd5dff362394066456df19b4574f08bfe",
+    "previous": "cb81e571011ef0858511b301fcdf487f9715dfea",
+    "publication": "42132d7f3fdd1baf20f68f75519f4d1081f904769fd39b69e3a926233b1da1f0",
+    "paths": [
+      {
+        "path": "extension/tra-opi/call-document.js",
+        "sha256": "647ddc89269586c55d24fc7808e85d64a306f066cb2eb6afbe0b49a704bb228c",
+        "gitBlob": "85940f94f622a3ad456f64fa244074c0d4b11246"
+      },
+      {
+        "path": "extension/tra-opi/live-controller.mjs",
+        "sha256": "49b39f8729fe90ec471c28a4c200534eddce626926cfac5fe361ebf21262287b",
+        "gitBlob": "d8fc1a188f68b997c4f42bdb3cababa0419bd735"
+      },
+      {
+        "path": "extension/tra-opi/semantic-renderer.mjs",
+        "sha256": "8d5c10363e9163869e0faddf05f5613e1d4b70bc484a128967ce3a57933d16d8",
+        "gitBlob": "9accc4e1d99946b74f97741a42a34505719cc28d"
+      },
+      {
+        "path": "extension/tra-opi/session-view-owner.mjs",
+        "sha256": "90e65d72edf179b1b8c25d086e2f3ffe4ba54db1853a8033b606f3a1ac97d51e",
+        "gitBlob": "f400dc90be47df01c6c6432352c81c19e06eb3e7"
+      },
+      {
+        "path": "extension/tra-opi/view-wire.mjs",
+        "sha256": "8faeead3a834117dc4028daf83e0b5192511a7ea6c56bf0af79335c73d42b786",
+        "gitBlob": "9e111b778f3d9b1fe051ea47a3d87bf4cd66d7a9"
+      },
+      {
+        "path": "tools/tra-opi/live-controller.test.mjs",
+        "sha256": "1b22e5d5de7c15b6569fea35ae09c1cba6b40cadf32013539fdfaa13b3c615d6",
+        "gitBlob": "720abc4be4fb4c4fc7581c2b2477e136744e9aa8"
+      },
+      {
+        "path": "tools/tra-opi/session-view-owner.test.mjs",
+        "sha256": "0ca9fd0539e0ea615a6ebd62619fca9968eb893de8dbdcd6d007d7f3d7f4bb1c",
+        "gitBlob": "9aa0334c350612d99f0534b4284e4f003dc83dcc"
+      }
+    ],
+    "changed": [
+      "extension/tra-opi/call-document.js"
+    ],
+    "qualification": "7/7 blob identities and local bytes plus one changed remote blob; peer reported 56/56, not rerun; no change to AC sources or actual transport."
+  },
+  "sourceOBS": {
+    "commit": "773e6a939916a9906dcb553d3c3cc69244393ba3",
+    "receipt": "1530eb7c08d091889ee45e7abed4d34812989491fa61fb31cf4cb5b30a1bf8cf",
+    "artifacts": {
+      "causal-lab.mjs": "f4b682f39aea843537839c998ae94bcd98948de7c6a968512e32c4de6d02e8ed",
+      "factorial-evaluator.mjs": "2845119655b1797bd4411b84417178610a881035d4c5a176da82a348005d70df",
+      "test-factorial-evaluator.mjs": "b19ea5379ce327a28f095a4268ee470b9b573edf060c554a30127171fc468bf1",
+      "SELFTEST-C05.txt": "629d614205e90a095e65c770ebdc2ba201c4ba94123f5ea3b21be3e6a364f32e",
+      "PREHARDEN-factorial-evaluator.mjs": "0eb5a008fce89a347c0ae07e4a7e58b29211d128f383e28c15c9114178bec01a",
+      "PREHARDEN-test-factorial-evaluator.mjs": "bbacaab222ffdb4f0bb97bd7611dd39e84abb5843bf636ff917632bdeda82168",
+      "PREHARDEN-SELFTEST-C05.txt": "ed284e0d0b2e5f0df11a118a173e6ec658aa9409e01403a53be25fa8b270018f",
+      "ADMISION-Y-EJECUCION.md": "5129d67b8858d4d107a09b8fd7a291ffd5a64dd205029d70dbfcbe146ce5627c"
+    },
+    "qualification": "8/8 exact artifact blobs, 34/34 evaluator tests by owner; generated test cells NOT measurements; no new product delta."
+  },
+  "sourceOVE": {
+    "receipt": "09ca3e9d07dcf0c78b265bf47147301a77734687d06e1c07860063f762d000ac",
+    "patch": "a34937f4998631479affcdda61d0f2df58bad0f4de5ab69bfa1e7774dc6b58ab",
+    "qualification": "C04 52/52 Chromium DOM with simulated remote presentation, prior acquired; authenticated bootstrap/real Chrome ports not proved"
+  },
+  "ci": {
+    "resolver": "TRANSITIONAL resolver PASS",
+    "reviewedUnitProfile": "No AC/SI65 exact reviewed-unit profile in current list; no shared candidate SHA",
+    "decision": "Do not run stale .64 package or change workflow; common SHA CI remains pending. No attempt to bypass earlier administrative media restriction."
+  },
+  "artifactHashes": {
+    "AC-SI65-R04-C04-R02.patch": "350c6998a249dc78c897637627f44868904aac235836f319d5c0c032a448ffbd",
+    "RECIBO-TRASPASO-R02.json": "95c058ad3740e21f4b63e21cff7ba42acb7f094929deb0e623385df13dcfdd93",
+    "RECIBO-PRUEBAS-R02.json": "903ffac7b8eaf94e2a3fb52dd1f6e00f7c5edeeaae542dc0ecfbf4cafe2542b8",
+    "PROBAR-OVE-TEARDOWN-R02.mjs": "9283f9fc93e42d69a23831fe6d203ffda7f7a74692b1fedd5abb74e8eb8ed084",
+    "OVE-TEARDOWN-R02.log": "74a2ea302861c5a4dbb43a4ba0f4007a35d8279977ab924e88682b76267ec818",
+    "autoanswer-latency-regression-test.mjs.log": "32bc824a61d6fd54bdd78ecd58a992f889a5b316023aa095e2574c130bf61450",
+    "RECIBO-ADQUISICION-C06.json": "f5c8768cb94f9febd9a3b5f36db8d0d946ea9009e64adf2290ce061c52a1f463",
+    "RECIBO-PRUEBAS-C06.json": "5c4e8df0253695770ff2b22a85c1b9bbd0307f5cf0f9a9a7320454916fc423b0",
+    "PLAN-C06.json": "adcba44f4c8a81490a9916dcb085b2038058a2357ea46e7e93a26919e638257d",
+    "PROBAR-C06.mjs": "2b798ea13c3d849cac366a92b73453b56dd14412354213e89cadccfb4801135b"
+  },
+  "limits": [
+    "R4 independent preparation: prior real URL receipt and current registry match; no new active URL observation",
+    "TRA C04 host contract not yet mounted in .65; OBS C05 not factorial execution",
+    "Not final LISTA or R11, no adjudication",
+    "No tests repeated; 6/6 C06 and 34/34 C04 remain scoped prior evidence"
+  ]
+}

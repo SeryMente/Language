@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "name": "presence-connect-test.mjs",
+      "exit": 0,
+      "sha": "2ad65be2ced5d214878efe38cf36bf459f2ce2e7dd30c7e64e9d7a00e0c1f837"
+    },
+    {
+      "name": "autoanswer-runtime-guard-test.mjs",
+      "exit": 0,
+      "sha": "c490723c175882c53905a8d64d023a6ca88169d1475ef3955c2c73afbcfb4d3a"
+    },
+    {
+      "name": "autoanswer-latency-regression-test.mjs",
+      "exit": 0,
+      "sha": "32bc824a61d6fd54bdd78ecd58a992f889a5b316023aa095e2574c130bf61450"
+    },
+    {
+      "name": "verify-release-package.mjs",
+      "exit": 0,
+      "sha": "2e6522bc98ba78c8b60af7246b18269744ba17616cc19f741613f0c5fe47c116"
+    }
+  ],
+  "inventory": "571497bf51e3d80789bb884d0184bd17725f0bba38a66f11f6cf5de7d62e6f41",
+  "prior": "7b7249e190d9409076aa42e767d724cd307e2733d1122baa00009d5658c087b1",
+  "testSha": "8e4881edd5b77a6c8acc92aa9e1a043cabd93487b5fbf17dabf7a4a24391bb94",
+  "correction": "Capture release clock before synchronous invocation and use remaining deadline; keep monotonic verification. Old evidence retained; presence guard unchanged, prior 81+72 PASS reused.",
+  "scope": "Synthetic only"
+}

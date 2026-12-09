@@ -1,0 +1,137 @@
+{
+  "status": "PASS",
+  "passed": 6,
+  "total": 6,
+  "rows": [
+    {
+      "mode": "pending-purge-independent",
+      "status": "PASS",
+      "clicks": 1,
+      "auths": 1,
+      "validates": 1,
+      "releases": 0,
+      "removals": 1,
+      "restarted": false,
+      "forgedDenied": false,
+      "portMessages": {
+        "host": 3,
+        "client": 3
+      },
+      "cleanup": {
+        "stage": "VIEW_ERASURE_CLEAR",
+        "pending": 0
+      },
+      "stops": 0,
+      "qualification": "Node MessageChannel transport, injected tab identity/API and DOM/renderer; no live Chrome authorization"
+    },
+    {
+      "mode": "verified-purge-removal-inflight",
+      "status": "PASS",
+      "clicks": 1,
+      "auths": 2,
+      "validates": 2,
+      "releases": 1,
+      "removals": 1,
+      "restarted": false,
+      "forgedDenied": false,
+      "portMessages": {
+        "host": 3,
+        "client": 3
+      },
+      "cleanup": {
+        "stage": "VIEW_ERASURE_CLEAR",
+        "pending": 0
+      },
+      "stops": 0,
+      "qualification": "Node MessageChannel transport, injected tab identity/API and DOM/renderer; no live Chrome authorization"
+    },
+    {
+      "mode": "forged-port-denied",
+      "status": "PASS",
+      "clicks": 1,
+      "auths": 1,
+      "validates": 1,
+      "releases": 0,
+      "removals": 1,
+      "restarted": false,
+      "forgedDenied": true,
+      "portMessages": {
+        "host": 3,
+        "client": 3
+      },
+      "cleanup": {
+        "stage": "VIEW_ERASURE_CLEAR",
+        "pending": 0
+      },
+      "stops": 0,
+      "qualification": "Node MessageChannel transport, injected tab identity/API and DOM/renderer; no live Chrome authorization"
+    },
+    {
+      "mode": "restart-before-release",
+      "status": "PASS",
+      "clicks": 0,
+      "auths": 1,
+      "validates": 1,
+      "releases": 1,
+      "removals": 1,
+      "restarted": true,
+      "forgedDenied": false,
+      "portMessages": {
+        "host": 3,
+        "client": 3
+      },
+      "cleanup": {
+        "stage": "VIEW_ERASURE_CLEAR",
+        "pending": 0
+      },
+      "stops": 0,
+      "qualification": "Node MessageChannel transport, injected tab identity/API and DOM/renderer; no live Chrome authorization"
+    },
+    {
+      "mode": "second-removal",
+      "status": "PASS",
+      "clicks": 0,
+      "auths": 2,
+      "validates": 2,
+      "releases": 2,
+      "removals": 1,
+      "restarted": false,
+      "forgedDenied": false,
+      "portMessages": {
+        "host": 3,
+        "client": 3
+      },
+      "cleanup": {
+        "stage": "VIEW_ERASURE_CLEAR",
+        "pending": 0
+      },
+      "stops": 0,
+      "qualification": "Node MessageChannel transport, injected tab identity/API and DOM/renderer; no live Chrome authorization"
+    },
+    {
+      "mode": "failed-purge-health-and-stale-epoch",
+      "status": "PASS",
+      "clicks": 1,
+      "auths": 1,
+      "validates": 1,
+      "releases": 0,
+      "removals": 1,
+      "restarted": false,
+      "forgedDenied": false,
+      "portMessages": {
+        "host": 3,
+        "client": 3
+      },
+      "cleanup": {
+        "stage": "VIEW_ERASURE_CLEAR",
+        "pending": 0
+      },
+      "stops": 1,
+      "qualification": "Node MessageChannel transport, injected tab identity/API and DOM/renderer; no live Chrome authorization"
+    }
+  ],
+  "acquisition": "f5c8768cb94f9febd9a3b5f36db8d0d946ea9009e64adf2290ce061c52a1f463",
+  "inventory": "2f0da39bd380815e0c15dcf8631e9d40b9a3ac641cd97f670d8c7fc4457bdf0c",
+  "obsModule": "65de02919d5b2b89ba738db6eea9cfdca8a90a381d92cedcc04f7b758e609b0b",
+  "scope": "Actual Node MessageChannel with injected transport authority, tab API, DOM/renderer, virtual AC budget. Exact TRA owner/wire, OVE tab-owner/mountTabView, AC guard/content, OBS owner-signals. Not Chrome ports, real erasure, user text/audio, timing or release."
+}
