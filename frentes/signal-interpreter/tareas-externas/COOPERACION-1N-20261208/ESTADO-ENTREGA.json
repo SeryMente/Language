@@ -108,21 +108,21 @@
     }
   },
   "delivery": {
-    "id": "SI-20261209-0.10.64-01",
-    "state": "ENTREGA_COMPLETADA",
+    "id": "SI-20261209-0.10.65-01",
+    "state": "EN_PREPARACION",
     "previousDelivery": {
-      "id": "SI-20261208-0.10.63-01",
+      "id": "SI-20261209-0.10.64-01",
       "state": "ENTREGA_COMPLETADA",
-      "commit": "441311917353a52212f515babc325c119f1811d0",
-      "blob": "d96f680478d96b83160c86f9275a82d96deb8941",
-      "receipt": "https://github.com/SeryMente/Language/blob/441311917353a52212f515babc325c119f1811d0/frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/ESTADO-ENTREGA.json#/delivery/receipt"
+      "commit": "3405a3a571c89ded2353583be92556f494732914",
+      "blob": "6edfa8c7da022f69965bad8393c8cf6fe4379964",
+      "receipt": "https://github.com/SeryMente/Language/blob/3405a3a571c89ded2353583be92556f494732914/frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/ESTADO-ENTREGA.json#/delivery/receipt"
     },
     "base": {
       "repository": "SeryMente/signal-interpreter",
-      "pr": 115,
-      "head": "53e2fc10e61e20797c30f831c0585ebbebb6c267",
-      "branch": "ocp/consolidacion/si-0.10.62-tra-r33-20261207",
-      "version": "0.10.63",
+      "pr": 117,
+      "head": "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
+      "branch": "ocp/consolidacion/si-0.10.64-20261209",
+      "version": "0.10.64",
       "draft": true
     },
     "operational": {
@@ -130,87 +130,24 @@
       "path": "C:/Users/fila4/Desktop/Ser y Mente/Language/frentes/signal-interpreter/SignalInterpreter-0.10.60",
       "loaded": "VERIFIED_0.10.64_ENABLED"
     },
-    "frozenSha": "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
-    "certifiedPackageSha256": "d04432ccf21b985e7bced277aae8562648292fe9b3f0adf131c02632d2a1ce01",
-    "certifiedPackageLocator": "https://github.com/SeryMente/signal-interpreter/actions/runs/48384605912/artifacts/16323898309",
+    "frozenSha": null,
+    "certifiedPackageSha256": null,
+    "certifiedPackageLocator": null,
     "adjudicataire": null,
     "lock": null,
-    "receipt": {
-      "status": "FOLDER_AND_CHROME_VERSION_VERIFIED",
-      "deliveryId": "SI-20261209-0.10.64-01",
-      "token": "SI-20261209-0.10.64-01-OBS-6b7d9f50-d04432cc",
-      "sha": "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
-      "device": "PC10RCIF4EI4",
-      "user": "central\\fila4",
-      "oldVersion": "0.10.63",
-      "newVersion": "0.10.64",
-      "path": "C:/Users/fila4/Desktop/Ser y Mente/Language/frentes/signal-interpreter/SignalInterpreter-0.10.60",
-      "profile": "Profile 1",
-      "extensionId": "ldpbjhobnfgmhdoehehdmnbhhjckebmj",
-      "chromeEnabled": true,
-      "chromeRestarted": false,
-      "installedUtc": "2026-12-09T19:26:39.9063235Z",
-      "runtimeVerifiedUtc": "2026-12-09T19:29:07.8074311Z",
-      "artifactId": 16323898309,
-      "packageSha256": "d04432ccf21b985e7bced277aae8562648292fe9b3f0adf131c02632d2a1ce01",
-      "inventory": "70/70 PASS after reload",
-      "inventorySha256": "aa78ddc7165efaaef35b4bfe685b38772a3a1b0e4ec39f0aa4bbb7bb422d7d84",
-      "rollback": {
-        "path": "Language/frentes/signal-interpreter/frentes/observabilidad/tareas-externas/OBS-0.10.64-LOCAL-DRIVE-20261209/ENTREGA-064-6b7d9f50/rollback-0.10.63",
-        "inventory": "70/70 PASS"
-      },
-      "localReceipt": "Language/frentes/signal-interpreter/frentes/observabilidad/tareas-externas/OBS-0.10.64-LOCAL-DRIVE-20261209/ENTREGA-064-6b7d9f50/RECIBO-FINAL.json",
-      "receiptSha256": "c9a49fddf44e65a907e07915c87add970a13175622ddece69dc242672709ea60",
-      "runtimeEvidence": "Chrome extension detail UIA via RDC CLI: version 0.10.64, Activado, zero load errors. Unique portal tab paused with Resume before reload; no live call or mic test.",
-      "productiveAcceptance": "PENDING_SEPARATE; live Drive/Whisper, real call and acoustic acceptance not certified",
-      "publication": "PR117 remains draft; local installation only",
-      "authority": "Direct operator mandate; integrated technical reconciliation, no fictitious independent peer declarations"
-    },
-    "observedContributions": {
-      "observabilidad": {
-        "state": "CONTRIBUCION_PROPIA_VERIFICADA_CORTE_EXACTO",
-        "sha": "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
-        "evidence": "https://github.com/SeryMente/Language/issues/13#issuecomment-7562693745"
-      },
-      "autocontestador": {
-        "state": "APORTE_C05_INCORPORADO_PENDIENTE_ACUSE_EXACTO",
-        "evidence": "https://github.com/SeryMente/Language/issues/13#issuecomment-7561833842"
-      },
-      "overlays": {
-        "state": "APORTE_INCORPORADO_PENDIENTE_ACUSE_EXACTO",
-        "evidence": "https://github.com/SeryMente/Language/issues/13#issuecomment-7558478250"
-      },
-      "transcripcion": {
-        "state": "SIN_DELTA_FUNCIONAL_VERIFICADO_PENDIENTE_ACUSE_PROPIO",
-        "authority": "Interprete: No hubo correccion de transcripcion; no se infiere acuse.",
-        "evidence": "https://github.com/SeryMente/Language/issues/13#issuecomment-7562693745"
-      }
-    },
-    "readinessAttestations": {
-      "observabilidad": {
-        "ocpId": "local:signal-interpreter/observabilidad",
-        "deliveryId": "SI-20261209-0.10.64-01",
-        "sha": "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
-        "status": "LISTA",
-        "scope": "OWN_CONTRIBUTION_ONLY",
-        "evidence": "https://github.com/SeryMente/signal-interpreter/pull/117#issuecomment-7562997200",
-        "globalReady": false,
-        "realAcceptance": "PENDIENTE_SEPARADA",
-        "condition": "Exact OBS code and tests preserved, final audit success. Live Drive not certified.",
-        "invalidateOnMaterialChange": true
-      }
-    },
+    "receipt": null,
+    "readinessAttestations": {},
+    "operation": "CONFIGURACION_SPRINT_NO_VALIDADO_NO_INSTALAR",
     "gates": {
-      "audit": "PASS 48384605983 exact head",
-      "versionConsistency": "PASS AUTOMATIC_TRUSTED 48384735413 exact head/base",
-      "scopeLock": "PASS AUTOMATIC_TRUSTED 48384735323 exact head, base, label granted by operator",
-      "packageIntegrity": "PASS 48384605913",
-      "package": "PASS exact final SHA; OVE Chromium and bilateral synthetic loopback, artifact 16323898309 SHA sidecar and 70/70 verified; 71 physical files",
-      "fullIntegration": "4/4 contribution contents reconciled by authorized integrator, exact owner-supplied evidence preserved. No new independent peer declaration claimed. User explicitly authorizes first materializing .64, not waiting for duplicative acknowledgments.",
-      "requiredNoRegression": "PASS local 49/49; CI audit and package synthetic gates pass; real productive acceptance separate"
+      "design": "PREPARADO_NO_VALIDADO; V07/V11 formal pending; validator R02 local check pending",
+      "implementation": "NOT_STARTED",
+      "release": "NOT_READY"
     },
-    "blockers": [],
-    "operation": "INSTALACION_Y_CARGA_VERIFICADAS_OBS_064",
+    "blockers": [
+      "Adscripción formal DG/horizonte y NI común conforme INT-69-R02 e INT-71; preservar NI OBS-SAT previo. V07/V11 no acreditadas.",
+      "Vínculo OBS nuevo URL previamente dado por operador; Barril aún contiene URL anterior; R4 condicionado, no simular refresco.",
+      "Aportes y acuses propios de titulares, pruebas comparativas, CI, evidencia de no regresión y aceptación."
+    ],
     "reconciliation": {
       "reason": "Three independent registers generated concurrently after same direct mandate; no owner/claim/receipt/final SHA on any observed register.",
       "decision": "Preserve first shared private Git reference announced in #13; reconcile the two later local registers as historical, without overwriting CDDs or authors' evidence. Disable all competing claim paths before resuming readiness. No production or grant change.",
@@ -245,58 +182,33 @@
         "binding": "RDC PC-7, 2026-12-09T00:45:10.7020341Z, actual URL exact; restored prior tab"
       }
     },
+    "sprint": {
+      "id": "SI-SPRINT-20261209-0.10.65",
+      "revision": "R01",
+      "origin": "local:signal-interpreter/observabilidad",
+      "version": "0.10.65",
+      "specPath": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/ESPECIFICACION.json",
+      "specBlob": "984495e48e51577c9715252c803641e65d4617c2",
+      "mandateBlob": "d85b6ff0bcfdb2f5477dc777b88f9273b9aad97a",
+      "dictamenBlob": "7e383d0c0c8d9b9547f1f02583f220017b9139c5",
+      "contractRevision": "1n-r02",
+      "normRevision": "e1e412bf519c694ddd4fc4f15318b065d279c8159932636feda912e621690463",
+      "status": "PREPARADO_NO_VALIDADO",
+      "requirements": 11,
+      "progress": "N/D",
+      "reason": "No validated catalog/cut INT72",
+      "ownerContributions": {
+        "observabilidad": "DISEÑO_PREPARADO; propia instrumentación/diagnóstico y custodia",
+        "overlays": "PENDIENTE_ACUSE; indicador",
+        "transcripcion": "PENDIENTE_ACUSE; cadena Whisper",
+        "autocontestador": "PENDIENTE_ACUSE; preservar guardias y corrección delimitada si evidencia propia"
+      },
+      "previousNi": "OBS-SAT EN_CURSO_NO_VALIDADO preservado; no nuevo horizonte por inferencia"
+    },
     "integrationObservations": {
-      "candidate": {
-        "repository": "SeryMente/signal-interpreter",
-        "pr": 117,
-        "head": "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
-        "branch": "ocp/consolidacion/si-0.10.64-20261209",
-        "trustedBase": "9c0cc77a54b811b1a3784767514f07c7cd3e8250",
-        "version": "0.10.64",
-        "draft": true
-      },
-      "candidatePackage": {
-        "runId": 48384605912,
-        "artifactId": 16323898309,
-        "name": "SignalInterpreter-0.10.64.zip",
-        "sha256": "d04432ccf21b985e7bced277aae8562648292fe9b3f0adf131c02632d2a1ce01",
-        "inventorySha256": "aa78ddc7165efaaef35b4bfe685b38772a3a1b0e4ec39f0aa4bbb7bb422d7d84",
-        "verified": "70/70, 71 physical, extension ID ldpbjhobnfgmhdoehehdmnbhhjckebmj, SHA sidecar matches",
-        "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48384605912/artifacts/16323898309",
-        "local": "Language/frentes/signal-interpreter/frentes/observabilidad/tareas-externas/OBS-0.10.64-LOCAL-DRIVE-20261209/ENTREGA-064-6b7d9f50"
-      },
-      "sourceChange": "69b5 differs from 4b84 only in declared scope; no runtime change. All prior receipts preserved at previous immutable commit.",
-      "drive": "Live same-app Drive acceptance separate; no live test or legacy removal performed.",
-      "authority": "Direct user mandate to consolidate and install .64; preparation only, no new F/T or release rights.",
-      "authorizedExactCut": {
-        "literal": "por lo pronto consiérate autorizado y primero materializa la .64 para poderla utilizar lo más pronto posible.",
-        "authority": "Interprete; direct priority mandate; authorization of maintainer label and integrator validation under existing cooperation, no owner signature inferred",
-        "prComment": "https://github.com/SeryMente/signal-interpreter/pull/117#issuecomment-7562908595",
-        "finalScopeComment": "https://github.com/SeryMente/signal-interpreter/pull/117#issuecomment-7562997200",
-        "head": "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
-        "sourceChange": "Restore OVE original Chromium integration test and its workflow step; no change to inventoried payload",
-        "scopeRun": 48384735323,
-        "versionRun": 48384735413,
-        "auditRun": 48384605983,
-        "integrityRun": 48384605913,
-        "packageRun": 48384605912,
-        "rollback": {
-          "version": "0.10.63",
-          "inventory": "70/70, 71 physical files",
-          "inventorySha256": "58c6fdffd108c944c8474d1b3a6699215f22161260f993383c8719396228a551",
-          "local": "Language/frentes/signal-interpreter/frentes/observabilidad/tareas-externas/OBS-0.10.64-LOCAL-DRIVE-20261209/ENTREGA-064-6b7d9f50/rollback-0.10.63"
-        },
-        "integrationVerification": {
-          "AC": "6/6 exact AC final combined paths; receipt c3038de926ae1f75eb9ae48fae9c50938466e80e4386a1db61899f3a64834ca6; diagnostic guard exact ed4e1306…",
-          "OVE": "19 exact owner source paths; placement functions byte-equivalent; shared content includes AC delta; original Chromium test and workflow restored; receipt d2ada61b9e2050d261069b3d4195bf188ded29e003df5bb7269b8abe5a27f6cf",
-          "OBS": "3 exact product blobs and Drive test exact C06; no live Drive acceptance",
-          "TRA": "No changes in transcription-disabled, offscreen, extension/tra-opi or tools/tra-opi; manifest version only; Interprete explicitly states no TRA correction."
-        },
-        "attestationDistinction": "Integrator verification under direct installation authority; not a representation of newly issued independent peer declarations.",
-        "policyChange": "Requested separately after .64 installation; not used to circumvent current gates",
-        "readyQualification": "Direct operator prioritization and delegated integrator verification, not simulated four new owner signatures. All objective CI gates and package checks PASS; no productive Drive acceptance or audio tests inferred. Recheck protected call state immediately before any runtime change.",
-        "finalReceiptSha256": "c9a49fddf44e65a907e07915c87add970a13175622ddece69dc242672709ea60"
-      }
+      "incident": "Operador reporta llamada natural .64 aceptada, audio choppy pese a cierre de procesos y pestañas, sin transcripción visible; etiología no demostrada",
+      "policy": "PR118 independiente no activado; controles actuales permanecen",
+      "baseReceipt": "https://github.com/SeryMente/Language/blob/3405a3a571c89ded2353583be92556f494732914/frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/ESTADO-ENTREGA.json"
     }
   },
   "atomicProtocol": {
