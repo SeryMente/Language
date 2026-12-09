@@ -42,3 +42,61 @@ test("operator bootstrap denies ambiguous provider, wrong site or origin, and ac
  for(const env of [{},{...n,VERCEL:"1"},{...n,SITE_ID:"wrong"},{...n,ABDF_NETLIFY_SITE_ID:"wrong"},{...n,ABDF_AUTH_PREPARE_ORIGIN:"https://wrong.netlify.app"},{...n,ABDF_AUTH_BOOTSTRAP_TARGET:undefined},{...n,ABDF_RECOVERY_BOOTSTRAP_ONESHOT:"20261205-abdf-auth-v2"},{...n,ABDF_RECOVERY_MAIL_ENABLED:"1"},{...n,ABDF_AUTH_STATE_CONFIG_JSON:"already-present"},{...n,ABDF_EMAIL_RECOVERY_CONFIG_JSON:"already-present"}])
   assert.throws(()=>bootstrapTarget(env),/precondition/);
 });
+
+test("Netlify media reconstructs a 24.4 MB original without exceeding its response budget",async()=>{
+ const {privateMediaResponse,NETLIFY_MEDIA_CHUNK}=await import("../src/lib/media-transport.ts");
+ const {createHash}=await import("node:crypto");
+ const original=Buffer.alloc(24390476);
+ for(let i=0;i<original.length;i++)original[i]=i%251;
+ const asset={sizeBytes:original.length,mimeType:"audio/mpeg"};
+ let calls=0;
+ const fetchMedia=async h=>{
+  calls++;
+  assert.equal(h["Accept-Encoding"],"identity");
+  const m=/^bytes=(\d+)-(\d+)$/.exec(h.Range);
+  assert.ok(m);
+  const a=Number(m[1]),b=Number(m[2]);
+  assert.ok(b-a+1<=NETLIFY_MEDIA_CHUNK);
+  return new Response(original.subarray(a,b+1),{status:206,headers:{"Content-Range":"bytes "+a+"-"+b+"/"+original.length,"Content-Length":String(b-a+1)}});
+ };
+ assert.equal((await privateMediaResponse(asset,null,fetchMedia,true)).status,413);
+ assert.equal(calls,0);
+ const digest=createHash("sha256");
+ let offset=0;
+ while(offset<original.length){
+  const r=await privateMediaResponse(asset,"bytes="+offset+"-",fetchMedia,true);
+  assert.equal(r.status,206);
+  assert.equal(r.headers.get("cache-control"),"private, no-store");
+  const b=Buffer.from(await r.arrayBuffer());
+  assert.equal(r.headers.get("content-range"),"bytes "+offset+"-"+(offset+b.length-1)+"/"+original.length);
+  digest.update(b);offset+=b.length;
+ }
+ assert.equal(calls,6);
+ assert.equal(digest.digest("hex"),createHash("sha256").update(original).digest("hex"));
+ const tail=await privateMediaResponse(asset,"bytes=-32",fetchMedia,true);
+ assert.deepEqual(Buffer.from(await tail.arrayBuffer()),original.subarray(-32));
+ for(const invalid of ["","bytes=4-2","bytes=24390476-","bytes=0-1,4-5","bytes=-0","bytes=90071992547409999-"]){
+  const prior=calls,r=await privateMediaResponse(asset,invalid,fetchMedia,true);
+  assert.equal(r.status,416);assert.equal(r.headers.get("content-range"),"bytes */"+original.length);assert.equal(calls,prior);
+ }
+});
+test("Netlify rejects inconsistent upstream status, range, or byte count",async()=>{
+ const {privateMediaResponse}=await import("../src/lib/media-transport.ts");
+ const asset={sizeBytes:32,mimeType:"audio/wav"};
+ const body=Buffer.alloc(16,5);
+ const correct={"Content-Range":"bytes 0-15/32","Content-Length":"16"};
+ const good=await privateMediaResponse(asset,"bytes=0-15",async()=>new Response(body,{status:206,headers:correct}),true);
+ assert.equal(good.status,206);assert.deepEqual(Buffer.from(await good.arrayBuffer()),body);
+ for(const f of [
+  ()=>new Response(body,{status:200}),
+  ()=>new Response(body,{status:206,headers:{...correct,"Content-Range":"bytes 1-16/32"}}),
+  ()=>new Response(body.subarray(1),{status:206,headers:correct}),
+  ()=>new Response(Buffer.alloc(17),{status:206,headers:correct}),
+  ()=>new Response(body,{status:206,headers:{...correct,"Content-Length":"17"}}),
+ ]){
+  const r=await privateMediaResponse(asset,"bytes=0-15",async()=>f(),true);
+  assert.equal(r.status,502);assert.equal((await r.arrayBuffer()).byteLength,0);
+ }
+ const whole=await privateMediaResponse(asset,null,async()=>new Response(Buffer.alloc(32),{headers:{"Content-Length":"32"}}),true);
+ assert.equal(whole.status,200);assert.equal((await whole.arrayBuffer()).byteLength,32);
+});

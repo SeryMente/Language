@@ -6,6 +6,7 @@ import {currentPlanDecision,conversationState} from "./pilot-conversation.mjs";
 import {GOAL_PROVENANCE,GOAL_PRIORITY,GOAL_DIMENSIONS} from "./pilot-goal-core.mjs";
 import {INITIAL_TASK,isFreeCaptureTask} from "./pilot-practice-task.ts";
 import {projectCorpusInventory} from "./pilot-corpus-inventory.mjs";
+import {privateMediaResponse} from "./media-transport.ts";
 
 const API="https://www.googleapis.com/drive/v3";
 const UPLOAD="https://www.googleapis.com/upload/drive/v3";
@@ -210,11 +211,7 @@ export async function practiceAudio(id:string,studentId:string,range:string|null
  if(!uuidOK(studentId))return new Response(null,{status:404});
  const root=await privateRoot();const m=await meta(id);
  if(!m||m.id!==id||!privateChild(m,root)||m.appProperties?.studentId!==studentId||m.appProperties?.abdfKind!==KIND||m.appProperties?.committed!=="1")return new Response(null,{status:404});
- const s=receipt(m);const headers:Record<string,string>={};if(range){if(!/^bytes=(?:\d+-\d*|-\d+)$/.test(range))return new Response(null,{status:416});headers.Range=range;}
- const r=await request(API+"/files/"+encodeURIComponent(s.id)+"?alt=media",{headers},[416]);
- const out=new Headers({"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","Content-Type":s.mimeType,"Content-Disposition":"inline","Accept-Ranges":"bytes"});
- for(const k of ["content-range","content-length"])if(r.headers.has(k))out.set(k,r.headers.get(k)!);
- return new Response(r.body,{status:r.status,headers:out});
+ const s=receipt(m);return privateMediaResponse(s,range,headers=>request(API+"/files/"+encodeURIComponent(s.id)+"?alt=media",{headers},[416]));
 }
 type Role="owner"|"student"|`student-${string}`;
 const credentialFilters=(role:Role)=>[prop("abdfKind","abdf-credential-v1"),prop("accountRole",role)];
@@ -607,11 +604,7 @@ export async function historicalAudio(id:string,studentId:string,range:string|nu
  if(rows.length!==1)return new Response(null,{status:404});
  const manifest=(await readHistoryManifest(rows[0],root,studentId)).view;
  if(manifest.sequence!==a.sequence||!manifest.assets.some(x=>x.id===id&&x.sha256===a.sha256&&x.slot===a.slot&&x.mimeType===a.mimeType&&x.sizeBytes===a.sizeBytes&&x.durationMs===a.durationMs))return new Response(null,{status:404});
- const headers:Record<string,string>={};if(range){if(!/^bytes=(?:\d+-\d*|-\d+)$/.test(range))return new Response(null,{status:416});headers.Range=range;}
- const r=await request(API+"/files/"+encodeURIComponent(a.id)+"?alt=media",{headers},[416]);
- const out=new Headers({"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","Content-Type":a.mimeType,"Content-Disposition":"inline","Accept-Ranges":"bytes"});
- for(const k of ["content-range","content-length"])if(r.headers.has(k))out.set(k,r.headers.get(k)!);
- return new Response(r.body,{status:r.status,headers:out});
+ return privateMediaResponse(a,range,headers=>request(API+"/files/"+encodeURIComponent(a.id)+"?alt=media",{headers},[416]));
 }
 
 
