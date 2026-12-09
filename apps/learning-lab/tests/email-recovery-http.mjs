@@ -12,11 +12,12 @@ const dir=await mkdtemp(join(tmpdir(),"abdf-email-recovery-fixture-")),mailbox=j
 const port=await new Promise((resolve,reject)=>{const s=createServer();s.once("error",reject);s.listen(0,"127.0.0.1",()=>{const p=s.address().port;s.close(()=>resolve(p));});});
 const base="http://127.0.0.1:"+port,origin="https://abdf-recovery-fixture.test";
 const next=fileURLToPath(new URL("../node_modules/next/dist/bin/next",import.meta.url)),preload=new URL("./fixtures/http-mock-drive.mjs",import.meta.url).href;
+const ipHeader=process.env.ABDF_TEST_NETLIFY==="1"?"x-nf-client-connection-ip":"x-vercel-forwarded-for";
 const server=spawn(process.execPath,["--import",preload,next,"start","--hostname","127.0.0.1","--port",String(port)],{stdio:["ignore","pipe","pipe"],env:{...process.env,NEXT_TELEMETRY_DISABLED:"1",ABDF_RECOVERY_TEST_MAILBOX:mailbox,ABDF_PROFILE_ENABLED:"1"}});
 let logs="",checks=0;server.stdout.on("data",b=>logs+=b.toString());server.stderr.on("data",b=>logs+=b.toString());
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),check=s=>{checks++;console.log("PASS "+s)},jar=()=>new Map();
 async function req(path,{cookies=jar(),method="GET",body,headers={}}={}){
- const h=new Headers({"x-vercel-forwarded-for":"192.0.2.10",...headers});if(cookies.size)h.set("Cookie",[...cookies].map(([k,v])=>k+"="+v).join("; "));
+ const h=new Headers({[ipHeader]:"192.0.2.10",...headers});if(cookies.size)h.set("Cookie",[...cookies].map(([k,v])=>k+"="+v).join("; "));
  if(body!==undefined){h.set("Content-Type","application/json");body=JSON.stringify(body);}
  const r=await fetch(base+path,{method,body,headers:h,redirect:"manual"});
  for(const sc of r.headers.getSetCookie()){const part=sc.split(";")[0],pos=part.indexOf("=");if(pos>0){const k=part.slice(0,pos),v=part.slice(pos+1);if(v)cookies.set(k,v);else cookies.delete(k);}}
@@ -28,7 +29,7 @@ async function mailAt(n,address){
  for(let i=0;i<100;i++){const m=await mails();if(m.length>=n){const mime=m[n-1].mime;assert.ok(mime.includes("To: "+address+"\r\n"));assert.ok(mime.includes("Content-Type: text/html; charset=UTF-8"));const part=mime.match(/Content-Type: text\/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n([\s\S]+?)\r\n--abdf-recovery-/)?.[1];assert.ok(part);const text=Buffer.from(part.replace(/\s/g,""),"base64").toString("utf8");const token=text.match(/\/restablecer\?lang=(?:es|en)&role=(?:owner|student)#([A-Za-z0-9_-]{43})/)?.[1];assert.ok(token);return token;}await wait(150);}
  throw Error("Synthetic mail not received");
 }
-const headers={Origin:origin,"Sec-Fetch-Site":"same-origin","x-vercel-forwarded-for":"192.0.2.1"};
+const headers={Origin:origin,"Sec-Fetch-Site":"same-origin",[ipHeader]:"192.0.2.1"};
 const requestPath="/api/auth/recovery/request",completePath="/api/auth/recovery/complete";
 const issue=(role,identifier,h=headers)=>expect(requestPath,{method:"POST",headers:h,body:{role,identifier}},202);
 const finish=(token,pw,cookies=jar())=>req(completePath,{method:"POST",headers,cookies,body:{token,newPassword:pw,confirmPassword:pw}});
@@ -84,7 +85,7 @@ try{
  check("private profile HTTP: exact actor, verified contact separate, bounded photo decode, atomic versions, optional phone and photo removal, no mail or other account mutation");
 
  assert.equal((await req(requestPath,{method:"POST",headers:{...headers,Origin:"https://foreign.example.test"},body:{role:"owner",identifier:"fixture-owner"}})).status,403);
- const unknown=await issue("student","unknown@example.test",{...headers,"x-vercel-forwarded-for":"192.0.2.2"});
+ const unknown=await issue("student","unknown@example.test",{...headers,[ipHeader]:"192.0.2.2"});
  const valid=await issue("owner","fixture-owner");assert.deepEqual(valid,unknown);
  const t=await mailAt(1,"owner@example.test");assert.equal((await mails()).length,1);
  check("same public response for unknown and known; verified destination only; foreign origin rejected");
@@ -101,7 +102,7 @@ try{
  assert.equal((await finish(t,"new8Own3")).status,403);
  assert.equal((await expect("/api/practice/auth",{cookies:student})).role,"student");
  check("owner recovery: concurrent token single-use, 7 rejected, 8 accepted, previous sessions and password invalid, student untouched");
- await issue("student","student@example.test",{...headers,"x-vercel-forwarded-for":"192.0.2.3"});const st=await mailAt(2,"student@example.test");
+ await issue("student","student@example.test",{...headers,[ipHeader]:"192.0.2.3"});const st=await mailAt(2,"student@example.test");
  assert.equal((await finish(st,"new8Stu1")).status,200);
  assert.equal((await req("/api/practice/auth",{cookies:student})).status,401);
  assert.equal((await req("/api/practice/auth",{method:"POST",body:{username:"fixture-student",password:"stu8Test"}})).status,401);
@@ -110,7 +111,7 @@ try{
  assert.equal((await expect("/api/practice/auth",{cookies:newStudent})).role,"student");
  assert.equal((await expect("/api/auth/me",{cookies:fresh})).role,"owner");
  check("student recovery: verified mailbox, new login, role separation and old sessions revoked");
- const contactPath="/api/auth/contact",contactHeaders={...headers,"x-vercel-forwarded-for":"192.0.2.40"};
+ const contactPath="/api/auth/contact",contactHeaders={...headers,[ipHeader]:"192.0.2.40"};
  assert.equal((await req(contactPath)).status,401);
  assert.deepEqual(await expect(contactPath,{cookies:newStudent}),{enabled:true,email:"student@example.test"});
  const cReq={action:"request",newEmail:"student-updated@example.test",password:"new8Stu1",confirm:true};

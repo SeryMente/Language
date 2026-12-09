@@ -1,0 +1,17 @@
+# ABDF - Netlify migration
+Base 1c59e4ef7383752f6ba0dc355a66d8d9c7a574b1. Migration only, one Netlify site, Free plan, no purchases or automatic production releases. Preserve Drive, Neon, Groq, session secret, enrolled identities and independent Gmail send-only grant. Never print secrets or publish production data to a public preview.
+
+Netlify runtime SITE_ID must equal ABDF_NETLIFY_SITE_ID; ABDF_NETLIFY_INGRESS_VERIFIED defaults off. Enable only after a live synthetic ingress test proves the provider overwrites forged single/duplicate x-nf-client-connection-ip values and direct function access cannot bypass the ingress. No X-Forwarded-For fallback. Netlify requires complete enrolled v2 auth state and disallows local credential files. Preserve Vercel compatibility for rollback before any v2 rotation.
+
+1. Authenticate official CLI; inventory account, verify Free plan and available credits. Create/reuse exactly one ABDF site.
+2. Full synthetic CI on exact candidate, inspect OpenNext build, independent review. Stage synthetic-only draft on same site. Do not place real credentials or records in public draft.
+3. Verify real ingress, cache isolation, secure cookies, origin, after() mail execution, bounded rate limits, audio transfers, report generation and timeouts. Netlify's 6 MB buffered / 20 MB streamed payload limits may require authenticated range/chunk delivery for existing 25 MiB media; preserve supported size.
+4. Provision original private Drive, Neon and Groq configuration and unchanged session secret through approved secret mechanism; exact new HTTPS origin, verified account bindings, dedicated TLS DB runtime and Gmail send-only grant. Keep recovery mail disabled until ready. No student mail without authorization.
+5. Promote reviewed exact revision only after protected staging. Verify unchanged expediente, real owner reset, login and old session revocation. Owner chooses password privately. No rollback to a build that ignores active v2 state.
+
+References:
+https://docs.netlify.com/build/functions/environment-variables/
+https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/
+https://docs.netlify.com/build/functions/configuration/
+https://answers.netlify.com/t/upcoming-change-stripping-exposed-netlify-headers-from-function-and-proxy-requests/52665
+https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/how-credits-work/
