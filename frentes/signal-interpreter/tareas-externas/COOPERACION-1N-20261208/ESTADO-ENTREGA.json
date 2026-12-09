@@ -179,12 +179,21 @@
       "transcripcion": {
         "state": "PENDIENTE",
         "ocpRevision": "72aebe68da2c7d27b2b3b60ef48b13d59b720f1ad383723a7cda2117e6ffb5a5",
-        "evidence": "https://github.com/SeryMente/Language/blob/ac3987577b64098c9724bf1e1e5cee64f224be8f/frentes/signal-interpreter/frentes/transcripcion/tareas-externas/TRN-WHISPER-01/RECIBO-CICLO-R60-20261208.json",
+        "evidence": "https://github.com/SeryMente/signal-interpreter/actions/runs/48202703160",
         "pending": [
-          "Independent automatic scope/version and maintainer label",
-          "MSI/Whisper productive preconditions and acoustic acceptance; no real Groq request",
-          "Exact-cut four owner attestations and unique package certification"
-        ]
+          "Independent automatic gates start failure before jobs; org policy unavailable HTTP 403; independent review and label missing",
+          "TRA own productive MSI authority, endpoint/grants/quota/ZDR and exact acoustic acceptance; no real provider request",
+          "Other owners exact cut declarations; final package freeze only when critical prerequisites satisfied"
+        ],
+        "technicalCandidate": {
+          "sha": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+          "source": "R60 + R61 exact artifact readback",
+          "inventory": "70/70",
+          "audit": "49/49; 295/295; 14/14 mock",
+          "loopback": "PASS synthetic",
+          "provider": "not run",
+          "readiness": false
+        }
       },
       "overlays": {
         "state": "INTEGRADA_VERIFICADA_SHA_OBSERVADO_NO_LISTA_FINAL",
@@ -227,7 +236,7 @@
     "gates": {
       "audit": "PASS 49/49, 295/295, OBS 14/14 mock exact HEAD 00e2392e8335de161f291a3d0d0309d6eeebba9e",
       "scopeVersion": "Manual exact scope/version PASS, integrity PASS; independent automatic startup_failure both, maintainer label not applied",
-      "package": "PASS exact HEAD 00e2392e8335de161f291a3d0d0309d6eeebba9e; synthetic loopback PASS, no final certified package",
+      "package": "PASS exact HEAD 00e2392e8335de161f291a3d0d0309d6eeebba9e; independently reread artifact 16237172995, 70/70, SHA256 215619744bb8d69e120d2f498fd5a52768ea0cc6452bae503d006d1349eda457; candidate only, final certificate pending",
       "fullIntegration": "Four code contributions integrated; not four final owner readiness attestations",
       "requiredNoRegression": "Integrated cloud audit PASS; owner exact-cut attestations and productive acceptance outstanding"
     },
@@ -496,6 +505,39 @@
         },
         "notFinalReadiness": true,
         "observedAt": "2026-12-09T01:17:00.098Z"
+      },
+      "TRA-R61": {
+        "revision": "TRA-R61",
+        "product": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+        "docBase": "ac3987577b64098c9724bf1e1e5cee64f224be8f",
+        "artifact": {
+          "id": 16237172995,
+          "run": 48202703160,
+          "outerSha256": "5da4065232f7a30a4561fb2fef73c40484ae80750a8f2b6bc6b10e7c3e55824a",
+          "packageSha256": "215619744bb8d69e120d2f498fd5a52768ea0cc6452bae503d006d1349eda457",
+          "inventorySha256": "58c6fdffd108c944c8474d1b3a6699215f22161260f993383c8719396228a551",
+          "files": 71,
+          "inventory": "70/70 PASS",
+          "qualification": "Exact existing candidate ZIP, not final package certification or installation"
+        },
+        "receipt": {
+          "path": "Language/TRA-R61-ARTEFACTO-RECIBO.json",
+          "sha256": "8a175baa8159d5dc3ba4a7f17b87d6dbfdf43ee8bf776957e5b1c84c0fa7d72b"
+        },
+        "gates": {
+          "labels": 0,
+          "repo_actions_enabled": true,
+          "both": "startup_failure",
+          "version_run": 48202698732,
+          "scope_run": 48202696829,
+          "reviews": 0,
+          "org_policy": "HTTP 403; no elevation",
+          "jobs": 0
+        },
+        "readiness": "Owner TRA technical integration verified; not ready, no claim",
+        "literal": "si no necesitas nada de mi ahora. Rsuelve bajo e stricto pao,  de extremo a extremo maximizando   el aprovechamiento delciclo.",
+        "diagnosticCorrection": "Initial false positive in PowerShell array construction; exact expected set corrected; no package modification",
+        "observedAt": "2026-12-09T01:20:54.319Z"
       }
     }
   },
