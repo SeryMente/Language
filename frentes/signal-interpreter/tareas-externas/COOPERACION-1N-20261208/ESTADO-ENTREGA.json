@@ -196,12 +196,12 @@
                                                                                                 }
                                                                      },
                                                    "overlays":  {
-                                                                    "state":  "INTEGRADA_VERIFICADA_SHA_OBSERVADO_NO_LISTA_FINAL",
+                                                                    "state":  "CONTRIBUCION_LISTA_CORTE_EXACTO",
                                                                     "ocpRevision":  "1517b53ef6c57c8eb280dff3ea000fd2b49344534a4504628d9d086a2a634414",
-                                                                    "evidence":  "https://github.com/SeryMente/Language/issues/13#issuecomment-7536379422",
+                                                                    "evidence":  "https://github.com/SeryMente/Language/issues/13#issuecomment-7537010048",
                                                                     "pending":  [
-                                                                                    "Reconciliacion OBS/TRA sobre sucesor por sus titulares; conservar controles popup AC/OVE y OBS",
-                                                                                    "Revalidar impacto exacto del SHA congelado y emitir declaracion del corte final; aceptacion operativa separada"
+                                                                                    "Sin cambios propios adicionales para este SHA; revalidar si cambia materialmente. Aceptacion visual/operativa real separada.",
+                                                                                    "Gates compartidos y precondiciones productivas de los titulares permanecen bloqueantes de entrega."
                                                                                 ],
                                                                     "adoptionReceipt":  {
                                                                                             "path":  "frentes/signal-interpreter/frentes/overlays/tareas-externas/OVE-COOPERACION-1N-20261208/ACUSE-OVE-CONVERGENCIA.json",
@@ -217,21 +217,46 @@
                                                                                             "base":  "28f70825f8debe2c71c419f1ac98a1ad9853a514"
                                                                                         },
                                                                     "verifiedCut":  {
-                                                                                        "sha":  "9dad691859a6a3a5c2617ced13b5e0188f237653",
-                                                                                        "dynamic":  "54/54 PASS, new run exact sources, no real acceptance",
-                                                                                        "receiptSha256":  "9c4678a92152551943f3ebf8ce93197f3e1b58661ac1e37968a443d62fe624a5",
-                                                                                        "receiptPath":  "frentes/signal-interpreter/frentes/overlays/tareas-externas/OVE-NO-REGRESION-001/C10-CORTE-9dad6918/RECIBO-C10.json",
-                                                                                        "auditRun":  48199166422,
+                                                                                        "sha":  "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+                                                                                        "dynamic":  "C10 54/54 PASS; 4 identical source blobs proven; no repeat or new dynamic PASS claimed",
+                                                                                        "receiptSha256":  "949a47c267e99c8a55e7b64199c03e675f4da377ba63c8f4b91c8b68d2636c0b",
+                                                                                        "receiptPath":  "frentes/signal-interpreter/frentes/overlays/tareas-externas/OVE-NO-REGRESION-001/C11-CORTE-00e2392e/RECIBO-C11.json",
+                                                                                        "auditRun":  48202703455,
                                                                                         "ownCodeBlockers":  "NONE_IDENTIFIED",
                                                                                         "notFinalReadiness":  true
-                                                                                    }
+                                                                                    },
+                                                                    "previousVerifiedCut":  {
+                                                                                                "sha":  "9dad691859a6a3a5c2617ced13b5e0188f237653",
+                                                                                                "dynamic":  "54/54 PASS, new run exact sources, no real acceptance",
+                                                                                                "receiptSha256":  "9c4678a92152551943f3ebf8ce93197f3e1b58661ac1e37968a443d62fe624a5",
+                                                                                                "receiptPath":  "frentes/signal-interpreter/frentes/overlays/tareas-externas/OVE-NO-REGRESION-001/C10-CORTE-9dad6918/RECIBO-C10.json",
+                                                                                                "auditRun":  48199166422,
+                                                                                                "ownCodeBlockers":  "NONE_IDENTIFIED",
+                                                                                                "notFinalReadiness":  true
+                                                                                            }
                                                                 }
                                                },
                      "readinessAttestations":  {
                                                    "observabilidad":  null,
                                                    "autocontestador":  null,
                                                    "transcripcion":  null,
-                                                   "overlays":  null
+                                                   "overlays":  {
+                                                                    "ocpId":  "local:signal-interpreter/overlays",
+                                                                    "deliveryId":  "SI-20261208-0.10.63-01",
+                                                                    "sha":  "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+                                                                    "status":  "LISTA",
+                                                                    "scope":  "OWN_CONTRIBUTION_ONLY",
+                                                                    "additionalChanges":  "SIN_CAMBIOS",
+                                                                    "ocpRevision":  "1517b53ef6c57c8eb280dff3ea000fd2b49344534a4504628d9d086a2a634414",
+                                                                    "cddRevision":  "0d9cf16e5aa8425606f17715b6d072384be95a15b3aba157904c2ff4492ced4d",
+                                                                    "receipt":  "frentes/signal-interpreter/frentes/overlays/tareas-externas/OVE-NO-REGRESION-001/C11-CORTE-00e2392e/RECIBO-C11.json",
+                                                                    "receiptSha256":  "949a47c267e99c8a55e7b64199c03e675f4da377ba63c8f4b91c8b68d2636c0b",
+                                                                    "evidence":  "https://github.com/SeryMente/Language/issues/13#issuecomment-7537010048",
+                                                                    "utc":  "2026-12-09T01:27:01.6977802+00:00",
+                                                                    "globalReady":  false,
+                                                                    "realAcceptance":  "PENDIENTE_SEPARADA",
+                                                                    "invalidateOnMaterialChange":  true
+                                                                }
                                                },
                      "gates":  {
                                    "audit":  "PASS 49/49, 295/295, OBS 14/14 mock exact HEAD 00e2392e8335de161f291a3d0d0309d6eeebba9e",
