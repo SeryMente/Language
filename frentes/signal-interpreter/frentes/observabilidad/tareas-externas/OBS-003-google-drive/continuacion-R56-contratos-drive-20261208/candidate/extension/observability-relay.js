@@ -562,7 +562,7 @@ function uploadBatch(batch){
     const writes={siDriveLastObservationV1:last};
     if(verifiedPublication(receipt)){
       const key="siDriveLastVerifiedPublication_"+kind,prior=await get(key);
-      writes[key]={subject:s.subject,receipt:newerPublication(prior?.subject===s.subject?prior.receipt:null,receipt)};
+      writes[key]={subject:s.subject,verifiedAt:r.relayReceivedAt,receipt:newerPublication(prior?.subject===s.subject?prior.receipt:null,receipt)};
     }
     await chrome.storage.local.set(writes);
     return {...r,batchId:safe.batchId,remoteTimestampDeltaMs,membership};
@@ -737,7 +737,7 @@ function armAutomatic(){
 }
 // Drive-only publication history and model context receipts. No credentials or event bodies in cache.
 const HISTORY="siDriveVerifiedHistoryV1",HISTORY_ATTEMPT="siDriveHistoryAttemptV1",MAX_HISTORY_BYTES=8*1024*1024;
-const publicationKind=t=>t==="manual"?"manual":typeof t==="string"&&/^(?:scheduled|startup|alarm|retry|event-threshold|event-window|call-answered|call-ended|call-lifecycle|runtime-start|runtime-startup|heartbeat|periodic|automatic)$/.test(t)?"automatic":null;
+const publicationKind=t=>t==="manual"?"manual":typeof t==="string"&&/^(?:scheduled|startup|alarm|retry|critical|event-threshold|event-window|call-answered|call-ended|call-lifecycle|runtime-start|runtime-startup|heartbeat|periodic|automatic)$/.test(t)?"automatic":null;
 const digestOk=x=>typeof x==="string"&&/^[a-f0-9]{64}$/i.test(x);
 const driveId=x=>typeof x==="string"&&/^[A-Za-z0-9_-]{10,128}$/.test(x);
 const batchIdOk=x=>typeof x==="string"&&/^batch-[a-f0-9-]{36}$/i.test(x);
@@ -797,11 +797,12 @@ let historyFlight=null;
 async function refreshHistoryOnce(){
   const b=await get(BIND),st=await get("effectifState"),now=Date.now();
   if(!b?.enabled||!b.subject||!st||activeCall(st))return {ok:false,deferred:"active-or-unverified"};
-  const last=await get(HISTORY_ATTEMPT);
-  if(last?.subject===b.subject&&Number.isFinite(last.at)&&now>=last.at&&now-last.at<60000)return {ok:true,deferred:"bounded-cadence"};
+  const last=await get(HISTORY_ATTEMPT),old=await get(HISTORY);
+  const cadence=old?.subject===b.subject&&!old.scan&&["VERIFIED_SCAN","NO_VERIFIED_HISTORY"].includes(old.state)?300000:60000;
+  if(last?.subject===b.subject&&Number.isFinite(last.at)&&now>=last.at&&now-last.at<cadence)return {ok:true,deferred:"bounded-cadence"};
   // Persist attempt before network, so worker suspension cannot restart a request storm.
   await set(HISTORY_ATTEMPT,{subject:b.subject,at:now});
-  const old=await get(HISTORY);let prior=old?.subject===b.subject?old:null;
+  let prior=old?.subject===b.subject?old:null;
   try{
     const s=await session();await historyGuard(s);const parent=await existingEventsFolder(s);
     if(!parent){await historyGuard(s);await set(HISTORY,{subject:s.subject,at:ISO(),state:"NO_VERIFIED_HISTORY",automatic:null,manual:null,model:null,scan:null,contextState:"NO_VERIFIED_RECEIPT"});return {ok:true};}
@@ -823,7 +824,7 @@ async function refreshHistoryOnce(){
     let model=null,contextState="NO_VERIFIED_RECEIPT";
     try{model=await readModelContextAccess(s,parent);if(model)contextState="VERIFIED";}catch(_){contextState="UNVERIFIED";}
     await historyGuard(s);
-    const result={subject:s.subject,parent,at:ISO(),state:done&&!scan.unknown?"VERIFIED_SCAN":"PARTIAL_SCAN",automatic:newerPublication(prior?.automatic,scan.found.automatic),manual:newerPublication(prior?.manual,scan.found.manual),model,contextState,scan:nextScan};
+    const result={subject:s.subject,parent,at:ISO(),state:done&&!scan.unknown?"VERIFIED_SCAN":"PARTIAL_SCAN",automatic:done&&!scan.unknown?scan.found.automatic:newerPublication(prior?.automatic,scan.found.automatic),manual:done&&!scan.unknown?scan.found.manual:newerPublication(prior?.manual,scan.found.manual),model,contextState,scan:nextScan};
     await set(HISTORY,result);return {ok:true,state:result.state,contextState};
   }catch(e){
     // Fail closed on account changes, failed search or tampered evidence. Do not
@@ -842,7 +843,12 @@ async function getStatus(){
   const observationError=connected&&sync.lastError?"observation-sync-pending":null;
   const cached=await get(HISTORY), history=connected&&cached?.subject===b.subject?cached:null;
   const localAutomatic=await get("siDriveLastVerifiedPublication_automatic"),localManual=await get("siDriveLastVerifiedPublication_manual");
-  const automatic=newerPublication(history?.automatic,connected&&localAutomatic?.subject===b.subject?localAutomatic.receipt:null),manual=newerPublication(history?.manual,connected&&localManual?.subject===b.subject?localManual.receipt:null);
+  function eligibleLocal(x){
+    if(!connected||x?.subject!==b.subject||!verifiedPublication(x.receipt)||!timestamp(x.verifiedAt)||history?.state==="UNVERIFIED")return null;
+    if(history&&["VERIFIED_SCAN","NO_VERIFIED_HISTORY"].includes(history.state)&&!(Date.parse(x.verifiedAt)>Date.parse(history.at)))return null;
+    return x.receipt;
+  }
+  const automatic=newerPublication(history?.automatic,eligibleLocal(localAutomatic)),manual=newerPublication(history?.manual,eligibleLocal(localManual));
   const publishHistory={lastAutomaticPublishAt:automatic?.at||null,lastManualPublishAt:manual?.at||null,status:history?.state||"UNVERIFIED",verifiedAt:history?.at||null,automatic,manual};
   const modelContextAccess=history?.contextState==="VERIFIED"?history.model:null;
   return {publishHistory,modelContextAccess,modelContextAccessState:history?.contextState||"UNVERIFIED",configured:configReady(),connected,reachable:connected&&last?.subject===b.subject&&!observationError,observationError,pendingObservationCount:Number(sync.pendingCount)||0,lastObservationAttemptAt:sync.lastAttemptAt||null,role:connected?"DEVELOPER":"UNBOUND",email:connected?b.email:null,repository:"Google Drive",mode:"direct-drive-developer-auto-v2",lastSettingsAt:health.lastSettingsAt||null,settingsSyncError:health.error||null,settingsDeferred:health.deferred||null,folderId:connected&&folder?.subject===b.subject?folder.id:null,lastObservationAt:connected&&last?.subject===b.subject?last.at:null,error:connected?null:(configReady()?"Vincula tu cuenta Developer":"Falta configurar el cliente OAuth y la cuenta Developer")};

@@ -1,4 +1,4 @@
-name: OBS-003 R56 private Drive contracts mock only
+name: OBS-003 R56 R2 exact static and Drive mock regressions
 on:
   push:
     branches:
@@ -11,7 +11,7 @@ permissions:
 jobs:
   mock:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,19 +31,33 @@ jobs:
           EVIDENCE="$RUNNER_TEMP/obs-r56-evidence"
           mkdir -p "$LAB" "$EVIDENCE"
           export LAB EVIDENCE
-          node - 'frentes/signal-interpreter/frentes/observabilidad/tareas-externas/OBS-003-google-drive/continuacion-R56-contratos-drive-20261208/BASE.json' <<'NODE'
-          const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto');
-          const base=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
-          if(base.commit!==process.env.PRODUCT_SHA||base.product!=='SeryMente/signal-interpreter')throw Error('wrong source');
-          for(const f of base.sources){
-            if(!/^(extension\/observability-relay\.js|extension\/ui\/popup\.js|payload-sha256\.json|tools\/observability-model-context-access\.mjs|tools\/observability-static-audit\.mjs)$/.test(f.path))throw Error('unexpected path');
-            const out=path.join(process.env.LAB,f.path);fs.mkdirSync(path.dirname(out),{recursive:true});
-            cp.execFileSync('curl',['--fail','--silent','--show-error','--max-time','25','--proto','=https','-o',out,'https://raw.githubusercontent.com/SeryMente/signal-interpreter/'+base.commit+'/'+f.path]);
-            const data=fs.readFileSync(out),blob=crypto.createHash('sha1').update('blob '+data.length+'\0').update(data).digest('hex');if(blob!==f.blob)throw Error('wrong blob '+f.path);
+          git -C "$LAB" init -q
+          git -C "$LAB" remote add origin https://github.com/SeryMente/signal-interpreter.git
+          GIT_TERMINAL_PROMPT=0 git -C "$LAB" -c protocol.version=2 fetch -q --depth=1 --filter=blob:none origin "$PRODUCT_SHA"
+          test "$(git -C "$LAB" rev-parse FETCH_HEAD)" = "$PRODUCT_SHA"
+          node - 'frentes/signal-interpreter/frentes/observabilidad/tareas-externas/OBS-003-google-drive/continuacion-R56-contratos-drive-20261208/STATIC-INPUTS.json' <<'NODE'
+          const fs=require('fs'),cp=require('child_process');
+          const data=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
+          for(const p of data.forbidden){
+            const v=cp.execFileSync('git',['-C',process.env.LAB,'ls-tree','-r',process.env.PRODUCT_SHA,'--',p],{encoding:'utf8'});
+            if(v.trim())throw Error('forbidden path exists in actual product tree: '+p);
           }
+          for(const p of data.paths){if(!/^(extension\/|tools\/|\.github\/workflows\/|manifest\.json$|payload-sha256\.json$)/.test(p)||p.includes('..'))throw Error('unexpected source path');}
+          fs.writeFileSync(process.env.EVIDENCE+'/sparse-paths.txt',data.paths.map(p=>'/'+p).join('\n')+'\n');
           NODE
+          git -C "$LAB" sparse-checkout set --no-cone --stdin < "$EVIDENCE/sparse-paths.txt"
+          GIT_TERMINAL_PROMPT=0 git -C "$LAB" checkout -q --detach "$PRODUCT_SHA"
+          test ! -d "$LAB/observations"
+          git -C "$LAB" rev-parse HEAD > "$EVIDENCE/product-base.txt"
           node 'frentes/signal-interpreter/frentes/observabilidad/tareas-externas/OBS-003-google-drive/continuacion-R56-contratos-drive-20261208/prepare.mjs' "$LAB" | tee "$EVIDENCE/functional.log"
-          grep -F 'OBS_DRIVE_CONTEXT_TESTS=12/12 PASS; MOCK_ONLY; LIVE_DRIVE_CALLS=0' "$EVIDENCE/functional.log"
+          grep -F 'OBS_DRIVE_CONTEXT_TESTS=14/14 PASS; MOCK_ONLY; LIVE_DRIVE_CALLS=0' "$EVIDENCE/functional.log"
+          (cd "$LAB"; node tools/observability-call-lifecycle-sync-test.mjs) | tee "$EVIDENCE/lifecycle.log"
+          (cd "$LAB"; node tools/observability-static-audit.mjs) 2>&1 | tee "$EVIDENCE/static-audit.log"
+          grep -F 'OBSERVABILITY_STATIC_AUDIT=PASS' "$EVIDENCE/static-audit.log"
+          git -C "$LAB" diff --name-only > "$EVIDENCE/delta-paths.txt"
+          git -C "$LAB" diff --binary -- extension/observability-relay.js extension/ui/popup.js payload-sha256.json tools/observability-model-context-access.mjs tools/observability-static-audit.mjs > "$EVIDENCE/OBS-R56-existing.patch"
+          cp "$LAB/tools/observability-drive-context-test.mjs" "$EVIDENCE/observability-drive-context-test.mjs"
+          (cd "$EVIDENCE"; sha256sum OBS-R56-existing.patch observability-drive-context-test.mjs > DELTA-SHA256.txt)
           cp "$LAB/payload-sha256.json" "$EVIDENCE/payload-sha256.json"
           printf '%s\n' "$GITHUB_SHA" > "$EVIDENCE/candidate-sha.txt"
       - name: Preserve mock evidence
