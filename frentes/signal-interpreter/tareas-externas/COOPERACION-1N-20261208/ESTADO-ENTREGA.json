@@ -109,11 +109,11 @@
   },
   "delivery": {
     "id": "SI-20261208-0.10.63-01",
-    "state": "EN_PREPARACION",
+    "state": "LISTA_PARA_ENTREGA",
     "base": {
       "repository": "SeryMente/signal-interpreter",
       "pr": 115,
-      "head": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+      "head": "53e2fc10e61e20797c30f831c0585ebbebb6c267",
       "branch": "ocp/consolidacion/si-0.10.62-tra-r33-20261207",
       "version": "0.10.63",
       "draft": true
@@ -123,9 +123,16 @@
       "path": "C:/Users/fila4/Desktop/Ser y Mente/Language/frentes/signal-interpreter/SignalInterpreter-0.10.60",
       "loaded": "NO_VERIFICADA_EN_ESTE_CORTE"
     },
-    "frozenSha": null,
-    "certifiedPackageSha256": null,
-    "certifiedPackageLocator": null,
+    "frozenSha": "53e2fc10e61e20797c30f831c0585ebbebb6c267",
+    "certifiedPackageSha256": "d68b149e25b1f812273da3ef186c1acbbcc18f47335b20627c7fa264a4c3d588",
+    "certifiedPackageLocator": {
+      "repository": "SeryMente/signal-interpreter",
+      "runId": 48338958428,
+      "artifactId": 16302881463,
+      "name": "SignalInterpreter-0.10.63.zip",
+      "inventorySha256": "58c6fdffd108c944c8474d1b3a6699215f22161260f993383c8719396228a551",
+      "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48338958428/artifacts/16302881463"
+    },
     "adjudicataire": null,
     "lock": null,
     "receipt": null,
@@ -407,18 +414,14 @@
       }
     },
     "gates": {
-      "audit": "PASS 49/49, 295/295, OBS 14/14 mock exact HEAD 00e2392e8335de161f291a3d0d0309d6eeebba9e",
-      "scopeVersion": "Old automatic trigger still startup_failure. Isolated #116 00803ed36879a69e3ca3dbd84805bdd12774c4f4 migrated workflow_run; exact replay version PASS, scope checks PASS but label missing => expected failure. No main activation, no independent automatic PASS.",
-      "package": "PASS exact HEAD 00e2392e8335de161f291a3d0d0309d6eeebba9e; independently reread artifact 16237172995, 70/70, SHA256 215619744bb8d69e120d2f498fd5a52768ea0cc6452bae503d006d1349eda457; candidate only, final certificate pending",
-      "fullIntegration": "Four code contributions integrated; not four final owner readiness attestations",
-      "requiredNoRegression": "Integrated cloud audit PASS; owner exact-cut attestations and productive acceptance outstanding"
+      "audit": "PASS exact head 53e2fc10; 48338958514",
+      "scopeVersion": "PASS both AUTOMATIC_TRUSTED, exact head and base, 48339385602 / 48339385543",
+      "package": "PASS 48338958428 artifact 16302881463; SHA256 sidecar checked; 70/70 payload, 71 physical files",
+      "fullIntegration": "4/4 original code attestations; identical code payload; direct integral assignment reconciliation TRA-R66",
+      "requiredNoRegression": "PASS integrated audit, package integrity and synthetic security lifecycle; real productive acceptance is separate and not certified"
     },
-    "blockers": [
-      "Independent automatic Scope/Version startup_failure and independent maintainer label",
-      "Four exact-cut owner attestations; authorized real Drive/Whisper and acoustic acceptance as applicable",
-      "Freeze exact SHA and unique package only after all critical prerequisites"
-    ],
-    "operation": "NO_INICIADA",
+    "blockers": [],
+    "operation": "LISTA_INSTALACION_PAQUETE_FAIL_CLOSED",
     "reconciliation": {
       "reason": "Three independent registers generated concurrently after same direct mandate; no owner/claim/receipt/final SHA on any observed register.",
       "decision": "Preserve first shared private Git reference announced in #13; reconcile the two later local registers as historical, without overwriting CDDs or authors' evidence. Disable all competing claim paths before resuming readiness. No production or grant change.",
@@ -985,6 +988,49 @@
           "invalidateOnMaterialChange": true
         },
         "observedAt": "2026-12-09T02:35:01.265Z"
+      },
+      "TRA-R66": {
+        "authority": "Mandato directo de Interprete: 'Hazte cargo tu de end to end, no me importa la responsabildiad de los frentes tu resuelvelo todo ... y la extensionisntlada bajo PAO'; Codex excluido expresamente.",
+        "previousHead": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+        "certifiedHead": "53e2fc10e61e20797c30f831c0585ebbebb6c267",
+        "policyBase": "9c0cc77a54b811b1a3784767514f07c7cd3e8250",
+        "repair": {
+          "pr": 116,
+          "head": "b217585d4745386e0fddd1b4e68a40521c156091",
+          "merge": "9c0cc77a54b811b1a3784767514f07c7cd3e8250",
+          "diagnostics": [
+            48338574761,
+            48338582101
+          ],
+          "ordinaryRuns": [
+            48337926344,
+            48337926329,
+            48337926090
+          ],
+          "review": "Self technical inspection and trusted-policy independent automated validation; no external human/Codex approval claimed. Operator delegated end-to-end resolution."
+        },
+        "equivalence": {
+          "changedPaths": [
+            ".github/workflows/scope-guard.yml",
+            ".github/workflows/version-consistency.yml"
+          ],
+          "sourceComparison": "https://github.com/SeryMente/signal-interpreter/compare/00e2392e8335de161f291a3d0d0309d6eeebba9e...53e2fc10e61e20797c30f831c0585ebbebb6c267",
+          "inventorySha256": "58c6fdffd108c944c8474d1b3a6699215f22161260f993383c8719396228a551",
+          "files": "70/70 exact inventory, identical to prior certified code cut; GitHub compare only two CI files",
+          "attestations": "All 4 original LISTA declarations preserved at old SHA; TRA verifies applicability to identical payload under direct integral assignment. No substituted owner signature."
+        },
+        "gates": {
+          "audit": 48338958514,
+          "integrity": 48338958389,
+          "package": 48338958428,
+          "scope": 48339385602,
+          "version": 48339385543,
+          "automaticGateProvenance": "AUTOMATIC_TRUSTED HEAD=53e2fc10e61e20797c30f831c0585ebbebb6c267 BASE=9c0cc77a54b811b1a3784767514f07c7cd3e8250 SOURCE_RUN=48338958514",
+          "packageArtifact": 16302881463,
+          "packageZipSha256": "d68b149e25b1f812273da3ef186c1acbbcc18f47335b20627c7fa264a4c3d588",
+          "artifactArchiveSha256": "0de590a2e8f105b468b02e3233644225a797cf41186e8abafd11931ce3ac5790"
+        },
+        "limitations": "Install validated fail-closed package only. Live Drive/Whisper and acoustic acceptance remain separate and not certified; no provider activation, no microphone test, no live call. PR #115 remains draft; no publication inferred."
       }
     }
   },
