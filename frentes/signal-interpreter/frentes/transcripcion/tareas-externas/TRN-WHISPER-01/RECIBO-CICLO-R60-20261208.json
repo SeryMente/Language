@@ -1,0 +1,178 @@
+{
+  "schema": "TRA-CYCLE-RECEIPT/v1",
+  "revision": 60,
+  "at": "2026-12-09T01:16:54.746Z",
+  "base_documental": "92ad0b31318a8eaf6971496038f21f2818c74e74",
+  "authority": {
+    "literal": "autorizo",
+    "scope": "R59 six OBS paths plus declaration, exactly two allowed path additions, critical list unchanged",
+    "source": "fuentes/20261208-autorizacion-obs-r60.txt"
+  },
+  "product": {
+    "head": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+    "base": "9dad691859a6a3a5c2617ced13b5e0188f237653",
+    "pr": 115,
+    "draft": true,
+    "version": "0.10.63",
+    "integration": {
+      "revision": 60,
+      "base": "9dad691859a6a3a5c2617ced13b5e0188f237653",
+      "shared": "56ca528f4db918cdb2c132e1d3e12ee21f96aef3",
+      "documentary": "92ad0b31318a8eaf6971496038f21f2818c74e74",
+      "reviewSha256": "751dae684ba56a49c2543bcf38e149eb70aacd24a2b3af6d0619ebe37db74aa3",
+      "authorizationLiteral": "autorizo",
+      "paths": [
+        {
+          "path": "extension/observability-relay.js",
+          "blob": "68e467f6d9d0007bca8048e359ff171a5b11a6d9",
+          "sha256": "bfe52faf7f7c785bf53df6c69fcbb58c117497ae1231ca3c95bc95e7039e5025"
+        },
+        {
+          "path": "extension/ui/popup.js",
+          "blob": "d7e5c0dfd4849746b6104dd325c5e98ba980f0fa",
+          "sha256": "64bd9f9bc24e345b6cdcec6cc49c13c9342411529b0d0e204e00f7524c115021"
+        },
+        {
+          "path": "payload-sha256.json",
+          "blob": "6116e046e276c1d5712e0a029f3af40bcc1c9680",
+          "sha256": "58c6fdffd108c944c8474d1b3a6699215f22161260f993383c8719396228a551"
+        },
+        {
+          "path": "tools/observability-drive-context-test.mjs",
+          "blob": "a3701501228e713356476319e5c6193e74a981bc",
+          "sha256": "f546eafa1a5c6212c4e5ba9e66074e334a76a3b5e7c7af79d3fec7dcbfd7086a"
+        },
+        {
+          "path": "tools/observability-model-context-access.mjs",
+          "blob": "dda973e8b64fe0ebeb491f80fbbe351757f83bfb",
+          "sha256": "c2f736cbe08c700c34512182b98259cb00bafaaa2e8361215061d36a8e29255c"
+        },
+        {
+          "path": "tools/observability-static-audit.mjs",
+          "blob": "8a122bb20b75dcb44f1b7ea4f4c7feda52d28b79",
+          "sha256": "e1f94c1d32b0370881e6dbc5ca108f0b9b06e6f1b3c991e9baba06cb2d831d06"
+        },
+        {
+          "path": ".github/sprint-scope.json",
+          "blob": "ca246e5c92b61bf6b5606603220568d880c67f2a",
+          "sha256": "8391c7e26d639c6dba4b95034480830dd2f80f7e2256f5e5e9679506dbc40f85"
+        }
+      ],
+      "allowedAdditions": [
+        "tools/observability-drive-context-test.mjs",
+        "tools/observability-model-context-access.mjs"
+      ],
+      "criticalListUnchanged": true,
+      "head": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+      "readback": "7/7",
+      "status": "INTEGRATED_AWAITING_CI",
+      "inventorySha256": "58c6fdffd108c944c8474d1b3a6699215f22161260f993383c8719396228a551",
+      "providerApprovalAbsent": true,
+      "productionChanged": false,
+      "at": "2026-12-09T01:13:25.403Z"
+    },
+    "receiptSha256": "88bf6e032cf5e3ce0b8a30acccfd5a3f0edf92436b359acdcfd4377198a2b8db"
+  },
+  "shared": {
+    "ref": "ocp/si-cooperacion-1n",
+    "observed": "56ca528f4db918cdb2c132e1d3e12ee21f96aef3",
+    "delivery": "SI-20261208-0.10.63-01",
+    "adoptions": "4/4",
+    "readiness": {
+      "observabilidad": null,
+      "autocontestador": null,
+      "transcripcion": null,
+      "overlays": null
+    }
+  },
+  "CI": {
+    "runs": [
+      {
+        "id": 48202703455,
+        "name": "signal-observability-audit",
+        "head_sha": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48202703455"
+      },
+      {
+        "id": 48202703457,
+        "name": "Package integrity",
+        "head_sha": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48202703457"
+      },
+      {
+        "id": 48202703160,
+        "name": "Signal Interpreter extension package",
+        "head_sha": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48202703160"
+      },
+      {
+        "id": 48202736659,
+        "name": "Scope Lock",
+        "head_sha": "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48202736659"
+      },
+      {
+        "id": 48202741132,
+        "name": "Version Consistency",
+        "head_sha": "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48202741132"
+      },
+      {
+        "id": 48202696829,
+        "name": "Scope Lock",
+        "head_sha": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+        "status": "completed",
+        "conclusion": "startup_failure",
+        "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48202696829"
+      },
+      {
+        "id": 48202698732,
+        "name": "Version Consistency",
+        "head_sha": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+        "status": "completed",
+        "conclusion": "startup_failure",
+        "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48202698732"
+      }
+    ],
+    "audit": "49/49 functional audit checks, 295/295 static",
+    "obsMock": "14/14; live Drive calls 0",
+    "package": "PASS",
+    "loopback": "PASS synthetic bilateral",
+    "realGroq": "SKIPPED",
+    "manualScopeVersion": "PASS exact ref; maintainer label step skipped",
+    "independentAutomatic": "startup_failure both; not substituted by manual diagnostics",
+    "artifacts": [
+      {
+        "id": 16237172995,
+        "name": "SignalInterpreter-extension-package",
+        "size": 378705,
+        "digest": "sha256:5da4065232f7a30a4561fb2fef73c40484ae80750a8f2b6bc6b10e7c3e55824a",
+        "expired": false
+      }
+    ]
+  },
+  "limits": {
+    "noFinalReadiness": true,
+    "noRealDrive": true,
+    "noProviderRequests": true,
+    "noInstallation": true,
+    "noMerge": true,
+    "noLabels": true,
+    "noLocalCI": true
+  },
+  "next": [
+    "Other three owners revalidate exact integrated SHA and issue their own cut attestations; TRA productive preconditions and NI remain",
+    "Resolve independent automatic gates and maintainer review, actual authorized OBS Drive and Whisper acceptance as applicable; do not waive",
+    "Freeze SHA and unique package only upon all critical prerequisites; no adjudication before LISTA_PARA_ENTREGA"
+  ]
+}
