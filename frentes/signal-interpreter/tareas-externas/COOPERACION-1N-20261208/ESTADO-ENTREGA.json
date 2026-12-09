@@ -186,12 +186,12 @@
                                                                                      ]
                                                                      },
                                                    "overlays":  {
-                                                                    "state":  "ADOPTADA_POR_AC_AISLADA_NO_LISTA_SHA_FINAL",
+                                                                    "state":  "INTEGRADA_VERIFICADA_SHA_OBSERVADO_NO_LISTA_FINAL",
                                                                     "ocpRevision":  "1517b53ef6c57c8eb280dff3ea000fd2b49344534a4504628d9d086a2a634414",
-                                                                    "evidence":  "https://github.com/SeryMente/Language/issues/13#issuecomment-7531593578",
+                                                                    "evidence":  "https://github.com/SeryMente/Language/issues/13#issuecomment-7536379422",
                                                                     "pending":  [
-                                                                                    "C06 adoptada por AC y refinada; cotejar sucesor AC vigente y reconciliar con OBS/TRA. No trasladar PASS al SHA final.",
-                                                                                    "Pruebas acumulativas exactas, validacion operativa separada y declaracion propia del corte final pendientes."
+                                                                                    "Reconciliacion OBS/TRA sobre sucesor por sus titulares; conservar controles popup AC/OVE y OBS",
+                                                                                    "Revalidar impacto exacto del SHA congelado y emitir declaracion del corte final; aceptacion operativa separada"
                                                                                 ],
                                                                     "adoptionReceipt":  {
                                                                                             "path":  "frentes/signal-interpreter/frentes/overlays/tareas-externas/OVE-COOPERACION-1N-20261208/ACUSE-OVE-CONVERGENCIA.json",
@@ -205,7 +205,16 @@
                                                                                             "sha256":  "b3a388745cab8d6394808570b7e8bbebf90a3630bf65f9052c5bac45306f17b1",
                                                                                             "supersedes":  "d85f0c20bed76fa1da22d0666b3c961870f835affeb5c5d9f5260e3ba4877b24",
                                                                                             "base":  "28f70825f8debe2c71c419f1ac98a1ad9853a514"
-                                                                                        }
+                                                                                        },
+                                                                    "verifiedCut":  {
+                                                                                        "sha":  "9dad691859a6a3a5c2617ced13b5e0188f237653",
+                                                                                        "dynamic":  "54/54 PASS, new run exact sources, no real acceptance",
+                                                                                        "receiptSha256":  "9c4678a92152551943f3ebf8ce93197f3e1b58661ac1e37968a443d62fe624a5",
+                                                                                        "receiptPath":  "frentes/signal-interpreter/frentes/overlays/tareas-externas/OVE-NO-REGRESION-001/C10-CORTE-9dad6918/RECIBO-C10.json",
+                                                                                        "auditRun":  48199166422,
+                                                                                        "ownCodeBlockers":  "NONE_IDENTIFIED",
+                                                                                        "notFinalReadiness":  true
+                                                                                    }
                                                                 }
                                                },
                      "readinessAttestations":  {
