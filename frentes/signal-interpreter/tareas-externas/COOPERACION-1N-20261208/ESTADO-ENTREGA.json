@@ -139,7 +139,7 @@
     "readinessAttestations": {},
     "operation": "CONFIGURACION_SPRINT_NO_VALIDADO_NO_INSTALAR",
     "gates": {
-      "design": "PREPARADO_NO_VALIDADO; V07/V11 formal pending; validator R02 local check pending",
+      "design": "ESTRUCTURA_CONFORME; NO_VALIDADO; validador INT69-R02 sin errores, compuerta documental negativa por V07/V11 pendientes",
       "implementation": "NOT_STARTED",
       "release": "NOT_READY"
     },
@@ -203,7 +203,11 @@
         "transcripcion": "PENDIENTE_ACUSE; cadena Whisper",
         "autocontestador": "PENDIENTE_ACUSE; preservar guardias y corrección delimitada si evidencia propia"
       },
-      "previousNi": "OBS-SAT EN_CURSO_NO_VALIDADO preservado; no nuevo horizonte por inferencia"
+      "previousNi": "OBS-SAT EN_CURSO_NO_VALIDADO preservado; no nuevo horizonte por inferencia",
+      "validationReceipt": {
+        "path": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/RECIBO-VALIDACION-R02.json",
+        "blob": "5011f4151705970d88c49aefc25cb5af870bba2e"
+      }
     },
     "integrationObservations": {
       "incident": "Operador reporta llamada natural .64 aceptada, audio choppy pese a cierre de procesos y pestañas, sin transcripción visible; etiología no demostrada",

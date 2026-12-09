@@ -1,0 +1,37 @@
+{
+  "sprint": "SI-SPRINT-20261209-0.10.65",
+  "revision": "R01",
+  "contract": "1n-r02",
+  "specBlob": "984495e48e51577c9715252c803641e65d4617c2",
+  "localReadback": {
+    "mandate": "39798058e30eba4f6d96c404656c515577e312ec2b07b69dc599c4bcd20fc7d0",
+    "spec": "ca50524ed21d05a22d930c897cf99d3a917d4a8b7a6a50ce9bc163e27e767136",
+    "dictamen": "0cd1cf2ab905bfbbd9e31390e65b97f8474d57837a5ccb4780600ca0ed83c7de"
+  },
+  "validator": {
+    "conforme": true,
+    "gateDocumental": false,
+    "semanticaVerificada": false,
+    "disenoValidado": false,
+    "avance": null,
+    "errores": [],
+    "conteo": {
+      "A": 0,
+      "B": 0,
+      "C": 11
+    },
+    "N": 11,
+    "requiresSemanticReview": true,
+    "requiresAdvanceEvidence": false,
+    "advanceStatus": "NO_CUT_ND",
+    "revisionContrato": "1n-r02",
+    "exitCode": 1
+  },
+  "semanticPending": [
+    "V07",
+    "V11"
+  ],
+  "source": "RDC CLI actual validator output, PID 43240; 9 components, NI exact total 11; no formal validation or execution inferred",
+  "operational": "0.10.64 unchanged",
+  "next": "Resolve canonical horizon/NI and current OBS binding; then revalidate affected invariants, recover incident metadata and reconcile owners without requiring routine approval."
+}
