@@ -1,623 +1,794 @@
 {
-    "schema":  "si-cooperacion-entrega/v1",
-    "mandate":  "COOP-SI-1N-20261208",
-    "authority":  "Mandato directo de Interprete; vigente desde 2026-12-08 durante 1.n, reevaluar en 1.x",
-    "literal":  "MANDATO.md",
-    "sharedChannel":  "https://github.com/SeryMente/Language/issues/13",
-    "canonicalRef":  "refs/heads/ocp/si-cooperacion-1n",
-    "ownerIds":  [
-                     "local:signal-interpreter/observabilidad",
-                     "local:signal-interpreter/autocontestador",
-                     "local:signal-interpreter/transcripcion",
-                     "local:signal-interpreter/overlays"
-                 ],
-    "architecturalAuthority":  "local:signal-interpreter/default (no quinto hilo requerido)",
-    "acknowledgments":  {
-                            "observabilidad":  {
-                                                   "ocpId":  "local:signal-interpreter/observabilidad",
-                                                   "mandate":  "COOP-SI-1N-20261208",
-                                                   "status":  "INSTALADO_Y_RELEIDO",
-                                                   "role":  "Asistente titular OBS, no firma humana",
-                                                   "rule":  "OBS-13",
-                                                   "checklist":  "OCP.md §10, nueve controles CDC preservados",
-                                                   "cddSha256":  "cdf25fa38f0aebb72d160d507ff8dd89a99f21bea8f7f1cb909b5f875f7ff28a",
-                                                   "ocpSha256":  "98d6a6876d06fcaee884cc8acd8bfc950264cab4e17b26108ec87d5276791dd3",
-                                                   "literalSha256":  "d6d5eb6dd2fbb3e543cb7246f39db5834c7fef698e090c955aac12bda747d571",
-                                                   "receipt":  {
-                                                                   "path":  "Language/frentes/signal-interpreter/frentes/observabilidad/tareas-externas/OBS-COOP-1N-20261208/RECIBO-INSTALACION.json",
-                                                                   "sha256":  "27e09b46453725cab17dc8835b29fcb8df398d6ad147e3858d6c901302f83dd2"
-                                                               },
-                                                   "independentReadback":  "10/10",
-                                                   "scope":  "Own CDD/checklist only; no contribution readiness or other acuses, no product change",
-                                                   "canonicalAdoption":  "ACREDITADA"
-                                               },
-                            "autocontestador":  {
-                                                    "ocpId":  "local:signal-interpreter/autocontestador",
-                                                    "mandate":  "COOP-SI-1N-20261208",
-                                                    "status":  "INSTALADO_Y_RELEIDO",
-                                                    "role":  "Acuse propio titular AC",
-                                                    "rule":  "AUTOD-21",
-                                                    "checklist":  "CDC R76; 9 controls",
-                                                    "cddSha256":  "66a019aa79cf6b2f0c2a6d17f43df4b6c9ea77e62f469df687189adba59feed4",
-                                                    "ocpSha256":  "83eea239a333df8ed6f5aaa4beeeb04252065a7a3236968cc6ebf02a3e617622",
-                                                    "literalSha256":  "d6d5eb6dd2fbb3e543cb7246f39db5834c7fef698e090c955aac12bda747d571",
-                                                    "receipt":  {
-                                                                    "path":  "frentes/signal-interpreter/frentes/autocontestador/tareas-externas/COOPERACION-SI-1N-20261208-152729874/ACUSE-AC-CONVERGENCIA.json",
-                                                                    "sha256":  "3e729cee36c2562913aac2f4853e36507fc837eb87ffd70c8d35f6f764924edd",
-                                                                    "comment":  7536056022
-                                                                },
-                                                    "canonicalAdoption":  "ACREDITADA",
-                                                    "previousReceipt":  {
-                                                                            "path":  "frentes/signal-interpreter/frentes/autocontestador/tareas-externas/COOPERACION-SI-1N-20261208-152729874/ACUSE-AC.json",
-                                                                            "sha256":  "9f5866774f9489f1d2da6af3db8075c8633e8f55ed68f0de5971eae786203cd5",
-                                                                            "comment":  7531781266
-                                                                        }
-                                                },
-                            "transcripcion":  {
-                                                  "ocpId":  "local:signal-interpreter/transcripcion",
-                                                  "mandate":  "COOP-SI-1N-20261208",
-                                                  "status":  "INSTALADO_Y_RELEIDO",
-                                                  "role":  "Asistente titular TRA; no firma humana",
-                                                  "rule":  "TRN-13",
-                                                  "checklist":  "OCP.md §10, nueve controles CDC preservados",
-                                                  "cddSha256":  "178e2722c8fadb7a527d59195771a7cb8fce5c9e7bc0533d4c1247720d82e26d",
-                                                  "ocpSha256":  "3da607132af56710577a32da86c0ce7b2696c686bdabd21be794048278d9489c",
-                                                  "literalSha256":  "d6d5eb6dd2fbb3e543cb7246f39db5834c7fef698e090c955aac12bda747d571",
-                                                  "receipt":  {
-                                                                  "path":  "Language/frentes/signal-interpreter/frentes/transcripcion/fuentes/RECIBO-COOPERACION-R56.json",
-                                                                  "sha256":  "17c3ca309e89503033705b40dcde21123a05deb98813e36ab4e00e48cecefa32",
-                                                                  "commit":  "b276038f27c97ee09f4b372a89e6611a50d38e3c",
-                                                                  "url":  "https://github.com/SeryMente/Language/blob/b276038f27c97ee09f4b372a89e6611a50d38e3c/frentes/signal-interpreter/frentes/transcripcion/fuentes/RECIBO-COOPERACION-R56.json"
-                                                              },
-                                                  "independentReadback":  "110/110",
-                                                  "ci":  {
-                                                             "conclusion":  "success",
-                                                             "databaseId":  48197327906,
-                                                             "headSha":  "b276038f27c97ee09f4b372a89e6611a50d38e3c",
-                                                             "name":  "CI-Lab documental en nube",
-                                                             "status":  "completed",
-                                                             "url":  "https://github.com/SeryMente/Language/actions/runs/48197327906"
-                                                         },
-                                                  "scope":  "Own CDD/checklist; no contribution readiness or product change",
-                                                  "canonicalAdoption":  "ACREDITADA"
-                                              },
-                            "overlays":  {
-                                             "ocpId":  "local:signal-interpreter/overlays",
-                                             "mandate":  "COOP-SI-1N-20261208",
-                                             "status":  "INSTALADO_Y_RELEIDO",
-                                             "role":  "Acuse propio titular OVE; no firma humana",
-                                             "rule":  "OVL-08–12",
-                                             "cddSha256":  "0d9cf16e5aa8425606f17715b6d072384be95a15b3aba157904c2ff4492ced4d",
-                                             "ocpSha256":  "1517b53ef6c57c8eb280dff3ea000fd2b49344534a4504628d9d086a2a634414",
-                                             "literalSha256":  "d6d5eb6dd2fbb3e543cb7246f39db5834c7fef698e090c955aac12bda747d571",
-                                             "receipt":  {
-                                                             "path":  "frentes/signal-interpreter/frentes/overlays/tareas-externas/OVE-COOPERACION-1N-20261208/ACUSE-OVE-CONVERGENCIA.json",
-                                                             "sha256":  "6a556e07929646a8b769285bf18522ab5de1d2256a36d15600b6cbfb6fefe2d7",
-                                                             "checklistSha256":  "cf742060289fe0e3d97594469504dca2bae98f8b7b398f8ea5b02252558fd45c",
-                                                             "samSha256":  "3362cf7d4b3cb13eb626ac081b533b17c35f81357d4a15b6c889a0badce51fa6",
-                                                             "binding":  "RDC PC-7, 2026-12-09T00:45:10.7020341Z, actual URL exact; restored prior tab"
-                                                         },
-                                             "canonicalAdoption":  "ACREDITADA",
-                                             "previousReceipt":  {
-                                                                     "path":  "frentes/signal-interpreter/frentes/overlays/tareas-externas/OVE-COOPERACION-1N-20261208/RECIBO-INCORPORACION.json",
-                                                                     "sha256":  "0ec403163e36f1e8c932293a416282ff294cab9bd538295b09f894deeb795f72",
-                                                                     "verificationSha256":  "796cf1063880e2e802290058ee3d4fb8351ad21db7240cdc83d1c762568a3afc",
-                                                                     "comment":  7531904298
-                                                                 },
-                                             "checklist":  "CHECKLIST-CICLO.md, OVL-08 a OVL-12, referencia unica corregida"
-                                         }
-                        },
-    "delivery":  {
-                     "id":  "SI-20261208-0.10.63-01",
-                     "state":  "EN_PREPARACION",
-                     "base":  {
-                                  "repository":  "SeryMente/signal-interpreter",
-                                  "pr":  115,
-                                  "head":  "00e2392e8335de161f291a3d0d0309d6eeebba9e",
-                                  "branch":  "ocp/consolidacion/si-0.10.62-tra-r33-20261207",
-                                  "version":  "0.10.63",
-                                  "draft":  true
-                              },
-                     "operational":  {
-                                         "version":  "0.10.60",
-                                         "path":  "C:/Users/fila4/Desktop/Ser y Mente/Language/frentes/signal-interpreter/SignalInterpreter-0.10.60",
-                                         "loaded":  "NO_VERIFICADA_EN_ESTE_CORTE"
-                                     },
-                     "frozenSha":  null,
-                     "certifiedPackageSha256":  null,
-                     "certifiedPackageLocator":  null,
-                     "adjudicataire":  null,
-                     "lock":  null,
-                     "receipt":  null,
-                     "observedContributions":  {
-                                                   "observabilidad":  {
-                                                                          "state":  "PROPUESTA_VERIFICADA_A_RECONCILIAR",
-                                                                          "ocpRevision":  "98d6a6876d06fcaee884cc8acd8bfc950264cab4e17b26108ec87d5276791dd3",
-                                                                          "evidence":  "https://github.com/SeryMente/Language/issues/13#issuecomment-7536197004",
-                                                                          "pending":  [
-                                                                                          "Reconciliar seis rutas OBS con AC/OVE y TRA, recalcular inventario y resolver alcance exacto",
-                                                                                          "CI de producto del SHA sucesor y no regresión acumulativa",
-                                                                                          "Uso real Drive: canal de credencial same-app preautorizado no acreditado; no inferir ni extraer token"
-                                                                                      ],
-                                                                          "baseProductSha":  "28f70825f8debe2c71c419f1ac98a1ad9853a514",
-                                                                          "privateCandidateSha":  "f1b12524169fa992624f56bd2b222855b1195b9d",
-                                                                          "run":  "https://github.com/SeryMente/Language/actions/runs/48198490228",
-                                                                          "artifactId":  16235031638,
-                                                                          "artifactSha256":  "697abd8ff0c8efb7452cdbcdb4fd9f247fabd0d97c8886f124bc760d79a83369",
-                                                                          "existingPatchSha256":  "5633a28d3efa6b177128cdc324a69a508a6f70cdfed25c707217e30857bc11f1",
-                                                                          "newTestSha256":  "f546eafa1a5c6212c4e5ba9e66074e334a76a3b5e7c7af79d3fec7dcbfd7086a",
-                                                                          "checks":  {
-                                                                                         "static":  "295/295",
-                                                                                         "functionalMock":  "14/14",
-                                                                                         "lifecycle":  "PASS",
-                                                                                         "inventory":  70
-                                                                                     },
-                                                                          "notFinalReadiness":  true
-                                                                      },
-                                                   "autocontestador":  {
-                                                                           "state":  "PREPARADA_AISLADA_NO_LISTA_SHA_FINAL",
-                                                                           "ocpRevision":  "9d5409f71ec42e510ad58ebbe76b17cc4714b5f07dd117fc448a2530eb44097e",
-                                                                           "evidence":  "https://github.com/SeryMente/Language/issues/13#issuecomment-7536180620",
-                                                                           "patch":  {
-                                                                                         "path":  "frentes/signal-interpreter/frentes/autocontestador/tareas-externas/SI-AUTO-EXT-017-aviso-privado/intentos/03/ADOPCION-OVE-C06-28f-NO-INSTALAR/REFINAMIENTO-C07-NO-INSTALAR/AC-EXT017-018-OVE-C06-COLA-PARA-PR115-28f.patch",
-                                                                                         "sha256":  "b3a388745cab8d6394808570b7e8bbebf90a3630bf65f9052c5bac45306f17b1",
-                                                                                         "supersedes":  "d85f0c20bed76fa1da22d0666b3c961870f835affeb5c5d9f5260e3ba4877b24",
-                                                                                         "base":  "28f70825f8debe2c71c419f1ac98a1ad9853a514"
-                                                                                     },
-                                                                           "proof":  {
-                                                                                         "inventory":  "70/70 PASS",
-                                                                                         "inventorySha256":  "4747fb5784bc74dab48603101959d9456c567697f36a0c89d077a80f5cd0dd14",
-                                                                                         "receiptSha256":  "dde6b6ec44eaae59632a1c4bbac49b08b685e25dcd040a5b702b00f8278c127c",
-                                                                                         "qualification":  "Synthetic exact isolated candidate only; not final SHA or acceptance",
-                                                                                         "regression":  "15/15 PASS"
-                                                                                     },
-                                                                           "pending":  [
-                                                                                           "Titular acumulativo debe incorporar y certificar el SHA integrado",
-                                                                                           "Aislamiento físico y aceptación real no acreditados"
-                                                                                       ]
-                                                                       },
-                                                   "transcripcion":  {
-                                                                         "state":  "PENDIENTE",
-                                                                         "ocpRevision":  "72aebe68da2c7d27b2b3b60ef48b13d59b720f1ad383723a7cda2117e6ffb5a5",
-                                                                         "evidence":  "https://github.com/SeryMente/signal-interpreter/actions/runs/48202703160",
-                                                                         "pending":  [
-                                                                                         "Independent automatic gates start failure before jobs; org policy unavailable HTTP 403; independent review and label missing",
-                                                                                         "TRA own productive MSI authority, endpoint/grants/quota/ZDR and exact acoustic acceptance; no real provider request",
-                                                                                         "Other owners exact cut declarations; final package freeze only when critical prerequisites satisfied"
-                                                                                     ],
-                                                                         "technicalCandidate":  {
-                                                                                                    "sha":  "00e2392e8335de161f291a3d0d0309d6eeebba9e",
-                                                                                                    "source":  "R60 + R61 exact artifact readback",
-                                                                                                    "inventory":  "70/70",
-                                                                                                    "audit":  "49/49; 295/295; 14/14 mock",
-                                                                                                    "loopback":  "PASS synthetic",
-                                                                                                    "provider":  "not run",
-                                                                                                    "readiness":  false
-                                                                                                }
-                                                                     },
-                                                   "overlays":  {
-                                                                    "state":  "CONTRIBUCION_LISTA_CORTE_EXACTO",
-                                                                    "ocpRevision":  "1517b53ef6c57c8eb280dff3ea000fd2b49344534a4504628d9d086a2a634414",
-                                                                    "evidence":  "https://github.com/SeryMente/Language/issues/13#issuecomment-7537010048",
-                                                                    "pending":  [
-                                                                                    "Sin cambios propios adicionales para este SHA; revalidar si cambia materialmente. Aceptacion visual/operativa real separada.",
-                                                                                    "Gates compartidos y precondiciones productivas de los titulares permanecen bloqueantes de entrega."
-                                                                                ],
-                                                                    "adoptionReceipt":  {
-                                                                                            "path":  "frentes/signal-interpreter/frentes/overlays/tareas-externas/OVE-COOPERACION-1N-20261208/ACUSE-OVE-CONVERGENCIA.json",
-                                                                                            "sha256":  "6a556e07929646a8b769285bf18522ab5de1d2256a36d15600b6cbfb6fefe2d7",
-                                                                                            "checklistSha256":  "cf742060289fe0e3d97594469504dca2bae98f8b7b398f8ea5b02252558fd45c",
-                                                                                            "samSha256":  "3362cf7d4b3cb13eb626ac081b533b17c35f81357d4a15b6c889a0badce51fa6",
-                                                                                            "binding":  "RDC PC-7, 2026-12-09T00:45:10.7020341Z, actual URL exact; restored prior tab"
-                                                                                        },
-                                                                    "acPatchObserved":  {
-                                                                                            "path":  "frentes/signal-interpreter/frentes/autocontestador/tareas-externas/SI-AUTO-EXT-017-aviso-privado/intentos/03/ADOPCION-OVE-C06-28f-NO-INSTALAR/REFINAMIENTO-C07-NO-INSTALAR/AC-EXT017-018-OVE-C06-COLA-PARA-PR115-28f.patch",
-                                                                                            "sha256":  "b3a388745cab8d6394808570b7e8bbebf90a3630bf65f9052c5bac45306f17b1",
-                                                                                            "supersedes":  "d85f0c20bed76fa1da22d0666b3c961870f835affeb5c5d9f5260e3ba4877b24",
-                                                                                            "base":  "28f70825f8debe2c71c419f1ac98a1ad9853a514"
-                                                                                        },
-                                                                    "verifiedCut":  {
-                                                                                        "sha":  "00e2392e8335de161f291a3d0d0309d6eeebba9e",
-                                                                                        "dynamic":  "C10 54/54 PASS; 4 identical source blobs proven; no repeat or new dynamic PASS claimed",
-                                                                                        "receiptSha256":  "949a47c267e99c8a55e7b64199c03e675f4da377ba63c8f4b91c8b68d2636c0b",
-                                                                                        "receiptPath":  "frentes/signal-interpreter/frentes/overlays/tareas-externas/OVE-NO-REGRESION-001/C11-CORTE-00e2392e/RECIBO-C11.json",
-                                                                                        "auditRun":  48202703455,
-                                                                                        "ownCodeBlockers":  "NONE_IDENTIFIED",
-                                                                                        "notFinalReadiness":  true
-                                                                                    },
-                                                                    "previousVerifiedCut":  {
-                                                                                                "sha":  "9dad691859a6a3a5c2617ced13b5e0188f237653",
-                                                                                                "dynamic":  "54/54 PASS, new run exact sources, no real acceptance",
-                                                                                                "receiptSha256":  "9c4678a92152551943f3ebf8ce93197f3e1b58661ac1e37968a443d62fe624a5",
-                                                                                                "receiptPath":  "frentes/signal-interpreter/frentes/overlays/tareas-externas/OVE-NO-REGRESION-001/C10-CORTE-9dad6918/RECIBO-C10.json",
-                                                                                                "auditRun":  48199166422,
-                                                                                                "ownCodeBlockers":  "NONE_IDENTIFIED",
-                                                                                                "notFinalReadiness":  true
-                                                                                            }
-                                                                }
-                                               },
-                     "readinessAttestations":  {
-                                                   "observabilidad":  null,
-                                                   "autocontestador":  null,
-                                                   "transcripcion":  null,
-                                                   "overlays":  {
-                                                                    "ocpId":  "local:signal-interpreter/overlays",
-                                                                    "deliveryId":  "SI-20261208-0.10.63-01",
-                                                                    "sha":  "00e2392e8335de161f291a3d0d0309d6eeebba9e",
-                                                                    "status":  "LISTA",
-                                                                    "scope":  "OWN_CONTRIBUTION_ONLY",
-                                                                    "additionalChanges":  "SIN_CAMBIOS",
-                                                                    "ocpRevision":  "1517b53ef6c57c8eb280dff3ea000fd2b49344534a4504628d9d086a2a634414",
-                                                                    "cddRevision":  "0d9cf16e5aa8425606f17715b6d072384be95a15b3aba157904c2ff4492ced4d",
-                                                                    "receipt":  "frentes/signal-interpreter/frentes/overlays/tareas-externas/OVE-NO-REGRESION-001/C11-CORTE-00e2392e/RECIBO-C11.json",
-                                                                    "receiptSha256":  "949a47c267e99c8a55e7b64199c03e675f4da377ba63c8f4b91c8b68d2636c0b",
-                                                                    "evidence":  "https://github.com/SeryMente/Language/issues/13#issuecomment-7537010048",
-                                                                    "utc":  "2026-12-09T01:27:01.6977802+00:00",
-                                                                    "globalReady":  false,
-                                                                    "realAcceptance":  "PENDIENTE_SEPARADA",
-                                                                    "invalidateOnMaterialChange":  true
-                                                                }
-                                               },
-                     "gates":  {
-                                   "audit":  "PASS 49/49, 295/295, OBS 14/14 mock exact HEAD 00e2392e8335de161f291a3d0d0309d6eeebba9e",
-                                   "scopeVersion":  "Manual exact scope/version PASS, integrity PASS; independent automatic startup_failure both, maintainer label not applied",
-                                   "package":  "PASS exact HEAD 00e2392e8335de161f291a3d0d0309d6eeebba9e; independently reread artifact 16237172995, 70/70, SHA256 215619744bb8d69e120d2f498fd5a52768ea0cc6452bae503d006d1349eda457; candidate only, final certificate pending",
-                                   "fullIntegration":  "Four code contributions integrated; not four final owner readiness attestations",
-                                   "requiredNoRegression":  "Integrated cloud audit PASS; owner exact-cut attestations and productive acceptance outstanding"
-                               },
-                     "blockers":  [
-                                      "Independent automatic Scope/Version startup_failure and independent maintainer label",
-                                      "Four exact-cut owner attestations; authorized real Drive/Whisper and acoustic acceptance as applicable",
-                                      "Freeze exact SHA and unique package only after all critical prerequisites"
-                                  ],
-                     "operation":  "NO_INICIADA",
-                     "reconciliation":  {
-                                            "reason":  "Three independent registers generated concurrently after same direct mandate; no owner/claim/receipt/final SHA on any observed register.",
-                                            "decision":  "Preserve first shared private Git reference announced in #13; reconcile the two later local registers as historical, without overwriting CDDs or authors\u0027 evidence. Disable all competing claim paths before resuming readiness. No production or grant change.",
-                                            "canonicalEvidence":  "https://github.com/SeryMente/Language/issues/13#issuecomment-7531768648",
-                                            "otherRegisters":  [
-                                                                   {
-                                                                       "relativePath":  "tareas-externas/COOPERACION-SI-1N/ESTADO-ENTREGA.json",
-                                                                       "observedId":  "SI-1N-20261208-001",
-                                                                       "observedSha256":  "517e05e72f300d86cd43b4d1e211e2bc859f43b07646008a474e2c767d92bd1f",
-                                                                       "originComment":  7531781266,
-                                                                       "status":  "ARCHIVADA_NO_ADJUDICABLE",
-                                                                       "archivedSha256":  "50b4f4df25d1116225984e66429165b110929fcc82f6eab0883e4bd6ef1ba6a0"
-                                                                   },
-                                                                   {
-                                                                       "relativePath":  "tareas-externas/SI-COOPERACION-1N/ESTADO-ENTREGA.json",
-                                                                       "observedId":  "SI-20261208-e02f9dcee7c8",
-                                                                       "observedSha256":  "c23ab3789e1fca20f4c677937e92531dd8973aacc469a7a9b68eea0b3b1a5a0c",
-                                                                       "originComment":  7531904298,
-                                                                       "status":  "ARCHIVADA_NO_ADJUDICABLE",
-                                                                       "archivedSha256":  "04d0bcceecff64b83f00115d790fd93d62463de1e8e51b9dcd7640437544bf8c"
-                                                                   }
-                                                               ],
-                                            "noCompetingClaim":  true,
-                                            "scope":  "Shared state reconciliation only, not rewriting owner documents, changing contributions or taking delivery ownership.",
-                                            "status":  "LOCAL_ALTERNATIVES_ARCHIVED_READBACK_PASS; FOUR_CANONICAL_ADOPTIONS_ACCREDITED",
-                                            "readback":  "RDC PC10RCIF4EI4 PID3292; both prior exact states unassigned; both local exclusive locks acquired; atomic replacement and preimage+new hash readback. No source document edits outside OBS. Acuses AC and OVE verified against actual files/current CDD/OCP.",
-                                            "oveAdoptionReceipt":  {
-                                                                       "path":  "frentes/signal-interpreter/frentes/overlays/tareas-externas/OVE-COOPERACION-1N-20261208/ACUSE-OVE-CONVERGENCIA.json",
-                                                                       "sha256":  "6a556e07929646a8b769285bf18522ab5de1d2256a36d15600b6cbfb6fefe2d7",
-                                                                       "checklistSha256":  "cf742060289fe0e3d97594469504dca2bae98f8b7b398f8ea5b02252558fd45c",
-                                                                       "samSha256":  "3362cf7d4b3cb13eb626ac081b533b17c35f81357d4a15b6c889a0badce51fa6",
-                                                                       "binding":  "RDC PC-7, 2026-12-09T00:45:10.7020341Z, actual URL exact; restored prior tab"
-                                                                   }
-                                        },
-                     "integrationObservations":  {
-                                                     "TRA-R58":  {
-                                                                     "revision":  "TRA-R58",
-                                                                     "base":  "28f70825f8debe2c71c419f1ac98a1ad9853a514",
-                                                                     "head":  "9dad691859a6a3a5c2617ced13b5e0188f237653",
-                                                                     "integratedPatch":  "b3a388745cab8d6394808570b7e8bbebf90a3630bf65f9052c5bac45306f17b1",
-                                                                     "authorityLiteral":  "Tienes la autorzacion por mi parte",
-                                                                     "scopeInterpretation":  "Same nine routes and integration purpose; C07 narrowly fixes known C06 queue failure; recertify successor. No explicit earlier hash approval transferred.",
-                                                                     "receiptSha256":  "bf2240012367934b37e078d05936c400f06decb3d0d03a63a50e3ed310a191d7",
-                                                                     "receiptPath":  "Language/TRA-R58-INTEGRATION-RECEIPT.json",
-                                                                     "readback":  "9/9",
-                                                                     "inventory":  "70/70",
-                                                                     "traModules":  "9/9 preserved",
-                                                                     "audit":  "48/49, 292/294; only publishHistory and modelContextAccess FAIL",
-                                                                     "runs":  [
-                                                                                  {
-                                                                                      "id":  48199166422,
-                                                                                      "name":  "signal-observability-audit",
-                                                                                      "head_sha":  "9dad691859a6a3a5c2617ced13b5e0188f237653",
-                                                                                      "status":  "completed",
-                                                                                      "conclusion":  "failure",
-                                                                                      "url":  "https://github.com/SeryMente/signal-interpreter/actions/runs/48199166422"
-                                                                                  },
-                                                                                  {
-                                                                                      "id":  48199166318,
-                                                                                      "name":  "Package integrity",
-                                                                                      "head_sha":  "9dad691859a6a3a5c2617ced13b5e0188f237653",
-                                                                                      "status":  "completed",
-                                                                                      "conclusion":  "success",
-                                                                                      "url":  "https://github.com/SeryMente/signal-interpreter/actions/runs/48199166318"
-                                                                                  },
-                                                                                  {
-                                                                                      "id":  48199166679,
-                                                                                      "name":  "Signal Interpreter extension package",
-                                                                                      "head_sha":  "9dad691859a6a3a5c2617ced13b5e0188f237653",
-                                                                                      "status":  "in_progress",
-                                                                                      "conclusion":  null,
-                                                                                      "url":  "https://github.com/SeryMente/signal-interpreter/actions/runs/48199166679"
-                                                                                  },
-                                                                                  {
-                                                                                      "id":  48199195129,
-                                                                                      "name":  "Scope Lock",
-                                                                                      "head_sha":  "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
-                                                                                      "status":  "completed",
-                                                                                      "conclusion":  "success",
-                                                                                      "url":  "https://github.com/SeryMente/signal-interpreter/actions/runs/48199195129"
-                                                                                  },
-                                                                                  {
-                                                                                      "id":  48199199848,
-                                                                                      "name":  "Version Consistency",
-                                                                                      "head_sha":  "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
-                                                                                      "status":  "completed",
-                                                                                      "conclusion":  "success",
-                                                                                      "url":  "https://github.com/SeryMente/signal-interpreter/actions/runs/48199199848"
-                                                                                  },
-                                                                                  {
-                                                                                      "id":  48199165181,
-                                                                                      "name":  "Scope Lock",
-                                                                                      "head_sha":  "9dad691859a6a3a5c2617ced13b5e0188f237653",
-                                                                                      "status":  "completed",
-                                                                                      "conclusion":  "startup_failure",
-                                                                                      "url":  "https://github.com/SeryMente/signal-interpreter/actions/runs/48199165181"
-                                                                                  },
-                                                                                  {
-                                                                                      "id":  48199162391,
-                                                                                      "name":  "Version Consistency",
-                                                                                      "head_sha":  "9dad691859a6a3a5c2617ced13b5e0188f237653",
-                                                                                      "status":  "completed",
-                                                                                      "conclusion":  "startup_failure",
-                                                                                      "url":  "https://github.com/SeryMente/signal-interpreter/actions/runs/48199162391"
-                                                                                  }
-                                                                              ],
-                                                                     "pkg":  {
-                                                                                 "status":  "completed",
-                                                                                 "conclusion":  "success",
-                                                                                 "package":  "success",
-                                                                                 "loopback":  "success",
-                                                                                 "real":  "skipped"
-                                                                             },
-                                                                     "ownerReadinessNotInferred":  true,
-                                                                     "observedAt":  "2026-12-09T00:51:26.056Z"
-                                                                 },
-                                                     "TRA-R59":  {
-                                                                     "revision":  "TRA-R59",
-                                                                     "base":  "9dad691859a6a3a5c2617ced13b5e0188f237653",
-                                                                     "ownerCandidate":  "f1b12524169fa992624f56bd2b222855b1195b9d",
-                                                                     "review":  "https://github.com/SeryMente/Language/blob/92ad0b31318a8eaf6971496038f21f2818c74e74/frentes/signal-interpreter/frentes/transcripcion/tareas-externas/TRN-WHISPER-01/REVISION-OBS-R59.json",
-                                                                     "reviewSha256":  "751dae684ba56a49c2543bcf38e149eb70aacd24a2b3af6d0619ebe37db74aa3",
-                                                                     "doc":  "92ad0b31318a8eaf6971496038f21f2818c74e74",
-                                                                     "docCI":  48202275344,
-                                                                     "readback":  "118/118",
-                                                                     "status":  "PREPARED_NOT_APPLIED_NOT_CERTIFIED",
-                                                                     "sourceHashes":  "6/6",
-                                                                     "popup":  {
-                                                                                   "base":  "87fb6cdcbb897591c760090dfba80ca187420091",
-                                                                                   "current":  "cee73f11219bf68d87892351ff29cfeb3f7f42ce",
-                                                                                   "owner":  "2ce561f5a3c040873f3ce9e4e3aeacbe423a379a",
-                                                                                   "merged":  "d7e5c0dfd4849746b6104dd325c5e98ba980f0fa",
-                                                                                   "bidirectionalMergeIdentical":  true
-                                                                               },
-                                                                     "inventory":  {
-                                                                                       "count":  70,
-                                                                                       "preserved":  68,
-                                                                                       "recomputed":  [
-                                                                                                          "extension/observability-relay.js",
-                                                                                                          "extension/ui/popup.js"
-                                                                                                      ],
-                                                                                       "sha256":  "58c6fdffd108c944c8474d1b3a6699215f22161260f993383c8719396228a551",
-                                                                                       "TRA":  [
-                                                                                                   "extension/tra-opi/engine.mjs",
-                                                                                                   "extension/tra-opi/capture.mjs",
-                                                                                                   "extension/tra-opi/pcm-worklet.js",
-                                                                                                   "extension/tra-opi/relay-client.mjs",
-                                                                                                   "extension/tra-opi/source-context.js",
-                                                                                                   "extension/tra-opi/protocol.js",
-                                                                                                   "extension/tra-opi/live-broker.js",
-                                                                                                   "extension/tra-opi/live-controller.mjs",
-                                                                                                   "extension/tra-opi/call-document.js"
-                                                                                               ],
-                                                                                       "qualification":  "68 entries inherited from verified exact R58 inventory; 2 recomputed. No new full package or execution claimed."
-                                                                                   },
-                                                                     "scope":  {
-                                                                                   "path":  ".github/sprint-scope.json",
-                                                                                   "before":  "42688c4cfed578114eab17a68acc80fe7834c978",
-                                                                                   "allowedAdditions":  [
-                                                                                                            "tools/observability-drive-context-test.mjs",
-                                                                                                            "tools/observability-model-context-access.mjs"
-                                                                                                        ],
-                                                                                   "criticalListUnchanged":  true,
-                                                                                   "requiredTotal":  7
-                                                                               },
-                                                                     "authority":  "PENDING explicit bounded approval; previous R58 only AC/OVE",
-                                                                     "noProductMutation":  true,
-                                                                     "observedAt":  "2026-12-09T01:11:39.112Z"
-                                                                 },
-                                                     "TRA-R60":  {
-                                                                     "revision":  "TRA-R60",
-                                                                     "base":  "9dad691859a6a3a5c2617ced13b5e0188f237653",
-                                                                     "head":  "00e2392e8335de161f291a3d0d0309d6eeebba9e",
-                                                                     "scope":  "7/7 authorized; critical list unchanged",
-                                                                     "authorityLiteral":  "autorizo",
-                                                                     "reviewSha256":  "751dae684ba56a49c2543bcf38e149eb70aacd24a2b3af6d0619ebe37db74aa3",
-                                                                     "integrationReceiptSha256":  "88bf6e032cf5e3ce0b8a30acccfd5a3f0edf92436b359acdcfd4377198a2b8db",
-                                                                     "doc":  "ac3987577b64098c9724bf1e1e5cee64f224be8f",
-                                                                     "docReceipt":  "https://github.com/SeryMente/Language/blob/ac3987577b64098c9724bf1e1e5cee64f224be8f/frentes/signal-interpreter/frentes/transcripcion/tareas-externas/TRN-WHISPER-01/RECIBO-CICLO-R60-20261208.json",
-                                                                     "docReceiptSha256":  "0c193b5251f4f5dadf2799ee041acc1986d6149f5e135de2c9e8ddc5244af1a7",
-                                                                     "readback":  "120/120",
-                                                                     "CI":  {
-                                                                                "runs":  [
-                                                                                             {
-                                                                                                 "id":  48202703455,
-                                                                                                 "name":  "signal-observability-audit",
-                                                                                                 "head_sha":  "00e2392e8335de161f291a3d0d0309d6eeebba9e",
-                                                                                                 "status":  "completed",
-                                                                                                 "conclusion":  "success",
-                                                                                                 "url":  "https://github.com/SeryMente/signal-interpreter/actions/runs/48202703455"
-                                                                                             },
-                                                                                             {
-                                                                                                 "id":  48202703457,
-                                                                                                 "name":  "Package integrity",
-                                                                                                 "head_sha":  "00e2392e8335de161f291a3d0d0309d6eeebba9e",
-                                                                                                 "status":  "completed",
-                                                                                                 "conclusion":  "success",
-                                                                                                 "url":  "https://github.com/SeryMente/signal-interpreter/actions/runs/48202703457"
-                                                                                             },
-                                                                                             {
-                                                                                                 "id":  48202703160,
-                                                                                                 "name":  "Signal Interpreter extension package",
-                                                                                                 "head_sha":  "00e2392e8335de161f291a3d0d0309d6eeebba9e",
-                                                                                                 "status":  "completed",
-                                                                                                 "conclusion":  "success",
-                                                                                                 "url":  "https://github.com/SeryMente/signal-interpreter/actions/runs/48202703160"
-                                                                                             },
-                                                                                             {
-                                                                                                 "id":  48202736659,
-                                                                                                 "name":  "Scope Lock",
-                                                                                                 "head_sha":  "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
-                                                                                                 "status":  "completed",
-                                                                                                 "conclusion":  "success",
-                                                                                                 "url":  "https://github.com/SeryMente/signal-interpreter/actions/runs/48202736659"
-                                                                                             },
-                                                                                             {
-                                                                                                 "id":  48202741132,
-                                                                                                 "name":  "Version Consistency",
-                                                                                                 "head_sha":  "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
-                                                                                                 "status":  "completed",
-                                                                                                 "conclusion":  "success",
-                                                                                                 "url":  "https://github.com/SeryMente/signal-interpreter/actions/runs/48202741132"
-                                                                                             },
-                                                                                             {
-                                                                                                 "id":  48202696829,
-                                                                                                 "name":  "Scope Lock",
-                                                                                                 "head_sha":  "00e2392e8335de161f291a3d0d0309d6eeebba9e",
-                                                                                                 "status":  "completed",
-                                                                                                 "conclusion":  "startup_failure",
-                                                                                                 "url":  "https://github.com/SeryMente/signal-interpreter/actions/runs/48202696829"
-                                                                                             },
-                                                                                             {
-                                                                                                 "id":  48202698732,
-                                                                                                 "name":  "Version Consistency",
-                                                                                                 "head_sha":  "00e2392e8335de161f291a3d0d0309d6eeebba9e",
-                                                                                                 "status":  "completed",
-                                                                                                 "conclusion":  "startup_failure",
-                                                                                                 "url":  "https://github.com/SeryMente/signal-interpreter/actions/runs/48202698732"
-                                                                                             }
-                                                                                         ],
-                                                                                "audit":  "49/49 functional audit checks, 295/295 static",
-                                                                                "obsMock":  "14/14; live Drive calls 0",
-                                                                                "package":  "PASS",
-                                                                                "loopback":  "PASS synthetic bilateral",
-                                                                                "realGroq":  "SKIPPED",
-                                                                                "manualScopeVersion":  "PASS exact ref; maintainer label step skipped",
-                                                                                "independentAutomatic":  "startup_failure both; not substituted by manual diagnostics",
-                                                                                "artifacts":  [
-                                                                                                  {
-                                                                                                      "id":  16237172995,
-                                                                                                      "name":  "SignalInterpreter-extension-package",
-                                                                                                      "size":  378705,
-                                                                                                      "digest":  "sha256:5da4065232f7a30a4561fb2fef73c40484ae80750a8f2b6bc6b10e7c3e55824a",
-                                                                                                      "expired":  false
-                                                                                                  }
-                                                                                              ]
-                                                                            },
-                                                                     "notFinalReadiness":  true,
-                                                                     "observedAt":  "2026-12-09T01:17:00.098Z"
-                                                                 },
-                                                     "TRA-R61":  {
-                                                                     "revision":  "TRA-R61",
-                                                                     "product":  "00e2392e8335de161f291a3d0d0309d6eeebba9e",
-                                                                     "docBase":  "ac3987577b64098c9724bf1e1e5cee64f224be8f",
-                                                                     "artifact":  {
-                                                                                      "id":  16237172995,
-                                                                                      "run":  48202703160,
-                                                                                      "outerSha256":  "5da4065232f7a30a4561fb2fef73c40484ae80750a8f2b6bc6b10e7c3e55824a",
-                                                                                      "packageSha256":  "215619744bb8d69e120d2f498fd5a52768ea0cc6452bae503d006d1349eda457",
-                                                                                      "inventorySha256":  "58c6fdffd108c944c8474d1b3a6699215f22161260f993383c8719396228a551",
-                                                                                      "files":  71,
-                                                                                      "inventory":  "70/70 PASS",
-                                                                                      "qualification":  "Exact existing candidate ZIP, not final package certification or installation"
-                                                                                  },
-                                                                     "receipt":  {
-                                                                                     "path":  "Language/TRA-R61-ARTEFACTO-RECIBO.json",
-                                                                                     "sha256":  "8a175baa8159d5dc3ba4a7f17b87d6dbfdf43ee8bf776957e5b1c84c0fa7d72b"
-                                                                                 },
-                                                                     "gates":  {
-                                                                                   "labels":  0,
-                                                                                   "repo_actions_enabled":  true,
-                                                                                   "both":  "startup_failure",
-                                                                                   "version_run":  48202698732,
-                                                                                   "scope_run":  48202696829,
-                                                                                   "reviews":  0,
-                                                                                   "org_policy":  "HTTP 403; no elevation",
-                                                                                   "jobs":  0
-                                                                               },
-                                                                     "readiness":  "Owner TRA technical integration verified; not ready, no claim",
-                                                                     "literal":  "si no necesitas nada de mi ahora. Rsuelve bajo e stricto pao,  de extremo a extremo maximizando   el aprovechamiento delciclo.",
-                                                                     "diagnosticCorrection":  "Initial false positive in PowerShell array construction; exact expected set corrected; no package modification",
-                                                                     "observedAt":  "2026-12-09T01:20:54.319Z"
-                                                                 },
-                                                     "TRA-R62":  {
-                                                                     "revision":  "TRA-R62",
-                                                                     "literal":  "Entonces resuelve rapido",
-                                                                     "head":  "00e2392e8335de161f291a3d0d0309d6eeebba9e",
-                                                                     "documentaryBase":  "ac3987577b64098c9724bf1e1e5cee64f224be8f",
-                                                                     "observedAt":  "2026-12-09T01:26:24.1699225Z",
-                                                                     "ipz":  "Sources unchanged from R61; effective substitution compared; settings not inspected",
-                                                                     "diagnosis":  {
-                                                                                       "automaticTrigger":  "pull_request_target",
-                                                                                       "scopeRun":  48202696829,
-                                                                                       "versionRun":  48202698732,
-                                                                                       "rerun":  "Both rejected: cannot be rerun; its workflow file may be broken",
-                                                                                       "attempts":  1,
-                                                                                       "status":  "startup_failure; no jobs",
-                                                                                       "repoActions":  "enabled in prior verified R61",
-                                                                                       "orgPolicy":  "HTTP 403 in R61, root cause unconfirmed",
-                                                                                       "actor":  "1interprete1",
-                                                                                       "visibleCollaborators":  [
-                                                                                                                    "1interprete1 admin"
-                                                                                                                ],
-                                                                                       "visibleTeams":  0,
-                                                                                       "prAuthor":  "1interprete1",
-                                                                                       "reviews":  0,
-                                                                                       "labels":  0,
-                                                                                       "trustedScopeBlob":  "717a6abdb9be0cf99a5077635fdfc2f54fb39598",
-                                                                                       "trustedVersionBlob":  "945fa61cffef7bf2f739c9b71b4de922e0572289"
-                                                                                   },
-                                                                     "decision":  "No relabel, self-approve, alter trigger/policy or repeat successful checks. Authorized maintainer/administrator must resolve independent review and trusted automatic execution. Prior R61 return still pending; do not duplicate or infer third-party acknowledgements. Productive acceptance remains open.",
-                                                                     "productChanged":  false,
-                                                                     "installed":  false,
-                                                                     "receiptSha256":  "939e0e434a2e6fde4d23851e23e70c5419405d0dc45b6305f473674325391749"
-                                                                 }
-                                                 }
-                 },
-    "atomicProtocol":  {
-                           "source":  "Este archivo bajo el ref único, issue #13 solo expedientes/retornos y referencias; no segundo estado mutable",
-                           "initialCreate":  "Creación exclusiva del ref, no actualizar si ya existe: recuperar y conciliar",
-                           "update":  "Leer HEAD del ref, estado y evidencias actuales; preparar commit hijo directo del HEAD que cambia solo estado. Actualizar con expected_sha=HEAD y force=false (fast-forward exclusivo); si rechazo, releer y reconciliar; nunca forzar ni crear otra rama de entrega. Releer ref, commit y estado; verificar que solo cambió lo autorizado.",
-                           "claim":  "Solo si LISTA_PARA_ENTREGA, cuatro declaraciones exactas y todas las precondiciones; transición en un mismo commit a EN_ENTREGA con id/SHA/hash/identidad exacta y token de operación único, CAS y relectura positiva antes de RDC; conservar todos los demás campos. No adjudicar otro ID mientras exista EN_ENTREGA o resultado incierto.",
-                           "recovery":  "Sin TTL ni reasignación por expiración. Leer recibo, estado de instalación y carpeta; si conflicto o interrupción, conciliar evidencia, preservar titular temporal hasta recuperación acreditada.",
-                           "finish":  "Recibo único con todos los campos del mandato, relectura de destino y evidencia en el mismo commit o referencia inmutable; transición terminal y liberación lógica del candado por CAS del mismo propietario. Separar carpeta, carga Chrome, aceptación. No borrar historial; siguiente corte con ID nuevo solo tras conciliación del anterior.",
-                           "allowedTransitions":  [
-                                                      "EN_PREPARACION-\u003eLISTA_PARA_ENTREGA",
-                                                      "LISTA_PARA_ENTREGA-\u003eEN_PREPARACION (cambio material, recertificar antes de adjudicación)",
-                                                      "LISTA_PARA_ENTREGA-\u003eEN_ENTREGA",
-                                                      "EN_ENTREGA-\u003eEN_ENTREGA (checkpoint y recuperación por adjudicatario, sin expiración)",
-                                                      "EN_ENTREGA-\u003eENTREGA_COMPLETADA (recibo y relectura)",
-                                                      "EN_ENTREGA-\u003eREVERSION_VERIFICADA (recibo y relectura; no éxito)"
-                                                  ],
-                           "scope":  "No merge/publicación, gastos, permisos nuevos, cambios de carga/instalación Chrome no autorizados, no llamada/mic; no cambio F/T/DG/NI."
-                       },
-    "validation":  {
-                       "install":  "4/4 acuses propios comprobados; 4/4 adopciones canonicas acreditadas; alternativas archivadas. Sin readiness final ni entrega real.",
-                       "realCoordinatedDelivery":  "PENDIENTE",
-                       "noSimulation":  true
-                   }
+  "schema": "si-cooperacion-entrega/v1",
+  "mandate": "COOP-SI-1N-20261208",
+  "authority": "Mandato directo de Interprete; vigente desde 2026-12-08 durante 1.n, reevaluar en 1.x",
+  "literal": "MANDATO.md",
+  "sharedChannel": "https://github.com/SeryMente/Language/issues/13",
+  "canonicalRef": "refs/heads/ocp/si-cooperacion-1n",
+  "ownerIds": [
+    "local:signal-interpreter/observabilidad",
+    "local:signal-interpreter/autocontestador",
+    "local:signal-interpreter/transcripcion",
+    "local:signal-interpreter/overlays"
+  ],
+  "architecturalAuthority": "local:signal-interpreter/default (no quinto hilo requerido)",
+  "acknowledgments": {
+    "observabilidad": {
+      "ocpId": "local:signal-interpreter/observabilidad",
+      "mandate": "COOP-SI-1N-20261208",
+      "status": "INSTALADO_Y_RELEIDO",
+      "role": "Asistente titular OBS, no firma humana",
+      "rule": "OBS-13",
+      "checklist": "OCP.md §10, nueve controles CDC preservados",
+      "cddSha256": "cdf25fa38f0aebb72d160d507ff8dd89a99f21bea8f7f1cb909b5f875f7ff28a",
+      "ocpSha256": "98d6a6876d06fcaee884cc8acd8bfc950264cab4e17b26108ec87d5276791dd3",
+      "literalSha256": "d6d5eb6dd2fbb3e543cb7246f39db5834c7fef698e090c955aac12bda747d571",
+      "receipt": {
+        "path": "Language/frentes/signal-interpreter/frentes/observabilidad/tareas-externas/OBS-COOP-1N-20261208/RECIBO-INSTALACION.json",
+        "sha256": "27e09b46453725cab17dc8835b29fcb8df398d6ad147e3858d6c901302f83dd2"
+      },
+      "independentReadback": "10/10",
+      "scope": "Own CDD/checklist only; no contribution readiness or other acuses, no product change",
+      "canonicalAdoption": "ACREDITADA"
+    },
+    "autocontestador": {
+      "ocpId": "local:signal-interpreter/autocontestador",
+      "mandate": "COOP-SI-1N-20261208",
+      "status": "INSTALADO_Y_RELEIDO",
+      "role": "Acuse propio titular AC",
+      "rule": "AUTOD-21",
+      "checklist": "CDC R76; 9 controls",
+      "cddSha256": "66a019aa79cf6b2f0c2a6d17f43df4b6c9ea77e62f469df687189adba59feed4",
+      "ocpSha256": "83eea239a333df8ed6f5aaa4beeeb04252065a7a3236968cc6ebf02a3e617622",
+      "literalSha256": "d6d5eb6dd2fbb3e543cb7246f39db5834c7fef698e090c955aac12bda747d571",
+      "receipt": {
+        "path": "frentes/signal-interpreter/frentes/autocontestador/tareas-externas/COOPERACION-SI-1N-20261208-152729874/ACUSE-AC-CONVERGENCIA.json",
+        "sha256": "3e729cee36c2562913aac2f4853e36507fc837eb87ffd70c8d35f6f764924edd",
+        "comment": 7536056022
+      },
+      "canonicalAdoption": "ACREDITADA",
+      "previousReceipt": {
+        "path": "frentes/signal-interpreter/frentes/autocontestador/tareas-externas/COOPERACION-SI-1N-20261208-152729874/ACUSE-AC.json",
+        "sha256": "9f5866774f9489f1d2da6af3db8075c8633e8f55ed68f0de5971eae786203cd5",
+        "comment": 7531781266
+      }
+    },
+    "transcripcion": {
+      "ocpId": "local:signal-interpreter/transcripcion",
+      "mandate": "COOP-SI-1N-20261208",
+      "status": "INSTALADO_Y_RELEIDO",
+      "role": "Asistente titular TRA; no firma humana",
+      "rule": "TRN-13",
+      "checklist": "OCP.md §10, nueve controles CDC preservados",
+      "cddSha256": "178e2722c8fadb7a527d59195771a7cb8fce5c9e7bc0533d4c1247720d82e26d",
+      "ocpSha256": "3da607132af56710577a32da86c0ce7b2696c686bdabd21be794048278d9489c",
+      "literalSha256": "d6d5eb6dd2fbb3e543cb7246f39db5834c7fef698e090c955aac12bda747d571",
+      "receipt": {
+        "path": "Language/frentes/signal-interpreter/frentes/transcripcion/fuentes/RECIBO-COOPERACION-R56.json",
+        "sha256": "17c3ca309e89503033705b40dcde21123a05deb98813e36ab4e00e48cecefa32",
+        "commit": "b276038f27c97ee09f4b372a89e6611a50d38e3c",
+        "url": "https://github.com/SeryMente/Language/blob/b276038f27c97ee09f4b372a89e6611a50d38e3c/frentes/signal-interpreter/frentes/transcripcion/fuentes/RECIBO-COOPERACION-R56.json"
+      },
+      "independentReadback": "110/110",
+      "ci": {
+        "conclusion": "success",
+        "databaseId": 48197327906,
+        "headSha": "b276038f27c97ee09f4b372a89e6611a50d38e3c",
+        "name": "CI-Lab documental en nube",
+        "status": "completed",
+        "url": "https://github.com/SeryMente/Language/actions/runs/48197327906"
+      },
+      "scope": "Own CDD/checklist; no contribution readiness or product change",
+      "canonicalAdoption": "ACREDITADA"
+    },
+    "overlays": {
+      "ocpId": "local:signal-interpreter/overlays",
+      "mandate": "COOP-SI-1N-20261208",
+      "status": "INSTALADO_Y_RELEIDO",
+      "role": "Acuse propio titular OVE; no firma humana",
+      "rule": "OVL-08–12",
+      "cddSha256": "0d9cf16e5aa8425606f17715b6d072384be95a15b3aba157904c2ff4492ced4d",
+      "ocpSha256": "1517b53ef6c57c8eb280dff3ea000fd2b49344534a4504628d9d086a2a634414",
+      "literalSha256": "d6d5eb6dd2fbb3e543cb7246f39db5834c7fef698e090c955aac12bda747d571",
+      "receipt": {
+        "path": "frentes/signal-interpreter/frentes/overlays/tareas-externas/OVE-COOPERACION-1N-20261208/ACUSE-OVE-CONVERGENCIA.json",
+        "sha256": "6a556e07929646a8b769285bf18522ab5de1d2256a36d15600b6cbfb6fefe2d7",
+        "checklistSha256": "cf742060289fe0e3d97594469504dca2bae98f8b7b398f8ea5b02252558fd45c",
+        "samSha256": "3362cf7d4b3cb13eb626ac081b533b17c35f81357d4a15b6c889a0badce51fa6",
+        "binding": "RDC PC-7, 2026-12-09T00:45:10.7020341Z, actual URL exact; restored prior tab"
+      },
+      "canonicalAdoption": "ACREDITADA",
+      "previousReceipt": {
+        "path": "frentes/signal-interpreter/frentes/overlays/tareas-externas/OVE-COOPERACION-1N-20261208/RECIBO-INCORPORACION.json",
+        "sha256": "0ec403163e36f1e8c932293a416282ff294cab9bd538295b09f894deeb795f72",
+        "verificationSha256": "796cf1063880e2e802290058ee3d4fb8351ad21db7240cdc83d1c762568a3afc",
+        "comment": 7531904298
+      },
+      "checklist": "CHECKLIST-CICLO.md, OVL-08 a OVL-12, referencia unica corregida"
+    }
+  },
+  "delivery": {
+    "id": "SI-20261208-0.10.63-01",
+    "state": "EN_PREPARACION",
+    "base": {
+      "repository": "SeryMente/signal-interpreter",
+      "pr": 115,
+      "head": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+      "branch": "ocp/consolidacion/si-0.10.62-tra-r33-20261207",
+      "version": "0.10.63",
+      "draft": true
+    },
+    "operational": {
+      "version": "0.10.60",
+      "path": "C:/Users/fila4/Desktop/Ser y Mente/Language/frentes/signal-interpreter/SignalInterpreter-0.10.60",
+      "loaded": "NO_VERIFICADA_EN_ESTE_CORTE"
+    },
+    "frozenSha": null,
+    "certifiedPackageSha256": null,
+    "certifiedPackageLocator": null,
+    "adjudicataire": null,
+    "lock": null,
+    "receipt": null,
+    "observedContributions": {
+      "observabilidad": {
+        "state": "PROPUESTA_VERIFICADA_A_RECONCILIAR",
+        "ocpRevision": "98d6a6876d06fcaee884cc8acd8bfc950264cab4e17b26108ec87d5276791dd3",
+        "evidence": "https://github.com/SeryMente/Language/issues/13#issuecomment-7536197004",
+        "pending": [
+          "Reconciliar seis rutas OBS con AC/OVE y TRA, recalcular inventario y resolver alcance exacto",
+          "CI de producto del SHA sucesor y no regresión acumulativa",
+          "Uso real Drive: canal de credencial same-app preautorizado no acreditado; no inferir ni extraer token"
+        ],
+        "baseProductSha": "28f70825f8debe2c71c419f1ac98a1ad9853a514",
+        "privateCandidateSha": "f1b12524169fa992624f56bd2b222855b1195b9d",
+        "run": "https://github.com/SeryMente/Language/actions/runs/48198490228",
+        "artifactId": 16235031638,
+        "artifactSha256": "697abd8ff0c8efb7452cdbcdb4fd9f247fabd0d97c8886f124bc760d79a83369",
+        "existingPatchSha256": "5633a28d3efa6b177128cdc324a69a508a6f70cdfed25c707217e30857bc11f1",
+        "newTestSha256": "f546eafa1a5c6212c4e5ba9e66074e334a76a3b5e7c7af79d3fec7dcbfd7086a",
+        "checks": {
+          "static": "295/295",
+          "functionalMock": "14/14",
+          "lifecycle": "PASS",
+          "inventory": 70
+        },
+        "notFinalReadiness": true
+      },
+      "autocontestador": {
+        "state": "PREPARADA_AISLADA_NO_LISTA_SHA_FINAL",
+        "ocpRevision": "9d5409f71ec42e510ad58ebbe76b17cc4714b5f07dd117fc448a2530eb44097e",
+        "evidence": "https://github.com/SeryMente/Language/issues/13#issuecomment-7536180620",
+        "patch": {
+          "path": "frentes/signal-interpreter/frentes/autocontestador/tareas-externas/SI-AUTO-EXT-017-aviso-privado/intentos/03/ADOPCION-OVE-C06-28f-NO-INSTALAR/REFINAMIENTO-C07-NO-INSTALAR/AC-EXT017-018-OVE-C06-COLA-PARA-PR115-28f.patch",
+          "sha256": "b3a388745cab8d6394808570b7e8bbebf90a3630bf65f9052c5bac45306f17b1",
+          "supersedes": "d85f0c20bed76fa1da22d0666b3c961870f835affeb5c5d9f5260e3ba4877b24",
+          "base": "28f70825f8debe2c71c419f1ac98a1ad9853a514"
+        },
+        "proof": {
+          "inventory": "70/70 PASS",
+          "inventorySha256": "4747fb5784bc74dab48603101959d9456c567697f36a0c89d077a80f5cd0dd14",
+          "receiptSha256": "dde6b6ec44eaae59632a1c4bbac49b08b685e25dcd040a5b702b00f8278c127c",
+          "qualification": "Synthetic exact isolated candidate only; not final SHA or acceptance",
+          "regression": "15/15 PASS"
+        },
+        "pending": [
+          "Titular acumulativo debe incorporar y certificar el SHA integrado",
+          "Aislamiento físico y aceptación real no acreditados"
+        ]
+      },
+      "transcripcion": {
+        "state": "PENDIENTE",
+        "ocpRevision": "72aebe68da2c7d27b2b3b60ef48b13d59b720f1ad383723a7cda2117e6ffb5a5",
+        "evidence": "https://github.com/SeryMente/signal-interpreter/actions/runs/48202703160",
+        "pending": [
+          "Independent automatic gates start failure before jobs; org policy unavailable HTTP 403; independent review and label missing",
+          "TRA own productive MSI authority, endpoint/grants/quota/ZDR and exact acoustic acceptance; no real provider request",
+          "Other owners exact cut declarations; final package freeze only when critical prerequisites satisfied"
+        ],
+        "technicalCandidate": {
+          "sha": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+          "source": "R60 + R61 exact artifact readback",
+          "inventory": "70/70",
+          "audit": "49/49; 295/295; 14/14 mock",
+          "loopback": "PASS synthetic",
+          "provider": "not run",
+          "readiness": false
+        }
+      },
+      "overlays": {
+        "state": "CONTRIBUCION_LISTA_CORTE_EXACTO",
+        "ocpRevision": "1517b53ef6c57c8eb280dff3ea000fd2b49344534a4504628d9d086a2a634414",
+        "evidence": "https://github.com/SeryMente/Language/issues/13#issuecomment-7537010048",
+        "pending": [
+          "Sin cambios propios adicionales para este SHA; revalidar si cambia materialmente. Aceptacion visual/operativa real separada.",
+          "Gates compartidos y precondiciones productivas de los titulares permanecen bloqueantes de entrega."
+        ],
+        "adoptionReceipt": {
+          "path": "frentes/signal-interpreter/frentes/overlays/tareas-externas/OVE-COOPERACION-1N-20261208/ACUSE-OVE-CONVERGENCIA.json",
+          "sha256": "6a556e07929646a8b769285bf18522ab5de1d2256a36d15600b6cbfb6fefe2d7",
+          "checklistSha256": "cf742060289fe0e3d97594469504dca2bae98f8b7b398f8ea5b02252558fd45c",
+          "samSha256": "3362cf7d4b3cb13eb626ac081b533b17c35f81357d4a15b6c889a0badce51fa6",
+          "binding": "RDC PC-7, 2026-12-09T00:45:10.7020341Z, actual URL exact; restored prior tab"
+        },
+        "acPatchObserved": {
+          "path": "frentes/signal-interpreter/frentes/autocontestador/tareas-externas/SI-AUTO-EXT-017-aviso-privado/intentos/03/ADOPCION-OVE-C06-28f-NO-INSTALAR/REFINAMIENTO-C07-NO-INSTALAR/AC-EXT017-018-OVE-C06-COLA-PARA-PR115-28f.patch",
+          "sha256": "b3a388745cab8d6394808570b7e8bbebf90a3630bf65f9052c5bac45306f17b1",
+          "supersedes": "d85f0c20bed76fa1da22d0666b3c961870f835affeb5c5d9f5260e3ba4877b24",
+          "base": "28f70825f8debe2c71c419f1ac98a1ad9853a514"
+        },
+        "verifiedCut": {
+          "sha": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+          "dynamic": "C10 54/54 PASS; 4 identical source blobs proven; no repeat or new dynamic PASS claimed",
+          "receiptSha256": "949a47c267e99c8a55e7b64199c03e675f4da377ba63c8f4b91c8b68d2636c0b",
+          "receiptPath": "frentes/signal-interpreter/frentes/overlays/tareas-externas/OVE-NO-REGRESION-001/C11-CORTE-00e2392e/RECIBO-C11.json",
+          "auditRun": 48202703455,
+          "ownCodeBlockers": "NONE_IDENTIFIED",
+          "notFinalReadiness": true
+        },
+        "previousVerifiedCut": {
+          "sha": "9dad691859a6a3a5c2617ced13b5e0188f237653",
+          "dynamic": "54/54 PASS, new run exact sources, no real acceptance",
+          "receiptSha256": "9c4678a92152551943f3ebf8ce93197f3e1b58661ac1e37968a443d62fe624a5",
+          "receiptPath": "frentes/signal-interpreter/frentes/overlays/tareas-externas/OVE-NO-REGRESION-001/C10-CORTE-9dad6918/RECIBO-C10.json",
+          "auditRun": 48199166422,
+          "ownCodeBlockers": "NONE_IDENTIFIED",
+          "notFinalReadiness": true
+        }
+      }
+    },
+    "readinessAttestations": {
+      "observabilidad": null,
+      "autocontestador": null,
+      "transcripcion": null,
+      "overlays": {
+        "ocpId": "local:signal-interpreter/overlays",
+        "deliveryId": "SI-20261208-0.10.63-01",
+        "sha": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+        "status": "LISTA",
+        "scope": "OWN_CONTRIBUTION_ONLY",
+        "additionalChanges": "SIN_CAMBIOS",
+        "ocpRevision": "1517b53ef6c57c8eb280dff3ea000fd2b49344534a4504628d9d086a2a634414",
+        "cddRevision": "0d9cf16e5aa8425606f17715b6d072384be95a15b3aba157904c2ff4492ced4d",
+        "receipt": "frentes/signal-interpreter/frentes/overlays/tareas-externas/OVE-NO-REGRESION-001/C11-CORTE-00e2392e/RECIBO-C11.json",
+        "receiptSha256": "949a47c267e99c8a55e7b64199c03e675f4da377ba63c8f4b91c8b68d2636c0b",
+        "evidence": "https://github.com/SeryMente/Language/issues/13#issuecomment-7537010048",
+        "utc": "2026-12-09T01:27:01.6977802+00:00",
+        "globalReady": false,
+        "realAcceptance": "PENDIENTE_SEPARADA",
+        "invalidateOnMaterialChange": true
+      }
+    },
+    "gates": {
+      "audit": "PASS 49/49, 295/295, OBS 14/14 mock exact HEAD 00e2392e8335de161f291a3d0d0309d6eeebba9e",
+      "scopeVersion": "Old automatic trigger still startup_failure. Isolated #116 00803ed36879a69e3ca3dbd84805bdd12774c4f4 migrated workflow_run; exact replay version PASS, scope checks PASS but label missing => expected failure. No main activation, no independent automatic PASS.",
+      "package": "PASS exact HEAD 00e2392e8335de161f291a3d0d0309d6eeebba9e; independently reread artifact 16237172995, 70/70, SHA256 215619744bb8d69e120d2f498fd5a52768ea0cc6452bae503d006d1349eda457; candidate only, final certificate pending",
+      "fullIntegration": "Four code contributions integrated; not four final owner readiness attestations",
+      "requiredNoRegression": "Integrated cloud audit PASS; owner exact-cut attestations and productive acceptance outstanding"
+    },
+    "blockers": [
+      "Independent automatic Scope/Version startup_failure and independent maintainer label",
+      "Four exact-cut owner attestations; authorized real Drive/Whisper and acoustic acceptance as applicable",
+      "Freeze exact SHA and unique package only after all critical prerequisites"
+    ],
+    "operation": "NO_INICIADA",
+    "reconciliation": {
+      "reason": "Three independent registers generated concurrently after same direct mandate; no owner/claim/receipt/final SHA on any observed register.",
+      "decision": "Preserve first shared private Git reference announced in #13; reconcile the two later local registers as historical, without overwriting CDDs or authors' evidence. Disable all competing claim paths before resuming readiness. No production or grant change.",
+      "canonicalEvidence": "https://github.com/SeryMente/Language/issues/13#issuecomment-7531768648",
+      "otherRegisters": [
+        {
+          "relativePath": "tareas-externas/COOPERACION-SI-1N/ESTADO-ENTREGA.json",
+          "observedId": "SI-1N-20261208-001",
+          "observedSha256": "517e05e72f300d86cd43b4d1e211e2bc859f43b07646008a474e2c767d92bd1f",
+          "originComment": 7531781266,
+          "status": "ARCHIVADA_NO_ADJUDICABLE",
+          "archivedSha256": "50b4f4df25d1116225984e66429165b110929fcc82f6eab0883e4bd6ef1ba6a0"
+        },
+        {
+          "relativePath": "tareas-externas/SI-COOPERACION-1N/ESTADO-ENTREGA.json",
+          "observedId": "SI-20261208-e02f9dcee7c8",
+          "observedSha256": "c23ab3789e1fca20f4c677937e92531dd8973aacc469a7a9b68eea0b3b1a5a0c",
+          "originComment": 7531904298,
+          "status": "ARCHIVADA_NO_ADJUDICABLE",
+          "archivedSha256": "04d0bcceecff64b83f00115d790fd93d62463de1e8e51b9dcd7640437544bf8c"
+        }
+      ],
+      "noCompetingClaim": true,
+      "scope": "Shared state reconciliation only, not rewriting owner documents, changing contributions or taking delivery ownership.",
+      "status": "LOCAL_ALTERNATIVES_ARCHIVED_READBACK_PASS; FOUR_CANONICAL_ADOPTIONS_ACCREDITED",
+      "readback": "RDC PC10RCIF4EI4 PID3292; both prior exact states unassigned; both local exclusive locks acquired; atomic replacement and preimage+new hash readback. No source document edits outside OBS. Acuses AC and OVE verified against actual files/current CDD/OCP.",
+      "oveAdoptionReceipt": {
+        "path": "frentes/signal-interpreter/frentes/overlays/tareas-externas/OVE-COOPERACION-1N-20261208/ACUSE-OVE-CONVERGENCIA.json",
+        "sha256": "6a556e07929646a8b769285bf18522ab5de1d2256a36d15600b6cbfb6fefe2d7",
+        "checklistSha256": "cf742060289fe0e3d97594469504dca2bae98f8b7b398f8ea5b02252558fd45c",
+        "samSha256": "3362cf7d4b3cb13eb626ac081b533b17c35f81357d4a15b6c889a0badce51fa6",
+        "binding": "RDC PC-7, 2026-12-09T00:45:10.7020341Z, actual URL exact; restored prior tab"
+      }
+    },
+    "integrationObservations": {
+      "TRA-R58": {
+        "revision": "TRA-R58",
+        "base": "28f70825f8debe2c71c419f1ac98a1ad9853a514",
+        "head": "9dad691859a6a3a5c2617ced13b5e0188f237653",
+        "integratedPatch": "b3a388745cab8d6394808570b7e8bbebf90a3630bf65f9052c5bac45306f17b1",
+        "authorityLiteral": "Tienes la autorzacion por mi parte",
+        "scopeInterpretation": "Same nine routes and integration purpose; C07 narrowly fixes known C06 queue failure; recertify successor. No explicit earlier hash approval transferred.",
+        "receiptSha256": "bf2240012367934b37e078d05936c400f06decb3d0d03a63a50e3ed310a191d7",
+        "receiptPath": "Language/TRA-R58-INTEGRATION-RECEIPT.json",
+        "readback": "9/9",
+        "inventory": "70/70",
+        "traModules": "9/9 preserved",
+        "audit": "48/49, 292/294; only publishHistory and modelContextAccess FAIL",
+        "runs": [
+          {
+            "id": 48199166422,
+            "name": "signal-observability-audit",
+            "head_sha": "9dad691859a6a3a5c2617ced13b5e0188f237653",
+            "status": "completed",
+            "conclusion": "failure",
+            "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48199166422"
+          },
+          {
+            "id": 48199166318,
+            "name": "Package integrity",
+            "head_sha": "9dad691859a6a3a5c2617ced13b5e0188f237653",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48199166318"
+          },
+          {
+            "id": 48199166679,
+            "name": "Signal Interpreter extension package",
+            "head_sha": "9dad691859a6a3a5c2617ced13b5e0188f237653",
+            "status": "in_progress",
+            "conclusion": null,
+            "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48199166679"
+          },
+          {
+            "id": 48199195129,
+            "name": "Scope Lock",
+            "head_sha": "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48199195129"
+          },
+          {
+            "id": 48199199848,
+            "name": "Version Consistency",
+            "head_sha": "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48199199848"
+          },
+          {
+            "id": 48199165181,
+            "name": "Scope Lock",
+            "head_sha": "9dad691859a6a3a5c2617ced13b5e0188f237653",
+            "status": "completed",
+            "conclusion": "startup_failure",
+            "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48199165181"
+          },
+          {
+            "id": 48199162391,
+            "name": "Version Consistency",
+            "head_sha": "9dad691859a6a3a5c2617ced13b5e0188f237653",
+            "status": "completed",
+            "conclusion": "startup_failure",
+            "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48199162391"
+          }
+        ],
+        "pkg": {
+          "status": "completed",
+          "conclusion": "success",
+          "package": "success",
+          "loopback": "success",
+          "real": "skipped"
+        },
+        "ownerReadinessNotInferred": true,
+        "observedAt": "2026-12-09T00:51:26.056Z"
+      },
+      "TRA-R59": {
+        "revision": "TRA-R59",
+        "base": "9dad691859a6a3a5c2617ced13b5e0188f237653",
+        "ownerCandidate": "f1b12524169fa992624f56bd2b222855b1195b9d",
+        "review": "https://github.com/SeryMente/Language/blob/92ad0b31318a8eaf6971496038f21f2818c74e74/frentes/signal-interpreter/frentes/transcripcion/tareas-externas/TRN-WHISPER-01/REVISION-OBS-R59.json",
+        "reviewSha256": "751dae684ba56a49c2543bcf38e149eb70aacd24a2b3af6d0619ebe37db74aa3",
+        "doc": "92ad0b31318a8eaf6971496038f21f2818c74e74",
+        "docCI": 48202275344,
+        "readback": "118/118",
+        "status": "PREPARED_NOT_APPLIED_NOT_CERTIFIED",
+        "sourceHashes": "6/6",
+        "popup": {
+          "base": "87fb6cdcbb897591c760090dfba80ca187420091",
+          "current": "cee73f11219bf68d87892351ff29cfeb3f7f42ce",
+          "owner": "2ce561f5a3c040873f3ce9e4e3aeacbe423a379a",
+          "merged": "d7e5c0dfd4849746b6104dd325c5e98ba980f0fa",
+          "bidirectionalMergeIdentical": true
+        },
+        "inventory": {
+          "count": 70,
+          "preserved": 68,
+          "recomputed": [
+            "extension/observability-relay.js",
+            "extension/ui/popup.js"
+          ],
+          "sha256": "58c6fdffd108c944c8474d1b3a6699215f22161260f993383c8719396228a551",
+          "TRA": [
+            "extension/tra-opi/engine.mjs",
+            "extension/tra-opi/capture.mjs",
+            "extension/tra-opi/pcm-worklet.js",
+            "extension/tra-opi/relay-client.mjs",
+            "extension/tra-opi/source-context.js",
+            "extension/tra-opi/protocol.js",
+            "extension/tra-opi/live-broker.js",
+            "extension/tra-opi/live-controller.mjs",
+            "extension/tra-opi/call-document.js"
+          ],
+          "qualification": "68 entries inherited from verified exact R58 inventory; 2 recomputed. No new full package or execution claimed."
+        },
+        "scope": {
+          "path": ".github/sprint-scope.json",
+          "before": "42688c4cfed578114eab17a68acc80fe7834c978",
+          "allowedAdditions": [
+            "tools/observability-drive-context-test.mjs",
+            "tools/observability-model-context-access.mjs"
+          ],
+          "criticalListUnchanged": true,
+          "requiredTotal": 7
+        },
+        "authority": "PENDING explicit bounded approval; previous R58 only AC/OVE",
+        "noProductMutation": true,
+        "observedAt": "2026-12-09T01:11:39.112Z"
+      },
+      "TRA-R60": {
+        "revision": "TRA-R60",
+        "base": "9dad691859a6a3a5c2617ced13b5e0188f237653",
+        "head": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+        "scope": "7/7 authorized; critical list unchanged",
+        "authorityLiteral": "autorizo",
+        "reviewSha256": "751dae684ba56a49c2543bcf38e149eb70aacd24a2b3af6d0619ebe37db74aa3",
+        "integrationReceiptSha256": "88bf6e032cf5e3ce0b8a30acccfd5a3f0edf92436b359acdcfd4377198a2b8db",
+        "doc": "ac3987577b64098c9724bf1e1e5cee64f224be8f",
+        "docReceipt": "https://github.com/SeryMente/Language/blob/ac3987577b64098c9724bf1e1e5cee64f224be8f/frentes/signal-interpreter/frentes/transcripcion/tareas-externas/TRN-WHISPER-01/RECIBO-CICLO-R60-20261208.json",
+        "docReceiptSha256": "0c193b5251f4f5dadf2799ee041acc1986d6149f5e135de2c9e8ddc5244af1a7",
+        "readback": "120/120",
+        "CI": {
+          "runs": [
+            {
+              "id": 48202703455,
+              "name": "signal-observability-audit",
+              "head_sha": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48202703455"
+            },
+            {
+              "id": 48202703457,
+              "name": "Package integrity",
+              "head_sha": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48202703457"
+            },
+            {
+              "id": 48202703160,
+              "name": "Signal Interpreter extension package",
+              "head_sha": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48202703160"
+            },
+            {
+              "id": 48202736659,
+              "name": "Scope Lock",
+              "head_sha": "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48202736659"
+            },
+            {
+              "id": 48202741132,
+              "name": "Version Consistency",
+              "head_sha": "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48202741132"
+            },
+            {
+              "id": 48202696829,
+              "name": "Scope Lock",
+              "head_sha": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+              "status": "completed",
+              "conclusion": "startup_failure",
+              "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48202696829"
+            },
+            {
+              "id": 48202698732,
+              "name": "Version Consistency",
+              "head_sha": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+              "status": "completed",
+              "conclusion": "startup_failure",
+              "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48202698732"
+            }
+          ],
+          "audit": "49/49 functional audit checks, 295/295 static",
+          "obsMock": "14/14; live Drive calls 0",
+          "package": "PASS",
+          "loopback": "PASS synthetic bilateral",
+          "realGroq": "SKIPPED",
+          "manualScopeVersion": "PASS exact ref; maintainer label step skipped",
+          "independentAutomatic": "startup_failure both; not substituted by manual diagnostics",
+          "artifacts": [
+            {
+              "id": 16237172995,
+              "name": "SignalInterpreter-extension-package",
+              "size": 378705,
+              "digest": "sha256:5da4065232f7a30a4561fb2fef73c40484ae80750a8f2b6bc6b10e7c3e55824a",
+              "expired": false
+            }
+          ]
+        },
+        "notFinalReadiness": true,
+        "observedAt": "2026-12-09T01:17:00.098Z"
+      },
+      "TRA-R61": {
+        "revision": "TRA-R61",
+        "product": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+        "docBase": "ac3987577b64098c9724bf1e1e5cee64f224be8f",
+        "artifact": {
+          "id": 16237172995,
+          "run": 48202703160,
+          "outerSha256": "5da4065232f7a30a4561fb2fef73c40484ae80750a8f2b6bc6b10e7c3e55824a",
+          "packageSha256": "215619744bb8d69e120d2f498fd5a52768ea0cc6452bae503d006d1349eda457",
+          "inventorySha256": "58c6fdffd108c944c8474d1b3a6699215f22161260f993383c8719396228a551",
+          "files": 71,
+          "inventory": "70/70 PASS",
+          "qualification": "Exact existing candidate ZIP, not final package certification or installation"
+        },
+        "receipt": {
+          "path": "Language/TRA-R61-ARTEFACTO-RECIBO.json",
+          "sha256": "8a175baa8159d5dc3ba4a7f17b87d6dbfdf43ee8bf776957e5b1c84c0fa7d72b"
+        },
+        "gates": {
+          "labels": 0,
+          "repo_actions_enabled": true,
+          "both": "startup_failure",
+          "version_run": 48202698732,
+          "scope_run": 48202696829,
+          "reviews": 0,
+          "org_policy": "HTTP 403; no elevation",
+          "jobs": 0
+        },
+        "readiness": "Owner TRA technical integration verified; not ready, no claim",
+        "literal": "si no necesitas nada de mi ahora. Rsuelve bajo e stricto pao,  de extremo a extremo maximizando   el aprovechamiento delciclo.",
+        "diagnosticCorrection": "Initial false positive in PowerShell array construction; exact expected set corrected; no package modification",
+        "observedAt": "2026-12-09T01:20:54.319Z"
+      },
+      "TRA-R62": {
+        "revision": "TRA-R62",
+        "literal": "Entonces resuelve rapido",
+        "head": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+        "documentaryBase": "ac3987577b64098c9724bf1e1e5cee64f224be8f",
+        "observedAt": "2026-12-09T01:26:24.1699225Z",
+        "ipz": "Sources unchanged from R61; effective substitution compared; settings not inspected",
+        "diagnosis": {
+          "automaticTrigger": "pull_request_target",
+          "scopeRun": 48202696829,
+          "versionRun": 48202698732,
+          "rerun": "Both rejected: cannot be rerun; its workflow file may be broken",
+          "attempts": 1,
+          "status": "startup_failure; no jobs",
+          "repoActions": "enabled in prior verified R61",
+          "orgPolicy": "HTTP 403 in R61, root cause unconfirmed",
+          "actor": "1interprete1",
+          "visibleCollaborators": [
+            "1interprete1 admin"
+          ],
+          "visibleTeams": 0,
+          "prAuthor": "1interprete1",
+          "reviews": 0,
+          "labels": 0,
+          "trustedScopeBlob": "717a6abdb9be0cf99a5077635fdfc2f54fb39598",
+          "trustedVersionBlob": "945fa61cffef7bf2f739c9b71b4de922e0572289"
+        },
+        "decision": "No relabel, self-approve, alter trigger/policy or repeat successful checks. Authorized maintainer/administrator must resolve independent review and trusted automatic execution. Prior R61 return still pending; do not duplicate or infer third-party acknowledgements. Productive acceptance remains open.",
+        "productChanged": false,
+        "installed": false,
+        "receiptSha256": "939e0e434a2e6fde4d23851e23e70c5419405d0dc45b6305f473674325391749"
+      },
+      "TRA-R63": {
+        "revision": "TRA-R63",
+        "literal": "Dejala tambien en pc 7 dejala ahgi en escritorio, \n\n\ny resuelve todo lo que te hacia falta ya no de detengas",
+        "docBase": "ac3987577b64098c9724bf1e1e5cee64f224be8f",
+        "productHead": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+        "pc7": {
+          "host": "PC-7",
+          "user": "PC-7\\PC 7",
+          "path": "C:\\Users\\PC 7\\Desktop\\SignalInterpreter-0.10.60",
+          "version": "0.10.60",
+          "inventory": "61/61 PASS",
+          "physicalFiles": 62,
+          "inventory_sha256": "36ad72831eb4b6d17cad18cd89a338d33444e870faa593161a8638e1dd745fa4",
+          "zip_sha256": "f71d45f4c84a283cc09c4d3506e2aa355546500a7d89052b6ce6a9f9ab5d13fe",
+          "source": "PC10RCIF4EI4 verified labor 0.10.60",
+          "chrome_loaded": false,
+          "runtime_tested": false,
+          "utc": "2026-12-09T01:47:19.8977958Z",
+          "receiptSha256": "8da0ae1539dfdc5a77113833c5d4dadd8c32ba500ea34507088ba02a3cf6abc5",
+          "note": "Copy of existing labor version, not cumulative release, no Chrome load or audio test; original source unchanged"
+        },
+        "migration": {
+          "pr": 116,
+          "sha": "00803ed36879a69e3ca3dbd84805bdd12774c4f4",
+          "base": "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
+          "paths": [
+            {
+              "path": ".github/sprint-scope.json",
+              "blob": "7170dd3cb9dc2de7762933e96ddbb43032c0b7f2"
+            },
+            {
+              "path": ".github/workflows/scope-guard.yml",
+              "blob": "367c655c374a348ed66dec889b2a96a037a2a201"
+            },
+            {
+              "path": ".github/workflows/version-consistency.yml",
+              "blob": "596510fe960c780141906e5272760e12031fd295"
+            }
+          ],
+          "trigger": "workflow_run from completed audit; candidate fetched only as data, trusted base validators, permissions read-only unchanged; label retained; exact live PR rechecked",
+          "tests": [
+            {
+              "id": 48208301929,
+              "name": "Scope Lock",
+              "conclusion": "failure",
+              "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48208301929",
+              "steps": [
+                {
+                  "name": "Set up job",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "Resolve exact live PR and trusted policy",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "Checkout trusted policy revision",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "Fetch candidate commit as data only",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "Enforce declared PR scope and critical-path authorization",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "Require maintainer label and revalidate exact PR",
+                  "conclusion": "failure"
+                },
+                {
+                  "name": "Record gate provenance",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "Post Checkout trusted policy revision",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "Complete job",
+                  "conclusion": "success"
+                }
+              ]
+            },
+            {
+              "id": 48208306711,
+              "name": "Version Consistency",
+              "conclusion": "success",
+              "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48208306711",
+              "steps": [
+                {
+                  "name": "Set up job",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "Resolve exact live PR and trusted policy",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "Checkout trusted policy revision",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "Fetch candidate commit as data only",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "Enforce exact version identity and complete SHA-256 inventory",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "Revalidate exact live PR",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "Record gate provenance",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "Post Checkout trusted policy revision",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "Complete job",
+                  "conclusion": "success"
+                }
+              ]
+            }
+          ],
+          "results": "Scope replay: exact scope PASS, mandatory label absent => expected FAIL; version replay PASS 70/70. Neither is the automatic production gate.",
+          "activation": "NOT ACTIVATED: independent review and explicit authorized merge into trusted base required; reconcile PR115 base and rerun exact automatic cut. No merge, self-label, policy relaxation or runtime changes."
+        },
+        "readiness": {
+          "observabilidad": null,
+          "autocontestador": null,
+          "transcripcion": null,
+          "overlays": {
+            "ocpId": "local:signal-interpreter/overlays",
+            "deliveryId": "SI-20261208-0.10.63-01",
+            "sha": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+            "status": "LISTA",
+            "scope": "OWN_CONTRIBUTION_ONLY",
+            "additionalChanges": "SIN_CAMBIOS",
+            "ocpRevision": "1517b53ef6c57c8eb280dff3ea000fd2b49344534a4504628d9d086a2a634414",
+            "cddRevision": "0d9cf16e5aa8425606f17715b6d072384be95a15b3aba157904c2ff4492ced4d",
+            "receipt": "frentes/signal-interpreter/frentes/overlays/tareas-externas/OVE-NO-REGRESION-001/C11-CORTE-00e2392e/RECIBO-C11.json",
+            "receiptSha256": "949a47c267e99c8a55e7b64199c03e675f4da377ba63c8f4b91c8b68d2636c0b",
+            "evidence": "https://github.com/SeryMente/Language/issues/13#issuecomment-7537010048",
+            "utc": "2026-12-09T01:27:01.6977802+00:00",
+            "globalReady": false,
+            "realAcceptance": "PENDIENTE_SEPARADA",
+            "invalidateOnMaterialChange": true
+          }
+        },
+        "ipz": {
+          "ocp_sha256": "0530749d219294e8a674fd52e68ea5ac95f95af65289bed9a66042a85df01084",
+          "substitution_sha256": "90d159645722f327e5d754873e4bcfb88802ba2499eb37c12d9475bf030078ad",
+          "settings_inspected": false
+        },
+        "diagnostics": [
+          "Initial transfer archive creation lacked Compression assembly; corrected before any destination write. First chunk transfer reached tool-call limit; remaining eight chunks verified and completed. No package changed.",
+          "New workflow dispatch tested exact PR115 head and original main, no real Groq/Drive requests."
+        ],
+        "remaining": "Independent review/label and trusted base activation; 1/4 exact cut attestations at entry (OVE); real service/acceptance and final freeze still pending. No installation of 0.10.63.",
+        "at": "2026-12-09T01:55:17.163Z",
+        "receipt": {
+          "path": "Language/TRA-R63-CIERRE-RECIBO.json",
+          "sha256": "9613e27ac5f06a386adaedb5a148ef32625e5025e6ef106f5970db1adf8151a3"
+        }
+      }
+    }
+  },
+  "atomicProtocol": {
+    "source": "Este archivo bajo el ref único, issue #13 solo expedientes/retornos y referencias; no segundo estado mutable",
+    "initialCreate": "Creación exclusiva del ref, no actualizar si ya existe: recuperar y conciliar",
+    "update": "Leer HEAD del ref, estado y evidencias actuales; preparar commit hijo directo del HEAD que cambia solo estado. Actualizar con expected_sha=HEAD y force=false (fast-forward exclusivo); si rechazo, releer y reconciliar; nunca forzar ni crear otra rama de entrega. Releer ref, commit y estado; verificar que solo cambió lo autorizado.",
+    "claim": "Solo si LISTA_PARA_ENTREGA, cuatro declaraciones exactas y todas las precondiciones; transición en un mismo commit a EN_ENTREGA con id/SHA/hash/identidad exacta y token de operación único, CAS y relectura positiva antes de RDC; conservar todos los demás campos. No adjudicar otro ID mientras exista EN_ENTREGA o resultado incierto.",
+    "recovery": "Sin TTL ni reasignación por expiración. Leer recibo, estado de instalación y carpeta; si conflicto o interrupción, conciliar evidencia, preservar titular temporal hasta recuperación acreditada.",
+    "finish": "Recibo único con todos los campos del mandato, relectura de destino y evidencia en el mismo commit o referencia inmutable; transición terminal y liberación lógica del candado por CAS del mismo propietario. Separar carpeta, carga Chrome, aceptación. No borrar historial; siguiente corte con ID nuevo solo tras conciliación del anterior.",
+    "allowedTransitions": [
+      "EN_PREPARACION->LISTA_PARA_ENTREGA",
+      "LISTA_PARA_ENTREGA->EN_PREPARACION (cambio material, recertificar antes de adjudicación)",
+      "LISTA_PARA_ENTREGA->EN_ENTREGA",
+      "EN_ENTREGA->EN_ENTREGA (checkpoint y recuperación por adjudicatario, sin expiración)",
+      "EN_ENTREGA->ENTREGA_COMPLETADA (recibo y relectura)",
+      "EN_ENTREGA->REVERSION_VERIFICADA (recibo y relectura; no éxito)"
+    ],
+    "scope": "No merge/publicación, gastos, permisos nuevos, cambios de carga/instalación Chrome no autorizados, no llamada/mic; no cambio F/T/DG/NI."
+  },
+  "validation": {
+    "install": "4/4 acuses propios comprobados; 4/4 adopciones canonicas acreditadas; alternativas archivadas. Sin readiness final ni entrega real.",
+    "realCoordinatedDelivery": "PENDIENTE",
+    "noSimulation": true
+  }
 }
