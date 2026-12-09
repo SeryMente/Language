@@ -15,3 +15,6 @@ https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview
 https://docs.netlify.com/build/functions/configuration/
 https://answers.netlify.com/t/upcoming-change-stripping-exposed-netlify-headers-from-function-and-proxy-requests/52665
 https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/how-credits-work/
+
+### Provider-bound enrollment preparation
+After verifying the exact site with the authenticated Netlify CLI, the reviewed operator-side bootstrap accepts the explicit one-shot marker `20261209-abdf-auth-v2-netlify`, target `netlify`, the registered ABDF site identifier, and the exact canonical HTTPS origin `https://abdf-learning-lab.netlify.app`. The helper rejects contradictory hosting identities, an unexpected origin, an existing recovery configuration, or enabled recovery mail. No reserved hosting variable is synthesized. The Netlify enrollment requires both original stored credential records in the verified private Drive folder; it cannot fabricate replacement account identities. This preparation does not run database DDL, change credentials, send mail, activate recovery, or publish a deployment. Follow the independent-review and protected-staging gates above before executing the real enrollment.
