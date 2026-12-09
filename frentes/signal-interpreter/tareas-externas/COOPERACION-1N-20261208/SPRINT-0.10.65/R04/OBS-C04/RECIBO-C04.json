@@ -1,0 +1,116 @@
+{
+  "schema": "si65-obs-c04/v1",
+  "sprint": "SI-SPRINT-20261209-0.10.65",
+  "revision": "R04",
+  "cycle": "OBS-C04",
+  "status": "ADAPTADOR_SENALES_PROPIETARIAS_VERIFICADO_R4_NO_INTEGRADO",
+  "literal": "Sigue resolviendo de extremo a extremo bajo estricto PAO.",
+  "identity": {
+    "ocp": "local:signal-interpreter/observabilidad",
+    "F": "20261204-094757",
+    "F_sha256": "f95268840d7c8c2c300264fc70374f14d40ad1cf1f0a71873b8bab6fee6ee46c",
+    "ocpRevision": "34fea0baa4b9008ee5065d4a83ba437c930b1060995976e74d694c09153d63bd",
+    "cddRevision": "cdf25fa38f0aebb72d160d507ff8dd89a99f21bea8f7f1cb909b5f875f7ff28a",
+    "registry": "00f09a0c06dc35263ca6cb75fb2b6b2e9256be0ef012a2fb9e3f4679747022c3",
+    "url": "https://chatgpt.com/c/6b199eec-3008-83e8-8358-055f6022a985",
+    "priorReceipt": "dfb7b04fcf40dbbe12a6d0671159bc7de7510928951d6987e2fa5e364a48ccf2",
+    "currentBinding": "Record, OCP, CDD and prior actual receipt match; OTHER_SELECTED nonfocus read, no new current URL observation. R4 independent preparation.",
+    "ipz": "0530749d219294e8a674fd52e68ea5ac95f95af65289bed9a66042a85df01084",
+    "rules": [
+      [
+        "INT-67-R01",
+        "435ce1f8a46140e47cd05fd7ccce18d109523a9c7f1e9cdeb7300715a740db12",
+        "d5dc2ab232d886cec8bec3027051531a1980bddf0b542bd1d11a3b7b3b093693"
+      ],
+      [
+        "INT-68-R01",
+        "a63a623a48616e271b0640a26ee047a17b371d034951402d8ff0ca336c4e299e",
+        "b1d36bf1ed05e8c3aa288cbac7691d5e0c52084276dea1d47525826bc182c9b3"
+      ],
+      [
+        "INT-69-R03",
+        "3dc7ea672b771db8571aaf67d30555c443ef6209088ce360c2583c59a309bc2f",
+        "85aff6635cd951b681bb143a1df97f603393cca04891c8de76c1858a57543f16"
+      ],
+      [
+        "INT-70-R01",
+        "331539b659a8aed3f9a20837f0a24c987e6b896a1bafe5fe90c54d687f277460",
+        "22c87c80234db5b653807984e84475f5d999ff0c17b5b45918d1032941aa3940"
+      ],
+      [
+        "INT-71-R01",
+        "7b5140a40a2767dc9cfe23384da512337872a0d3f9c61835b944a26dc0e45b53",
+        "49f9b47a0f0990b24d1200ab50a12a303720ebee1afa3624b02b1ccf4acaf2b2"
+      ],
+      [
+        "INT-72-R01",
+        "364ef492ff4199ca43afa2d8e95339a0dd0a7c1c7abaf9720c5d19e1dec38875",
+        "d3de86c2172fd2a901ff67ffa7c9fb01773cd929f3a093245519ed08cd3568d4"
+      ]
+    ]
+  },
+  "es": {
+    "adopted": "INT-69-R03 ES 1n-r03",
+    "contract": "a254cebb4b7d3fbee419f79115314696bf158df654a89a508fe4ea11a25cb248",
+    "validator": "8effbda4f403125e62dfe7b57835c08d1e9dc0d1cd10c63ec6ffeb50b047b468",
+    "scope": "Retain R04 1n-r02 spec; apply R03 command/output; no Nexo or CDC changes. Current state readback 65896cd7c9bc0b4c2846af11be88ff95d8beebf7, roster four, readinessAttestations {}, no shared execution cut receipts for all; N/D cooperativo and INT72. No inference k=0."
+  },
+  "base": {
+    "product": "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
+    "specBlob": "357e7671141a6d7562d7437301c24f3aba49663c",
+    "C02Receipt": "09a8adbe9b0cc03fbc503f2b23e0f44b16eece9b1a38f898ccd4c63840883311",
+    "C03Receipt": "86fcea8100f2929a833a13305440f4db8039abbb9b265410f9a1e34d193ef1b3",
+    "C02Patch": "e8bc7c6689c7a6acdff29667a61882469fcba51ec2680c1844e4a655724e7d62"
+  },
+  "sources": {
+    "TRA": {
+      "commit": "53ead5827fe8c8e56861fd4c32e9cb5b5f8bdfb6",
+      "ownerBlob": "1c40c725cc3d3bc73268455332dbab7a60ef27cc",
+      "controllerBlob": "d8fc1a188f68b997c4f42bdb3cababa0419bd735",
+      "comment": "https://github.com/SeryMente/Language/issues/13#issuecomment-7566725237"
+    },
+    "OVE": {
+      "patch": "9adae90d4fab19dde7b22068a9f96581ef9e2c5fcd2f42b7f867f4faa234ac4f",
+      "comment": "https://github.com/SeryMente/Language/issues/13#issuecomment-7566465336",
+      "newRisk": "https://github.com/SeryMente/Language/issues/13#issuecomment-7566899101"
+    },
+    "AC": {
+      "comment": "https://github.com/SeryMente/Language/issues/13#issuecomment-7566879318",
+      "patch": "350c6998a249dc78c897637627f44868904aac235836f319d5c0c032a448ffbd",
+      "status": "34/34 + 4/4 isolated fixture recovery, cumulative integration pending"
+    }
+  },
+  "artifacts": {
+    "owner-signals.mjs": "65de02919d5b2b89ba738db6eea9cfdca8a90a381d92cedcc04f7b758e609b0b",
+    "test-owner-signals.mjs": "48707cd14dd2cd3a512a2d04d1818423f270693559c182eaf778a8e71845cc01",
+    "SELFTEST-C04.txt": "c304267476ad3b83949847782a98051f070ecf0388ea30968a2f00a7a3670950",
+    "SELFTEST-C04-R1-FAIL.txt": "e9cffd467b940b87ec14bd87bd5e9d9d1efbab09bd008810cea03d4160162c8b",
+    "test-owner-signals-R1.mjs": "e0d034c8475d036c49aaa048865b8af48ca578a8f4a95382e37e85c78097c56e",
+    "TRA-EXACT-live-controller.mjs": "49b39f8729fe90ec471c28a4c200534eddce626926cfac5fe361ebf21262287b",
+    "TRA-EXACT-session-view-owner.mjs": "331986153270d3973a3460a95b509001802c2120ac1233936e66508e498fc7a9",
+    "CONTRATO-INTEGRACION-C04.md": "db10136fc6385c6e5af617bc62c7ffe448e5c72537446f023869085a40a9c670"
+  },
+  "results": {
+    "tests": "21/21",
+    "pid": 27760,
+    "firstAttempt": "20/21: omitted dependency view-client.mjs from full shell import; actual target was exact record function, corrected fixture to test it directly, preserved original test and log. Not full shell proof.",
+    "exactSource": "TRA actual owner module and controller early availability branch in VM with only import/export removed; forbidden capture helpers not invoked, mock availability reply. OVE exact C02 record extracted from Git blob-checked patch. No actual provider, Chrome MV3, physical measurement or real call.",
+    "scope": "Same-isolated-document trusted closures; fail-closed epoch/revoke/backward clock; only enum/numeric fixed fields, no audio/text/IDs, one planned heartbeat read, counters bounded; relay projection helper prepared; no runtime hookup, no added messages/timers in module. Current ACTIVE/geometry/full media coverage not implied."
+  },
+  "requirements": {
+    "R01": "C historical cause unknown",
+    "R02": "C native reader not live",
+    "R03": "C TRA callback and geometry cached source bridge tested, real runtime/component costs pending",
+    "R04": "C digital witness only, WebRTC blocked",
+    "R05": "C exact OVE row projected, full owner inventory/control coverage pending",
+    "R07": "C no actual factorial",
+    "R09": "C no integrated measurements/overhead",
+    "R10": "C minimized relay helper pending actual persistence and Drive"
+  },
+  "limits": [
+    "No product route or owner source changed, .64 remains installed. Existing C02 patch stays unique; C04 supplementary module not applied.",
+    "AC race recovery verified only by AC isolated test; OVE new remote purge negative not reliably represented as VIEW_CLEANUP_UNVERIFIED; TRA/OVE must resolve actual erase/receipt and integrated lifecycle. No owner readiness assumed.",
+    "CI-LAB transitional; no new media experiment nor native runtime. No workaround for administrator block. No calls/MIC/provider/network experiment or expenses. Native/media/candidate gates pending."
+  ],
+  "next": "Deliver precise source and contract to OVE/TRA/AC; negotiate authenticated host epoch/attach/reset and exact integration into single heartbeat + relay. Acquire corrected TRA purge and AC C04 exact integration, verify cumulative SHA, admit native/media lab and execute R03 no-inferiority."
+}
