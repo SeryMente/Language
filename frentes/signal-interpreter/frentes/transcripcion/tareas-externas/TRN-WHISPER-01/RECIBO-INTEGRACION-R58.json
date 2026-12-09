@@ -1,0 +1,62 @@
+{
+  "base": "28f70825f8debe2c71c419f1ac98a1ad9853a514",
+  "shared": "bc9ff252de6ba0bfdbde358ba4bdd7d5979e8f58",
+  "patch": "b3a388745cab8d6394808570b7e8bbebf90a3630bf65f9052c5bac45306f17b1",
+  "reviewSha": "98dd6c6a106a0f08e656bf35fdf700660381c9699fb80c55bffacd56e4c8130c",
+  "authorityLiteral": "Tienes la autorzacion por mi parte",
+  "scopeInterpretation": "Same nine routes and integration purpose; C07 narrowly fixes known C06 queue failure; recertify successor. No explicit earlier hash approval transferred.",
+  "paths": [
+    {
+      "path": "extension/background.js",
+      "blob": "ef8146b9f457b673dd31033eb19cd437967bbc69",
+      "sha256": "96538d8efcfc00d9181967fb67126f516ae2a0dcc344b5a785482f0ba27251c0"
+    },
+    {
+      "path": "extension/content.js",
+      "blob": "6d8c99f84be0a498272a57d907b0a27ce684ec07",
+      "sha256": "253446d59eae5a5da3c6e1da96e0ad8c218804b34862b16ea92ea525c1d53368"
+    },
+    {
+      "path": "extension/offscreen.js",
+      "blob": "a2cbecd5f314a63912bfd69b3706105305c021c7",
+      "sha256": "30bacb106035d944def4bcd42f4b38c25d30f9fb48788d3e1994226b1be09921"
+    },
+    {
+      "path": "extension/ui/popup.html",
+      "blob": "e40609bbb8f0849b92d8954bb7bcfed738d1f236",
+      "sha256": "9033950f7787e4e71e227a249f7a41ab33762a27108e8f8da199c67a3284babe"
+    },
+    {
+      "path": "extension/ui/popup.js",
+      "blob": "cee73f11219bf68d87892351ff29cfeb3f7f42ce",
+      "sha256": "a608ca26c7fb6eb035c5f3078e0828bc79dcd98af6257df45aa16b2f4f4752ca"
+    },
+    {
+      "path": "manifest.json",
+      "blob": "852020684ebc62eaf6c8e4d0932bc88126c636ae",
+      "sha256": "62409d337cfc4ab8d9d97915670d9d58b2dcc37dbeab6648184bfa463b7dc27a"
+    },
+    {
+      "path": "payload-sha256.json",
+      "blob": "90237a8b60885721a1db0221b0d1585068305bda",
+      "sha256": "4747fb5784bc74dab48603101959d9456c567697f36a0c89d077a80f5cd0dd14"
+    },
+    {
+      "path": "tools/autoanswer-latency-regression-test.mjs",
+      "blob": "9c80f73755c4f06a4ac670b0a7f6f9c146f4ed34",
+      "sha256": "33fe4887dbb77c1d149d3fe6a01f2d9ee8c3f8615f9f755a9e350b02733b8d0e"
+    },
+    {
+      "path": ".github/sprint-scope.json",
+      "blob": "42688c4cfed578114eab17a68acc80fe7834c978",
+      "sha256": "56724da9335ab1c0531cada00e6935aa8d00b08f9ee21d474726aaf6d03565bb"
+    }
+  ],
+  "head": "9dad691859a6a3a5c2617ced13b5e0188f237653",
+  "readback": "9/9",
+  "productDraft": true,
+  "realGroqApprovalVariableAbsent": true,
+  "exactOwnerInventory": "4747fb5784bc74dab48603101959d9456c567697f36a0c89d077a80f5cd0dd14",
+  "status": "INTEGRATED_AWAITING_CI",
+  "date": "2026-12-09T00:49:14.317Z"
+}

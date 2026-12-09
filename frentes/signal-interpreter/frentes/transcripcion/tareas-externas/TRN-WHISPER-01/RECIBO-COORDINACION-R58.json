@@ -1,0 +1,17 @@
+{
+  "sharedCommit": "123c36e8793386800f50a4dbef77253bdc7630a5",
+  "live": "123c36e8793386800f50a4dbef77253bdc7630a5",
+  "receipt": "C:\\Users\\fila4\\Desktop\\Ser y Mente\\Language\\TRA-R58-CI-DELTA.json",
+  "receiptSha256": "eec938933954676031c3ae3477f67f212d25cec6ecae69552eba015a97c435b9",
+  "pkg": {
+    "status": "in_progress",
+    "conclusion": null,
+    "package": "success",
+    "loopback": "success",
+    "real": "skipped"
+  },
+  "acknowledgments": 4,
+  "state": "EN_PREPARACION",
+  "readback": "PASS",
+  "product": "9dad691859a6a3a5c2617ced13b5e0188f237653"
+}
