@@ -109,7 +109,7 @@
   },
   "delivery": {
     "id": "SI-20261209-0.10.64-01",
-    "state": "LISTA_PARA_ENTREGA",
+    "state": "EN_ENTREGA",
     "previousDelivery": {
       "id": "SI-20261208-0.10.63-01",
       "state": "ENTREGA_COMPLETADA",
@@ -133,8 +133,16 @@
     "frozenSha": "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
     "certifiedPackageSha256": "d04432ccf21b985e7bced277aae8562648292fe9b3f0adf131c02632d2a1ce01",
     "certifiedPackageLocator": "https://github.com/SeryMente/signal-interpreter/actions/runs/48384605912/artifacts/16323898309",
-    "adjudicataire": null,
-    "lock": null,
+    "adjudicataire": "local:signal-interpreter/observabilidad",
+    "lock": {
+      "owner": "local:signal-interpreter/observabilidad",
+      "deliveryId": "SI-20261209-0.10.64-01",
+      "sha": "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
+      "packageSha256": "d04432ccf21b985e7bced277aae8562648292fe9b3f0adf131c02632d2a1ce01",
+      "token": "SI-20261209-0.10.64-01-OBS-6b7d9f50-d04432cc",
+      "status": "EXCLUSIVE_NO_TTL",
+      "authority": "Direct Interprete authorization, PR 117 comment 7562908595"
+    },
     "receipt": null,
     "observedContributions": {
       "observabilidad": {
@@ -180,7 +188,7 @@
       "requiredNoRegression": "PASS local 49/49; CI audit and package synthetic gates pass; real productive acceptance separate"
     },
     "blockers": [],
-    "operation": "LISTA_PAQUETE_VERIFICADO_MANDATO_DIRECTO",
+    "operation": "INSTALACION_CONTROLADA_PENDIENTE",
     "reconciliation": {
       "reason": "Three independent registers generated concurrently after same direct mandate; no owner/claim/receipt/final SHA on any observed register.",
       "decision": "Preserve first shared private Git reference announced in #13; reconcile the two later local registers as historical, without overwriting CDDs or authors' evidence. Disable all competing claim paths before resuming readiness. No production or grant change.",
