@@ -1,0 +1,126 @@
+{
+  "schema": "TRA-OWN-CONTRIBUTION-RECEIPT/v1",
+  "revision": 65,
+  "literal": "Resuelvela.",
+  "deliveryId": "SI-20261208-0.10.63-01",
+  "head": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+  "base": "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
+  "documentaryBase": "ac3987577b64098c9724bf1e1e5cee64f224be8f",
+  "ocp": "local:signal-interpreter/transcripcion",
+  "ocpRevision": "72aebe68da2c7d27b2b3b60ef48b13d59b720f1ad383723a7cda2117e6ffb5a5",
+  "cddRevision": "178e2722c8fadb7a527d59195771a7cb8fce5c9e7bc0533d4c1247720d82e26d",
+  "ownContribution": "LISTA para el corte exacto exclusivamente en su condición actual fail-closed sin proveedor ni captura activa; SIN_CAMBIOS de código aplicables para esta entrega",
+  "qualification": "TRN-13 no exige cierre del frente completo. No se declara habilitado Whisper, ni cumplimiento del NI, ni aceptación real, ni lista la entrega global. Si se exige activar el servicio productivo, esta declaración no cubre dicho cambio y deberá revalidarse.",
+  "modules": [
+    {
+      "path": "extension/tra-opi/engine.mjs",
+      "sha256": "0CB260E78E24631DD2993E855CB8F1300682686B54067757174B60910A84FC4B"
+    },
+    {
+      "path": "extension/tra-opi/capture.mjs",
+      "sha256": "96EED7B4FA68E7C6563E00D16E03807D572320638820EACF42DFE3F121E8EC83"
+    },
+    {
+      "path": "extension/tra-opi/pcm-worklet.js",
+      "sha256": "BCB833FB5802D397C15FBE87C53B36CFCF6B76B08E9F5A2C16E2DF4C47B3CFC9"
+    },
+    {
+      "path": "extension/tra-opi/relay-client.mjs",
+      "sha256": "02706E37A841011E55BDF8903AAF78A80F5E5DDBD72882C96363CB3E10AF023D"
+    },
+    {
+      "path": "extension/tra-opi/source-context.js",
+      "sha256": "B4EF1D525AD54851D23FD87316682AD96AD76BD82F0B0500436D852D39807DAC"
+    },
+    {
+      "path": "extension/tra-opi/protocol.js",
+      "sha256": "5E60DEB599483BCEB466977ABA3E94C1EE6DCFF283DF3686E10B72FC090C5AAB"
+    },
+    {
+      "path": "extension/tra-opi/live-broker.js",
+      "sha256": "7711DA6AB10AAD576C2E15400C7B24B497437DE215DAD8CF020C50A928283B87"
+    },
+    {
+      "path": "extension/tra-opi/live-controller.mjs",
+      "sha256": "9EF21C6D856C846B54CA4EEC1AA2EAB608BA761A18F4223D4DF7C3643696E0B8"
+    },
+    {
+      "path": "extension/tra-opi/call-document.js",
+      "sha256": "8DD74BF06E107EB4EA236D8E46B120AC7213D4F4CE9B9899FF3AE6988D79C4C8"
+    }
+  ],
+  "proof": {
+    "nineModulesUnchanged": true,
+    "sourceChecks": {
+      "extension/background.js": {
+        "blob": "ef8146b9f457b673dd31033eb19cd437967bbc69",
+        "sha256": "96538d8efcfc00d9181967fb67126f516ae2a0dcc344b5a785482f0ba27251c0"
+      },
+      "extension/tra-opi/live-broker.js": {
+        "blob": "d09b3f0b2bef969f51146f56796abb35da4b2ff9",
+        "sha256": "7711da6ab10aad576c2e15400c7b24b497437de215dad8cf020c50a928283b87"
+      },
+      "extension/tra-opi/live-controller.mjs": {
+        "blob": "ef32ea7d86b4e4e3c3aa559d8989903e4f3080da",
+        "sha256": "9ef21c6d856c846b54ca4eec1aa2eab608ba761a18f4223d4df7c3643696e0b8"
+      },
+      "tools/tra-opi/live-broker.test.mjs": {
+        "blob": "ae1debfd5c79665389aa15b965ef482e4a0b4312",
+        "sha256": "03bc4e68240c51a0391e1695276ee2ea27c447862b4cacf41f46af5764317fad"
+      },
+      "tools/tra-opi/live-controller.test.mjs": {
+        "blob": "d55e10d9d890793ee67a28899294eb4cd666f672",
+        "sha256": "6cceb28f1d8da48f17dd66e9a4557da3aba29f6a4a688a052bf8820d02f201d8"
+      },
+      ".github/workflows/extension-package.yml": {
+        "blob": "7252da2defd58107a9796847ebf4b039bb005109",
+        "sha256": "4741f5fb5cb947455a10e8b65fa1a023d2f9e3541136790f542017d0a071bdea"
+      },
+      "manifest.json": {
+        "blob": "852020684ebc62eaf6c8e4d0932bc88126c636ae",
+        "sha256": "62409d337cfc4ab8d9d97915670d9d58b2dcc37dbeab6648184bfa463b7dc27a"
+      }
+    },
+    "providerEndpoint": null,
+    "unconfiguredAndGrantDeniedBeforeSources": true,
+    "providerGate": "PASS synthetic workflow step and exact source; individual raw job log was empty on re-read; no individual new test count claimed",
+    "packageRun": 48202703160,
+    "packageJob": 147958793244,
+    "syntheticSteps": [
+      {
+        "name": "Verify carried-forward TRA R33 independent contracts (synthetic only)",
+        "conclusion": "success"
+      },
+      {
+        "name": "Test longitudinal call and microphone safety contract",
+        "conclusion": "success"
+      },
+      {
+        "name": "Verify bilateral browser loopback and packaged document gate (synthetic only)",
+        "conclusion": "success"
+      }
+    ],
+    "realGroqJob": 147959919929,
+    "realGroq": "SKIPPED",
+    "artifact": 16237172995,
+    "innerPackageSha256": "215619744bb8d69e120d2f498fd5a52768ea0cc6452bae503d006d1349eda457",
+    "packageReadback": "R61 70/70 exact"
+  },
+  "independent": {
+    "pr115": 0,
+    "pr116": 0,
+    "labels115": 0,
+    "labels116": 0,
+    "repair": "00803ed36879a69e3ca3dbd84805bdd12774c4f4",
+    "activation": "not activated; no self-approval, no merge"
+  },
+  "remaining": [
+    "Real MSI endpoint, authority, grants, privacy/quota, real EN/ES and bilateral acoustic NI remain open",
+    "AC and OBS must declare their own readiness; no acuses inferred",
+    "Independent review and automatic trusted gates; final certification, no install or adjudication"
+  ],
+  "globalReady": false,
+  "realAcceptance": "PENDIENTE_SEPARADA",
+  "invalidateOnMaterialChange": true,
+  "utc": "2026-12-09T02:35:01.265Z"
+}
