@@ -139,7 +139,7 @@
     "observedContributions": {
       "observabilidad": {
         "state": "CONTRIBUCION_PROPIA_VERIFICADA_CORTE_EXACTO",
-        "sha": "69b5a7306eaa4924079cd398acd478b692b28017",
+        "sha": "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
         "evidence": "https://github.com/SeryMente/Language/issues/13#issuecomment-7562693745"
       },
       "autocontestador": {
@@ -160,29 +160,29 @@
       "observabilidad": {
         "ocpId": "local:signal-interpreter/observabilidad",
         "deliveryId": "SI-20261209-0.10.64-01",
-        "sha": "69b5a7306eaa4924079cd398acd478b692b28017",
+        "sha": "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
         "status": "LISTA",
         "scope": "OWN_CONTRIBUTION_ONLY",
-        "evidence": "https://github.com/SeryMente/Language/issues/13#issuecomment-7562693745",
+        "evidence": "https://github.com/SeryMente/signal-interpreter/pull/117#issuecomment-7562997200",
         "globalReady": false,
         "realAcceptance": "PENDIENTE_SEPARADA",
-        "condition": "OBS exact source incorporated; local 49/49 and CI audit pass; Drive real and passive post-install acceptance not certified; no waiver of gates; binding registry write pending, user explicitly confirmed URL",
+        "condition": "Exact OBS code and tests preserved, final audit success. Live Drive not certified.",
         "invalidateOnMaterialChange": true
       }
     },
     "gates": {
-      "audit": "PASS exact SHA 69b5a730; run 48382525276",
-      "versionConsistency": "PASS AUTOMATIC_TRUSTED 48382657329 exact SHA/base",
-      "scopeLock": "FAIL only missing critical-path-authorized maintainer label; exact declaration evaluation PASS; automatic run 48382657417",
-      "packageIntegrity": "PASS 48382525273 all 3 jobs",
-      "package": "PASS 48382525171; artifact 16323657072 readback sidecar and 70/70 payload, 71 physical files",
+      "audit": "PASS 48384605983 exact head",
+      "versionConsistency": "PASS AUTOMATIC_TRUSTED 48384735413 exact head/base",
+      "scopeLock": "PASS AUTOMATIC_TRUSTED 48384735323 exact head, base, label granted by operator",
+      "packageIntegrity": "PASS 48384605913",
+      "package": "IN_PROGRESS 48384605912 final SHA with OVE regression restored",
       "fullIntegration": "Own OBS attestation only on final SHA; AC/OVE/TRA pending independent own declarations",
       "requiredNoRegression": "PASS local 49/49; CI audit and package synthetic gates pass; real productive acceptance separate"
     },
     "blockers": [
-      "Independent maintainer label critical-path-authorized and successful automatic Scope Lock replay; sole registered admin is operator, no self-approval.",
-      "AC, OVE, TRA exact-cut declarations absent; TRA no functional delta per operator, not owner attestation.",
-      "No delivery claim before all critical conditions and certified final state."
+      "Final package job and artifact readback",
+      "Reconcile exact owner-supplied evidence under direct operator authorization; no simulated peer declaration",
+      "Safe preflight no protected call and exclusive claim before update"
     ],
     "operation": "PREPARACION_CANDIDATO_EXACTO_NO_INSTALAR",
     "reconciliation": {
@@ -223,7 +223,7 @@
       "candidate": {
         "repository": "SeryMente/signal-interpreter",
         "pr": 117,
-        "head": "69b5a7306eaa4924079cd398acd478b692b28017",
+        "head": "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
         "branch": "ocp/consolidacion/si-0.10.64-20261209",
         "trustedBase": "9c0cc77a54b811b1a3784767514f07c7cd3e8250",
         "version": "0.10.64",
@@ -241,7 +241,34 @@
       },
       "sourceChange": "69b5 differs from 4b84 only in declared scope; no runtime change. All prior receipts preserved at previous immutable commit.",
       "drive": "Live same-app Drive acceptance separate; no live test or legacy removal performed.",
-      "authority": "Direct user mandate to consolidate and install .64; preparation only, no new F/T or release rights."
+      "authority": "Direct user mandate to consolidate and install .64; preparation only, no new F/T or release rights.",
+      "authorizedExactCut": {
+        "literal": "por lo pronto consiérate autorizado y primero materializa la .64 para poderla utilizar lo más pronto posible.",
+        "authority": "Interprete; direct priority mandate; authorization of maintainer label and integrator validation under existing cooperation, no owner signature inferred",
+        "prComment": "https://github.com/SeryMente/signal-interpreter/pull/117#issuecomment-7562908595",
+        "finalScopeComment": "https://github.com/SeryMente/signal-interpreter/pull/117#issuecomment-7562997200",
+        "head": "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
+        "sourceChange": "Restore OVE original Chromium integration test and its workflow step; no change to inventoried payload",
+        "scopeRun": 48384735323,
+        "versionRun": 48384735413,
+        "auditRun": 48384605983,
+        "integrityRun": 48384605913,
+        "packageRun": 48384605912,
+        "rollback": {
+          "version": "0.10.63",
+          "inventory": "70/70, 71 physical files",
+          "inventorySha256": "58c6fdffd108c944c8474d1b3a6699215f22161260f993383c8719396228a551",
+          "local": "Language/frentes/signal-interpreter/frentes/observabilidad/tareas-externas/OBS-0.10.64-LOCAL-DRIVE-20261209/ENTREGA-064-6b7d9f50/rollback-0.10.63"
+        },
+        "integrationVerification": {
+          "AC": "6/6 exact AC final combined paths; receipt c3038de926ae1f75eb9ae48fae9c50938466e80e4386a1db61899f3a64834ca6; diagnostic guard exact ed4e1306…",
+          "OVE": "19 exact owner source paths; placement functions byte-equivalent; shared content includes AC delta; original Chromium test and workflow restored; receipt d2ada61b9e2050d261069b3d4195bf188ded29e003df5bb7269b8abe5a27f6cf",
+          "OBS": "3 exact product blobs and Drive test exact C06; no live Drive acceptance",
+          "TRA": "No changes in transcription-disabled, offscreen, extension/tra-opi or tools/tra-opi; manifest version only; Interprete explicitly states no TRA correction."
+        },
+        "attestationDistinction": "Integrator verification under direct installation authority; not a representation of newly issued independent peer declarations.",
+        "policyChange": "Requested separately after .64 installation; not used to circumvent current gates"
+      }
     }
   },
   "atomicProtocol": {
