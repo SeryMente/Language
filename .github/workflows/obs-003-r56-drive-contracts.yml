@@ -1,0 +1,56 @@
+name: OBS-003 R56 private Drive contracts mock only
+on:
+  push:
+    branches:
+      - 'ocp/observabilidad/OBS-003-R56-contracts-20261208'
+    paths:
+      - 'frentes/signal-interpreter/frentes/observabilidad/tareas-externas/OBS-003-google-drive/continuacion-R56-contratos-drive-20261208/**'
+      - '.github/workflows/obs-003-r56-drive-contracts.yml'
+permissions:
+  contents: read
+jobs:
+  mock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            frentes/signal-interpreter/frentes/observabilidad/tareas-externas/OBS-003-google-drive/continuacion-R56-contratos-drive-20261208
+          sparse-checkout-cone-mode: false
+      - name: Exact source and offline functional tests
+        shell: bash
+        env:
+          PRODUCT_SHA: 28f70825f8debe2c71c419f1ac98a1ad9853a514
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$GITHUB_REF" = 'refs/heads/ocp/observabilidad/OBS-003-R56-contracts-20261208'
+          LAB="$RUNNER_TEMP/obs-r56-product"
+          EVIDENCE="$RUNNER_TEMP/obs-r56-evidence"
+          mkdir -p "$LAB" "$EVIDENCE"
+          export LAB EVIDENCE
+          node - 'frentes/signal-interpreter/frentes/observabilidad/tareas-externas/OBS-003-google-drive/continuacion-R56-contratos-drive-20261208/BASE.json' <<'NODE'
+          const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto');
+          const base=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
+          if(base.commit!==process.env.PRODUCT_SHA||base.product!=='SeryMente/signal-interpreter')throw Error('wrong source');
+          for(const f of base.sources){
+            if(!/^(extension\/observability-relay\.js|extension\/ui\/popup\.js|payload-sha256\.json|tools\/observability-model-context-access\.mjs|tools\/observability-static-audit\.mjs)$/.test(f.path))throw Error('unexpected path');
+            const out=path.join(process.env.LAB,f.path);fs.mkdirSync(path.dirname(out),{recursive:true});
+            cp.execFileSync('curl',['--fail','--silent','--show-error','--max-time','25','--proto','=https','-o',out,'https://raw.githubusercontent.com/SeryMente/signal-interpreter/'+base.commit+'/'+f.path]);
+            const data=fs.readFileSync(out),blob=crypto.createHash('sha1').update('blob '+data.length+'\0').update(data).digest('hex');if(blob!==f.blob)throw Error('wrong blob '+f.path);
+          }
+          NODE
+          node 'frentes/signal-interpreter/frentes/observabilidad/tareas-externas/OBS-003-google-drive/continuacion-R56-contratos-drive-20261208/prepare.mjs' "$LAB" | tee "$EVIDENCE/functional.log"
+          grep -F 'OBS_DRIVE_CONTEXT_TESTS=12/12 PASS; MOCK_ONLY; LIVE_DRIVE_CALLS=0' "$EVIDENCE/functional.log"
+          cp "$LAB/payload-sha256.json" "$EVIDENCE/payload-sha256.json"
+          printf '%s\n' "$GITHUB_SHA" > "$EVIDENCE/candidate-sha.txt"
+      - name: Preserve mock evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: obs-003-r56-mock-evidence
+          path: ${{ runner.temp }}/obs-r56-evidence/
+          retention-days: 7
+          if-no-files-found: warn
