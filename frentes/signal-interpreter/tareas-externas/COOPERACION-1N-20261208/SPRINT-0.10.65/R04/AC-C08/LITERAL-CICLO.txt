@@ -1,0 +1,3 @@
+Sigue resolviendo de extremo a extremo bajo estricto PAO.
+
+#### ¿Por qué mencionas el laboratorio de integración continua local si estamos trabajando con GitHub Actions en la nube? Es una pregunta. Por lo demás resuelve de extremo a extremo bajo estricto PAO.

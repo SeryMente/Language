@@ -1,0 +1,59 @@
+diff --git a/.github/workflows/observability-audit.yml b/.github/workflows/observability-audit.yml
+index 002a0ce..9ea7618 100644
+--- a/.github/workflows/observability-audit.yml
++++ b/.github/workflows/observability-audit.yml
+@@ -241,3 +241,54 @@ jobs:
+       - name: Historical bundled sample integrity and package exclusion
+         if: ${{ !cancelled() && steps.checkout.outcome == 'success' && steps.setup_node.outcome == 'success' }}
+         run: node tools/bundled-lab-sample-test.mjs
++
++  ac-r11-exact:
++    name: AC R11 exact candidate (synthetic only)
++    permissions:
++      contents: read
++    runs-on: ubuntu-latest
++    timeout-minutes: 5
++    steps:
++      - uses: actions/checkout@v4
++        with:
++          ref: ${{ github.event.pull_request.head.sha || github.sha }}
++          persist-credentials: false
++      - uses: actions/setup-node@v4
++        with:
++          node-version: 22
++      - name: Verify exact candidate and all AC regression suites
++        shell: bash
++        env:
++          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
++        run: |
++          set -euo pipefail
++          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
++          echo "AC_EXACT_HEAD=$EXPECTED_SHA"
++          node tools/presence-guard-test.mjs
++          node tools/presence-connect-test.mjs
++          node tools/autoanswer-runtime-guard-test.mjs
++          node tools/autoanswer-latency-regression-test.mjs | tee "$RUNNER_TEMP/ac-r11.log"
++          node --input-type=module - "$RUNNER_TEMP/ac-r11.log" <<'NODE'
++          import assert from 'node:assert/strict';
++          import fs from 'node:fs';
++          const lines=fs.readFileSync(process.argv[2],'utf8').split(/\r?\n/).filter(x=>x.startsWith('AC_R11_C04='));
++          assert.equal(lines.length,1);
++          const r=JSON.parse(lines[0].slice('AC_R11_C04='.length));
++          assert.equal(r.status,'PASS');
++          assert.equal(r.count,34);
++          assert.equal(r.synthetic,true);
++          assert.equal(r.results.length,19);
++          const cases=new Map(r.results.map(x=>[x.mode,x]));
++          for(const [name,clicks,auths] of [
++            ['eligible',1,2],['already-validated',0,1],['release-denied',0,1],
++            ['release-timeout',0,1],['release-late',0,1],['dialog-removed',0,1],
++            ['button-detached',0,1],['button-disabled',0,1],['button-invisible',0,1],
++            ['VRI',0,1],['active-call',0,1],['rearm',0,1],['lock',0,1],
++            ['second-removal',0,2],['duplicate-trigger',1,2],['fresh-call-in-other-tab',0,2],
++            ['wrong-doc-second',0,2],['expired-grant',0,1],['normal',1,1]
++          ]){
++            assert.equal(cases.get(name)?.clicks,clicks,name);
++            assert.equal(cases.get(name)?.auths,auths,name);
++          }
++          console.log('AC_R11_EXACT_SYNTHETIC=PASS');
++          NODE

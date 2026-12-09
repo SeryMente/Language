@@ -1,0 +1,111 @@
+{
+  "schema": "si65-ac-c08/v1",
+  "status": "CI_CLOUD_EXACT_PROPOSAL_VERIFIED_NOT_APPLIED",
+  "base": "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
+  "revision": "R04",
+  "delivery": "SI-20261209-0.10.65-01",
+  "rules": [
+    {
+      "id": "INT-67-R01",
+      "revision": "435ce1f8a46140e47cd05fd7ccce18d109523a9c7f1e9cdeb7300715a740db12",
+      "authority": "d5dc2ab232d886cec8bec3027051531a1980bddf0b542bd1d11a3b7b3b093693"
+    },
+    {
+      "id": "INT-68-R01",
+      "revision": "a63a623a48616e271b0640a26ee047a17b371d034951402d8ff0ca336c4e299e",
+      "authority": "b1d36bf1ed05e8c3aa288cbac7691d5e0c52084276dea1d47525826bc182c9b3"
+    },
+    {
+      "id": "INT-70-R01",
+      "revision": "331539b659a8aed3f9a20837f0a24c987e6b896a1bafe5fe90c54d687f277460",
+      "authority": "22c87c80234db5b653807984e84475f5d999ff0c17b5b45918d1032941aa3940"
+    },
+    {
+      "id": "INT-71-R01",
+      "revision": "7b5140a40a2767dc9cfe23384da512337872a0d3f9c61835b944a26dc0e45b53",
+      "authority": "49f9b47a0f0990b24d1200ab50a12a303720ebee1afa3624b02b1ccf4acaf2b2"
+    },
+    {
+      "id": "INT-72-R01",
+      "revision": "364ef492ff4199ca43afa2d8e95339a0dd0a7c1c7abaf9720c5d19e1dec38875",
+      "authority": "d3de86c2172fd2a901ff67ffa7c9fb01773cd929f3a093245519ed08cd3568d4"
+    },
+    {
+      "id": "INT-69-R03",
+      "revision": "3dc7ea672b771db8571aaf67d30555c443ef6209088ce360c2583c59a309bc2f",
+      "authority": "85aff6635cd951b681bb143a1df97f603393cca04891c8de76c1858a57543f16"
+    }
+  ],
+  "prior": "a639859667fc071f78e8fb4ac46d17562bbb371f",
+  "ownPatch": "350c6998a249dc78c897637627f44868904aac235836f319d5c0c032a448ffbd",
+  "provider": "GitHub Actions cloud only for this sprint per operator clarification; no dependency on local lab",
+  "identity": {
+    "ocp": "local:signal-interpreter/autocontestador",
+    "revision": "0f128e7779d0464ce9f16ae80ae3e2ab8d6128d29efe02881adbdecc967b72e7",
+    "priorURL": "https://chatgpt.com/c/6b185902-7134-83e8-8c93-e8371e1aa28a",
+    "qualification": "Prior real binding and registry verified, no new browser observation"
+  },
+  "tra": {
+    "receipt": "1a75fc436e0e4dc8716f35030bbc616f4d9da1256ef5b39b03525f81a401d2e8",
+    "artifacts": [
+      {
+        "sha256": "618935f9719d3a755a6b1e575487beda5f8eeebd1fcd94395b18c100c46c3c93",
+        "path": "FUENTES.json"
+      },
+      {
+        "sha256": "dec24ac2973caeb1e954be9d314896fbf594a912eb6f317facb0d17995f6ae20",
+        "path": "PROBAR-CADENA-DIGITAL.mjs"
+      },
+      {
+        "sha256": "7e611acea4f8a2292d1c11115960172c221a6f0edf553dda46a1d6a199678dc4",
+        "path": "TEST-CADENA-DIGITAL-R1.txt"
+      },
+      {
+        "sha256": "cdc0d2bcec7eaa1ea5bbf0cbb8554f6e80852e05a5ad1c4affbb9c90153854ef",
+        "path": "RETORNO-OBS-C05.md"
+      }
+    ],
+    "scope": "6/6 reported by TRA, mock provider/PCM not real media, 4/4 exact evidence acquired, no new delta"
+  },
+  "ove": {
+    "receipt": "20b4ecad5948a6c9105dad1fca1c71536dfdb6441439c71361594935f3ba45bf",
+    "patch": "c6e9c94e84af3fa243161dd4af71acbd22e0bd52b3b9531a6724738db4527614",
+    "artifacts": 18,
+    "tests": {
+      "path": "RESULTADO-CHROMIUM-PORTS.json",
+      "sha256": "18570fbb74fcdabfd6e02b5902300dbc17b1d784e3bbd63484a082f739e3fee8",
+      "status": "PASS",
+      "checks": 39
+    },
+    "qualification": "Local sealed R4 preparation, not yet announced in canonical channel at acquisition; actual Chromium MV3 fixture 39/39, synthetic source route/controller, NOT production adapter, no AC integrated browser certification"
+  },
+  "ci": {
+    "auditBlob": "002a0ce2766e19140fcad1efe91c4b40135799c8",
+    "packageBlob": "506d0dcaca91c900ed2322d80caf502d37cb5807",
+    "verifyBlob": "581344fa4f57db570421ee39098fc973fae64287",
+    "gaps": [
+      "Missing AC latency suite in base audit; PR default checkout not explicit exact head",
+      "Package workflow hard-coded .64 and 70 files; verifier and installer checks hard-code .64; General must reconcile exact .65 inventory/version, not remove guards"
+    ],
+    "privateBilling": {
+      "run": 48415667804,
+      "job": 148702919299,
+      "steps": 0,
+      "qualification": "Private Language documentary workflow failed before steps; product .65 CI not run; no inference all GitHub Actions unavailable, no spending changes"
+    },
+    "proposal": {
+      "path": ".github/workflows/observability-audit.yml",
+      "sha256": "114eb75a5840fc9b0ca5a14fa89173fc0c4cf8b5dca9d05d21b87065cb7480bb",
+      "expectedBaseBlob": "002a0ce2766e19140fcad1efe91c4b40135799c8",
+      "resultBlob": "9ea76180edfd5878cc28a1e0ab511c8f38e18b36",
+      "applyCheck": "PASS",
+      "byteEquality": "PASS",
+      "existingAuditPreserved": true,
+      "archivedSentinelCases": 19,
+      "tests": "4 AC suites exact head, C04 count 34 plus exact 19 content results, no product test rerun this cycle",
+      "scope": "Proposal only, critical workflow owned jointly. Integrator must reconcile current workflow and approve exact change, no auto-merge, no new providers or secrets."
+    }
+  },
+  "qualification": "No CI executed for .65; no final SHA. No source modification outside private preparation, no Chrome, media, mic, call, deployment, billing or new F. INT72 and ES N/D.",
+  "next": "Integrate owner-approved OVE C05 and TRA/OBS/AC deltas into exact .65, apply CI proposal after review, validate via existing authorized GitHub Actions, separate billing and audio gates."
+}
