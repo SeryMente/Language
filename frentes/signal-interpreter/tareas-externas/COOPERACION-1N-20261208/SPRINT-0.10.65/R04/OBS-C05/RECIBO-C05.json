@@ -1,0 +1,104 @@
+{
+  "schema": "si65-obs-c05/v1",
+  "sprint": "SI-SPRINT-20261209-0.10.65",
+  "revision": "R04",
+  "cycle": "OBS-C05",
+  "status": "EVALUADOR_CAUSAL_VERIFICADO_FIXTURES_R4_NO_EJECUCION_FACTORIAL",
+  "literal": "Sigue resolviendo de extremo a extremo bajo estricto PAO.\n\n####",
+  "identity": {
+    "ocp": "local:signal-interpreter/observabilidad",
+    "F": "20261204-094757",
+    "F_sha256": "f95268840d7c8c2c300264fc70374f14d40ad1cf1f0a71873b8bab6fee6ee46c",
+    "ocpRevision": "34fea0baa4b9008ee5065d4a83ba437c930b1060995976e74d694c09153d63bd",
+    "cddRevision": "cdf25fa38f0aebb72d160d507ff8dd89a99f21bea8f7f1cb909b5f875f7ff28a",
+    "registry": "2259e0976743c0465846a306040bcf86568efac228360badda6e9f57ae021863",
+    "ipz": "0530749d219294e8a674fd52e68ea5ac95f95af65289bed9a66042a85df01084",
+    "url": "https://chatgpt.com/c/6b199eec-3008-83e8-8358-055f6022a985",
+    "priorReceipt": "dfb7b04fcf40dbbe12a6d0671159bc7de7510928951d6987e2fa5e364a48ccf2",
+    "current": "Registered identity, CDD, authority and prior binding match; OTHER_SELECTED nonfocus; R4 prep only.",
+    "rules": [
+      [
+        "INT-67-R01",
+        "435ce1f8a46140e47cd05fd7ccce18d109523a9c7f1e9cdeb7300715a740db12",
+        "d5dc2ab232d886cec8bec3027051531a1980bddf0b542bd1d11a3b7b3b093693"
+      ],
+      [
+        "INT-68-R01",
+        "a63a623a48616e271b0640a26ee047a17b371d034951402d8ff0ca336c4e299e",
+        "b1d36bf1ed05e8c3aa288cbac7691d5e0c52084276dea1d47525826bc182c9b3"
+      ],
+      [
+        "INT-69-R03",
+        "3dc7ea672b771db8571aaf67d30555c443ef6209088ce360c2583c59a309bc2f",
+        "85aff6635cd951b681bb143a1df97f603393cca04891c8de76c1858a57543f16"
+      ],
+      [
+        "INT-70-R01",
+        "331539b659a8aed3f9a20837f0a24c987e6b896a1bafe5fe90c54d687f277460",
+        "22c87c80234db5b653807984e84475f5d999ff0c17b5b45918d1032941aa3940"
+      ],
+      [
+        "INT-71-R01",
+        "7b5140a40a2767dc9cfe23384da512337872a0d3f9c61835b944a26dc0e45b53",
+        "49f9b47a0f0990b24d1200ab50a12a303720ebee1afa3624b02b1ccf4acaf2b2"
+      ],
+      [
+        "INT-72-R01",
+        "364ef492ff4199ca43afa2d8e95339a0dd0a7c1c7abaf9720c5d19e1dec38875",
+        "d3de86c2172fd2a901ff67ffa7c9fb01773cd929f3a093245519ed08cd3568d4"
+      ]
+    ]
+  },
+  "base": {
+    "product": "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
+    "specBlob": "357e7671141a6d7562d7437301c24f3aba49663c",
+    "protocolBlob": "c0fc841b550874cd0c9ff209fc37628f82de953b",
+    "C04": "882830d36a7914deacbaa005928cc11db0d8bf23d941bc9179d85990a5eac7fe",
+    "C02Patch": "e8bc7c6689c7a6acdff29667a61882469fcba51ec2680c1844e4a655724e7d62",
+    "C04Module": "65de02919d5b2b89ba738db6eea9cfdca8a90a381d92cedcc04f7b758e609b0b"
+  },
+  "peer": {
+    "TRA": "https://github.com/SeryMente/Language/issues/13#issuecomment-7566971311",
+    "TRA_C03": "cb81e571011ef0858511b301fcdf487f9715dfea",
+    "OVE": "https://github.com/SeryMente/Language/issues/13#issuecomment-7567062133",
+    "OVE_C04_patch": "a34937f4998631479affcdda61d0f2df58bad0f4de5ab69bfa1e7774dc6b58ab",
+    "AC": "https://github.com/SeryMente/Language/issues/13#issuecomment-7567055927",
+    "AC_C06": "https://github.com/SeryMente/Language/issues/13#issuecomment-7567184647",
+    "status": "Owner reports: erasure defect repaired/retested 52/52 Chromium DOM simulated remote, AC 5/5 plus 6/6 async MessageChannel cases incl OBS C04. No real cross-document authority or final integrated acceptance."
+  },
+  "artifacts": {
+    "causal-lab.mjs": "f4b682f39aea843537839c998ae94bcd98948de7c6a968512e32c4de6d02e8ed",
+    "factorial-evaluator.mjs": "2845119655b1797bd4411b84417178610a881035d4c5a176da82a348005d70df",
+    "test-factorial-evaluator.mjs": "b19ea5379ce327a28f095a4268ee470b9b573edf060c554a30127171fc468bf1",
+    "SELFTEST-C05.txt": "629d614205e90a095e65c770ebdc2ba201c4ba94123f5ea3b21be3e6a364f32e",
+    "PREHARDEN-factorial-evaluator.mjs": "0eb5a008fce89a347c0ae07e4a7e58b29211d128f383e28c15c9114178bec01a",
+    "PREHARDEN-test-factorial-evaluator.mjs": "bbacaab222ffdb4f0bb97bd7611dd39e84abb5843bf636ff917632bdeda82168",
+    "PREHARDEN-SELFTEST-C05.txt": "ed284e0d0b2e5f0df11a118a173e6ec658aa9409e01403a53be25fa8b270018f",
+    "ADMISION-Y-EJECUCION.md": "5129d67b8858d4d107a09b8fd7a291ffd5a64dd205029d70dbfcbe146ce5627c"
+  },
+  "results": {
+    "tests": "34/34",
+    "pid": 24224,
+    "previous": "29/29 prehardening retained, final adds five clock/window/order controls",
+    "fixture": "104 generated rows across 36 N0, 36 NETWORK, 32 OBSERVER cells, 416 generated receipts; both directions; synthetic input only; no audio/network/CPU pressure or actual candidate data.",
+    "statistical": "Exact C01 paired t estimator reused; signed interactions, both versions vs E0, version delta, host external, network separate, observer overhead; source/sequence/window integrity, no zero-event equivalence, conditional Poisson upper bound, fail closed on unresolved precision. Repeated candidate positive differences conservatively NO_GO risk, not causality. No automatic release.",
+    "limitations": "Schema validity, receipt hash syntax and input booleans are not authentication. Independent source verification required. Synthetic margins, times and count 104 are selftest only. Actual threshold/margins/budget not frozen. No physical experiment or new lab admission."
+  },
+  "requirements": {
+    "R01": "C historical cause INDETERMINATE",
+    "R02": "C native capture and process tree pending",
+    "R03": "C module/heartbeat prep, actual source attribution pending",
+    "R04": "C digital witness; independent bilateral media calibration not achieved",
+    "R05": "C partial geometry and complete inventory coverage pending",
+    "R07": "C evaluator prepared and tested; no factorial data",
+    "R09": "C observer ON/OFF evaluation logic; no overhead measured",
+    "R10": "C causal dossier analyzer; actual Drive readback and incident evidence pending"
+  },
+  "progress": "N/D INT72 and cooperative ES, four holders, no common cut/readiness receipts.",
+  "limits": [
+    ".64 unchanged; no product or owner route modified. C02 and C04 still unique existing OBS contributions. R04 design unchanged; no new F/T, Nexo, monitor or provider.",
+    "CI-LAB TRANSITIONAL, no new exact media lab admission; prior administrator block not bypassed. No MIC, live call, user PC pressure, actual provider or expenses.",
+    "The next execution depends on approved lab/fixture and calibrated witness, numeric margins agreed before candidate data, frozen candidate and verified runtime sources. Prior URL record verified; new active tab not observed."
+  ],
+  "next": "Publish C05 and exact lab return requirements to General/TRA/OVE/AC in current shared channel; obtain admitted lab/fixture and audio criteria without manual prompt carriage, integrate C02/C04 and native/media sources on frozen candidate. Execute R03 and verify custody; no release until material risk excluded."
+}
