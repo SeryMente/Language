@@ -1,0 +1,34 @@
+{
+    "sprint":  "SI-SPRINT-20261209-0.10.65",
+    "revision":  "R04",
+    "cut":  "TRA-C01",
+    "base":  "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
+    "head":  "5caf5bd449fdab69a697fef06da299a9b785fef7",
+    "branch":  "ocp/tra/si-0.10.65-r04-c01",
+    "scope":  [
+                  {
+                      "path":  "extension/tra-opi/live-controller.mjs",
+                      "sha256":  "49b39f8729fe90ec471c28a4c200534eddce626926cfac5fe361ebf21262287b",
+                      "gitBlob":  "d8fc1a188f68b997c4f42bdb3cababa0419bd735"
+                  },
+                  {
+                      "path":  "extension/tra-opi/session-view-owner.mjs",
+                      "sha256":  "8b410b90f2e1b23c93491cc010ce439ad447fece7768ecc1eac06f84558e5d43",
+                      "gitBlob":  "c70994cd6e6f45e4177126ac4494eba6997f3c2e"
+                  },
+                  {
+                      "path":  "tools/tra-opi/live-controller.test.mjs",
+                      "sha256":  "1b22e5d5de7c15b6569fea35ae09c1cba6b40cadf32013539fdfaa13b3c615d6",
+                      "gitBlob":  "720abc4be4fb4c4fc7581c2b2477e136744e9aa8"
+                  },
+                  {
+                      "path":  "tools/tra-opi/session-view-owner.test.mjs",
+                      "sha256":  "c0c4873e9994802e0f9cf153bb0c9cae84fb901b6d675ca6dd88979a69878176",
+                      "gitBlob":  "a0e166836c87d667557cffa87fb0df1ef70a8419"
+                  }
+              ],
+    "readback":  "4/4 exact files; one child of exact .64; no shared paths",
+    "install":  "NO",
+    "package":  "NOT_A_RELEASE; inventory and manifest deferred to integrator",
+    "utc":  "2026-12-09T21:33:59.7215413+00:00"
+}
