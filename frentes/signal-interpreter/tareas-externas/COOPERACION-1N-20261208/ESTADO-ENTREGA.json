@@ -109,7 +109,7 @@
   },
   "delivery": {
     "id": "SI-20261208-0.10.63-01",
-    "state": "EN_ENTREGA",
+    "state": "ENTREGA_COMPLETADA",
     "base": {
       "repository": "SeryMente/signal-interpreter",
       "pr": 115,
@@ -119,9 +119,9 @@
       "draft": true
     },
     "operational": {
-      "version": "0.10.60",
+      "version": "0.10.63",
       "path": "C:/Users/fila4/Desktop/Ser y Mente/Language/frentes/signal-interpreter/SignalInterpreter-0.10.60",
-      "loaded": "NO_VERIFICADA_EN_ESTE_CORTE"
+      "loaded": "VERIFIED_0.10.63_ENABLED"
     },
     "frozenSha": "53e2fc10e61e20797c30f831c0585ebbebb6c267",
     "certifiedPackageSha256": "d68b149e25b1f812273da3ef186c1acbbcc18f47335b20627c7fa264a4c3d588",
@@ -134,17 +134,37 @@
       "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48338958428/artifacts/16302881463"
     },
     "adjudicataire": "local:signal-interpreter/transcripcion",
-    "lock": {
-      "token": "SI-20261208-0.10.63-01-TRA-R66-e5c776f61e6989a117d6c760590b5491b6fd5303",
-      "owner": "local:signal-interpreter/transcripcion",
+    "lock": null,
+    "receipt": {
+      "status": "FOLDER_AND_CHROME_VERSION_VERIFIED",
       "deliveryId": "SI-20261208-0.10.63-01",
-      "frozenSha": "53e2fc10e61e20797c30f831c0585ebbebb6c267",
-      "packageSha256": "d68b149e25b1f812273da3ef186c1acbbcc18f47335b20627c7fa264a4c3d588",
-      "claimBase": "e5c776f61e6989a117d6c760590b5491b6fd5303",
+      "token": "SI-20261208-0.10.63-01-TRA-R66-e5c776f61e6989a117d6c760590b5491b6fd5303",
+      "sha": "53e2fc10e61e20797c30f831c0585ebbebb6c267",
       "device": "PC10RCIF4EI4",
-      "path": "C:/Users/fila4/Desktop/Ser y Mente/Language/frentes/signal-interpreter/SignalInterpreter-0.10.60"
+      "user": "central\\fila4",
+      "oldVersion": "0.10.60",
+      "newVersion": "0.10.63",
+      "path": "C:/Users/fila4/Desktop/Ser y Mente/Language/frentes/signal-interpreter/SignalInterpreter-0.10.60",
+      "profile": "Profile 1",
+      "extensionId": "ldpbjhobnfgmhdoehehdmnbhhjckebmj",
+      "chromeEnabled": true,
+      "chromeRestarted": false,
+      "installedUtc": "2026-12-09T15:45:28.9559776Z",
+      "runtimeVerifiedUtc": "2026-12-09T15:51:46.9365424Z",
+      "artifactId": 16302881463,
+      "packageSha256": "d68b149e25b1f812273da3ef186c1acbbcc18f47335b20627c7fa264a4c3d588",
+      "inventory": "70/70 PASS after reload",
+      "inventorySha256": "58c6fdffd108c944c8474d1b3a6699215f22161260f993383c8719396228a551",
+      "rollback": {
+        "path": "C:/Users/fila4/Desktop/Ser y Mente/Language/TRA-R66-ENTREGA-0.10.63/rollback-0.10.60",
+        "inventory": "61/61 PASS"
+      },
+      "localReceipt": "Language/TRA-R66-ENTREGA-0.10.63/RECIBO-FINAL-R66.json",
+      "receiptSha256": "5648eed350d6e9bd08a80a1769cdbdb0de7386034883d200f68e4b0d186837fe",
+      "runtimeEvidence": "Chrome extension detail via UIA/RDC CLI showed version 0.10.63, same extension ID and enabled Toggle On; Secure Preferences bound to same path, zero non-null disable reasons.",
+      "productiveAcceptance": "PENDING_SEPARATE; no live call or microphone test; live Drive/Whisper not certified",
+      "publication": "PR115 remains draft; local installation only"
     },
-    "receipt": null,
     "observedContributions": {
       "observabilidad": {
         "state": "PROPUESTA_VERIFICADA_A_RECONCILIAR",
@@ -430,7 +450,7 @@
       "requiredNoRegression": "PASS integrated audit, package integrity and synthetic security lifecycle; real productive acceptance is separate and not certified"
     },
     "blockers": [],
-    "operation": "CLAIM_EXCLUSIVO_TRA_R66",
+    "operation": "INSTALACION_Y_CARGA_VERIFICADAS_R66",
     "reconciliation": {
       "reason": "Three independent registers generated concurrently after same direct mandate; no owner/claim/receipt/final SHA on any observed register.",
       "decision": "Preserve first shared private Git reference announced in #13; reconcile the two later local registers as historical, without overwriting CDDs or authors' evidence. Disable all competing claim paths before resuming readiness. No production or grant change.",
@@ -1062,7 +1082,7 @@
   },
   "validation": {
     "install": "4/4 acuses propios comprobados; 4/4 adopciones canonicas acreditadas; alternativas archivadas. Sin readiness final ni entrega real.",
-    "realCoordinatedDelivery": "PENDIENTE",
+    "realCoordinatedDelivery": "ENTREGA_COMPLETADA_LOCAL_0.10.63; ACEPTACION_PRODUCTIVA_SEPARADA",
     "noSimulation": true
   }
 }
