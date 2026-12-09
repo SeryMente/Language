@@ -109,7 +109,7 @@
   },
   "delivery": {
     "id": "SI-20261208-0.10.63-01",
-    "state": "LISTA_PARA_ENTREGA",
+    "state": "EN_ENTREGA",
     "base": {
       "repository": "SeryMente/signal-interpreter",
       "pr": 115,
@@ -133,8 +133,17 @@
       "inventorySha256": "58c6fdffd108c944c8474d1b3a6699215f22161260f993383c8719396228a551",
       "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48338958428/artifacts/16302881463"
     },
-    "adjudicataire": null,
-    "lock": null,
+    "adjudicataire": "local:signal-interpreter/transcripcion",
+    "lock": {
+      "token": "SI-20261208-0.10.63-01-TRA-R66-e5c776f61e6989a117d6c760590b5491b6fd5303",
+      "owner": "local:signal-interpreter/transcripcion",
+      "deliveryId": "SI-20261208-0.10.63-01",
+      "frozenSha": "53e2fc10e61e20797c30f831c0585ebbebb6c267",
+      "packageSha256": "d68b149e25b1f812273da3ef186c1acbbcc18f47335b20627c7fa264a4c3d588",
+      "claimBase": "e5c776f61e6989a117d6c760590b5491b6fd5303",
+      "device": "PC10RCIF4EI4",
+      "path": "C:/Users/fila4/Desktop/Ser y Mente/Language/frentes/signal-interpreter/SignalInterpreter-0.10.60"
+    },
     "receipt": null,
     "observedContributions": {
       "observabilidad": {
@@ -421,7 +430,7 @@
       "requiredNoRegression": "PASS integrated audit, package integrity and synthetic security lifecycle; real productive acceptance is separate and not certified"
     },
     "blockers": [],
-    "operation": "LISTA_INSTALACION_PAQUETE_FAIL_CLOSED",
+    "operation": "CLAIM_EXCLUSIVO_TRA_R66",
     "reconciliation": {
       "reason": "Three independent registers generated concurrently after same direct mandate; no owner/claim/receipt/final SHA on any observed register.",
       "decision": "Preserve first shared private Git reference announced in #13; reconcile the two later local registers as historical, without overwriting CDDs or authors' evidence. Disable all competing claim paths before resuming readiness. No production or grant change.",
