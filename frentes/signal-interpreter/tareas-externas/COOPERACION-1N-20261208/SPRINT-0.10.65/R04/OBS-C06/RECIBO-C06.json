@@ -1,0 +1,108 @@
+{
+  "schema": "si65-obs-c06/v1",
+  "sprint": "SI-SPRINT-20261209-0.10.65",
+  "revision": "R04",
+  "cycle": "OBS-C06",
+  "status": "RETENCION_TERMINAL_TRA_R69_VERIFICADA_AISLADA_R4_NO_INTEGRADA",
+  "literal": "Sigue resolviendo de extremo a extremo bajo estricto PAO.\n\n####",
+  "identity": {
+    "ocp": "local:signal-interpreter/observabilidad",
+    "F": "20261204-094757",
+    "F_sha256": "f95268840d7c8c2c300264fc70374f14d40ad1cf1f0a71873b8bab6fee6ee46c",
+    "ocpRevision": "34fea0baa4b9008ee5065d4a83ba437c930b1060995976e74d694c09153d63bd",
+    "cddRevision": "cdf25fa38f0aebb72d160d507ff8dd89a99f21bea8f7f1cb909b5f875f7ff28a",
+    "registry": "03e3cf00238c1b7f945ebb870ed76c1f2edd39ae737a46de17091518d78adbeb",
+    "ipz": "0530749d219294e8a674fd52e68ea5ac95f95af65289bed9a66042a85df01084",
+    "url": "https://chatgpt.com/c/6b199eec-3008-83e8-8358-055f6022a985",
+    "priorReceipt": "dfb7b04fcf40dbbe12a6d0671159bc7de7510928951d6987e2fa5e364a48ccf2",
+    "current": "Registered identity and prior binding/authority verified; OTHER_SELECTED, no new actual URL observation; R4 isolated independent preparation only.",
+    "rules": [
+      [
+        "INT-67-R01",
+        "435ce1f8a46140e47cd05fd7ccce18d109523a9c7f1e9cdeb7300715a740db12",
+        "d5dc2ab232d886cec8bec3027051531a1980bddf0b542bd1d11a3b7b3b093693"
+      ],
+      [
+        "INT-68-R01",
+        "a63a623a48616e271b0640a26ee047a17b371d034951402d8ff0ca336c4e299e",
+        "b1d36bf1ed05e8c3aa288cbac7691d5e0c52084276dea1d47525826bc182c9b3"
+      ],
+      [
+        "INT-69-R03",
+        "3dc7ea672b771db8571aaf67d30555c443ef6209088ce360c2583c59a309bc2f",
+        "85aff6635cd951b681bb143a1df97f603393cca04891c8de76c1858a57543f16"
+      ],
+      [
+        "INT-70-R01",
+        "331539b659a8aed3f9a20837f0a24c987e6b896a1bafe5fe90c54d687f277460",
+        "22c87c80234db5b653807984e84475f5d999ff0c17b5b45918d1032941aa3940"
+      ],
+      [
+        "INT-71-R01",
+        "7b5140a40a2767dc9cfe23384da512337872a0d3f9c61835b944a26dc0e45b53",
+        "49f9b47a0f0990b24d1200ab50a12a303720ebee1afa3624b02b1ccf4acaf2b2"
+      ],
+      [
+        "INT-72-R01",
+        "364ef492ff4199ca43afa2d8e95339a0dd0a7c1c7abaf9720c5d19e1dec38875",
+        "d3de86c2172fd2a901ff67ffa7c9fb01773cd929f3a093245519ed08cd3568d4"
+      ]
+    ]
+  },
+  "base": {
+    "product": "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
+    "specBlob": "357e7671141a6d7562d7437301c24f3aba49663c",
+    "C05": "1530eb7c08d091889ee45e7abed4d34812989491fa61fb31cf4cb5b30a1bf8cf",
+    "C02Patch": "e8bc7c6689c7a6acdff29667a61882469fcba51ec2680c1844e4a655724e7d62",
+    "C04Module": "65de02919d5b2b89ba738db6eea9cfdca8a90a381d92cedcc04f7b758e609b0b"
+  },
+  "peer": {
+    "TRA": "https://github.com/SeryMente/Language/issues/13#issuecomment-7567207615",
+    "TRA_C04": "f6e2e07dd5dff362394066456df19b4574f08bfe",
+    "TRA_host_blob": "85940f94f622a3ad456f64fa244074c0d4b11246",
+    "OVE": "https://github.com/SeryMente/Language/issues/13#issuecomment-7567062133",
+    "AC": "https://github.com/SeryMente/Language/issues/13#issuecomment-7567184647",
+    "scope": "TRA R69 exact host fragment acquired; OVE/AC previous owner evidence preserved; no product acceptance inferred."
+  },
+  "artifacts": {
+    "attempt-evidence.mjs": "c08d2b027024292837f2ac6177982c64cd9c32808d5afe2d66dbc45507267a11",
+    "owner-signals.mjs": "65de02919d5b2b89ba738db6eea9cfdca8a90a381d92cedcc04f7b758e609b0b",
+    "SELFTEST-C06.txt": "068510cc2ae8ab4c2f0ef630fbd33eb5e700c9eddeedda381dc17a4618ebc34b",
+    "test-attempt-evidence.mjs": "0565dbeec03f447d8fe7d2cf1d9e6b780790508b1cd2911434aa5c4298f71c52",
+    "TRA-EXACT-call-document.js": "647ddc89269586c55d24fc7808e85d64a306f066cb2eb6afbe0b49a704bb228c",
+    "PREHARDEN-attempt-evidence.mjs": "980a59485912bf711006c661a6a7cb6ad6680cae6d23fcae204eb0b247c7a130",
+    "PREHARDEN-SELFTEST-C06.txt": "ebe468e5e5ac89e04c3e58993528e55f895e980f8ba05b5f6f518c28c93e586c",
+    "PREHARDEN-test-attempt-evidence.mjs": "8f683bbc4971265b9c9751c7cf0badf08c53afe947b5922410cd233e8ddca1b1",
+    "CONEXION-Y-BLOQUEO.md": "bee683c669240bbd190ae016f194c5ffe7a40880939e7fec3a9abc2f07a93e87"
+  },
+  "results": {
+    "tests": "18/18",
+    "pid": 22716,
+    "previous": "16/16 retained; hardened attempt ordinal/counters and invalid cleanup read, two new tests",
+    "finding": "Exact TRA R69 terminal emitHealth -> finishAttempt revokes bare C04 sink; next snapshot UNAVAILABLE. Actual source fragment tested in VM, not whole browser. New private wrapper captures bounded latest retired typed evidence before revoke and labels historical, no active claim; separate active attempt/retired ordinal; TTL 120s, reset by scope/authority/clock, stale callbacks rejected, cleanup host aggregate only. No new IPC/timers/layout/permissions.",
+    "decisions": "TTL follows max existing observation freshness; one latest retired summary plus counts (not complete event journal). No runtime hook until authenticated integration; no new capture/stop/roles/erasure actions. Tests do not certify physical media or actual product mounting."
+  },
+  "lab": {
+    "ciLab": "TRANSITIONAL,accepted=false",
+    "workflow": "https://github.com/SeryMente/Language/actions/runs/48415667804/job/148702919299",
+    "annotation": "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings",
+    "verified": "gh API check-run annotations, actual job failure before steps; correct repository Language; initial signal-interpreter lookup 404",
+    "limits": "No determine which billing alternative, no modify payment/spending limit; no actual new lab admission. Prior WebRTC policy rejection remains; do not circumvent."
+  },
+  "requirements": {
+    "R01": "C historical audio cause indeterminate",
+    "R02": "C actual host native process capture pending",
+    "R03": "C terminal technical evidence retention prepared; actual hookup, costs and sources pending",
+    "R04": "C independent bilateral media witness pending",
+    "R05": "C full geometry and inventory coverage pending",
+    "R07": "C C05 evaluator, actual experiment not executed",
+    "R09": "C no physical overhead measurements",
+    "R10": "C minimization prepared, actual custody and Drive pending"
+  },
+  "progress": "N/D INT72 and cooperative ES; no common cut/attestations",
+  "limits": [
+    ".64 intact, no product/owner routes modified. C06 isolated supplement of C04, not new product build. No MIC/audio/real calls/host pressure, provider or spending.",
+    "Actual new URL not observed, existing binding receipt verified; R4 preparation only. No implied new F/T or authority. No CI or provider workaround."
+  ],
+  "next": "Return exact C06 contract to TRA/OVE/AC and General; require actual integration/wiring, frozen candidate, independently admitted lab and margins/measurements per C05. No repeat of certified unit tests merely to increase count. Preserve unresolved causes and no-go."
+}
