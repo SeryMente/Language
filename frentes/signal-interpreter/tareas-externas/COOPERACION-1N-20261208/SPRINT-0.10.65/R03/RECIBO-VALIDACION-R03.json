@@ -1,0 +1,40 @@
+{
+  "sprint": "SI-SPRINT-20261209-0.10.65",
+  "revision": "R03",
+  "contract": "1n-r02",
+  "specBlob": "2ae70df63a860b22269032177245e08f52948c16",
+  "protocolBlob": "c0fc841b550874cd0c9ff209fc37628f82de953b",
+  "localReadback": {
+    "mandate": "eeb98de72920dab7173fcaea9fb8334eb1858565237e83c7aaf005222e8e983",
+    "dictamen": "a8c9832fa66eceefb69c71e75bdab7979d8a0d8466be1e2151e105ddbb5ed745",
+    "spec": "7da174d11c70f2079d4ee483b44208b231bd5b2ff2afe85ffb238456ff37e3f4",
+    "protocol": "865b4225ae4143db4fd66184fce3b85c07d478349de46246feba66f6ddd2c16b"
+  },
+  "validator": {
+    "conforme": true,
+    "gateDocumental": false,
+    "semanticaVerificada": false,
+    "disenoValidado": false,
+    "avance": null,
+    "errores": [],
+    "conteo": {
+      "A": 0,
+      "B": 0,
+      "C": 15
+    },
+    "N": 15,
+    "requiresSemanticReview": true,
+    "requiresAdvanceEvidence": false,
+    "advanceStatus": "NO_CUT_ND",
+    "revisionContrato": "1n-r02",
+    "exitCode": 1
+  },
+  "semanticPending": [
+    "V07",
+    "V11"
+  ],
+  "source": "Actual local validator PID 12392; exact spec read back; 15 catalog IDs and 15 NI IDs.",
+  "correction": "Handoff corrected two editorial references to requirement R02 and normative INT69-R02; no spec/protocol changes.",
+  "operational": "0.10.64 unchanged",
+  "next": "Reconcile horizon and binding, owner acknowledgments, calibrate and preregister controlled causal experiment. No causality or acceptance claimed."
+}

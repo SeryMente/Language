@@ -139,7 +139,7 @@
     "readinessAttestations": {},
     "operation": "CONFIGURACION_SPRINT_R03_NO_VALIDADO_NO_INSTALAR",
     "gates": {
-      "design": "R03 PREPARADO_NO_VALIDADO; V07/V11 pendientes; validador por ejecutar",
+      "design": "R03 estructura conforme; 0 errores; NO_VALIDADO por V07/V11; 15 C; INT72 N/D",
       "implementation": "NOT_STARTED",
       "release": "NOT_READY"
     },
@@ -208,7 +208,7 @@
       "adendaBlob": "c897ba9341dee81ab0c76246921d205347c2f1d1",
       "handoff": {
         "path": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/ENCARGOS.md",
-        "blob": "b1251c66a2e5603c7b5eedfa737ce6d4c2f2c63f"
+        "blob": "0f1d92a7911d716ade260c8720095bcfcdd501be"
       },
       "previousRevision": {
         "revision": "R02",
@@ -218,6 +218,10 @@
       "protocol": {
         "path": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/PROTOCOLO-CAUSAL-AUDIO.md",
         "blob": "c0fc841b550874cd0c9ff209fc37628f82de953b"
+      },
+      "validationReceipt": {
+        "path": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/RECIBO-VALIDACION-R03.json",
+        "blob": "bc3491d23d6a144f3e4f75ebd0b24f536803a572"
       }
     },
     "integrationObservations": {
