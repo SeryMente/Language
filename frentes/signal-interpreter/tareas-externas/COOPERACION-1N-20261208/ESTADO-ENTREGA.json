@@ -36,7 +36,7 @@
   },
   "delivery": {
     "id": "SI-20261208-0.10.63-01",
-    "state": "EN_PREPARACION",
+    "state": "BLOQUEADA_RECONCILIACION",
     "base": {
       "repository": "SeryMente/signal-interpreter",
       "pr": 115,
@@ -105,11 +105,35 @@
       "requiredNoRegression": "NO_ACREDITADA_EN_CORTE_FINAL"
     },
     "blockers": [
+      "Divergencia de registros: conciliar y acreditar única ruta de adjudicación antes de certificar",
       "OBS publishHistory y modelContextAccess",
       "Reconciliar AC/OVE y TRA con base vigente",
       "4 declaraciones por corte + CI final exacta + paquete único"
     ],
-    "operation": "NO_INICIADA"
+    "operation": "NO_INICIADA",
+    "reconciliation": {
+      "reason": "Three independent registers generated concurrently after same direct mandate; no owner/claim/receipt/final SHA on any observed register.",
+      "decision": "Preserve first shared private Git reference announced in #13; reconcile the two later local registers as historical, without overwriting CDDs or authors' evidence. Disable all competing claim paths before resuming readiness. No production or grant change.",
+      "canonicalEvidence": "https://github.com/SeryMente/Language/issues/13#issuecomment-7531768648",
+      "otherRegisters": [
+        {
+          "relativePath": "tareas-externas/COOPERACION-SI-1N/ESTADO-ENTREGA.json",
+          "observedId": "SI-1N-20261208-001",
+          "observedSha256": "517e05e72f300d86cd43b4d1e211e2bc859f43b07646008a474e2c767d92bd1f",
+          "originComment": 7531781266,
+          "status": "PENDING_ARCHIVAL"
+        },
+        {
+          "relativePath": "tareas-externas/SI-COOPERACION-1N/ESTADO-ENTREGA.json",
+          "observedId": "SI-20261208-e02f9dcee7c8",
+          "observedSha256": "c23ab3789e1fca20f4c677937e92531dd8973aacc469a7a9b68eea0b3b1a5a0c",
+          "originComment": 7531904298,
+          "status": "PENDING_ARCHIVAL"
+        }
+      ],
+      "noCompetingClaim": true,
+      "scope": "Shared state reconciliation only, not rewriting owner documents, changing contributions or taking delivery ownership."
+    }
   },
   "atomicProtocol": {
     "source": "Este archivo bajo el ref único, issue #13 solo expedientes/retornos y referencias; no segundo estado mutable",
