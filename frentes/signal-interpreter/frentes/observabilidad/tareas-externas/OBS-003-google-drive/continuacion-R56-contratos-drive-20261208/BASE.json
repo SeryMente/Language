@@ -1,0 +1,28 @@
+{
+  "commit": "28f70825f8debe2c71c419f1ac98a1ad9853a514",
+  "product": "SeryMente/signal-interpreter",
+  "pr": 115,
+  "sources": [
+    {
+      "path": "extension/observability-relay.js",
+      "blob": "bdd666250ec013f5c9d0fb1cf6abdfa0314ed945"
+    },
+    {
+      "path": "extension/ui/popup.js",
+      "blob": "87fb6cdcbb897591c760090dfba80ca187420091"
+    },
+    {
+      "path": "payload-sha256.json",
+      "blob": "ddb08866302da9c20b4b9e7c09589f72d043e4ba"
+    },
+    {
+      "path": "tools/observability-model-context-access.mjs",
+      "blob": "dbe9726dfc01e23e5f4e5482fe2ab3af24694079"
+    },
+    {
+      "path": "tools/observability-static-audit.mjs",
+      "blob": "9826fdff0c749943fe5b3da415308bc7e17c7880"
+    }
+  ],
+  "scope": "Isolated private proposal; no approval for product Scope Lock, merge, deployment, release or new OAuth grant. Model context reader requires already authorized same-app grant supplied separately, no extraction."
+}
