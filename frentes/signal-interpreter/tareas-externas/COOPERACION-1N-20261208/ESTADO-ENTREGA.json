@@ -340,7 +340,36 @@
           "notes": "No product commit, rerun, approval, merge, publication, release, installation, microphone or real call. Independent Scope/Version automatic gates and maintainer label remain pending as recorded; own LISTA does not declare release ready. Other owners' attestations and delivery state unchanged. Persisted atomically in shared record; commit metadata supplies actual time."
         }
       },
-      "autocontestador": null,
+      "autocontestador": {
+        "ocpId": "local:signal-interpreter/autocontestador",
+        "deliveryId": "SI-20261208-0.10.63-01",
+        "sha": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+        "status": "LISTA",
+        "scope": "OWN_CONTRIBUTION_ONLY",
+        "additionalChanges": "SIN_CAMBIOS",
+        "ocpRevision": "8608de4574ed06877307377cc9733c5520c4a38cca69c54f46b42acf2d8e6b6e",
+        "cddRevision": "66a019aa79cf6b2f0c2a6d17f43df4b6c9ea77e62f469df687189adba59feed4",
+        "receipt": "frentes/signal-interpreter/frentes/autocontestador/tareas-externas/AC-CORTE-00e2392e-20261209/RECIBO-CORTE.json",
+        "receiptSha256": "9215f76f23de62640bf55c16aae0605303bdebc4e86375d8415bd746fe9329bd",
+        "evidence": "https://github.com/SeryMente/signal-interpreter/actions/runs/48202703455",
+        "packageEvidence": "https://github.com/SeryMente/signal-interpreter/actions/runs/48202703160",
+        "integrityEvidence": "https://github.com/SeryMente/signal-interpreter/actions/runs/48202703457",
+        "sourceComparison": "https://github.com/SeryMente/signal-interpreter/compare/9dad691859a6a3a5c2617ced13b5e0188f237653...00e2392e8335de161f291a3d0d0309d6eeebba9e",
+        "proof": {
+          "sourceHashes": "7/7; six exact C07 blobs and one popup OBS-only delta",
+          "payloads": "68/70 byte-identical C07 inventory; two OBS changes reviewed",
+          "c07PatchSha256": "b3a388745cab8d6394808570b7e8bbebf90a3630bf65f9052c5bac45306f17b1",
+          "c07RegressionReceiptSha256": "dde6b6ec44eaae59632a1c4bbac49b08b685e25dcd040a5b702b00f8278c127c",
+          "inventorySha256": "58c6fdffd108c944c8474d1b3a6699215f22161260f993383c8719396228a551",
+          "qualification": "C07 and EXT-017/018 integrated; prior AC tests reused by exact source identity, not rerun; current cloud audit/package/integrity success; no product change or real acceptance"
+        },
+        "utc": "2026-12-09T15:04:02.8157063+00:00",
+        "globalReady": false,
+        "realAcceptance": "PENDIENTE_SEPARADA",
+        "condition": "PRIVATE_AUDIO_FAIL_CLOSED_UNLESS_REAL_ISOLATION_AND_OPERATOR_ACCEPTANCE_VERIFIED",
+        "ownCodeBlockers": "NONE_IDENTIFIED_FOR_CURRENT_FAIL_CLOSED_STATE",
+        "invalidateOnMaterialChange": true
+      },
       "transcripcion": {
         "ocpId": "local:signal-interpreter/transcripcion",
         "deliveryId": "SI-20261208-0.10.63-01",
