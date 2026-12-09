@@ -1,0 +1,7 @@
+# Invoke CLI from apps/learning-lab. One site; no automatic production releases.
+[build]
+  command = "node node_modules/next/dist/bin/next build --webpack"
+  publish = ".next"
+[build.environment]
+  NODE_VERSION = "24.0.0"
+  NEXT_TELEMETRY_DISABLED = "1"
