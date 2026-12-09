@@ -1,0 +1,539 @@
+{
+  "identidad": {
+    "id": "SI-SPRINT-20261209-0.10.65",
+    "revision": "R03",
+    "origen": "local:signal-interpreter/observabilidad"
+  },
+  "proposito": {
+    "resultado": "Signal Interpreter 0.10.65: desempeño intrallamada diagnosticable, indicador discreto veraz y cadena Whisper verificable, sin degradar audio ni perder capacidades .64. Revisión integral de overlays y presentación de transcripción con ventana intrallamada redimensionable y pestaña Chrome intercambiables. Diagnóstico diferencial causal acreditable de SI frente a saturación externa y su interacción.",
+    "razon": "Incidente natural reportado tras instalación .64: audio entrecortado pese a cierre de procesos/pestañas; ausencia de transcripción visible. Distinguir equipo, extensión, red/plataforma y fuentes desconocidas con evidencia."
+  },
+  "fundamento": {
+    "mandato": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/MANDATO.txt + frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R02/ADENDA-MANDATO.txt + frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/ADENDA-MANDATO.txt",
+    "autoridad": "Interprete, mandato directo en conversación OBS de 2026-12-09; F 20261204-094757 ACTIVA; OBS-13 cooperación. No se transfieren F ni competencias.",
+    "fuentes": [
+      {
+        "ref": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/MANDATO.txt",
+        "revision": "literal íntegro 2026-12-09"
+      },
+      {
+        "ref": "Language/frentes/signal-interpreter/frentes/observabilidad/CORPUS-DIRECTRICES.md",
+        "revision": "cdf25fa38f0aebb72d160d507ff8dd89a99f21bea8f7f1cb909b5f875f7ff28a"
+      },
+      {
+        "ref": "Language/frentes/signal-interpreter/frentes/observabilidad/OCP.md",
+        "revision": "c6865eefd44bd15dc01b76cbdde22ba78484935524cbd075f3b38b2a424d5149"
+      },
+      {
+        "ref": "Language/frentes/signal-interpreter/CORPUS-DIRECTRICES.md",
+        "revision": "4dd114446ff1ef1e194de2beef07c84f89ec61dd8035da7160e387191813f8d3"
+      },
+      {
+        "ref": "Language/frentes/signal-interpreter/frentes/overlays/CORPUS-DIRECTRICES.md",
+        "revision": "0d9cf16e5aa8425606f17715b6d072384be95a15b3aba157904c2ff4492ced4d"
+      },
+      {
+        "ref": "Language/frentes/signal-interpreter/frentes/transcripcion/CORPUS-DIRECTRICES.md",
+        "revision": "178e2722c8fadb7a527d59195771a7cb8fce5c9e7bc0533d4c1247720d82e26d"
+      },
+      {
+        "ref": "https://github.com/SeryMente/Language/blob/ocp/si-cooperacion-1n/frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/MANDATO.md",
+        "revision": "mandato cooperación 1.n vigente en OBS-13"
+      },
+      {
+        "ref": "https://github.com/SeryMente/Language/blob/3405a3a571c89ded2353583be92556f494732914/frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/ESTADO-ENTREGA.json",
+        "revision": "3405a3a571c89ded2353583be92556f494732914"
+      },
+      {
+        "ref": "https://github.com/SeryMente/signal-interpreter/tree/6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
+        "revision": "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d"
+      },
+      {
+        "ref": "metodologia/frentes/integridad/evidencia-20261209-int69-sprint-isomorfo-r02/CONTRATO.md",
+        "revision": "9d8cb9679c633300e300d958858c0abc5d5602e80868c2a4b5406ca055071c70"
+      },
+      {
+        "ref": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R02/ADENDA-MANDATO.txt",
+        "revision": "mandato directo 2026-12-09 R02"
+      },
+      {
+        "ref": "https://github.com/SeryMente/signal-interpreter/blob/6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d/extension/ui/popup.js#L290-L291",
+        "revision": "04d0a7b08faefbb9870544a3a20c718b40785850"
+      },
+      {
+        "ref": "https://github.com/SeryMente/signal-interpreter/blob/6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d/extension/background.js",
+        "revision": "d5ffec4fce637d9b15c4c21ecba075a5a9820288"
+      },
+      {
+        "ref": "https://github.com/SeryMente/signal-interpreter/blob/6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d/extension/content.js",
+        "revision": "225495771d5d52bd875517b130b58b4f57a400cd"
+      },
+      {
+        "ref": "https://github.com/SeryMente/signal-interpreter/blob/6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d/extension/tra-opi/live-broker.js",
+        "revision": "d09b3f0b2bef969f51146f56796abb35da4b2ff9"
+      },
+      {
+        "ref": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/ADENDA-MANDATO.txt",
+        "revision": "mandato directo 2026-12-09 R03"
+      },
+      {
+        "ref": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/PROTOCOLO-CAUSAL-AUDIO.md",
+        "revision": "R03 protocolo de diseño causal, no evidencia experimental"
+      }
+    ],
+    "horizonte": {
+      "id": "local:signal-interpreter/default#cooperacion-1n-objetivo",
+      "revision": "mandato de cooperación vigente OBS-13; identificación funcional pendiente de cotejo formal DG",
+      "ref": "https://github.com/SeryMente/Language/blob/ocp/si-cooperacion-1n/frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/MANDATO.md#mandato-de-interprete"
+    }
+  },
+  "alcance": {
+    "requisitos": [
+      {
+        "id": "SI65-R01",
+        "fuente": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/MANDATO.txt; OBS-03/08/09/11; frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/ADENDA-MANDATO.txt; frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/PROTOCOLO-CAUSAL-AUDIO.md",
+        "necesidad": "Preservar y reconstruir la llamada natural reportada sin confundir percepción y causalidad.",
+        "titular": "local:signal-interpreter/observabilidad",
+        "criterio": "Recuperar, si existe, expediente técnico minimizado de la llamada .64 (identidad pseudónima, cronología, fuentes, cobertura, cierres, fallos y ausencia); conservar reporte del operador como evidencia testimonial. Identificar ventanas no observadas y causa INDETERMINADA si no hay evidencia. No leer contenido, audio ni datos privados. Conservar cronología de presión/defecto, fuente de reporte y límites: no afirmar causa histórica por datos ausentes ni por similitud con fixture.",
+        "dependencias": [],
+        "escenario": "C",
+        "evidencia": [
+          "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/MANDATO.txt",
+          "https://github.com/SeryMente/Language/blob/3405a3a571c89ded2353583be92556f494732914/frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/ESTADO-ENTREGA.json"
+        ],
+        "ajuste": null,
+        "causa": "Incidente reportado por operador; aún no hay correlación de telemetría de esa llamada."
+      },
+      {
+        "id": "SI65-R02",
+        "fuente": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/MANDATO.txt; OBS-05/08/11; OBS-SAT NI previo; frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/ADENDA-MANDATO.txt; frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/PROTOCOLO-CAUSAL-AUDIO.md",
+        "necesidad": "Distinguir presión del equipo de carga del navegador y correlacionar fuentes existentes.",
+        "titular": "local:signal-interpreter/observabilidad",
+        "criterio": "Serie temporal común con CPU total y por procesos relevantes, memoria/presión, disco y red disponible, identidad de proceso y cobertura; timestamps monotónicos y correspondencia UTC con incertidumbre. Reusar adquisición nativa autorizada OBS-SAT; si no existe un colector continuo autorizado, demostrar captura acotada de laboratorio y explicitar carencia en operación, sin instalar monitor nuevo ni usar Performance Lab. Medición independiente autorizada del host con CPU por núcleo y proceso/árbol, memoria/paginación, latencias I/O/planificación y señales de audio/dispositivo solo si expuestas. Separar carga externa asignada de presión total observada; conservar anclas temporales, identidad PID/inicio, cobertura y límites.",
+        "dependencias": [],
+        "escenario": "C",
+        "evidencia": [],
+        "ajuste": null,
+        "causa": "Pendiente de ejecución y acreditación del criterio."
+      },
+      {
+        "id": "SI65-R03",
+        "fuente": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/MANDATO.txt; OBS-04/05/08/11; frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/ADENDA-MANDATO.txt; frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/PROTOCOLO-CAUSAL-AUDIO.md",
+        "necesidad": "Atribuir el coste al trabajo de la extensión frente al navegador/plataforma.",
+        "titular": "local:signal-interpreter/observabilidad",
+        "criterio": "Medir por fase y componente autorizado: trabajo de callbacks, IPC, latencias, colas, long tasks/event-loop lag cuando API lo permita, timers y persistencia, frecuencia de render y tareas del observador. Instrumentación pasiva y agregada; no hooks de plataforma, no trazas de contenido. Diferenciar métricas directamente medidas, proxies y no disponibles; correlacionar con R02. Atribución por componente OBS/OVE/TRA/AC, incluyendo procesos compartidos no resolubles. Correlación con testigo externo y carga host; medir trabajo propio, presión inducida, coste de callbacks y cola; no inferir efecto causal por CPU promedio.",
+        "dependencias": [
+          "SI65-R02"
+        ],
+        "escenario": "C",
+        "evidencia": [],
+        "ajuste": null,
+        "causa": "Pendiente de ejecución y acreditación del criterio."
+      },
+      {
+        "id": "SI65-R04",
+        "fuente": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/MANDATO.txt; OBS-04/05/08; frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/ADENDA-MANDATO.txt; frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/PROTOCOLO-CAUSAL-AUDIO.md",
+        "necesidad": "Discriminar problemas de transporte, medios, plataforma y recursos sin acceder al contenido.",
+        "titular": "local:signal-interpreter/observabilidad",
+        "criterio": "Capturar únicamente contadores de calidad ya expuestos por interfaces autorizadas (pérdidas, jitter, RTT, discontinuidades, eventos de pista/reproducción cuando estén disponibles y su procedencia); tasas por sentido solo si la fuente lo acredita. No capturar audio, crear PeerConnection, interceptar APIs, permisos nuevos ni inferir calidad remota. Fuentes ausentes marcadas explícitamente UNKNOWN y responsable del contrato de señal. Distinguir discontinuidad de silencio, métricas de transporte y calidad efectivamente entregada. Solo testigo de señal sintética en ambos extremos en fixture autorizado; en llamadas naturales, estadísticas autorizadas no invasivas y cobertura/limitaciones explícitas. Calibrar detector con controles positivos/negativos.",
+        "dependencias": [
+          "SI65-R02"
+        ],
+        "escenario": "C",
+        "evidencia": [],
+        "ajuste": null,
+        "causa": "Pendiente de ejecución y acreditación del criterio."
+      },
+      {
+        "id": "SI65-R05",
+        "fuente": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/MANDATO.txt; OBS-08/09; OVE",
+        "necesidad": "Observar cobertura geométrica y comportamiento de los overlays existentes durante llamada.",
+        "titular": "local:signal-interpreter/observabilidad",
+        "criterio": "Registrar por cambio material y de forma minimizada: ID técnico de overlay, caja relativa a viewport, visibilidad, causa de reubicación/supresión, coincidencia con regiones de controles, frecuencia de redibujado y coste. Pruebas con DOM sintético y estados de llamada, sin screenshots ni leer texto privado; detectar intersección, parpadeo y ocultamiento evitable. Incorporar estado y transiciones de todas las superficies de display (embebido/pestaña/cerrado) con ID de sesión pseudónimo, geometría, visibilidad, latencia de presentación y errores, sin recoger el texto de transcripción. OBS únicamente instrumenta.",
+        "dependencias": [],
+        "escenario": "C",
+        "evidencia": [],
+        "ajuste": null,
+        "causa": "Pendiente de ejecución y acreditación del criterio."
+      },
+      {
+        "id": "SI65-R06",
+        "fuente": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/MANDATO.txt; OBS-09; CDD Overlays",
+        "necesidad": "Dar al operador confirmación visible y veraz del estado intrallamada.",
+        "titular": "local:signal-interpreter/overlays",
+        "criterio": "Icono pequeño (objetivo 12-16 px, propuesta técnica ajustable), sin interacción obligatoria, sin superposición de dial pad, controles o textos esenciales, sin robar foco ni parpadear. Estado ACTIVE solo si contrato OBS acredita frescura/cobertura requerida; DEGRADED o UNAVAILABLE en caso contrario; no confundir runtime vivo con registro duradero. Etiqueta accesible, estado distinguible sin depender solo de color. Pruebas geométricas y de ciclo de vida en Chromium aislado. OBS define contrato de señal, OVE implementa interfaz.",
+        "dependencias": [
+          "SI65-R03",
+          "SI65-R04",
+          "SI65-R05"
+        ],
+        "escenario": "C",
+        "evidencia": [],
+        "ajuste": null,
+        "causa": "Pendiente de ejecución y acreditación del criterio."
+      },
+      {
+        "id": "SI65-R07",
+        "fuente": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/MANDATO.txt; OBS-05/06/09/11; frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/ADENDA-MANDATO.txt; frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/PROTOCOLO-CAUSAL-AUDIO.md",
+        "necesidad": "Comprobar experimentalmente si la extensión causa degradación y localizar el factor cuando sea posible.",
+        "titular": "local:signal-interpreter/observabilidad",
+        "criterio": "Matriz contrafactual controlada, en laboratorio aislado: plataforma/fixture sin extensión, .64 exacta, .65 candidata; comparar observador activado y variante aislada sin observador solo en fixture, presión CPU/memoria/red controlada y perfiles de componentes. Preinscribir carga, repeticiones, métricas, incertidumbre y márgenes de equivalencia/no inferioridad antes de medir; separar VERSION_DELTA y OBSERVER_OVERHEAD, preservar resultados negativos. Sin provocar llamadas o modificar una activa. Dictamen técnico: confirmado/descartado dentro del alcance probado/indeterminado, con evidencias, no correlación sola. Ejecutar protocolo R03: factorial E0/E64/E65 × carga externa H0/H1, red N0 y perturbación separada N1; contrabalanceo, repeticiones emparejadas independientes, testigo de señal y carga, márgenes y potencia/precisión preinscritos, estimaciones con intervalos. Comparar extensión a carga externa fija, host sin extensión, interacción, saturación mediada y factores alternativos. Ablación/reversión escalonada por componente SOLO fixture. Distinguir SI_DIRECTA, SI_INDUCE_SATURACION, HOST_EXTERNO, INTERACCION_SI_HOST/MIXTA, RED_PLATAFORMA_DISPOSITIVO e INDETERMINADA. No usar ausencia de significancia como equivalencia ni igualar CPU total posterior. Limitar causalidad a evidencia y separar llamada histórica, prueba fixture y llamada natural pasiva.",
+        "dependencias": [
+          "SI65-R02",
+          "SI65-R03",
+          "SI65-R04"
+        ],
+        "escenario": "C",
+        "evidencia": [],
+        "ajuste": null,
+        "causa": "Pendiente de ejecución y acreditación del criterio."
+      },
+      {
+        "id": "SI65-R08",
+        "fuente": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/MANDATO.txt; TRA/TRN-WHISPER-01",
+        "necesidad": "Explicar por qué no apareció la transcripción y recuperar la capacidad visible autorizada.",
+        "titular": "local:signal-interpreter/transcripcion",
+        "criterio": "Trazabilidad de extremo a extremo de la cadena OPI/Whisper: disponibilidad/configuración del relay y proveedor, concesión vigente, selección autorizada de fuentes, captura/procesamiento por titular TRA, envío, respuesta, publicación y visualización. Reportar causa exacta de fallo por etapa sin secretos; preservar fail-closed y privacidad. Demostrar loopback bilateral sintético con texto visible, fallos de configuración y recuperación; acreditación productiva con autorización y llamada natural cuando proceda, sin simular datos ni activar captura no autorizada. La ausencia de texto reportada no prueba ausencia de procesamiento. OBS recibe únicamente metadatos de estado. El menú y la ruta histórica OPEN_SIGNAL_LIVE_WINDOW no demuestran por sí mismos que la cadena OPI entregue texto. Entregar a OVE un contrato de sesión, estado y datos de vista de solo consumo con identidad, continuidad, orden, eventos de cierre/revocación y límites de privacidad. No rehabilitar legacy deshabilitado ni inventar captura.",
+        "dependencias": [],
+        "escenario": "C",
+        "evidencia": [
+          "https://github.com/SeryMente/signal-interpreter/tree/6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d/extension/transcription-disabled.js",
+          "https://github.com/SeryMente/signal-interpreter/tree/6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d/extension/tra-opi/live-controller.mjs",
+          "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/MANDATO.txt"
+        ],
+        "ajuste": null,
+        "causa": "Legacy deshabilitada en código y OPI falla cerrado si proveedor no configurado; condición efectiva de la llamada no acreditada."
+      },
+      {
+        "id": "SI65-R09",
+        "fuente": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/MANDATO.txt; OBS-04/05/06/08/11; frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/ADENDA-MANDATO.txt; frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/PROTOCOLO-CAUSAL-AUDIO.md",
+        "necesidad": "La propia observabilidad no debe causar el problema que intenta diagnosticar.",
+        "titular": "local:signal-interpreter/observabilidad",
+        "criterio": "Cuantificar overhead incremental y pérdidas de señal, frescura, secuencias, colas, I/O/ACK y contrapresión bajo carga, con presupuesto preinscrito y medido. Reutilizar R3/C06, agregación acotada y persistencia local-first asíncrona; reducir frecuencia bajo presión y marcar brechas, jamás aumentar trabajo crítico o alterar medios. Comparar no degradación bilateral en fixture con criterios definidos por titular competente; no confundir PASS sintético con aceptación acústica productiva. Presupuesto preinscrito y calibración de instrumento/testigo independiente: sensibilidad, falsos positivos, precisión temporal, pérdidas y overhead medido por bloque. Si el observador añade presión material o pierde cobertura, reducir coste y repetir, nunca verde falso.",
+        "dependencias": [
+          "SI65-R03",
+          "SI65-R07"
+        ],
+        "escenario": "C",
+        "evidencia": [],
+        "ajuste": null,
+        "causa": "Pendiente de ejecución y acreditación del criterio."
+      },
+      {
+        "id": "SI65-R10",
+        "fuente": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/MANDATO.txt; OBS-08/09/11; frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/ADENDA-MANDATO.txt; frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/PROTOCOLO-CAUSAL-AUDIO.md",
+        "necesidad": "Entregar evidencia accionable y verificable por llamada, incluida ausencia de fuentes.",
+        "titular": "local:signal-interpreter/observabilidad",
+        "criterio": "Expediente correlacionado por ID pseudónimo, versiones y tiempos, cobertura, coste, overlays, calidad observable, estado de TRA y causas/límites; consultas reproducibles y conservación de evidencia cuando falla el transporte. Cotejar custodia local y sincronización Drive autorizada conforme diseño existente; no exigir nueva infraestructura ni almacenar audio/transcripciones por OBS. Readback verificable; si Drive real no disponible, separar estado local y pendiente de aceptación. Expediente de contrastes reproducibles con asignación de condiciones, resultados por bloque, estimaciones/intervalos, sensibilidad y límites, categoría causal y nivel de evidencia, firmas de host/SI/red, cobertura de medios y vínculo con incidencia natural. Solo metadatos técnicos de producción; no audio/texto.",
+        "dependencias": [
+          "SI65-R01",
+          "SI65-R02",
+          "SI65-R03",
+          "SI65-R04",
+          "SI65-R05",
+          "SI65-R08",
+          "SI65-R09"
+        ],
+        "escenario": "C",
+        "evidencia": [],
+        "ajuste": null,
+        "causa": "Pendiente de ejecución y acreditación del criterio."
+      },
+      {
+        "id": "SI65-R11",
+        "fuente": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/MANDATO.txt; OBS-06/13; SIG-08; mandato cooperación 1.n; frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/ADENDA-MANDATO.txt; frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/PROTOCOLO-CAUSAL-AUDIO.md",
+        "necesidad": "Entregar .65 sin destruir la versión operativa y con responsabilidad de los cuatro titulares.",
+        "titular": "local:signal-interpreter/default",
+        "criterio": "Un corte acumulativo sobre .64 SHA exacto; contribuciones OBS/OVE/TRA y AC (AC sin cambios si procede, o corrección delimitada si evidencia la exige). Acuses propios o sin modificaciones, CI-LAB o GitHub Actions, pruebas de no-regresión incluyendo audio, guardias, mic, overlays, pruebas previas, integridad y versión, paquete único, rollback .64, candado y recibo compartido. Instalación solo con precondiciones acreditadas, nunca llamada activa ni prueba mic. Aceptación productiva separada y explícita; no liberar un candidato que empeore el audio o no descarte riesgo material propio. NO-GO ante incremento de discontinuidades o deterioro atribuible a SI directo, mediado o interactivo, testigo no sensible o incertidumbre que impida descartar riesgo material propio. Exigir no inferioridad preinscrita con evidencia y preservación TRN-11 bilateral; no aceptar mero PASS de tests ni ausencia de significancia. Corrección por titular y reensayo exacto; causa histórica desconocida no equivale a candidato inseguro ni a aceptación. Revisión de overlays y display R12-R15 intacta.",
+        "dependencias": [
+          "SI65-R06",
+          "SI65-R07",
+          "SI65-R08",
+          "SI65-R09",
+          "SI65-R10",
+          "SI65-R12",
+          "SI65-R13",
+          "SI65-R14",
+          "SI65-R15"
+        ],
+        "escenario": "C",
+        "evidencia": [
+          "https://github.com/SeryMente/Language/blob/3405a3a571c89ded2353583be92556f494732914/frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/ESTADO-ENTREGA.json"
+        ],
+        "ajuste": null,
+        "causa": "Base .64 y rollback acreditados; .65 no implementada ni certificada."
+      },
+      {
+        "id": "SI65-R12",
+        "fuente": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R02/ADENDA-MANDATO.txt; OVL-03/04/05/06/08/09",
+        "necesidad": "Auditar los overlays existentes como conjunto y reparar defectos visuales sin retirar funciones.",
+        "titular": "local:signal-interpreter/overlays",
+        "criterio": "Inventario real de overlays prellamada/intrallamada/posllamada de .64 y su correspondencia uno a uno con menú, controles y visibilidad efectiva; verificar estabilidad, legibilidad, posición, colisiones, dial pad, zoom, viewport reducido, persistencia de preferencias existentes, apertura/cierre/restauración y rendimiento. Corregir únicamente deficiencias acreditadas; mantener comportamiento, funciones y datos previos; no eliminar overlays ni ocultar un fallo como PASS. Ensayos Chromium con fixtures positivos/adversos y matriz exacta base/candidato.",
+        "dependencias": [
+          "SI65-R05"
+        ],
+        "escenario": "C",
+        "evidencia": [
+          "https://github.com/SeryMente/signal-interpreter/blob/6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d/extension/content.js",
+          "https://github.com/SeryMente/signal-interpreter/blob/6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d/extension/ui/popup.js"
+        ],
+        "ajuste": null,
+        "causa": "Pendiente de inventario, implementación/corrección si procede y prueba en SHA candidato. Estado funcional productivo no inferido."
+      },
+      {
+        "id": "SI65-R13",
+        "fuente": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R02/ADENDA-MANDATO.txt; OVL-03/04/05/06/08/09",
+        "necesidad": "Restaurar la modalidad de ventana móvil dentro de la página de llamada tal como pidió el operador.",
+        "titular": "local:signal-interpreter/overlays",
+        "criterio": "Ventana de transcripción embebida, estilo ventana de Windows: arrastre por barra de título; redimensionamiento por cada uno de los cuatro lados y cuatro esquinas (ocho zonas); límites mínimos y viewport seguros, continuidad de geometría válida al cambiar tamaño/zoom, sin interceptar controles esenciales de llamada ni capturar foco de forma indebida. Cerrar oculta únicamente la vista; menú permite restaurar la ventana embebida con geometría previa válida, sin duplicados. Pruebas de arrastre, ocho bordes/esquinas, límites y cierre/restauración; sin provocar llamada. Cierre de vista no cambia captura autorizada por inferencia; respetar TRN-10/11 y contrato R08/R15.",
+        "dependencias": [
+          "SI65-R12"
+        ],
+        "escenario": "C",
+        "evidencia": [],
+        "ajuste": null,
+        "causa": "Pendiente de inventario, implementación/corrección si procede y prueba en SHA candidato. Estado funcional productivo no inferido."
+      },
+      {
+        "id": "SI65-R14",
+        "fuente": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R02/ADENDA-MANDATO.txt; OVL-03/04/05/06/08/09",
+        "necesidad": "Intercambiar las dos modalidades sin pérdida de continuidad ni proliferación de pestañas.",
+        "titular": "local:signal-interpreter/overlays",
+        "criterio": "Maximizar por acción expresa del operador abre una única pestaña Chrome de transcripción asociada a la llamada, oculta la ventana embebida tras confirmación; minimizar desde dicha pestaña restaura la ventana dentro de la página original y cierra exclusivamente la pestaña de transcripción tras confirmar restauración. Mantener geometría, sesión y texto de vista autorizado conforme contrato TRA. Evitar duplicados ante doble clic, carrera, navegación, cambio de documento o fallos; si la apertura/restauración falla, mantener vista anterior segura y exponer error, no cerrar llamada ni otras pestañas. Cierre manual de la pestaña conserva estado cerrado restaurable desde menú durante la sesión autorizada; fin/revocación limpia vistas propias según TRN-10/11. No crear pestañas por OBS ni por acciones automáticas de plataforma, solo por gesto explícito de maximizar. Chrome tab y overlay son vistas alternativas de una sesión, no dos capturas. Pruebas de transición ida/vuelta repetida, cierre manual, revocación, error y continuidad sin interferencia.",
+        "dependencias": [
+          "SI65-R13",
+          "SI65-R15"
+        ],
+        "escenario": "C",
+        "evidencia": [],
+        "ajuste": null,
+        "causa": "Pendiente de inventario, implementación/corrección si procede y prueba en SHA candidato. Estado funcional productivo no inferido."
+      },
+      {
+        "id": "SI65-R15",
+        "fuente": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R02/ADENDA-MANDATO.txt; TRN-01/08/09/10/11/13",
+        "necesidad": "Asegurar que ambas superficies presenten la transcripción real con fidelidad y continuidad.",
+        "titular": "local:signal-interpreter/transcripcion",
+        "criterio": "Un único contrato lógico de vista y sesión para texto Whisper bilingüe y roles OPI LEP/Cliente/Intérprete, secuencia cronológica, identidad de llamada, atribución e incertidumbre; no inventar roles ni duplicar segmentos. Renderizar el mismo flujo autorizado en overlay y pestaña, preservar orden y texto existente durante transferencia, reanudar desde menú sin reiniciar ni duplicar captura/relay, sin persistencia nueva de texto ni transferir contenido a OBS. Diferenciar disponibilidad, activación explícita, proveedor no configurado, fuente ausente, sesión revocada, silencio legítimo, fallo de entrega/presentación. Verificar flujo bilateral sintético, transferencias repetidas, errores, cierre, pérdida de documento y teardown; acreditar fuente real conforme autorizaciones TRN-10/11, no degradar audio. OVE implementa shell/interacción y TRA fuente/datos/render semántico; resolver interfaz común sin editar simultáneamente las mismas rutas.",
+        "dependencias": [
+          "SI65-R08"
+        ],
+        "escenario": "C",
+        "evidencia": [
+          "https://github.com/SeryMente/signal-interpreter/blob/6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d/extension/ui/popup.js#L290-L291",
+          "https://github.com/SeryMente/signal-interpreter/blob/6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d/extension/tra-opi/live-broker.js"
+        ],
+        "ajuste": null,
+        "causa": "Pendiente de inventario, implementación/corrección si procede y prueba en SHA candidato. Estado funcional productivo no inferido."
+      }
+    ],
+    "exclusiones": [
+      {
+        "ref": "Captura de audio, hooks de plataforma, intervención sobre medios por OBS, provocar llamadas, prueba MIC",
+        "causa": "Prohibiciones expresas de OBS-04/05/07/09/11 y cooperación.",
+        "autorizacion": "Language/frentes/signal-interpreter/frentes/observabilidad/CORPUS-DIRECTRICES.md#obs-04"
+      },
+      {
+        "ref": "Nuevo OCP Diagnósticos, Performance Lab, infraestructura duplicada",
+        "causa": "Fuera del alcance autorizado de OBS y de cooperación cuatro frentes; preservar horizonte OBS-SAT previo.",
+        "autorizacion": "Language/frentes/signal-interpreter/frentes/observabilidad/CORPUS-DIRECTRICES.md#obs-11"
+      },
+      {
+        "ref": "Activación PR118 de política antirregresiones",
+        "causa": "Migración separada ya iniciada; no sustituye controles vigentes ni se incorpora por inferencia a .65.",
+        "autorizacion": "https://github.com/SeryMente/signal-interpreter/pull/118"
+      }
+    ]
+  },
+  "modelo": {
+    "norma": "INT-68",
+    "revisionCatalogo": "R03",
+    "rubricaAvance": "INT72-AVANCE-R01",
+    "corteAvance": null
+  },
+  "ni": {
+    "id": "SI-SPRINT-20261209-0.10.65-NI",
+    "revision": "R03",
+    "sprintId": "SI-SPRINT-20261209-0.10.65",
+    "requisitos": [
+      "SI65-R01",
+      "SI65-R02",
+      "SI65-R03",
+      "SI65-R04",
+      "SI65-R05",
+      "SI65-R06",
+      "SI65-R07",
+      "SI65-R08",
+      "SI65-R09",
+      "SI65-R10",
+      "SI65-R11",
+      "SI65-R12",
+      "SI65-R13",
+      "SI65-R14",
+      "SI65-R15"
+    ],
+    "prioridades": [
+      "SI65-R01",
+      "SI65-R08",
+      "SI65-R15",
+      "SI65-R02",
+      "SI65-R03",
+      "SI65-R04",
+      "SI65-R05",
+      "SI65-R12",
+      "SI65-R13",
+      "SI65-R14",
+      "SI65-R07",
+      "SI65-R09",
+      "SI65-R06",
+      "SI65-R10",
+      "SI65-R11"
+    ]
+  },
+  "ejecucion": {
+    "modo": "PAO",
+    "autorizacionModo": null,
+    "restricciones": [
+      "Solo CLI; sin Codex ni Work. OBS exclusivamente pasivo; OVE y TRA conservan funciones y autorizaciones. No provocar llamadas, probar mic, interferir llamada activa, ampliar permisos ni cambiar medios. No contenido/audio/secretos en OBS; evidencias privadas, minimizadas.",
+      "Conservar F, DG/NI previos, NI OBS-SAT EN_CURSO_NO_VALIDADO sin cierre ni sustitución tácitos; sprint común indivisible; General autoridad arquitectónica; no abrir otro hilo.",
+      "No modificar producto ni instalar en fase de configuración. Gate documental INT-69-R02 y alcance/grants de titulares antes de acciones dependientes. CI-LAB preferente, GitHub Actions alternativa autorizada, no eludir tests.",
+      "Preservar las pruebas y capacidades .64, incluido C05/C06, OVE Chromium, guardias, TRA y rollback. No asumir que PR118 ya está activo.",
+      "Maximización de la vista de TRA es acción explícita del usuario, crea exclusivamente la pestaña propia; minimización cierra exclusivamente esa pestaña. No autoriza OBS/AC a abrir pestañas ni interferir en la plataforma. Cierre de vista no autoriza modificar captura ni iniciar ASR; TRN-10/11 prevalecen. No nueva persistencia de texto. OVE/TRA coordinan contrato antes de tocar archivos compartidos.",
+      "Protocolo causal R03: experimentos OFF/ON, carga, ablasiones y audio sintético solo fixture/lab aislado autorizado, nunca provocar llamada ni tocar MIC, medios, pestañas o extensión activa durante llamada natural. En producción exclusivamente observación pasiva legítima; no instalar otro monitor ni recopilar contenido.",
+      "No exigir resultado binario cuando hay mezcla causal o evidencia insuficiente. Umbrales/presupuestos iniciales de diseño sujetos a calibración y preinscripción, no normas aprobadas ni mediciones reales. Correcciones funcionales por titulares."
+    ],
+    "dependencias": [
+      "F OBS vigente, registro Barril y revisión cotejados; URL antigua en Barril no reconciliada con URL nueva previamente entregada por operador; hoy no se vio URL en Chrome tras cierre de pestañas. R4: no declarar enlace actual verificado.",
+      "Horizonte funcional explícito en mandato cooperación; su adscripción formal DG/NI de sprint común bajo INT-71/69-R02 requiere reconciliación con estado canónico; no imponer nueva DG por inferencia.",
+      "OVE implementa indicador y conserva geometría; TRA resuelve cadena; AC valida no regresión y atiende solo corrección propia si hallazgos la exigen. Acuses de titulares pendientes, no simulados.",
+      "Disponibilidad de fuente Windows y navegador autorizada, contadores de calidad expuestos, proveedor/relay autorizado TRA, Drive existente; declarar punto ciego y alternativas, no crear hooks ni ampliar permisos.",
+      "Certificación, instalación y aceptación real separadas; versión 0.10.64 operativa permanece hasta .65 lista.",
+      "Interfaz TRA (sesión/datos semánticos, TRN-08/10/11) -> OVE (shell embebido/pestaña, geometría, menu); OBS recibe estado técnico minimizado, nunca texto. AC preserva transición/guardias. General arquitectura y versión, EST/Missed Calls conservan semántica existente y no reciben trabajo adicional sin hallazgo propio. No nueva F/T.",
+      "Testigo independiente y fuente host autorizada, fixture de medios bilateral y sensibilidad comprobada; TRA/OVE/AC aportan metadatos/contratos y variantes aisladas dentro de sus atribuciones. Si no hay acceso fuente directa, registrar brecha y alternativas sin vulnerar OBS/TRN-11."
+    ]
+  },
+  "aceptacion": {
+    "integral": [
+      {
+        "id": "I01",
+        "criterio": "C=0 y diagnóstico reproducible o indeterminación limitada por evidencia; no declarar resuelta causa histórica sin prueba; toda causa propia confirmada corregida y comparativamente revalidada. Exigir contraste factorial y controles preinscritos, evidencia de causa directa/mediada/interacción o alternativas, intervalos, limitación de extrapolación, testigo sensible y reporte de indeterminación honesto. Si existe riesgo material propio no excluido, bloquear liberación.",
+        "titular": "local:signal-interpreter/observabilidad",
+        "evidenciaExigida": "Matriz R01-R05/R07/R09/R10, series, condiciones, pruebas positivas/negativas, cobertura, causa y límites. Protocolo R03 y recibos por bloque con condiciones asignadas/observadas, controles, sensibilidad, estimaciones e incertidumbre, reproducción/ablasión y trazabilidad a titular."
+      },
+      {
+        "id": "I02",
+        "criterio": "Indicador discreto real y seguro, Whisper visible cuando cadena autorizada disponible; error concreto y fail-closed si no; no pérdidas o regresiones funcionales. Inventario de overlays completo, ventana movible y ocho zonas de resize, maximizar a única pestaña y minimizar a overlay cerrando esa pestaña, cerrar/restaurar desde menú, continuidad de la misma sesión/texto, sin colisiones ni parpadeos ni nueva captura, con estados de error y privacidad explícitos.",
+        "titular": "local:signal-interpreter/overlays + local:signal-interpreter/transcripcion",
+        "evidenciaExigida": "Chromium aislado, fixtures bilaterales autorizados, estado y guardias, diagnóstico de etapas, acuses de titulares. Matriz de estados y transiciones R12-R15, pruebas Chromium de ocho zonas de resize, menú y transferencia bidireccional; contrato TRA/OVE y acuses."
+      },
+      {
+        "id": "I03",
+        "criterio": "No degradación atribuible a extensión dentro del alcance acreditado, no interferencia, pruebas y capacidades anteriores preservadas, CI, SHA, inventario, rollback, registro y recarga verificados; aceptación real separada, no promesas de calidad absoluta. No aceptar extensión que cause saturación ni empeore el audio bajo presión; demostrar no inferioridad preinscrita dentro de condiciones ensayadas y no liberar ante incertidumbre material de regresión.",
+        "titular": "local:signal-interpreter/default / OBS+AC+OVE+TRA",
+        "evidenciaExigida": "Cortes y contribuciones exactos, CI y matriz no regresión, pruebas de rendimiento/audio preinscritas, recibo único de entrega; aceptación reservada del operador cuando exigible."
+      }
+    ]
+  },
+  "evidencia": {
+    "validaciones": [
+      {
+        "id": "V01",
+        "estado": "ACREDITADA",
+        "refs": [
+          "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/DICTAMEN.md#V01"
+        ]
+      },
+      {
+        "id": "V02",
+        "estado": "ACREDITADA",
+        "refs": [
+          "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/DICTAMEN.md#V02"
+        ]
+      },
+      {
+        "id": "V03",
+        "estado": "ACREDITADA",
+        "refs": [
+          "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/DICTAMEN.md#V03"
+        ]
+      },
+      {
+        "id": "V04",
+        "estado": "ACREDITADA",
+        "refs": [
+          "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/DICTAMEN.md#V04"
+        ]
+      },
+      {
+        "id": "V05",
+        "estado": "ACREDITADA",
+        "refs": [
+          "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/DICTAMEN.md#V05"
+        ]
+      },
+      {
+        "id": "V06",
+        "estado": "ACREDITADA",
+        "refs": [
+          "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/DICTAMEN.md#V06"
+        ]
+      },
+      {
+        "id": "V07",
+        "estado": "NO_ACREDITADA",
+        "refs": [
+          "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/DICTAMEN.md#V07"
+        ]
+      },
+      {
+        "id": "V08",
+        "estado": "ACREDITADA",
+        "refs": [
+          "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/DICTAMEN.md#V08"
+        ]
+      },
+      {
+        "id": "V09",
+        "estado": "ACREDITADA",
+        "refs": [
+          "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/DICTAMEN.md#V09"
+        ]
+      },
+      {
+        "id": "V10",
+        "estado": "ACREDITADA",
+        "refs": [
+          "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/DICTAMEN.md#V10"
+        ]
+      },
+      {
+        "id": "V11",
+        "estado": "NO_ACREDITADA",
+        "refs": [
+          "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/DICTAMEN.md#V11"
+        ]
+      },
+      {
+        "id": "V12",
+        "estado": "ACREDITADA",
+        "refs": [
+          "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/DICTAMEN.md#V12"
+        ]
+      }
+    ],
+    "historial": [
+      {
+        "revision": "R01",
+        "ref": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/DICTAMEN.md"
+      },
+      {
+        "revision": "R02",
+        "ref": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R02/DICTAMEN.md"
+      },
+      {
+        "revision": "R03",
+        "ref": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/DICTAMEN.md"
+      }
+    ]
+  }
+}

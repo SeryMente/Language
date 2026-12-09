@@ -137,9 +137,9 @@
     "lock": null,
     "receipt": null,
     "readinessAttestations": {},
-    "operation": "CONFIGURACION_SPRINT_R02_NO_VALIDADO_NO_INSTALAR",
+    "operation": "CONFIGURACION_SPRINT_R03_NO_VALIDADO_NO_INSTALAR",
     "gates": {
-      "design": "R02 estructura conforme; 0 errores; NO_VALIDADO por V07/V11; 15 C; INT72 N/D",
+      "design": "R03 PREPARADO_NO_VALIDADO; V07/V11 pendientes; validador por ejecutar",
       "implementation": "NOT_STARTED",
       "release": "NOT_READY"
     },
@@ -184,47 +184,48 @@
     },
     "sprint": {
       "id": "SI-SPRINT-20261209-0.10.65",
-      "revision": "R02",
+      "revision": "R03",
       "origin": "local:signal-interpreter/observabilidad",
       "version": "0.10.65",
-      "specPath": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R02/ESPECIFICACION.json",
-      "specBlob": "63a0460fdbe0c89d021b836164c176c1e5c7d345",
+      "specPath": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/ESPECIFICACION.json",
+      "specBlob": "2ae70df63a860b22269032177245e08f52948c16",
       "mandateBlob": "d85b6ff0bcfdb2f5477dc777b88f9273b9aad97a",
-      "dictamenBlob": "877ebf5e9d0b25a61a0b03a2eb4abaddea4c28db",
+      "dictamenBlob": "7aef64024aaebb0e8d47e2de7656f344d14a0c72",
       "contractRevision": "1n-r02",
       "normRevision": "e1e412bf519c694ddd4fc4f15318b065d279c8159932636feda912e621690463",
       "status": "PREPARADO_NO_VALIDADO",
       "requirements": 15,
       "progress": "N/D",
-      "reason": "R02 material scope delta; 15 C; V07/V11 pending; no INT72 execution cut",
+      "reason": "R03 strengthened criteria, 15 C, V07/V11 pending, no INT72 execution cut",
       "ownerContributions": {
-        "observabilidad": "R01-R05,R07,R09,R10; diseño actualizado, pendiente ejecución",
+        "observabilidad": "R01-R05,R07,R09,R10: protocolo causal factorial R03, pendiente ejecución",
         "overlays": "R06,R12-R14; pendiente acuse propio y ejecución",
         "transcripcion": "R08,R15; pendiente acuse propio y ejecución",
         "autocontestador": "R11; no-regresión, SIN_CAMBIOS o delta propio si procede; pendiente acuse",
         "general": "R11 arquitectura/integración; no quinta conversación"
       },
       "previousNi": "OBS-SAT EN_CURSO_NO_VALIDADO preservado; no nuevo horizonte por inferencia",
-      "adendaBlob": "5b9110a0623182c7ac2195b3cd53c327170aa791",
+      "adendaBlob": "c897ba9341dee81ab0c76246921d205347c2f1d1",
       "handoff": {
-        "path": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R02/ENCARGOS.md",
-        "blob": "76e5133a91a928c5108dd230e546a714f8c37212"
+        "path": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/ENCARGOS.md",
+        "blob": "b1251c66a2e5603c7b5eedfa737ce6d4c2f2c63f"
       },
       "previousRevision": {
-        "revision": "R01",
-        "commit": "b293e1098733d23ab87dd95e36e1272811c7746b",
-        "specBlob": "984495e48e51577c9715252c803641e65d4617c2"
+        "revision": "R02",
+        "commit": "598f0434919aec2346bd7db16726195cef62111d",
+        "specBlob": "63a0460fdbe0c89d021b836164c176c1e5c7d345"
       },
-      "validationReceipt": {
-        "path": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R02/RECIBO-VALIDACION-R02.json",
-        "blob": "53e0a01c665ff353362a87fa23a18018580aa551"
+      "protocol": {
+        "path": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R03/PROTOCOLO-CAUSAL-AUDIO.md",
+        "blob": "c0fc841b550874cd0c9ff209fc37628f82de953b"
       }
     },
     "integrationObservations": {
       "incident": "Operador reporta llamada natural .64 aceptada, audio choppy pese a cierre de procesos y pestañas, sin transcripción visible; etiología no demostrada",
       "policy": "PR118 independiente no activado; controles actuales permanecen",
       "baseReceipt": "https://github.com/SeryMente/Language/blob/3405a3a571c89ded2353583be92556f494732914/frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/ESTADO-ENTREGA.json",
-      "display": "Mandato: overlay movible, ocho zonas resize, maximizar a pestaña, minimizar a overlay cerrando pestaña, cerrar/restaurar menú; revisión todos overlays. R12-R15, contrato TRA/OVE y señal OBS."
+      "display": "Mandato: overlay movible, ocho zonas resize, maximizar a pestaña, minimizar a overlay cerrando pestaña, cerrar/restaurar menú; revisión todos overlays. R12-R15, contrato TRA/OVE y señal OBS.",
+      "causalAudio": "Protocolo R03: E0/E64/E65 x H0/H1, red separada, testigo independiente, efectos/intervalos, causalidad SI directa/mediada, host, interacción y alternativas, NO-GO por riesgo material propio."
     }
   },
   "atomicProtocol": {

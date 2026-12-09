@@ -1,0 +1,1 @@
+Bien, entonces fortalece la parte de este sprint 0.10 puntos de 65 para que podamos saber con certeza si es la extensión la que está provocando el audio entrecortado o si es la computadora que está sobrecargada.
