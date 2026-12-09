@@ -109,7 +109,7 @@
   },
   "delivery": {
     "id": "SI-20261209-0.10.64-01",
-    "state": "EN_PREPARACION",
+    "state": "LISTA_PARA_ENTREGA",
     "previousDelivery": {
       "id": "SI-20261208-0.10.63-01",
       "state": "ENTREGA_COMPLETADA",
@@ -130,9 +130,9 @@
       "path": "C:/Users/fila4/Desktop/Ser y Mente/Language/frentes/signal-interpreter/SignalInterpreter-0.10.60",
       "loaded": "VERIFIED_0.10.63_ENABLED"
     },
-    "frozenSha": null,
-    "certifiedPackageSha256": null,
-    "certifiedPackageLocator": null,
+    "frozenSha": "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
+    "certifiedPackageSha256": "d04432ccf21b985e7bced277aae8562648292fe9b3f0adf131c02632d2a1ce01",
+    "certifiedPackageLocator": "https://github.com/SeryMente/signal-interpreter/actions/runs/48384605912/artifacts/16323898309",
     "adjudicataire": null,
     "lock": null,
     "receipt": null,
@@ -175,16 +175,12 @@
       "versionConsistency": "PASS AUTOMATIC_TRUSTED 48384735413 exact head/base",
       "scopeLock": "PASS AUTOMATIC_TRUSTED 48384735323 exact head, base, label granted by operator",
       "packageIntegrity": "PASS 48384605913",
-      "package": "IN_PROGRESS 48384605912 final SHA with OVE regression restored",
-      "fullIntegration": "Own OBS attestation only on final SHA; AC/OVE/TRA pending independent own declarations",
+      "package": "PASS exact final SHA; OVE Chromium and bilateral synthetic loopback, artifact 16323898309 SHA sidecar and 70/70 verified; 71 physical files",
+      "fullIntegration": "4/4 contribution contents reconciled by authorized integrator, exact owner-supplied evidence preserved. No new independent peer declaration claimed. User explicitly authorizes first materializing .64, not waiting for duplicative acknowledgments.",
       "requiredNoRegression": "PASS local 49/49; CI audit and package synthetic gates pass; real productive acceptance separate"
     },
-    "blockers": [
-      "Final package job and artifact readback",
-      "Reconcile exact owner-supplied evidence under direct operator authorization; no simulated peer declaration",
-      "Safe preflight no protected call and exclusive claim before update"
-    ],
-    "operation": "PREPARACION_CANDIDATO_EXACTO_NO_INSTALAR",
+    "blockers": [],
+    "operation": "LISTA_PAQUETE_VERIFICADO_MANDATO_DIRECTO",
     "reconciliation": {
       "reason": "Three independent registers generated concurrently after same direct mandate; no owner/claim/receipt/final SHA on any observed register.",
       "decision": "Preserve first shared private Git reference announced in #13; reconcile the two later local registers as historical, without overwriting CDDs or authors' evidence. Disable all competing claim paths before resuming readiness. No production or grant change.",
@@ -230,14 +226,14 @@
         "draft": true
       },
       "candidatePackage": {
-        "runId": 48382525171,
-        "artifactId": 16323657072,
+        "runId": 48384605912,
+        "artifactId": 16323898309,
         "name": "SignalInterpreter-0.10.64.zip",
-        "sha256": "ff8f313bc98ad93c348a9aaab9ac73de8fa97f8e283576c64f7316ce2151c6a2",
+        "sha256": "d04432ccf21b985e7bced277aae8562648292fe9b3f0adf131c02632d2a1ce01",
         "inventorySha256": "aa78ddc7165efaaef35b4bfe685b38772a3a1b0e4ec39f0aa4bbb7bb422d7d84",
-        "verified": "70/70 payload, 71 physical files, manifest 0.10.64, SHA sidecar matches",
-        "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48382525171/artifacts/16323657072",
-        "local": "Language/frentes/signal-interpreter/frentes/observabilidad/tareas-externas/OBS-0.10.64-LOCAL-DRIVE-20261209/PR117-69b5a730-NO-INSTALAR"
+        "verified": "70/70, 71 physical, extension ID ldpbjhobnfgmhdoehehdmnbhhjckebmj, SHA sidecar matches",
+        "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48384605912/artifacts/16323898309",
+        "local": "Language/frentes/signal-interpreter/frentes/observabilidad/tareas-externas/OBS-0.10.64-LOCAL-DRIVE-20261209/ENTREGA-064-6b7d9f50"
       },
       "sourceChange": "69b5 differs from 4b84 only in declared scope; no runtime change. All prior receipts preserved at previous immutable commit.",
       "drive": "Live same-app Drive acceptance separate; no live test or legacy removal performed.",
@@ -267,7 +263,8 @@
           "TRA": "No changes in transcription-disabled, offscreen, extension/tra-opi or tools/tra-opi; manifest version only; Interprete explicitly states no TRA correction."
         },
         "attestationDistinction": "Integrator verification under direct installation authority; not a representation of newly issued independent peer declarations.",
-        "policyChange": "Requested separately after .64 installation; not used to circumvent current gates"
+        "policyChange": "Requested separately after .64 installation; not used to circumvent current gates",
+        "readyQualification": "Direct operator prioritization and delegated integrator verification, not simulated four new owner signatures. All objective CI gates and package checks PASS; no productive Drive acceptance or audio tests inferred. Recheck protected call state immediately before any runtime change."
       }
     }
   },
