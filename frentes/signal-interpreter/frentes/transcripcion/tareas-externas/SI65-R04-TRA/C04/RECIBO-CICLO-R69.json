@@ -1,0 +1,157 @@
+{
+    "revision":  "R69",
+    "utc":  "2026-12-09T22:03:03.3334453+00:00",
+    "ocp_id":  "local:signal-interpreter/transcripcion",
+    "url":  "https://chatgpt.com/c/6b19c32f-204c-83e8-bb11-9b240515b883",
+    "binding":  "R66 actual receipt, same registered conversation, no fresh UI observation",
+    "authority":  "F vigente, continuacion PAO",
+    "literal":  "Sigue resolviendo de extremo a extremo bajo estricto PAO.",
+    "baseOCP":  "59b435564ad424d2c93db87b13d93d931e24a535ded696dee9950ee9daec523a",
+    "baseSAM":  "c6c3c602a91e41dc4927bd160cd9680fb5a18b4e35eec31e0a0d1e1102392bf8",
+    "cdd":  "178e2722c8fadb7a527d59195771a7cb8fce5c9e7bc0533d4c1247720d82e26d",
+    "norms":  [
+                  "INT-67-R01:435ce1f8a46140e47cd05fd7ccce18d109523a9c7f1e9cdeb7300715a740db12",
+                  "INT-68-R01:a63a623a48616e271b0640a26ee047a17b371d034951402d8ff0ca336c4e299e",
+                  "INT-70-R01:331539b659a8aed3f9a20837f0a24c987e6b896a1bafe5fe90c54d687f277460",
+                  "INT-71-R01:7b5140a40a2767dc9cfe23384da512337872a0d3f9c61835b944a26dc0e45b53",
+                  "INT-72-R01:364ef492ff4199ca43afa2d8e95339a0dd0a7c1c7abaf9720c5d19e1dec38875",
+                  "INT-69-R03:3dc7ea672b771db8571aaf67d30555c443ef6209088ce360c2583c59a309bc2f"
+              ],
+    "es":  "INT-69-R03 acquired R68, confirmed; no Nexo",
+    "sprint":  "SI-SPRINT-20261209-0.10.65",
+    "sprintRevision":  "R04",
+    "specBlob":  "357e7671141a6d7562d7437301c24f3aba49663c",
+    "product":  {
+                    "sprint":  "SI-SPRINT-20261209-0.10.65",
+                    "revision":  "R04",
+                    "cut":  "TRA-C04",
+                    "base":  "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
+                    "parent":  "cb81e571011ef0858511b301fcdf487f9715dfea",
+                    "head":  "f6e2e07dd5dff362394066456df19b4574f08bfe",
+                    "branch":  "ocp/tra/si-0.10.65-r04-c01",
+                    "scope":  [
+                                  {
+                                      "path":  "extension/tra-opi/call-document.js",
+                                      "sha256":  "647ddc89269586c55d24fc7808e85d64a306f066cb2eb6afbe0b49a704bb228c",
+                                      "gitBlob":  "85940f94f622a3ad456f64fa244074c0d4b11246"
+                                  },
+                                  {
+                                      "path":  "extension/tra-opi/live-controller.mjs",
+                                      "sha256":  "49b39f8729fe90ec471c28a4c200534eddce626926cfac5fe361ebf21262287b",
+                                      "gitBlob":  "d8fc1a188f68b997c4f42bdb3cababa0419bd735"
+                                  },
+                                  {
+                                      "path":  "extension/tra-opi/semantic-renderer.mjs",
+                                      "sha256":  "8d5c10363e9163869e0faddf05f5613e1d4b70bc484a128967ce3a57933d16d8",
+                                      "gitBlob":  "9accc4e1d99946b74f97741a42a34505719cc28d"
+                                  },
+                                  {
+                                      "path":  "extension/tra-opi/session-view-owner.mjs",
+                                      "sha256":  "90e65d72edf179b1b8c25d086e2f3ffe4ba54db1853a8033b606f3a1ac97d51e",
+                                      "gitBlob":  "f400dc90be47df01c6c6432352c81c19e06eb3e7"
+                                  },
+                                  {
+                                      "path":  "extension/tra-opi/view-wire.mjs",
+                                      "sha256":  "8faeead3a834117dc4028daf83e0b5192511a7ea6c56bf0af79335c73d42b786",
+                                      "gitBlob":  "9e111b778f3d9b1fe051ea47a3d87bf4cd66d7a9"
+                                  },
+                                  {
+                                      "path":  "tools/tra-opi/live-controller.test.mjs",
+                                      "sha256":  "1b22e5d5de7c15b6569fea35ae09c1cba6b40cadf32013539fdfaa13b3c615d6",
+                                      "gitBlob":  "720abc4be4fb4c4fc7581c2b2477e136744e9aa8"
+                                  },
+                                  {
+                                      "path":  "tools/tra-opi/session-view-owner.test.mjs",
+                                      "sha256":  "0ca9fd0539e0ea615a6ebd62619fca9968eb893de8dbdcd6d007d7f3d7f4bb1c",
+                                      "gitBlob":  "9aa0334c350612d99f0534b4284e4f003dc83dcc"
+                                  }
+                              ],
+                    "readback":  "7/7 exact; one changed path vs C03; four children of .64",
+                    "tests":  {
+                                  "wire":  "7/7",
+                                  "erasure":  "11/11",
+                                  "ownerController":  "31/31",
+                                  "officialProductCI":  "PENDING_CHECK",
+                                  "firstHostTest":  "6/7, substring latest vs late false positive; corrected assertion only",
+                                  "hostOBS":  "7/7"
+                              },
+                    "install":  "NO",
+                    "utc":  "2026-12-09T22:01:59.6231736+00:00"
+                },
+    "peers":  [
+                  "OVE C04 7567062133: independently verifies C03 erasure, 52/52 Chromium DOM synthetic",
+                  "AC C05 7567055927: compatibility synthetic, C04-R02 intact",
+                  "OBS C04 7567041419: exact module SHA256 65de02919d5b2b89ba738db6eea9cfdca8a90a381d92cedcc04f7b758e609b0b"
+              ],
+    "tests":  {
+                  "wire":  "7/7",
+                  "erasure":  "11/11",
+                  "ownerController":  "31/31",
+                  "officialProductCI":  "NO_RUN at publication",
+                  "qualification":  "Node local; actual host/OBS; real controller with mock availability; synthetic controller for lifecycle",
+                  "firstHost":  "6/7 false positive assertion corrected",
+                  "hostOBS":  "7/7"
+              },
+    "requirements":  [
+                         {
+                             "status":  "C",
+                             "levelProposed":  2,
+                             "id":  "SI65-R08"
+                         },
+                         {
+                             "status":  "C",
+                             "levelProposed":  2,
+                             "id":  "SI65-R15"
+                         }
+                     ],
+    "sprintProgress":  "N/D, no exact integrated cut",
+    "handoff":  "https://github.com/SeryMente/Language/issues/13#issuecomment-7567207615",
+    "evidence":  [
+                     {
+                         "sha256":  "42132d7f3fdd1baf20f68f75519f4d1081f904769fd39b69e3a926233b1da1f0",
+                         "path":  "RECIBO-PUBLICACION-PRODUCTO.json"
+                     },
+                     {
+                         "sha256":  "142e4fd67b152f9f40f079388aa186d3cd0fa76d514da84639fa8945990ec023",
+                         "path":  "PROBAR-HOST-OBS-C04.mjs"
+                     },
+                     {
+                         "sha256":  "1cc8069f2e8020f213a630bb1f90b9fde6b0466b2b96035492ee1286b0cdf5ba",
+                         "path":  "PROBAR-HOST-OBS-C04-R1.mjs"
+                     },
+                     {
+                         "sha256":  "02c564578bcece4258dc28c7ce3c93e5fb6ce1ab8f8ca05d4c929ce3dbdb9e06",
+                         "path":  "FIXTURE/mock-controller.mjs"
+                     },
+                     {
+                         "sha256":  "bdc800b9d548b6eec0cf57084a191eb8e375db3bf6fff34d01b9757c5efebec9",
+                         "path":  "TEST-HOST-OBS-C04.txt"
+                     },
+                     {
+                         "sha256":  "36193667d2e5b31a924879b3b14ff973f5b15e33dd2b19125a0dbb67f993d6ce",
+                         "path":  "TEST-HOST-OBS-C04-FINAL.txt"
+                     },
+                     {
+                         "sha256":  "c51215bc128924e46ef8c00a3bb345ee7447507ed298366dc2d089c30552e93c",
+                         "path":  "TEST-ERASURE-C04.txt"
+                     },
+                     {
+                         "sha256":  "a8c23c0bc924e60eea9c5cc4297a13c227d46001ab35cc33b245ba7c04c308fa",
+                         "path":  "TEST-WIRE-C04.txt"
+                     },
+                     {
+                         "sha256":  "bc11bb8ed0ef8f67e3668af3497565bf84bc09e2537da9b56d0654e4945929bf",
+                         "path":  "TEST-CONTROLLER-C04.txt"
+                     },
+                     {
+                         "sha256":  "fc80294e2d94f4d419d69cc37bcc90bbb5559a485d2832eb5f60d09c192c067d",
+                         "path":  "CONTRATO-INTEGRACION-C04.md"
+                     }
+                 ],
+    "limits":  [
+                   "No provider real, call, MIC, expenses, install, merge, shared routes or new permissions",
+                   "R42 provider approval consumed R43; no new approval inferred",
+                   "No peer acceptance for C04 inferred"
+               ],
+    "next":  "Authenticated ports/erasure, OBS binding, shared routes and inventory; provider and bilateral acceptance; exact CI"
+}
