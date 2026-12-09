@@ -113,7 +113,7 @@
     "base": {
       "repository": "SeryMente/signal-interpreter",
       "pr": 115,
-      "head": "9dad691859a6a3a5c2617ced13b5e0188f237653",
+      "head": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
       "branch": "ocp/consolidacion/si-0.10.62-tra-r33-20261207",
       "version": "0.10.63",
       "draft": true
@@ -178,11 +178,12 @@
       },
       "transcripcion": {
         "state": "PENDIENTE",
-        "ocpRevision": "4be5a183e72ebbb8416205ce2c75cc79b5e501ded636733680fb7f3cfaf17f3c",
-        "evidence": "https://github.com/SeryMente/Language/blob/92ad0b31318a8eaf6971496038f21f2818c74e74/frentes/signal-interpreter/frentes/transcripcion/tareas-externas/TRN-WHISPER-01/REVISION-OBS-R59.json",
+        "ocpRevision": "72aebe68da2c7d27b2b3b60ef48b13d59b720f1ad383723a7cda2117e6ffb5a5",
+        "evidence": "https://github.com/SeryMente/Language/blob/ac3987577b64098c9724bf1e1e5cee64f224be8f/frentes/signal-interpreter/frentes/transcripcion/tareas-externas/TRN-WHISPER-01/RECIBO-CICLO-R60-20261208.json",
         "pending": [
-          "Exact authorization OBS six paths plus scope declaration; two allowed-path additions; no changes critical list",
-          "Execute integrated cloud CI on successor, independent gates, productive TRA and final cut acceptance"
+          "Independent automatic scope/version and maintainer label",
+          "MSI/Whisper productive preconditions and acoustic acceptance; no real Groq request",
+          "Exact-cut four owner attestations and unique package certification"
         ]
       },
       "overlays": {
@@ -224,16 +225,16 @@
       "overlays": null
     },
     "gates": {
-      "audit": "FAIL 292/294, 48/49 exact HEAD 9dad691859a6a3a5c2617ced13b5e0188f237653",
-      "scopeVersion": "Package integrity run 48199166318 PASS; manual exact ref diagnostics 48199195129/48199199848 PASS; independent automatic runs 48199165181/48199162391 startup_failure, label not applied",
-      "package": "PASS exact HEAD 9dad691859a6a3a5c2617ced13b5e0188f237653; no final certified package",
-      "fullIntegration": "AC/OVE C07 integrated 9/9; OBS isolated successor pending reconciliation; no final readiness",
-      "requiredNoRegression": "48/49 exact candidate; final cut not accredited"
+      "audit": "PASS 49/49, 295/295, OBS 14/14 mock exact HEAD 00e2392e8335de161f291a3d0d0309d6eeebba9e",
+      "scopeVersion": "Manual exact scope/version PASS, integrity PASS; independent automatic startup_failure both, maintainer label not applied",
+      "package": "PASS exact HEAD 00e2392e8335de161f291a3d0d0309d6eeebba9e; synthetic loopback PASS, no final certified package",
+      "fullIntegration": "Four code contributions integrated; not four final owner readiness attestations",
+      "requiredNoRegression": "Integrated cloud audit PASS; owner exact-cut attestations and productive acceptance outstanding"
     },
     "blockers": [
-      "OBS: reconcile verified six-path proposal on new AC/OVE C07 HEAD; popup.js and inventory overlap; review exact scope and new test/tool paths; CI successor",
-      "Independent automatic Scope/Version startup_failure; maintainer independent review",
-      "4 declarations for same cut + final exact CI + unique package; productive TRA/OBS/AC preconditions and acceptance as applicable"
+      "Independent automatic Scope/Version startup_failure and independent maintainer label",
+      "Four exact-cut owner attestations; authorized real Drive/Whisper and acoustic acceptance as applicable",
+      "Freeze exact SHA and unique package only after all critical prerequisites"
     ],
     "operation": "NO_INICIADA",
     "reconciliation": {
@@ -404,6 +405,97 @@
         "authority": "PENDING explicit bounded approval; previous R58 only AC/OVE",
         "noProductMutation": true,
         "observedAt": "2026-12-09T01:11:39.112Z"
+      },
+      "TRA-R60": {
+        "revision": "TRA-R60",
+        "base": "9dad691859a6a3a5c2617ced13b5e0188f237653",
+        "head": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+        "scope": "7/7 authorized; critical list unchanged",
+        "authorityLiteral": "autorizo",
+        "reviewSha256": "751dae684ba56a49c2543bcf38e149eb70aacd24a2b3af6d0619ebe37db74aa3",
+        "integrationReceiptSha256": "88bf6e032cf5e3ce0b8a30acccfd5a3f0edf92436b359acdcfd4377198a2b8db",
+        "doc": "ac3987577b64098c9724bf1e1e5cee64f224be8f",
+        "docReceipt": "https://github.com/SeryMente/Language/blob/ac3987577b64098c9724bf1e1e5cee64f224be8f/frentes/signal-interpreter/frentes/transcripcion/tareas-externas/TRN-WHISPER-01/RECIBO-CICLO-R60-20261208.json",
+        "docReceiptSha256": "0c193b5251f4f5dadf2799ee041acc1986d6149f5e135de2c9e8ddc5244af1a7",
+        "readback": "120/120",
+        "CI": {
+          "runs": [
+            {
+              "id": 48202703455,
+              "name": "signal-observability-audit",
+              "head_sha": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48202703455"
+            },
+            {
+              "id": 48202703457,
+              "name": "Package integrity",
+              "head_sha": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48202703457"
+            },
+            {
+              "id": 48202703160,
+              "name": "Signal Interpreter extension package",
+              "head_sha": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48202703160"
+            },
+            {
+              "id": 48202736659,
+              "name": "Scope Lock",
+              "head_sha": "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48202736659"
+            },
+            {
+              "id": 48202741132,
+              "name": "Version Consistency",
+              "head_sha": "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48202741132"
+            },
+            {
+              "id": 48202696829,
+              "name": "Scope Lock",
+              "head_sha": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+              "status": "completed",
+              "conclusion": "startup_failure",
+              "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48202696829"
+            },
+            {
+              "id": 48202698732,
+              "name": "Version Consistency",
+              "head_sha": "00e2392e8335de161f291a3d0d0309d6eeebba9e",
+              "status": "completed",
+              "conclusion": "startup_failure",
+              "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48202698732"
+            }
+          ],
+          "audit": "49/49 functional audit checks, 295/295 static",
+          "obsMock": "14/14; live Drive calls 0",
+          "package": "PASS",
+          "loopback": "PASS synthetic bilateral",
+          "realGroq": "SKIPPED",
+          "manualScopeVersion": "PASS exact ref; maintainer label step skipped",
+          "independentAutomatic": "startup_failure both; not substituted by manual diagnostics",
+          "artifacts": [
+            {
+              "id": 16237172995,
+              "name": "SignalInterpreter-extension-package",
+              "size": 378705,
+              "digest": "sha256:5da4065232f7a30a4561fb2fef73c40484ae80750a8f2b6bc6b10e7c3e55824a",
+              "expired": false
+            }
+          ]
+        },
+        "notFinalReadiness": true,
+        "observedAt": "2026-12-09T01:17:00.098Z"
       }
     }
   },
