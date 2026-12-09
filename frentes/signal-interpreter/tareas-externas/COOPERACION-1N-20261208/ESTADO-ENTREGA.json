@@ -133,12 +133,20 @@
                                                                       },
                                                    "autocontestador":  {
                                                                            "state":  "PREPARADA_AISLADA_NO_LISTA_SHA_FINAL",
-                                                                           "ocpRevision":  "83eea239a333df8ed6f5aaa4beeeb04252065a7a3236968cc6ebf02a3e617622",
-                                                                           "evidence":  "https://github.com/SeryMente/Language/issues/13#issuecomment-7536056022",
+                                                                           "ocpRevision":  "9d5409f71ec42e510ad58ebbe76b17cc4714b5f07dd117fc448a2530eb44097e",
+                                                                           "evidence":  "https://github.com/SeryMente/Language/issues/13#issuecomment-7536180620",
                                                                            "patch":  {
-                                                                                         "path":  "frentes/signal-interpreter/frentes/autocontestador/tareas-externas/SI-AUTO-EXT-017-aviso-privado/intentos/03/ADOPCION-OVE-C06-28f-NO-INSTALAR/AC-EXT017-018-OVE-C06-PARA-PR115-28f.patch",
-                                                                                         "sha256":  "d85f0c20bed76fa1da22d0666b3c961870f835affeb5c5d9f5260e3ba4877b24",
+                                                                                         "path":  "frentes/signal-interpreter/frentes/autocontestador/tareas-externas/SI-AUTO-EXT-017-aviso-privado/intentos/03/ADOPCION-OVE-C06-28f-NO-INSTALAR/REFINAMIENTO-C07-NO-INSTALAR/AC-EXT017-018-OVE-C06-COLA-PARA-PR115-28f.patch",
+                                                                                         "sha256":  "b3a388745cab8d6394808570b7e8bbebf90a3630bf65f9052c5bac45306f17b1",
+                                                                                         "supersedes":  "d85f0c20bed76fa1da22d0666b3c961870f835affeb5c5d9f5260e3ba4877b24",
                                                                                          "base":  "28f70825f8debe2c71c419f1ac98a1ad9853a514"
+                                                                                     },
+                                                                           "proof":  {
+                                                                                         "inventory":  "70/70 PASS",
+                                                                                         "inventorySha256":  "4747fb5784bc74dab48603101959d9456c567697f36a0c89d077a80f5cd0dd14",
+                                                                                         "receiptSha256":  "dde6b6ec44eaae59632a1c4bbac49b08b685e25dcd040a5b702b00f8278c127c",
+                                                                                         "qualification":  "Synthetic exact isolated candidate only; not final SHA or acceptance",
+                                                                                         "regression":  "15/15 PASS"
                                                                                      },
                                                                            "pending":  [
                                                                                            "Titular acumulativo debe incorporar y certificar el SHA integrado",
