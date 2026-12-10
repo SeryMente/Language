@@ -1,0 +1,108 @@
+{
+    "schema":  "tra-r75-cycle/v1",
+    "revision":  "R75",
+    "literal":  "Avanza implacablemente bajo riguroso PAO\n\n####",
+    "identity":  {
+                     "id":  "local:signal-interpreter/transcripcion",
+                     "F":  "F vigente",
+                     "url":  "https://chatgpt.com/c/6b19c32f-204c-83e8-bb11-9b240515b883",
+                     "device":  "PC10RCIF4EI4/fila4",
+                     "pid":  12232,
+                     "observedAt":  "2026-12-10T16:46:07.8723861+00:00",
+                     "method":  "CLI UIA exact unique TRA tab and omnibox; matching visible user literal; previous selection restored; no navigation or extension change",
+                     "verified":  true,
+                     "ipz":  "0530749d219294e8a674fd52e68ea5ac95f95af65289bed9a66042a85df01084"
+                 },
+    "baseOCP":  "10a4313b4db51922dd0e7baa3695170811516cba657a12847f480855f8b3496d",
+    "baseSAM":  "f87a3849dcc481c81110bce473ad1ee4abaeaf2a3ee314f8dc4e08bda0908df9",
+    "cdd":  "178e2722c8fadb7a527d59195771a7cb8fce5c9e7bc0533d4c1247720d82e26d",
+    "sprint":  "SI-SPRINT-20261209-0.10.65",
+    "sprintRevision":  "R04",
+    "specBlob":  "357e7671141a6d7562d7437301c24f3aba49663c",
+    "base":  "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
+    "product":  {
+                    "previous":  "91ee44f10b4ddf1e3593e976e02d4486cc16c6bb",
+                    "head":  "52693d5a7be64934047ccdbcecf0bff05f2c957a",
+                    "branch":  "ocp/tra/si-0.10.65-r04-c10",
+                    "ahead":  17,
+                    "behind":  0,
+                    "cumulativePaths":  18,
+                    "previousUnchanged":  14,
+                    "newExactBlobs":  {
+                                          "extension/tra-opi/popup-grant.mjs":  "82ed95757a1d08c72a053cf14936211d4d4b73cc",
+                                          "tools/tra-opi/fixture-admission-store.mjs":  "128784485cd21e3eff159b18ee3115077f0260b0",
+                                          "tools/tra-opi/popup-grant-handoff.test.mjs":  "33578cab0a680469ed8ee30b0461414fc17763ff",
+                                          "tools/tra-opi/grant-request.test.mjs":  "f689285dbccfde2c3cedc026b607219e4a007a7d"
+                                      },
+                    "sourceBundles":  [
+                                          {
+                                              "commit":  "01189e07a6e02d5a3a43669a7fda55c047385721",
+                                              "blob":  "4611dae02655ff54386d9300b196c359b602d03f"
+                                          },
+                                          {
+                                              "commit":  "682538f7123091f9f166def28b8b0ded76034592",
+                                              "blob":  "5af9ddc2d0206b18064c9cfcc5785ec189b1a8e6"
+                                          }
+                                      ]
+                },
+    "CI":  {
+               "qualification":  "GitHub Actions exact checkout isolated synthetic, no delivery certification",
+               "run":  48596917276,
+               "job":  149331991117,
+               "workflow":  "460a37b297d7988b93b85469410904e17bcd283e",
+               "workflowBlob":  "87ed969ee18bbdd2e6b0e2432e8debb67a7a2f36",
+               "head":  "52693d5a7be64934047ccdbcecf0bff05f2c957a",
+               "passed":  20,
+               "total":  20,
+               "failed":  0,
+               "skipped":  0,
+               "cancelled":  0,
+               "prior":  "136/136 R74 run 48594912846, historical exact SHA unchanged paths, not rerun"
+           },
+    "peers":  [
+                  {
+                      "id":  "OVE C08",
+                      "return":  "7593133667",
+                      "qualification":  "announced isolated classic worker assembly, not adopted; owner slot prior"
+                  },
+                  {
+                      "id":  "AC C14-R02",
+                      "return":  "7593310997",
+                      "qualification":  "compatibility return only; latest remote delta C09-R02"
+                  },
+                  {
+                      "id":  "OBS C10",
+                      "return":  "7592931697",
+                      "qualification":  "prior acquired, not integrated"
+                  }
+              ],
+    "handoff":  "https://github.com/SeryMente/Language/issues/13#issuecomment-7593416386",
+    "requirements":  [
+                         {
+                             "id":  "SI65-R08",
+                             "status":  "C",
+                             "levelProposed":  2
+                         },
+                         {
+                             "id":  "SI65-R15",
+                             "status":  "C",
+                             "levelProposed":  2
+                         }
+                     ],
+    "progress":  "N/D common cut absent",
+    "limits":  [
+                   "No actual endpoint/store/authority, real provider, audio, call, MIC, deploy, install, merge, new spend or ownership transfer",
+                   "Popup adapter unmounted; test Map not durable storage; no per-window replay/STOP or actual delivery certification",
+                   "Peer compatibility not common integration"
+               ],
+    "next":  "General/Interprete identify existing approved MSI TLS endpoint/durable store or authorize isolated provisioning without new spend, establish independent authority and secure handoff, certify ZDR/quota/processing, reconcile four owners and common exact CI/packaging, bilateral and provider acceptance",
+    "norms":  [
+                  "INT-67-R01:435ce1f8a46140e47cd05fd7ccce18d109523a9c7f1e9cdeb7300715a740db12",
+                  "INT-68-R01:a63a623a48616e271b0640a26ee047a17b371d034951402d8ff0ca336c4e299e",
+                  "INT-70-R01:331539b659a8aed3f9a20837f0a24c987e6b896a1bafe5fe90c54d687f277460",
+                  "INT-71-R01:7b5140a40a2767dc9cfe23384da512337872a0d3f9c61835b944a26dc0e45b53",
+                  "INT-72-R01:364ef492ff4199ca43afa2d8e95339a0dd0a7c1c7abaf9720c5d19e1dec38875",
+                  "INT-69-R03:3dc7ea672b771db8571aaf67d30555c443ef6209088ce360c2583c59a309bc2f"
+              ],
+    "utc":  "2026-12-10T16:50:14.8485163+00:00"
+}
