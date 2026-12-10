@@ -1,0 +1,44 @@
+{
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "task": "TRN-WHISPER-01",
+  "status": "CANDIDATO_LAB_DESCARGABLE_NO_INTEGRADO",
+  "recorded_at": "2026-12-06T19:10:10.308Z",
+  "operator_literal_sha256": "ae43973dab1b785d0cbff1fcb637faad6185df2e558c9bd1c5b0d4fae49fb258",
+  "operator_intent": "Construir, integrar y entregar extension descargable; 'mail' interpretado contextualmente como main, no correo.",
+  "authority": "F conservada, retoma R4 condicionada; no aceptar datos reales, no autoautorizar Scope Lock, no publicar release sin controles.",
+  "product": {
+    "repo": "SeryMente/signal-interpreter",
+    "main": "82f2286deaa6f2f025db0da0f6273069cfdb3f26",
+    "stable_version": "0.10.53",
+    "candidate": "da96ceb0960775aaeebbfd2e196401bb02491f51",
+    "pr": 114,
+    "draft": true,
+    "scope_lock": "FAIL",
+    "official_package": "FAIL_EXPECTED_64_VS_68",
+    "version_consistency": "PASS",
+    "audit": "PASS",
+    "native_compile": "PASS",
+    "activation": "NONE",
+    "integration": "NONE"
+  },
+  "candidate": {
+    "workflow": 47689584228,
+    "synthetic_pass": 14,
+    "synthetic_fail": 0,
+    "inventory_verified": 68,
+    "regressions": "PASS_MICROPHONE_AND_CALL",
+    "browser_ui": "STATIC_LAB_WIRING_PASS_NOT_ACTUAL_CHROME",
+    "provider": "MOCK_ONLY",
+    "artifact_id": 16003938869,
+    "artifact_url": "https://github.com/SeryMente/signal-interpreter/actions/runs/47689584228/artifacts/16003938869",
+    "artifact_digest": "sha256:48a3d4b316a67d63721afe3495646ce0d5228b59e5cb5860e0126378ad9b7e0a",
+    "inner_zip_sha256": "bea5d3b500ed3ed38581f8f55f14bce2b5e4a8a86c3b58ecfa0cc3d0f91d22f7"
+  },
+  "remaining": [
+    "Acreditar pista(s) de la plataforma y atribucion LEP/Cliente o diarizacion validada.",
+    "Acreditar ingreso seguro MSI/Groq, credencial, ZDR, cuota y autorizacion de tratamiento.",
+    "Conectar UI y captura en llamada con gate explicito y probar en Chrome/audio controlado, sin datos clinicos.",
+    "Scope Lock explicito de rutas propias, actualizar version e inventario oficial sin debilitar guard, pruebas y aceptacion antes de merge/release.",
+    "Fila4 offline; Barril/clon pendientes."
+  ]
+}

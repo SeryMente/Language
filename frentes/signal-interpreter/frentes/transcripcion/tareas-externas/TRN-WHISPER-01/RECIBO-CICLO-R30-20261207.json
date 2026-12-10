@@ -1,0 +1,228 @@
+{
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "task": "TRN-WHISPER-01",
+  "revision": 30,
+  "date": "2026-12-07",
+  "observed_at": "2026-12-07T17:51:46.730Z",
+  "status": "OPEN_P0_ONSET_DIAGNOSTIC_RESULT_OBSERVED",
+  "dg": "Transcripción bilingüe simultánea OPI, máxima precisión, mínima latencia y absoluta no interferencia con Signal Interpreter.",
+  "ni": "Resolver la pérdida de negación en inglés, acreditar la fidelidad bilingüe y completar la integración productiva de Whisper.",
+  "immediate_objective": "Determinar si la pérdida de negación EN es sensible a la posición de la misma señal en la ventana; conservar prueba original y no alterar runtime sin evidencia.",
+  "continuity": {
+    "F": "PRESERVED",
+    "R4": true,
+    "contract": "0.1.0",
+    "central_revision": "R49-20261207",
+    "central_blob": "11b8b7001a5995cfe873a17afd95d7551e44cfb8",
+    "document_base": "67327197d0bbba0782ad0fc44d2415afd04da3f9",
+    "conversation_link": "UNATTESTED",
+    "ipz_current": "UNATTESTED",
+    "fila4": "DEFERRED",
+    "handoff": "Integridad, OCP-44/INT-35: reconciliar únicamente el registro existente local:signal-interpreter/transcripcion de Directorio R49 con OCP/CDD/SAM/expediente de Language PR #22; verificar vigencia IPZ, vínculo conversacional efectivo y retornos; conservar F/ID/titularidad, no declarar rama candidata canon total."
+  },
+  "source": {
+    "path": "fuentes/20261207-aprobacion-r30-groq.txt",
+    "sha256": "1bd5f18854454e404df8294c59a6a5243a802edeea24dc4c3d8485e4f3f97c44",
+    "literal": "SSHA es el que ya está. No puedes estar tú actualizando ese valor porque cada turno lo estoy actualizando. Ahorita lo acabo de actualizar. Es el valor que corresponde a la variable en este momento.",
+    "interpretation": "Operador reserva actualización de variable; confirma valor exacto candidato R28. No volver a pedir aprobación de ese mismo ensayo una vez confirmada. No autoriza reconsumo ni otros SHA por inferencia."
+  },
+  "provider": {
+    "approved_sha": "b4316f5c8939630bbbf4f386dd704ed712ef25a6",
+    "approval_confirmed_by_operator": true,
+    "approval_gate_checkout": "PASS",
+    "variable_write_by_assistant": false,
+    "previous_attempt": 1,
+    "previous_job": 146826414214,
+    "previous_real_diagnostic": "SKIPPED",
+    "run": 47875633276,
+    "attempt": 2,
+    "job": 146854625556,
+    "rerun_request": "SUCCESS",
+    "status": "completed",
+    "conclusion": "failure",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/setup-node@v4",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Inspect dedicated MSI key availability and model access without revealing it",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Checkout exact candidate for approved synthetic provider test",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Install synthetic speech generator",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Real Groq English onset diagnostic (two synthetic windows only)",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "name": "Declare blocked or unapproved real provider acceptance",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Post Checkout exact candidate for approved synthetic provider test",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/setup-node@v4",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "mode": "en-onset-diagnostic",
+    "max_synthetic_windows": 2,
+    "clinical_audio_authorized": false,
+    "authorization_reserved_for_this_attempt": true,
+    "do_not_retry_automatically": true,
+    "observed": {
+      "diagnostics": [
+        {
+          "window": "EN_BASELINE",
+          "leadingMs": 0,
+          "pcmBounds": {
+            "firstNonzeroFrame": 0,
+            "lastNonzeroFrame": 32977
+          },
+          "providerAttempts": 1,
+          "providerHttpStatuses": [
+            200
+          ],
+          "engineCode": "ok",
+          "rows": 2,
+          "criticalContent": false,
+          "criticalChecks": {
+            "negation": false,
+            "quantity": true,
+            "unit": true,
+            "dosePhrase": true,
+            "orderedMeaning": false,
+            "whitespaceOnlyMismatch": false
+          },
+          "language": true,
+          "role": true,
+          "elapsedMs": 511
+        },
+        {
+          "window": "EN_LEAD_350",
+          "leadingMs": 350,
+          "pcmBounds": {
+            "firstNonzeroFrame": 5600,
+            "lastNonzeroFrame": 38577
+          },
+          "providerAttempts": 2,
+          "providerHttpStatuses": [
+            200,
+            200
+          ],
+          "engineCode": "ok",
+          "rows": 1,
+          "criticalContent": true,
+          "criticalChecks": {
+            "negation": true,
+            "quantity": true,
+            "unit": true,
+            "dosePhrase": true,
+            "orderedMeaning": true,
+            "whitespaceOnlyMismatch": false
+          },
+          "language": true,
+          "role": true,
+          "elapsedMs": 399
+        }
+      ],
+      "diagnosticCompleted": true,
+      "acceptanceNotRun": true
+    },
+    "log_error": null
+  },
+  "candidate": {
+    "repo": "SeryMente/signal-interpreter",
+    "pr": 114,
+    "head": "b4316f5c8939630bbbf4f386dd704ed712ef25a6",
+    "base": "82f2286deaa6f2f025db0da0f6273069cfdb3f26",
+    "main": "82f2286deaa6f2f025db0da0f6273069cfdb3f26",
+    "draft": true,
+    "merged": false,
+    "runtime_change": false,
+    "previous_certification": "61/61; 5/5; 73/73",
+    "independent_gates": {
+      "scope": {
+        "run": 47875644716,
+        "conclusion": "startup_failure",
+        "jobs": 0
+      },
+      "version": {
+        "run": 47875641739,
+        "conclusion": "startup_failure",
+        "jobs": 0
+      },
+      "recent_pull_request_target_sample": {
+        "count": 30,
+        "startup_failure": 30,
+        "all_branch": "tra/whisper-opi-v1-candidate",
+        "source": "https://api.github.com/repos/SeryMente/signal-interpreter/actions/runs?event=pull_request_target&per_page=30"
+      },
+      "independent_cause": "UNATTESTED; no jobs or diagnostic annotations obtained",
+      "ruleset_visibility": "repository ruleset list returned empty; detailed branch protection denied HTTP 403; do not infer complete enforcement or waive OCP controls",
+      "manual_recovery": {
+        "scope": {
+          "workflow": "scope-guard.yml",
+          "ref": "main",
+          "inputs": {
+            "base_sha": "82f2286deaa6f2f025db0da0f6273069cfdb3f26",
+            "head_sha": "b4316f5c8939630bbbf4f386dd704ed712ef25a6"
+          }
+        },
+        "version": {
+          "workflow": "version-consistency.yml",
+          "ref": "main",
+          "inputs": {
+            "head_sha": "b4316f5c8939630bbbf4f386dd704ed712ef25a6"
+          }
+        },
+        "limitation": "Manual Scope Lock runs trusted base policy but does not execute pull_request_target-only maintainer label step. Keep separate proof of label; no claim of full independent gate acceptance until successful exact SHA evidence and applicable automatic check."
+      }
+    }
+  },
+  "pending_P0": [
+    "Diagnosticar y resolver pérdida de negación EN.",
+    "Certificar fidelidad bilingüe completa.",
+    "Resolver Scope Lock independiente.",
+    "Resolver Version Consistency independiente.",
+    "Acreditar cuota efectiva Groq.",
+    "Acreditar ZDR y autoridad de tratamiento.",
+    "Habilitar endpoint propio de MSI.",
+    "Acreditar fuentes reales de audio.",
+    "Validar atribución de los tres roles OPI.",
+    "Certificar latencia y aislamiento productivos.",
+    "Integrar en main y liberar."
+  ],
+  "pending_P1": [
+    "Reconciliar IPZ y vínculo conversacional con Integridad.",
+    "Sincronizar FILA4."
+  ],
+  "next": "Evaluate sanitized diagnostic evidence; restore separate bilingual acceptance; no repeat of this approval."
+}

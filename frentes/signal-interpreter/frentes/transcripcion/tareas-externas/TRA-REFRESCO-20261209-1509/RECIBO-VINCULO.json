@@ -1,0 +1,102 @@
+{
+    "schema":  "tra-refresh-binding/v1",
+    "ocp_id":  "local:signal-interpreter/transcripcion",
+    "parent_ocp_id":  "local:signal-interpreter/default",
+    "authority":  "Interprete: refresca transcripcion; Sigue resolviendo de extremo a extremo bajo estricto PAO; URL exacta reiterada",
+    "F":  "adjudicacion_temporal_abierta 2026-12-04 preservada",
+    "device":  "PC10RCIF4EI4",
+    "observed_at":  "2026-12-09T21:20:34.0581639+00:00",
+    "method":  "RDC CLI UIAutomation PID 33968: unique TRA selected, exact URL and current conversation markers; previous MB restored",
+    "conversation":  {
+                         "new_url":  "https://chatgpt.com/c/6b19c32f-204c-83e8-bb11-9b240515b883",
+                         "native_id":  "6b19c32f-204c-83e8-bb11-9b240515b883",
+                         "title":  "TRA",
+                         "previous_url":  "https://chatgpt.com/c/6b18417a-cb14-83e8-b6ff-0c19454186e3",
+                         "selected":  true,
+                         "unique_target":  true,
+                         "content_matches":  [
+                                                 "ChatGPT-TRA-20261209-1509",
+                                                 "Refresco no completado",
+                                                 "Sigue resolviendo de extremo a extremo bajo estricto PAO",
+                                                 "https://chatgpt.com/c/6b19c32f-204c-83e8-bb11-9b240515b883"
+                                             ],
+                         "restore":  "PASS"
+                     },
+    "continuity":  "VERIFIED_KNOWN_SOURCES",
+    "export":  {
+                   "file":  "ChatGPT-TRA-20261209-1509.md",
+                   "lines":  3505,
+                   "sha256":  "f58fceff1bf0a62589336e95338d2553c56bf4fbbe324b7751e76090a684972a",
+                   "predecessor":  "https://chatgpt.com/c/6b18417a-cb14-83e8-b6ff-0c19454186e3"
+               },
+    "base":  {
+                 "ocp":  "72aebe68da2c7d27b2b3b60ef48b13d59b720f1ad383723a7cda2117e6ffb5a5",
+                 "cdd":  "178e2722c8fadb7a527d59195771a7cb8fce5c9e7bc0533d4c1247720d82e26d",
+                 "sam":  "05565498bd6b2b41651c8d8fe68407b4037c06b1664ba4d15290a09ae24f19fa",
+                 "documentaryRevision":  60,
+                 "documentaryCommit":  "ac3987577b64098c9724bf1e1e5cee64f224be8f",
+                 "registry":  "1cb2dbb7763da11125bd7db523c6fae5f91822267a73e75ba7668610b0a6e03e",
+                 "directory":  "7887de06aa3afe453e38f1a48365cb7ee81dbb131cd68f6ab8eb67c1bb07de5d",
+                 "frentes":  "7e3114a9dce05796aa2c9c3c8e2db0260ebacaafe3ceeab66de79c34076afd15"
+             },
+    "norms":  [
+                  {
+                      "id":  "INT-67-R01",
+                      "revision":  "435ce1f8a46140e47cd05fd7ccce18d109523a9c7f1e9cdeb7300715a740db12",
+                      "scope":  "Adquisicion diferida al ciclo siguiente, sin nuevas F/T, permisos ni cambio de DG/NI",
+                      "source":  "frentes/integridad/CORPUS-DIRECTRICES.md",
+                      "authority":  "frentes/integridad/evidencia-20261209-ipz-propagacion-1n/RECIBO.json"
+                  },
+                  {
+                      "id":  "INT-68-R01",
+                      "revision":  "a63a623a48616e271b0640a26ee047a17b371d034951402d8ff0ca336c4e299e",
+                      "scope":  "Modelo A/B/C del sprint, vigente desde 1.n en adelante. Adquisicion en proximo ciclo aplicable; no activa R05 ni altera F/T, DG/NI o permisos",
+                      "source":  "frentes/integridad/CORPUS-DIRECTRICES.md",
+                      "authority":  "frentes/integridad/evidencia-20261209-int68-sprint-tripartito/AUTORIDAD.json"
+                  },
+                  {
+                      "id":  "INT-70-R01",
+                      "revision":  "331539b659a8aed3f9a20837f0a24c987e6b896a1bafe5fe90c54d687f277460",
+                      "scope":  "Reporte PAO obligatorio: barra 0-100, completud A/B/C y delta pp, NI separado y N/D sin universo acreditado",
+                      "source":  "frentes/integridad/CORPUS-DIRECTRICES.md",
+                      "authority":  "frentes/integridad/evidencia-20261209-int70-reporte-pao/AUTORIDAD.json"
+                  },
+                  {
+                      "id":  "INT-71-R01",
+                      "revision":  "7b5140a40a2767dc9cfe23384da512337872a0d3f9c61835b944a26dc0e45b53",
+                      "scope":  "DG=Horizonte segmentable; NI=Sprint indivisible; dos amplitudes; INT-68/69/70 preservadas y conciliadas",
+                      "source":  "frentes/integridad/CORPUS-DIRECTRICES.md",
+                      "authority":  "frentes/integridad/evidencia-20261209-int71-horizonte-sprint/AUTORIDAD.json"
+                  },
+                  {
+                      "id":  "INT-72-R01",
+                      "revision":  "364ef492ff4199ca43afa2d8e95339a0dd0a7c1c7abaf9720c5d19e1dec38875",
+                      "scope":  "Barra unica del sprint completo; avance acreditado ordinal 0-4; A/B/C y aceptacion preservados; sin subsprints ni medicion del horizonte",
+                      "source":  "frentes/integridad/CORPUS-DIRECTRICES.md",
+                      "authority":  "frentes/integridad/evidencia-20261209-int72-avance-sprint/AUTORIDAD.json"
+                  },
+                  {
+                      "id":  "INT-69-R02",
+                      "revision":  "e1e412bf519c694ddd4fc4f15318b065d279c8159932636feda912e621690463",
+                      "scope":  "Contrato isomorfo 1n-r02: 9 componentes, 12 invariantes, horizonte unico, sprint NI total indivisible, A/B/C e INT72. No cambia F/T, DG/NI ni permisos.",
+                      "source":  "frentes/integridad/CORPUS-DIRECTRICES.md",
+                      "authority":  "frentes/integridad/evidencia-20261209-int69-sprint-isomorfo-r02/AUTORIDAD.json"
+                  }
+              ],
+    "sharedState":  {
+                        "blob":  "9df2bf8dbc288bfc807b3c0f8ad02261d3052fd7",
+                        "sprint":  "SI-SPRINT-20261209-0.10.65",
+                        "revision":  "R04",
+                        "specBlob":  "357e7671141a6d7562d7437301c24f3aba49663c",
+                        "previousDelivery":  "SI-20261209-0.10.64-01 ENTREGA_COMPLETADA",
+                        "baseSha":  "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
+                        "scope":  [
+                                      "SI65-R08",
+                                      "SI65-R15"
+                                  ]
+                    },
+    "DG":  "Transcripcion bilingue simultanea OPI precisa, minima latencia y absoluta no interferencia",
+    "NI":  "Completar, certificar y cerrar integracion Whisper; NI propietario abierto; sprint comun indivisible R04 sin sustituirlo",
+    "limits":  "R61-R65 antecedentes conversacionales y recibos compartidos, no revisiones propietarias inventadas. No aceptacion productiva, no captura, no cambio de extension.",
+    "collision_count":  0
+}

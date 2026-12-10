@@ -1,0 +1,3 @@
+Continua conm la implementacion a extremoa extremo de transcripcion en SIngal Interpreter
+
+Resuélvelo de extremo a extremo.

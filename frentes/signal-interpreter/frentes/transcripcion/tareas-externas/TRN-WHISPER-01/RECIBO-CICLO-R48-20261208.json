@@ -1,0 +1,101 @@
+{
+    "revision":  48,
+    "date":  "2026-12-08",
+    "task":  "TRN-WHISPER-01",
+    "base_document":  "1062a35ba9588112f65d28d3aad94782b77b6233",
+    "authority":  "R47 T General limitada a dependencias TRA; F y titularidades conservadas; PAO/IF01/frugalidad; sin autoaprobación ni ampliación de permisos",
+    "product":  {
+                    "pr":  115,
+                    "version_candidate":  "0.10.63",
+                    "initial_head":  "2353c7313995a83f67c94cdfc03c59792f370efc",
+                    "integration_commit":  "46da1f9458c69ebd0371de4366e2f5ae9d016c17",
+                    "final_head":  "0fbf6317744b64292750b4c314f847cf0e66e6c0",
+                    "trusted_base":  "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
+                    "draft":  true,
+                    "labels":  [
+
+                               ],
+                    "merge_state":  "UNSTABLE",
+                    "integration_source":  "a88fcd031b06b760399019363326745862076ba7",
+                    "preverified_adaptation_sha256":  "53395b16f7f6b38564c55296101050012a29cbb30bd73398ad26ed8f66aec7ad",
+                    "original_artifact_id":  16185738713,
+                    "original_git_blobs":  "71/71",
+                    "changed_paths":  [
+                                          "extension/content.js",
+                                          "tools/autoanswer-latency-regression-test.mjs",
+                                          "payload-sha256.json"
+                                      ],
+                    "integration_readback":  "3/3; 39304 other Git blobs unchanged",
+                    "second_commit_paths":  [
+                                                "tools/tra-opi/engine.test.mjs"
+                                            ],
+                    "second_commit_readback":  "1/1; old tests preserved; payload unchanged",
+                    "scope_declaration_blob":  "cf0f3495d8e582970759252c450955172f621d53"
+                },
+    "evidence":  {
+                     "package_integrity":  {
+                                               "run":  48130569447,
+                                               "result":  "success"
+                                           },
+                     "package":  {
+                                     "run":  48130568888,
+                                     "job":  147705320383,
+                                     "result":  "success",
+                                     "synthetic":  "72/72",
+                                     "chromium":  "2/2",
+                                     "loopback":  {
+                                                      "continuity":  true,
+                                                      "originalTracksPreserved":  true,
+                                                      "asrOnlyRevoked":  true,
+                                                      "pressureStoppedAndDrained":  true,
+                                                      "providerRequests":  0,
+                                                      "packetsLostAllPhases":  0,
+                                                      "concealedSamplesAllPhases":  0
+                                                  },
+                                     "packaged_document":  "PASS",
+                                     "existing_tab":  "PASS"
+                                 },
+                     "scope":  {
+                                   "run":  48130995794,
+                                   "result":  "PASS manual trusted main; exact candidate; 69 paths, 11 critical; not automatic label approval"
+                               },
+                     "version":  {
+                                     "run":  48131004143,
+                                     "result":  "PASS manual trusted main; exact candidate; version 0.10.63; SHA256 70/70"
+                                 },
+                     "provider":  {
+                                      "job":  147706386492,
+                                      "fixture":  "success",
+                                      "real_step":  "skipped; authorization consumed R42; no new requests",
+                                      "historical_run":  48103939732,
+                                      "historical_sha":  "2353c7313995a83f67c94cdfc03c59792f370efc"
+                                  },
+                     "blocked":  {
+                                     "obs":  {
+                                                 "run":  48130569229,
+                                                 "result":  "failure; retired Live Caption reference"
+                                             },
+                                     "automatic_scope":  {
+                                                             "run":  48130565807,
+                                                             "result":  "startup_failure"
+                                                         },
+                                     "automatic_version":  {
+                                                               "run":  48130563488,
+                                                               "result":  "startup_failure"
+                                                           }
+                                 }
+                 },
+    "limitations":  [
+                        "No production acceptance, no live work calls, no installation or deployment, no scope/policy changes, no maintainer label.",
+                        "Two mixed-language regressions verify literal chronology, roles/unknown and manual confirmation, mock one response; no per-segment LID or real mixed-language ASR claim.",
+                        "OBS migration not applied: workflow and legacy tests outside current declared paths; independent authorization and semantic review required; retain all unrelated audit controls.",
+                        "Scope/Version manual trusted runs are diagnostic, not substitute for automatic independent gates.",
+                        "Production endpoint, ZDR, quota/cost/processing authority, independent grant issuance and authorized nonclinical topology remain unverified.",
+                        "Initial artifact root comparison corrected; stalled own CLI process stopped before commit, exact-path retry successful; broad static audit read incomplete, no full migration claim."
+                    ],
+    "next":  "Integridad/mantenedor: restore independent automatic gate without weakening; approve exact OBS migration scope, review successor and semantic coverage; service owner: sanitized authoritative provider evidence and approved relay/grant path; then migrate and rerun; exact final SHA acceptance only; preserve NI/production gates. General no manual prompt or new F required.",
+    "source":  {
+                   "path":  "fuentes/20261208-continuacion-r48.txt",
+                   "sha256":  "e23c97f15dde8fa5b6f411fed6d350ac061d9d4fb0866c5fd336502d08daf8ab"
+               }
+}

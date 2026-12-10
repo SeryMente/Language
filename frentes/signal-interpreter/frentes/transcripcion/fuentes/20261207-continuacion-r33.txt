@@ -1,0 +1,9 @@
+Continua agotando los requerimientos que tenemod sispoinibles.&#x20;
+
+
+
+Cubre el maximo terreno, con la mas alta calidad, sin detenerte o parar de trabajar hasta gastar el time out del turno.
+
+####
+
+Muestrame al final del turno, la lista de p0endients.

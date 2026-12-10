@@ -1,0 +1,121 @@
+{
+  "schema": "TRA-OBS-RECONCILIACION/v1",
+  "revision": 59,
+  "status": "PREPARED_NOT_APPLIED_NOT_CERTIFIED",
+  "head": "9dad691859a6a3a5c2617ced13b5e0188f237653",
+  "ownerBase": "28f70825f8debe2c71c419f1ac98a1ad9853a514",
+  "privateOwnerCandidate": "f1b12524169fa992624f56bd2b222855b1195b9d",
+  "sharedRef": "ea5544fd724a6a699b3931a12584bab2955e9893",
+  "delivery": "SI-20261208-0.10.63-01",
+  "ownerEvidence": "https://github.com/SeryMente/Language/issues/13#issuecomment-7536197004",
+  "ownerRun": 48198490228,
+  "ownerSourceHashes": {
+    "extension/observability-relay.js": "bfe52faf7f7c785bf53df6c69fcbb58c117497ae1231ca3c95bc95e7039e5025",
+    "extension/ui/popup.js": "94fe0b6f55e2e29159b9b7c3b7e064ac6a849cb3ac9f818a559a0fb2df3325b4",
+    "payload-sha256.json": "9379a0cca22bb31c780c412cb80854b95378406c5154478d4913de1ef32fb4a4",
+    "tools/observability-model-context-access.mjs": "c2f736cbe08c700c34512182b98259cb00bafaaa2e8361215061d36a8e29255c",
+    "tools/observability-static-audit.mjs": "e1f94c1d32b0370881e6dbc5ca108f0b9b06e6f1b3c991e9baba06cb2d831d06",
+    "tools/observability-drive-context-test.mjs": "f546eafa1a5c6212c4e5ba9e66074e334a76a3b5e7c7af79d3fec7dcbfd7086a"
+  },
+  "ownerSourcesVerified": 6,
+  "popup": {
+    "base": "87fb6cdcbb897591c760090dfba80ca187420091",
+    "current": "cee73f11219bf68d87892351ff29cfeb3f7f42ce",
+    "owner": "2ce561f5a3c040873f3ce9e4e3aeacbe423a379a",
+    "merged": "d7e5c0dfd4849746b6104dd325c5e98ba980f0fa",
+    "bidirectionalMergeIdentical": true
+  },
+  "paths": [
+    {
+      "path": "extension/observability-relay.js",
+      "before": "bdd666250ec013f5c9d0fb1cf6abdfa0314ed945",
+      "original": "bdd666250ec013f5c9d0fb1cf6abdfa0314ed945",
+      "owner": "68e467f6d9d0007bca8048e359ff171a5b11a6d9",
+      "after": "68e467f6d9d0007bca8048e359ff171a5b11a6d9",
+      "sha256": "bfe52faf7f7c785bf53df6c69fcbb58c117497ae1231ca3c95bc95e7039e5025",
+      "operation": "modify"
+    },
+    {
+      "path": "extension/ui/popup.js",
+      "before": "cee73f11219bf68d87892351ff29cfeb3f7f42ce",
+      "original": "87fb6cdcbb897591c760090dfba80ca187420091",
+      "owner": "2ce561f5a3c040873f3ce9e4e3aeacbe423a379a",
+      "after": "d7e5c0dfd4849746b6104dd325c5e98ba980f0fa",
+      "sha256": "64bd9f9bc24e345b6cdcec6cc49c13c9342411529b0d0e204e00f7524c115021",
+      "operation": "modify"
+    },
+    {
+      "path": "payload-sha256.json",
+      "before": "90237a8b60885721a1db0221b0d1585068305bda",
+      "owner": "34a0c00d4c445fe62f6fec8b0ef312a40d450bc7",
+      "after": "6116e046e276c1d5712e0a029f3af40bcc1c9680",
+      "sha256": "58c6fdffd108c944c8474d1b3a6699215f22161260f993383c8719396228a551",
+      "operation": "recomputed"
+    },
+    {
+      "path": "tools/observability-drive-context-test.mjs",
+      "before": null,
+      "owner": "a3701501228e713356476319e5c6193e74a981bc",
+      "after": "a3701501228e713356476319e5c6193e74a981bc",
+      "sha256": "f546eafa1a5c6212c4e5ba9e66074e334a76a3b5e7c7af79d3fec7dcbfd7086a",
+      "operation": "add"
+    },
+    {
+      "path": "tools/observability-model-context-access.mjs",
+      "before": "dbe9726dfc01e23e5f4e5482fe2ab3af24694079",
+      "original": "dbe9726dfc01e23e5f4e5482fe2ab3af24694079",
+      "owner": "dda973e8b64fe0ebeb491f80fbbe351757f83bfb",
+      "after": "dda973e8b64fe0ebeb491f80fbbe351757f83bfb",
+      "sha256": "c2f736cbe08c700c34512182b98259cb00bafaaa2e8361215061d36a8e29255c",
+      "operation": "modify"
+    },
+    {
+      "path": "tools/observability-static-audit.mjs",
+      "before": "9826fdff0c749943fe5b3da415308bc7e17c7880",
+      "original": "9826fdff0c749943fe5b3da415308bc7e17c7880",
+      "owner": "8a122bb20b75dcb44f1b7ea4f4c7feda52d28b79",
+      "after": "8a122bb20b75dcb44f1b7ea4f4c7feda52d28b79",
+      "sha256": "e1f94c1d32b0370881e6dbc5ca108f0b9b06e6f1b3c991e9baba06cb2d831d06",
+      "operation": "modify"
+    }
+  ],
+  "inventory": {
+    "count": 70,
+    "preserved": 68,
+    "recomputed": [
+      "extension/observability-relay.js",
+      "extension/ui/popup.js"
+    ],
+    "sha256": "58c6fdffd108c944c8474d1b3a6699215f22161260f993383c8719396228a551",
+    "TRA": [
+      "extension/tra-opi/engine.mjs",
+      "extension/tra-opi/capture.mjs",
+      "extension/tra-opi/pcm-worklet.js",
+      "extension/tra-opi/relay-client.mjs",
+      "extension/tra-opi/source-context.js",
+      "extension/tra-opi/protocol.js",
+      "extension/tra-opi/live-broker.js",
+      "extension/tra-opi/live-controller.mjs",
+      "extension/tra-opi/call-document.js"
+    ],
+    "qualification": "68 entries inherited from verified exact R58 inventory; 2 recomputed. No new full package or execution claimed."
+  },
+  "scope": {
+    "path": ".github/sprint-scope.json",
+    "before": "42688c4cfed578114eab17a68acc80fe7834c978",
+    "allowedAdditions": [
+      "tools/observability-drive-context-test.mjs",
+      "tools/observability-model-context-access.mjs"
+    ],
+    "criticalListUnchanged": true,
+    "requiredTotal": 7
+  },
+  "cloudExecution": "Existing audit invokes static audit, which imports new test; no workflow change needed; execute CI only after authority and integrated SHA.",
+  "limitations": [
+    "No new cloud or local runtime test executed; inherited R58 certification and isolated OBS proof not transferred",
+    "No provider credentials or real data accessed; real Drive acceptance remains separate",
+    "No product write, no scope approval fabricated, no adjudication, no installation"
+  ],
+  "stage": "C:\\Users\\fila4\\Desktop\\Ser y Mente\\Language\\TRA-R59-OBS-RECONCILIACION-NO-INSTALAR",
+  "recordedAt": "2026-12-09T01:09:02.641Z"
+}

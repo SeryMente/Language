@@ -1,0 +1,138 @@
+{
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "task": "TRN-WHISPER-01",
+  "status": "CANDIDATO_NO_INTEGRADO",
+  "evidence_at": "2026-12-06T20:09:54Z",
+  "document_base": "3d7f2e129d367eac4fa0fa89f387e5db8ac8ca16",
+  "source_literal_sha256": "815db01ccb4959ce80a74f329eccd7673bbde0a39865af79bf983a30d9586484",
+  "product": {
+    "repo": "SeryMente/signal-interpreter",
+    "pr": 114,
+    "base": "82f2286deaa6f2f025db0da0f6273069cfdb3f26",
+    "head": "489dc82c7493887815e1d22f3737f9cec416a585",
+    "draft": true,
+    "merge": "NONE",
+    "release": "NONE"
+  },
+  "observed": [
+    {
+      "sha": "6eaf9fbcc227d1beb3251b1a989899c94feec1d0",
+      "run": 47693606367,
+      "tests": "20/20 PASS",
+      "inventory": "69/69 PASS",
+      "regressions": "PASS",
+      "browser": "FAIL_INSTALL_UBUNTU_26_04_UNSUPPORTED_PLAYWRIGHT"
+    },
+    {
+      "sha": "a2de2d9136b65c87f21e97bc83b4de590be774c9",
+      "run": 47695523689,
+      "tests": "PASS",
+      "browser": "FAIL_LAB_ISOLATION"
+    },
+    {
+      "sha": "29f283e491079be40f6ff0cd2fd7d260fa63e7a5",
+      "run": 47695709660,
+      "tests": "20/20 PASS",
+      "browser": "FAIL_GUARD_STAGE"
+    }
+  ],
+  "latest": {
+    "sha": "489dc82c7493887815e1d22f3737f9cec416a585",
+    "run": 47695891270,
+    "job": 146228657435,
+    "status": "in_progress",
+    "conclusion": null,
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/setup-node@v4",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run node --test tools/tra-opi/engine.test.mjs tools/tra-opi/relay.test.mjs",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run node tools/tra-opi/lab-static-test.mjs",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run node tools/verify-release-package.mjs",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run node tools/microphone-preflight-test.mjs",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Install pinned isolated Chromium test harness",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "Verify actual Chromium lab (no live data or Groq)",
+        "status": "pending",
+        "conclusion": null
+      },
+      {
+        "name": "Build isolated candidate package (not release)",
+        "status": "pending",
+        "conclusion": null
+      },
+      {
+        "name": "Run actions/upload-artifact@v4",
+        "status": "pending",
+        "conclusion": null
+      },
+      {
+        "name": "Post Run actions/setup-node@v4",
+        "status": "pending",
+        "conclusion": null
+      },
+      {
+        "name": "Post Run actions/checkout@v4",
+        "status": "pending",
+        "conclusion": null
+      }
+    ],
+    "change": "Use existing signalLabLock and remove only login probe in disposable CI profile; never weaken guard."
+  },
+  "implemented": [
+    "Authenticated HTTP transport contract and independent server adapter; secret remains server-side",
+    "Provider requests revoked and pending audio wiped",
+    "Pinned Ubuntu 24.04, bounded diagnostics, disposable lab isolation"
+  ],
+  "provider": "NO_REAL_REQUEST; no verified account/ZDR/quota, no deployed authenticated MSI endpoint",
+  "capture": "NO_REAL_CALL; separate tracks/roles not attested; no modification of stable native-text-only policy",
+  "scope": {
+    "status": "BLOCKED_NOT_AUTHORIZED",
+    "current_main": "INC-006 OBS only",
+    "required_next": "Owner approval of exact critical paths and scope manifest, including any integration and version/package paths determined necessary. Do not auto-approve or weaken guard.",
+    "prospective_critical_paths": [
+      ".github/sprint-scope.json",
+      "extension/live-caption-overlay.js",
+      "extension/background.js",
+      "extension/content.js",
+      "manifest.json",
+      "INSTALAR.ps1",
+      "PROBAR.ps1"
+    ],
+    "unchanged": "No blanket authorization of mic-guard or Auto-Answer; no policy weakening."
+  },
+  "continuity": "R4; F preserved; new conversation binding and local Barril/clon not verified or modified. CDD unchanged.",
+  "next": "Verify exact candidate CI, resolve real source and role binding, approved authenticated relay/ZDR/quota, explicit Scope Lock and official version/package; validate controlled nonclinical call and obtain acceptance before merge/release."
+}

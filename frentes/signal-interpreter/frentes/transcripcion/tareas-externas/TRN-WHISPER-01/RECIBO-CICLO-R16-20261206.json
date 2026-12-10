@@ -1,0 +1,188 @@
+{
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "task": "TRN-WHISPER-01",
+  "status": "CANDIDATO_NO_INTEGRADO",
+  "source_literal_sha256": "41ed82bce150db83ad2e5ebb64470df1722759920bb6eb44232fe2a083439c38",
+  "authority": "Mandato E2E anterior conservado; «SIgue» continúa la tarea. Sin transferencia ni nueva directriz permanente.",
+  "product": {
+    "repo": "SeryMente/signal-interpreter",
+    "pr": 114,
+    "head": "04009a1e0df76a7fbeb9bdbdc6952e3eed4f2683",
+    "base": "82f2286deaa6f2f025db0da0f6273069cfdb3f26",
+    "draft": true,
+    "merged": false,
+    "stable": "0.10.53",
+    "previous": [
+      {
+        "head": "28241fd333f681dd1d3560661ab40773fa166847",
+        "run": 47696490763,
+        "tests": "21/21 PASS",
+        "browser": "FAIL_WORKLET_MODULE",
+        "official": "all four PR workflows PASS"
+      },
+      {
+        "head": "225eaae5e174c5d75f94b66d5d74d3dad3c7328c",
+        "run": 47697659580,
+        "change": "Pin Playwright 1.56.1; maintainer confirms fix in 1.56 for #37592",
+        "browser": "Reached capture-running; isolation guard revoked"
+      },
+      {
+        "head": "bd4234d701e282e9286d2ff2161f9171a0d91eab",
+        "run": 47697751971,
+        "change": "startAuthorizedOpiCapture integrated capture-to-relay contract; tests passed; PR package/integrity/audit PASS",
+        "artifact_id": 16007593009,
+        "artifact_digest": "sha256:125e1513ad452546ee78ec4c7810689bb6834a088ed6109f7f0130b2ac274f6c"
+      }
+    ],
+    "latest": {
+      "head": "04009a1e0df76a7fbeb9bdbdc6952e3eed4f2683",
+      "run": 47697836198,
+      "jobs": [
+        {
+          "id": 146234809878,
+          "name": "Verify MSI credential provisioning (no call audio)",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Inspect dedicated MSI key availability and model access without revealing it",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 146234810143,
+          "name": "synthetic",
+          "status": "in_progress",
+          "conclusion": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run node --test tools/tra-opi/engine.test.mjs tools/tra-opi/relay.test.mjs",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run node tools/tra-opi/lab-static-test.mjs",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run node tools/verify-release-package.mjs",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run node tools/microphone-preflight-test.mjs",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install pinned isolated Chromium test harness",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "name": "Verify actual Chromium lab (no live data or Groq)",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Build isolated candidate package (not release)",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "pending",
+              "conclusion": null
+            }
+          ]
+        }
+      ],
+      "official": [
+        {
+          "id": 47697840422,
+          "name": "Signal Interpreter extension package",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 47697840496,
+          "name": "native-caption-host-build",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 47697840596,
+          "name": "signal-observability-audit",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 47697840565,
+          "name": "Package integrity",
+          "status": "in_progress",
+          "conclusion": null
+        }
+      ]
+    }
+  },
+  "provider": {
+    "credential_status": "Previously verified absent in MSI Actions; no real provider credential provisioned or clinical data sent.",
+    "remaining": "Actual MSI endpoint, dedicated credential, provider ZDR/quota, processing authority and verified capture/role source."
+  },
+  "change": "Bounded, coalesced synthetic lab isolation checks with immediate revocation and sanitized reasons; no change to stable microphone, auto-answer or native-text-only policy.",
+  "remaining": [
+    "Chromium test and latest exact-SHA package evidence; do not promote candidate without PASS.",
+    "Positive real call/tab/track binding and verified role mapping or validated ephemeral diarization; no invented identity.",
+    "Independent MSI provider credentials, authenticated deployment and evidence of privacy/quota/processing permission; synthetic speech validation before any call.",
+    "End-to-end controlled nonclinical acceptance, final version and release."
+  ],
+  "continuity": "R4; F preserved, CDD unchanged, central/local and INT-63 binding not synchronized."
+}

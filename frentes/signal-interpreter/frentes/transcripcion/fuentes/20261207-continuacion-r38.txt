@@ -1,0 +1,11 @@
+Buen trabajo avanza
+
+--
+
+Estás haciendo pausas con demasiada frecuencia y se desperdicia el tiempo. O sea, no tienes por qué pausar si todavía ni siquiera has superado un solo elemento acreditado. pero no te detengas con uno, o sea, las instrucciones son claras. No puedes parar hasta que se haga timeout o mejor dicho, tienes que durar unos 25 minutos trabajando como mínimo.
+
+Estás durando demasiado poquito en los ciclos. Se trata de que no te detengas hasta que verdaderamente hagas timeout. O sea, necesito que avances. Estoy reinstanciando el prompt con demasiada frecuencia y tú ya tienes un plan de trabajo, no tienes por qué estarte deteniendo.
+
+Continua agotando los requerimientos que tenemod sispoinibles. 
+
+Cubre el maximo terreno, con la mas alta calidad, sin detenerte o parar de trabajar hasta gastar el time out del turno.

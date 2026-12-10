@@ -1,0 +1,135 @@
+{
+  "schema": "TRA-C06-REVIEW/v1",
+  "base": "28f70825f8debe2c71c419f1ac98a1ad9853a514",
+  "patchSha256": "d85f0c20bed76fa1da22d0666b3c961870f835affeb5c5d9f5260e3ba4877b24",
+  "acReceiptSha256": "be9bb4db27a3ecd98643d0377bce317395f59d295f25d0fd40f760f02f5532e6",
+  "source": "AC owner convergence 7536056022; OVE C06",
+  "staticOnly": true,
+  "preimages": 8,
+  "postimages": 8,
+  "inventory": {
+    "count": 70,
+    "changed": [
+      "extension/background.js",
+      "extension/content.js",
+      "extension/offscreen.js",
+      "extension/ui/popup.html",
+      "extension/ui/popup.js",
+      "manifest.json",
+      "tools/autoanswer-latency-regression-test.mjs"
+    ],
+    "unchanged": 63,
+    "sha256": "d511b91099454d30d76d839df1a2edfef1c7305df3a424111deb2c5c53b776f6",
+    "traFiles": [
+      "extension/tra-opi/engine.mjs",
+      "extension/tra-opi/capture.mjs",
+      "extension/tra-opi/pcm-worklet.js",
+      "extension/tra-opi/relay-client.mjs",
+      "extension/tra-opi/source-context.js",
+      "extension/tra-opi/protocol.js",
+      "extension/tra-opi/live-broker.js",
+      "extension/tra-opi/live-controller.mjs",
+      "extension/tra-opi/call-document.js"
+    ],
+    "traUnchanged": true
+  },
+  "manifest": {
+    "version": "0.10.63",
+    "onlyDelta": "optional_permissions: notifications",
+    "mandatoryPermissionsUnchanged": true,
+    "hostPermissionsUnchanged": true,
+    "noPermissionRequested": true
+  },
+  "criticalPaths": [
+    "extension/background.js",
+    "extension/content.js",
+    "manifest.json"
+  ],
+  "scopeDeclaration": {
+    "path": ".github/sprint-scope.json",
+    "baseBlob": "8190d5f90031b77103694386dcc49182cad1f6a5",
+    "baseSha256": "09098b2e5a820f0ff9b6157aa809af56b038831ba8491dd85c2c7c1a0f45bc88",
+    "changeRequired": "append bounded successor approval reference; no enlargement of existing path lists"
+  },
+  "paths": [
+    {
+      "path": "extension/background.js",
+      "old": "cd6d03a",
+      "next": "2886eb6",
+      "baseBlob": "cd6d03aa43fbe9e94368fc228af1ca67e680b358",
+      "baseSha256": "f8e691985550154c9dbd36a92c83d2a094d7ef2f7da20adaa76a313b55204f4e",
+      "newBlob": "2886eb640e868c4773c7f5e3ee3bc71524deef17",
+      "newSha256": "f30ec1852bc552a7e9f7caa8fd57908c60175f71f7752eb15eaa43407d32ea53"
+    },
+    {
+      "path": "extension/content.js",
+      "old": "b755466",
+      "next": "6d8c99f",
+      "baseBlob": "b755466e1dd942aa0ac751c3491b35f96872c15a",
+      "baseSha256": "f05baae8437790bce0b4d8988077722bbc230c6f3ff569a1b71d0d2b9b0bf1c0",
+      "newBlob": "6d8c99f84be0a498272a57d907b0a27ce684ec07",
+      "newSha256": "253446d59eae5a5da3c6e1da96e0ad8c218804b34862b16ea92ea525c1d53368"
+    },
+    {
+      "path": "extension/offscreen.js",
+      "old": "854c766",
+      "next": "a2cbecd",
+      "baseBlob": "854c766fa25d40dfff89acf20c4dae74dc155bb9",
+      "baseSha256": "ea1e79aaad2ab810e9f6a09e536d03c570722758d0f41de14da10d617ef2ff79",
+      "newBlob": "a2cbecd5f314a63912bfd69b3706105305c021c7",
+      "newSha256": "30bacb106035d944def4bcd42f4b38c25d30f9fb48788d3e1994226b1be09921"
+    },
+    {
+      "path": "extension/ui/popup.html",
+      "old": "33fb975",
+      "next": "e40609b",
+      "baseBlob": "33fb975aa898c56d7b15ea5eddc9c9c6ce451701",
+      "baseSha256": "8bdb7e2ca7026e97878f205d58445837d4caee64eaecd3809edc77253a57ac30",
+      "newBlob": "e40609bbb8f0849b92d8954bb7bcfed738d1f236",
+      "newSha256": "9033950f7787e4e71e227a249f7a41ab33762a27108e8f8da199c67a3284babe"
+    },
+    {
+      "path": "extension/ui/popup.js",
+      "old": "87fb6cd",
+      "next": "cee73f1",
+      "baseBlob": "87fb6cdcbb897591c760090dfba80ca187420091",
+      "baseSha256": "c0f04b8752134e549415c70c1cf679723e060ac0a9691f4b8b1cda5ff0e7f7b2",
+      "newBlob": "cee73f11219bf68d87892351ff29cfeb3f7f42ce",
+      "newSha256": "a608ca26c7fb6eb035c5f3078e0828bc79dcd98af6257df45aa16b2f4f4752ca"
+    },
+    {
+      "path": "manifest.json",
+      "old": "ac33056",
+      "next": "8520206",
+      "baseBlob": "ac33056f53303362bf6c7df7d666d3be9e0f6b2d",
+      "baseSha256": "088f2b61510f9fdd2bb6c31ef5234bd47825554c42f785295812364e10bb2d73",
+      "newBlob": "852020684ebc62eaf6c8e4d0932bc88126c636ae",
+      "newSha256": "62409d337cfc4ab8d9d97915670d9d58b2dcc37dbeab6648184bfa463b7dc27a"
+    },
+    {
+      "path": "payload-sha256.json",
+      "old": "ddb0886",
+      "next": "57bd11f",
+      "baseBlob": "ddb08866302da9c20b4b9e7c09589f72d043e4ba",
+      "baseSha256": "ef0b656dad95633ab388892f6d4b3f3d813b922e1e984de4ca0322dea038e0c0",
+      "newBlob": "57bd11fccfe114e0dd88e0a0834b66ce583c84d8",
+      "newSha256": "d511b91099454d30d76d839df1a2edfef1c7305df3a424111deb2c5c53b776f6"
+    },
+    {
+      "path": "tools/autoanswer-latency-regression-test.mjs",
+      "old": "c44eb76",
+      "next": "0466a6c",
+      "baseBlob": "c44eb766dac965563e2b3bcb1c61efd01857fd65",
+      "baseSha256": "f732424b39e7819afba70f123fc26b6f3cc0d7d45e55c1c396099652ec300941",
+      "newBlob": "0466a6c356ad5a4b013c30d2fbabf224933bb67c",
+      "newSha256": "be1e4459c4cc3f223a785b7c3de4d7937b9c10450b031d17de300721b726b778"
+    }
+  ],
+  "authorization": "Existing exact certification 557a3b6b historical; combined successor not independently authorized. Request exact bounded integration of 8 patch routes plus declaration, no merge/install/release or privilege grant.",
+  "productChanged": false,
+  "localCI": false,
+  "noAudio": true,
+  "stage": "C:\\Users\\fila4\\Desktop\\Ser y Mente\\Language\\TRA-R57-C06-REVIEW-NO-INSTALAR",
+  "conclusion": "PREIMAGE_AND_POSTIMAGE_MATCH; REVIEW_READY_NOT_INTEGRATED",
+  "date": "2026-12-09T00:43:01.054Z"
+}

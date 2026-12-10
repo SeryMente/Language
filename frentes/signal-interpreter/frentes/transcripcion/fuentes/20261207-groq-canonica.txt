@@ -1,0 +1,5 @@
+Entonces esa clave va a quedar deprecada y te voy a dar una nueva para que ya sea la llave canónica para procesamiento vía RPC.
+
+Listo ya quedo
+
+resuelve de extremo a extremo.

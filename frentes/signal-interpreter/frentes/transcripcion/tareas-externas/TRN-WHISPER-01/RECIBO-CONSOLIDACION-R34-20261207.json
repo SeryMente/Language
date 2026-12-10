@@ -1,0 +1,55 @@
+{
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "revision": 34,
+  "date": "2026-12-07",
+  "status": "OPEN_P0_CONSOLIDATION_CANDIDATE_PACKAGE_PASS_INDEPENDENT_GATES_AND_AUDIT_BLOCKED",
+  "document_base": "027f753649476da3e68efff0742c1e0e7544c52f",
+  "authority": {
+    "F": "preserved",
+    "consolidation": "delimited user-requested cross-front task; no transfer of product ownership",
+    "literal": [
+      "En este momento necesito que resuelves este problema de versiones, y que consolides la version mas actual.",
+      "REsuleve de extremoa extrem o"
+    ],
+    "R4": true,
+    "CDD": "unchanged"
+  },
+  "product": {
+    "repo": "SeryMente/signal-interpreter",
+    "prior_obs": "05dad9819b7ad81a23aa1104bf491171ad88d140",
+    "prior_tra": "becda6c1f7b85c89287dd25b1e1f24c68b15c43c",
+    "consolidation_pr": 115,
+    "version": "0.10.63",
+    "head": "54bf1d35edf61686ff4fb7c7295cae1695fb12e4",
+    "state": "draft_not_merged_not_released_not_installed",
+    "modules": 9,
+    "payload_files": 70,
+    "package_run": 47907773469,
+    "synthetic": "62/62 PASS",
+    "package_integrity_run": 47907773560,
+    "internal_scope_version_integrity": "3/3 PASS",
+    "package_artifact": 16097583780,
+    "package_sha256": "2a988e31f4820eb988003734027df57ced474110f8013f4a32d13190b4849001",
+    "audit": {
+      "run": 47907773844,
+      "status": "FAIL obsolete native caption syntax reference; full audit remaining"
+    },
+    "independent_gates": {
+      "scope": 47907762999,
+      "version": 47907766904,
+      "status": "startup_failure"
+    },
+    "provider": "unconfigured; no audio request or capture; no variable change",
+    "remaining": [
+      "migrate OBS audit with actual current safety coverage, not suppress controls",
+      "restore independent Scope Lock and Version Consistency",
+      "integrate live UI/TAB and authenticate provider, ZDR/quota/authority, real bilingual and role/source/isolation acceptance",
+      "release only after controls"
+    ]
+  },
+  "pending": {
+    "TRA_P0": 11,
+    "TRA_P1": 2
+  },
+  "handoff": "OCP-44/INT-35: Signal Interpreter/Integridad: reconcile #115 against the exact HEAD and restore independent CI; preserve OBS runtime, all safety and privacy controls, main observation tree and source PRs. TRA remains responsible for scoped Whisper activation only with evidence."
+}

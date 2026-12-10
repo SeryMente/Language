@@ -1,0 +1,135 @@
+{
+    "schema":  "tra-r74-cycle/v1",
+    "revision":  "R74",
+    "literal":  "Avanza implacablemente bajo riguroso PAO\n\n#### https://chatgpt.com/c/6b19c32f-204c-83e8-bb11-9b240515b883",
+    "identity":  {
+                     "id":  "local:signal-interpreter/transcripcion",
+                     "F":  "F vigente",
+                     "url":  "https://chatgpt.com/c/6b19c32f-204c-83e8-bb11-9b240515b883",
+                     "method":  "CLI UIA unique existing TRA tab, exact omnibox; matching visible user literal; previous selection restored",
+                     "device":  "PC10RCIF4EI4/fila4",
+                     "pid":  12232,
+                     "observedAt":  "2026-12-10T16:33:04.0281279+00:00",
+                     "verified":  true,
+                     "oldReceipt":  "d67e499cbd0d80653c86064a4f33112129235a8dad59feb2726f3d6328c56b8f",
+                     "ipz":  "0530749d219294e8a674fd52e68ea5ac95f95af65289bed9a66042a85df01084"
+                 },
+    "baseOCP":  "0aa6cfcb039ee5f8ac7a87f4c45b2a921e2bf81d95af47c9310eb29747511569",
+    "baseSAM":  "5e2781dc394bf51aa3bddfe0a5fbe1118f4946eb3d297f45835988ba75ac8d8b",
+    "cdd":  "178e2722c8fadb7a527d59195771a7cb8fce5c9e7bc0533d4c1247720d82e26d",
+    "sprint":  "SI-SPRINT-20261209-0.10.65",
+    "sprintRevision":  "R04",
+    "specBlob":  "357e7671141a6d7562d7437301c24f3aba49663c",
+    "base":  "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
+    "product":  {
+                    "previous":  "7ec4ba32fcc09f2eca10260b6bfb8891b6eb8664",
+                    "proposalCommit":  "8f58720fb62aa7ffb6cb3f050bc33a5e224edd05",
+                    "proposalBlob":  "02587011029e4c74c6437270ad43685e20f2f0b4",
+                    "initial":  "f54c9841c390b35adde631df26e4b16873e7320b",
+                    "head":  "91ee44f10b4ddf1e3593e976e02d4486cc16c6bb",
+                    "branch":  "ocp/tra/si-0.10.65-r04-c09-r02",
+                    "ahead":  13,
+                    "behind":  0,
+                    "exactBlobs":  {
+                                       "extension/tra-opi/call-document.js":  "155e0e31f82bda059e7e88e34693b8d23535c849",
+                                       "extension/tra-opi/live-broker.js":  "82fb34194649b37d238875f86f22ab3f1f9a0b1d",
+                                       "extension/tra-opi/live-controller.mjs":  "d8fc1a188f68b997c4f42bdb3cababa0419bd735",
+                                       "extension/tra-opi/protocol.js":  "29a5772b23fd02986fb72c8f1ba1d2c9b751d055",
+                                       "extension/tra-opi/semantic-renderer.mjs":  "9accc4e1d99946b74f97741a42a34505719cc28d",
+                                       "extension/tra-opi/session-view-owner.mjs":  "f400dc90be47df01c6c6432352c81c19e06eb3e7",
+                                       "extension/tra-opi/view-wire.mjs":  "9e111b778f3d9b1fe051ea47a3d87bf4cd66d7a9",
+                                       "tools/tra-opi/live-broker.test.mjs":  "384382308bacf49a36290546317f8659e6e3673c",
+                                       "tools/tra-opi/live-controller.test.mjs":  "720abc4be4fb4c4fc7581c2b2477e136744e9aa8",
+                                       "tools/tra-opi/relay-admission.test.mjs":  "122a2482c296b9020d08a1f2f0d20debdd7547b0",
+                                       "tools/tra-opi/relay-handler.mjs":  "deee3ef4f515e8f353475f72cc8c1b28d616f73e",
+                                       "tools/tra-opi/relay-service.mjs":  "6390342ffc6fc3a092a31d3c8bf9a4fe224fe3ab",
+                                       "tools/tra-opi/session-view-owner.test.mjs":  "9aa0334c350612d99f0534b4284e4f003dc83dcc",
+                                       "tools/tra-opi/source-context.test.mjs":  "43d926b731e12d68254b5d50a78758708f0ef88e"
+                                   }
+                },
+    "CI":  {
+               "qualification":  "GitHub Actions exact checkout isolated synthetic, not delivery CI",
+               "branch":  "ocp/tra/ci-c09-r02-20261210",
+               "runs":  [
+                            {
+                                "id":  48594204728,
+                                "job":  149322135804,
+                                "head":  "f54c9841c390b35adde631df26e4b16873e7320b",
+                                "workflow":  "abc079601811c3ed18353a60a18ee7b4baf788db",
+                                "passed":  23,
+                                "total":  23
+                            },
+                            {
+                                "id":  48594467496,
+                                "job":  149323089008,
+                                "head":  "f54c9841c390b35adde631df26e4b16873e7320b",
+                                "workflow":  "8984d11d41f961d269fd8abe27c17115db6a1d07",
+                                "passed":  112,
+                                "total":  113,
+                                "reason":  "old test window object lacked EventTarget, fixture-only fix"
+                            },
+                            {
+                                "id":  48594912846,
+                                "job":  149324727726,
+                                "head":  "91ee44f10b4ddf1e3593e976e02d4486cc16c6bb",
+                                "workflow":  "25f13ff3bf6e8b10578e3c8a9edeb05e5d5a05b7",
+                                "passed":  136,
+                                "total":  136,
+                                "failed":  0,
+                                "skipped":  0,
+                                "cancelled":  0,
+                                "workflowBlob":  "85593adf3f9540c3dce83ddbf55fba4fa09c3262"
+                            }
+                        ]
+           },
+    "peers":  [
+                  {
+                      "id":  "OVE C07",
+                      "return":  "7592845469",
+                      "patch":  "cbf07584f93271e3b0d7d0696cb5829a8866b3b4fb961d271fd214f6dede2a15",
+                      "receipt":  "7efbca0104c324f7abe4323e40eaff813978221c6ffd065b86f3edcdfc286816",
+                      "contract":  "e685afcba3d3b9251eb421c16f94e72cb4cdef256d5259bf512bef3adb1bf5be",
+                      "qualification":  "3/3 local pins verified; peer checks 100, not adopted as own"
+                  },
+                  {
+                      "id":  "OBS C10",
+                      "return":  "7592931697",
+                      "receiptBlob":  "8ef6b5d0f101204e1bf4d01e8f04e6bf34f3d403",
+                      "qualification":  "peer 59+33 tests; acquired receipt, not integrated"
+                  },
+                  {
+                      "id":  "AC C09-R02",
+                      "return":  "7591845979",
+                      "qualification":  "unchanged"
+                  }
+              ],
+    "handoff":  "https://github.com/SeryMente/Language/issues/13#issuecomment-7593144664",
+    "requirements":  [
+                         {
+                             "id":  "SI65-R08",
+                             "status":  "C",
+                             "levelProposed":  2
+                         },
+                         {
+                             "id":  "SI65-R15",
+                             "status":  "C",
+                             "levelProposed":  2
+                         }
+                     ],
+    "progress":  "N/D common cut absent",
+    "limits":  [
+                   "No real provider, media, call, MIC, install, merge, deployment, spend change, CI product certification or ownership transfer",
+                   "Durable store test double only, no window anti-replay/STOP certification",
+                   "C07 popup supplemental and historic C07/C08 fixture migration pending"
+               ],
+    "next":  "General coordinate authorized MSI endpoint/store/authority/ZDR/quota/secure handoff, reconcile 4 owners and popup, exact common CI and bilateral acceptance",
+    "norms":  [
+                  "INT-67-R01:435ce1f8a46140e47cd05fd7ccce18d109523a9c7f1e9cdeb7300715a740db12",
+                  "INT-68-R01:a63a623a48616e271b0640a26ee047a17b371d034951402d8ff0ca336c4e299e",
+                  "INT-70-R01:331539b659a8aed3f9a20837f0a24c987e6b896a1bafe5fe90c54d687f277460",
+                  "INT-71-R01:7b5140a40a2767dc9cfe23384da512337872a0d3f9c61835b944a26dc0e45b53",
+                  "INT-72-R01:364ef492ff4199ca43afa2d8e95339a0dd0a7c1c7abaf9720c5d19e1dec38875",
+                  "INT-69-R03:3dc7ea672b771db8571aaf67d30555c443ef6209088ce360c2583c59a309bc2f"
+              ],
+    "utc":  "2026-12-10T16:41:56.4828554+00:00"
+}

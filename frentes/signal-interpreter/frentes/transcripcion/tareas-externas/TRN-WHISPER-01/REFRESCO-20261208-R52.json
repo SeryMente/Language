@@ -1,0 +1,62 @@
+{
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "status": "UIA_CONTINUITY_EVIDENCE",
+  "recorded_at": "2026-12-08T13:57:35.3466120-06:00",
+  "conversation": {
+    "new_url": "https://chatgpt.com/c/6b18417a-cb14-83e8-b6ff-0c19454186e3",
+    "native_id": "6b18417a-cb14-83e8-b6ff-0c19454186e3",
+    "previous_url": "https://chatgpt.com/c/6b142d8c-c1c8-83e8-9977-95729c4a513d",
+    "previous_id": "6b142d8c-c1c8-83e8-9977-95729c4a513d",
+    "title": "TRA",
+    "method": "RDC CLI / PowerShell UIAutomation: unique TRA tab, address ValuePattern, document text, selection verified before/after; no message submitted; previous tab restored",
+    "literal_matches": [
+      "Resuelve asuntos adminsitrativos sin responderle a Integridad",
+      "Usa RDC cli par aobtener cualquier dato que necesies",
+      "TRA · Incorporación anticipada de gobernanza · R51"
+    ],
+    "actual_match": {
+      "prefix": true,
+      "suffix": true,
+      "previous_R51": true,
+      "opening_file": false
+    },
+    "device": "PC10RCIF4EI4",
+    "account": "CENTRAL\\fila4",
+    "restored_original": true,
+    "closed_tabs": false
+  },
+  "authority": {
+    "mode": "F",
+    "same_owner": true,
+    "no_transfer": true,
+    "task": "T administrativa localizada",
+    "literal": "Resuelve asuntos adminsitrativos sin responderle a Integridad.  Usa RDC cli par aobtener cualquier dato que necesies",
+    "contract": "0.1.0",
+    "execution": "GITHUB_CLOUD_ONLY",
+    "codex_reference": "6b142d18-4ae4-83ea-ab6f-497b1bb130da",
+    "no_response_to_integridad": true
+  },
+  "sources": {
+    "previous_evidence": "tareas-externas/TRN-WHISPER-01/REFRESCO-20261205.json",
+    "previous_evidence_sha256": "17b91ce1b5d527d0ab89ae1c7c4dec0f67cc6b0b23abae564bc5d2495c3096ef",
+    "export_name": "ChatGPT-TRA-20261208-1143.md",
+    "export_sha256": "a629ce5dcbda22b94e70f19995be47eca93ea3426916f3423f4f6aa91f8a554d",
+    "export_coverage": "Known sources, not all history; not proof of prior URL by itself",
+    "base": "49d14b93e645510424eea3e288b6fa0a3e682e11",
+    "product": "4ad592535cbf24e9dfc50760d2922432a731f716",
+    "cdd_registered_before": "a2e5e5bfe64b139bd646c8728a63619415938bb4c38360132e38d3f55e3b7e5d",
+    "cdd_live_before": "f96244c0485e9c4d8abe08634a65a7deda6b0c07cf1cbedb7052136aa79d0eae",
+    "r51_delta_sha256": "342e52d04da4005b530551b1cb6dbfe114d40d4a04aac13c1d932e8f50d4a141"
+  },
+  "orientation": {
+    "dg": "garantizar la transcripción bilingüe simultánea OPI, con máxima precisión, mínima latencia y absoluta no interferencia con Signal Interpreter.",
+    "ni": "completar, certificar y cerrar la integración de Whisper, preservando íntegramente la calidad del audio entrante y saliente.",
+    "origin": "ChatGPT-TRA-20261208-1143.md, Contexto R40 recuperado; restored last projection, not a new DG/NI approval",
+    "scope_amplitude": "NO_ACREDITADA; one active first-delivery scope recovered; no inferred total",
+    "terminal": "OCP §9 and ENCARGO R35/R39 unchanged"
+  },
+  "limits": [
+    "No new F, release, product, grants, spend, treatment or external message",
+    "Evidence proves current identity and continuity, not entire historical transcript or universal governance"
+  ]
+}

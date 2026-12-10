@@ -1,0 +1,138 @@
+{
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "task": "TRN-WHISPER-01",
+  "revision": 40,
+  "date": "2026-12-08",
+  "document_base": "a177c6d282f82d7c3299e28d71a19e6492fba6e4",
+  "source": {
+    "path": "fuentes/20261208-continuacion-r40.txt",
+    "sha256": "9a20707f3cb89893ff9f597bd98b264ad6d95776fef64901851cdbecb691c558"
+  },
+  "authority": {
+    "F": "PRESERVED",
+    "R4": true,
+    "contract": "0.1.0",
+    "scope": "TRN-05/06/09/10/11 unchanged; no new normative ID; no security policy changes"
+  },
+  "product": {
+    "pr": 115,
+    "version": "0.10.63",
+    "head": "919fdc766d108073b365eae0485b21b3fd4cfdb2",
+    "base": "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
+    "draft": true,
+    "code_changes": 0,
+    "package": {
+      "run": 48095720060,
+      "attempt": 1,
+      "job": 147581147667,
+      "synthetic": "70/70",
+      "browser": "2/2",
+      "inventory": "70/70",
+      "artifact_id": 16182179292
+    },
+    "bilateral": {
+      "pressure_packets_each": 1319,
+      "lost_each": 0,
+      "concealed_each": 0,
+      "continuity": true,
+      "originalTracksPreserved": true,
+      "asrOnlyRevoked": true,
+      "pressureStoppedAndDrained": true
+    },
+    "manual": {
+      "scope": {
+        "run": 48097949374,
+        "job": 147589119424,
+        "changed_paths": 69,
+        "critical": 11,
+        "label_step": "SKIPPED",
+        "result": "PASS_DIAGNOSTIC_ONLY"
+      },
+      "version": {
+        "run": 48097971343,
+        "job": 147589195736,
+        "result": "PASS_70/70"
+      }
+    },
+    "automatic": {
+      "version": {
+        "run": 48095714342,
+        "result": "startup_failure"
+      },
+      "scope": "PASS_NOT_ATTESTED",
+      "obs": {
+        "run": 48095720066,
+        "result": "FAIL_MODULE_NOT_FOUND",
+        "missing": [
+          "extension/live-caption-core.js",
+          "extension/live-caption-bridge.js",
+          "extension/live-caption-overlay.js"
+        ],
+        "workflow_references": 78
+      }
+    },
+    "provider": {
+      "run": 48095720060,
+      "attempt": 2,
+      "job": 147592010865,
+      "approval_readback": "PASS",
+      "exact_checkout": "PASS",
+      "job_result": "cancelled",
+      "failure_stage": "Install approved synthetic speech generator; slow Ubuntu mirror; job canceled at 15:57:05Z",
+      "real_step": "NOT_REACHED",
+      "audio_requests": 0,
+      "cleanup": "APPROVAL_RETIRED_AND_ABSENCE_REREAD_PASS",
+      "retry": "NOT_AUTHORIZED_AUTOMATICALLY",
+      "production_quota": "UNATTESTED",
+      "actual_charge": "UNATTESTED; no provider step"
+    },
+    "release": "NOT_MERGED_NOT_INSTALLED_NOT_DEPLOYED",
+    "operational_folder": "0.10.60_UNCHANGED"
+  },
+  "policy_diagnosis": {
+    "visibility": "public",
+    "owner_type": "Organization",
+    "effective_policies": 0,
+    "include_parents": true,
+    "api_version": "2026-03-10",
+    "official_enforcement": "2026-12-02",
+    "source": "https://github.blog/changelog/2026-12-02-github-actions-will-block-pull-request-target-by-default-in-affected-public-repo/",
+    "assessment": "HIGH_CONFIDENCE_DEFAULT_EVENT_BLOCK; individual policy insights still pending",
+    "writes": 0
+  },
+  "sync": {
+    "source": "a177c6d282f82d7c3299e28d71a19e6492fba6e4",
+    "source_revision": 39,
+    "old": "8d77522b5ef2291054027a4804b2bd6bd7af1435",
+    "old_revision": 11,
+    "workspace": "C:/Users/fila4/Desktop/Ser y Mente/Language/frentes/signal-interpreter/frentes/transcripcion",
+    "published_files_verified": 73,
+    "extras_preserved": 8,
+    "changed": 5,
+    "added": 50,
+    "unchanged": 18,
+    "clone_remote_ref": "a177c6d282f82d7c3299e28d71a19e6492fba6e4",
+    "clone_worktree_head": "5c7baf80a5b18c81c79ce16a47329dcaa164899c",
+    "clone_dirty_entries_preserved": 14,
+    "checkout_changed": false,
+    "document_ci_R39": {
+      "run": 48097163309,
+      "result": "success"
+    },
+    "note": "R40 snapshot to be synchronized and reread after commit; central canonical linkage is separate"
+  },
+  "pending": {
+    "P0": 11,
+    "P1_before": 2,
+    "P1_after": 1,
+    "NI": 8,
+    "local_sync_R39": "PASS",
+    "central_link": "PENDING",
+    "latency_numeric_threshold": "NOT_RATIFIED"
+  },
+  "handoff": {
+    "path": "tareas-externas/TRN-WHISPER-01/RETORNO-R40-INTEGRIDAD-SI.md",
+    "sha256": "ad7292280872d5729f6379f406318d176725405959f6f186ec6a210fca9c8fc8"
+  },
+  "next": "Fix fixture setup without changing ASR runtime or widening scope; certify exact SHA and bounded provider assay; owner resolves event policy/maintainer label/OBS audit; attest account quota/privacy/endpoint and controlled topology; no extra features."
+}

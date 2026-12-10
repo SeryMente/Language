@@ -1,0 +1,92 @@
+{
+  "schema": "TRA-COOP-1N-ACUSE/v1",
+  "id": "local:signal-interpreter/transcripcion",
+  "revision": 56,
+  "authority": "Interprete direct; F/T preserved; 1.n through review 1.x",
+  "received_at": "2026-12-09T00:36:45.469Z",
+  "literal_sha256": "d6d5eb6dd2fbb3e543cb7246f39db5834c7fef698e090c955aac12bda747d571",
+  "ipz": {
+    "ocp_sha256": "0530749d219294e8a674fd52e68ea5ac95f95af65289bed9a66042a85df01084",
+    "substitution_sha256": "90d159645722f327e5d754873e4bcfb88802ba2499eb37c12d9475bf030078ad",
+    "effective_text_comparison": true,
+    "settings_inspection": false
+  },
+  "base_documental": "fb24f9716e3bb492c9960858196ac1ce45d25df0",
+  "product": "28f70825f8debe2c71c419f1ac98a1ad9853a514",
+  "canonical": {
+    "branch": "ocp/si-cooperacion-1n",
+    "path": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/ESTADO-ENTREGA.json",
+    "observed_head": "927b85083667bc915132aa7b92702ad641fa7da8",
+    "delivery_id": "SI-20261208-0.10.63-01",
+    "state": "BLOQUEADA_RECONCILIACION",
+    "claim": false
+  },
+  "observed_owner_receipts": {
+    "observabilidad": {
+      "ocpId": "local:signal-interpreter/observabilidad",
+      "ocpSha256": "98d6a6876d06fcaee884cc8acd8bfc950264cab4e17b26108ec87d5276791dd3",
+      "cddSha256": "cdf25fa38f0aebb72d160d507ff8dd89a99f21bea8f7f1cb909b5f875f7ff28a",
+      "literalSha256": "d6d5eb6dd2fbb3e543cb7246f39db5834c7fef698e090c955aac12bda747d571",
+      "receipt": {
+        "path": "Language/frentes/signal-interpreter/frentes/observabilidad/tareas-externas/OBS-COOP-1N-20261208/RECIBO-INSTALACION.json",
+        "sha256": "27e09b46453725cab17dc8835b29fcb8df398d6ad147e3858d6c901302f83dd2"
+      },
+      "ownerReturn": "https://github.com/SeryMente/Language/issues/13#issuecomment-7531768648",
+      "observedBy": "local:signal-interpreter/transcripcion",
+      "classification": "CANONICAL_OWNER_ACK"
+    },
+    "autocontestador": {
+      "ocpId": "local:signal-interpreter/autocontestador",
+      "ocpSha256": "599c97f6299df2bb9042cc1a3016358461ddf6ecf5d3805ba04035aba4a17947",
+      "cddSha256": "d26963c7b7ee1161bf6d0598bc8f4a1906c6a1f3151e4cc17a86428ca6623018",
+      "literalSha256": "d6d5eb6dd2fbb3e543cb7246f39db5834c7fef698e090c955aac12bda747d571",
+      "receipt": {
+        "path": "Language/frentes/signal-interpreter/frentes/autocontestador/tareas-externas/COOPERACION-SI-1N-20261208-152729874/ACUSE-AC.json",
+        "sha256": "9f5866774f9489f1d2da6af3db8075c8633e8f55ed68f0de5971eae786203cd5"
+      },
+      "ownerReturn": "https://github.com/SeryMente/Language/issues/13#issuecomment-7531781266",
+      "observedBy": "local:signal-interpreter/transcripcion",
+      "classification": "GENUINE_LOCAL_OWNER_ACK; CANONICAL_ADOPTION_PENDING"
+    },
+    "overlays": {
+      "ocpId": "local:signal-interpreter/overlays",
+      "ocpSha256": "fdb7ab3ec6097faaa55e3249f009f38fe05efbf6f5a25a7b3c7b09742efea44d",
+      "cddSha256": "874b951938c3220f06a350d74fae724c756ef6e9668417f8b414d0416c773a9e",
+      "literalSha256": "d6d5eb6dd2fbb3e543cb7246f39db5834c7fef698e090c955aac12bda747d571",
+      "receipt": {
+        "path": "Language/frentes/signal-interpreter/frentes/overlays/tareas-externas/OVE-COOPERACION-1N-20261208/RECIBO-INCORPORACION.json",
+        "sha256": "0ec403163e36f1e8c932293a416282ff294cab9bd538295b09f894deeb795f72"
+      },
+      "ownerReturn": "https://github.com/SeryMente/Language/issues/13#issuecomment-7531904298",
+      "observedBy": "local:signal-interpreter/transcripcion",
+      "classification": "GENUINE_LOCAL_OWNER_ACK; CANONICAL_ADOPTION_PENDING"
+    }
+  },
+  "divergence": [
+    {
+      "path": "tareas-externas/COOPERACION-SI-1N/ESTADO-ENTREGA.json",
+      "sha256": "50b4f4df25d1116225984e66429165b110929fcc82f6eab0883e4bd6ef1ba6a0",
+      "id": "SI-1N-20261208-001",
+      "state": "ARCHIVADA_NO_ADJUDICABLE",
+      "owner": null,
+      "role": "NONCANONICAL_RECORD; preserve OBS archival evidence; not used by TRA"
+    },
+    {
+      "path": "tareas-externas/SI-COOPERACION-1N/ESTADO-ENTREGA.json",
+      "sha256": "04d0bcceecff64b83f00115d790fd93d62463de1e8e51b9dcd7640437544bf8c",
+      "id": "SI-20261208-e02f9dcee7c8",
+      "state": "ARCHIVADA_NO_ADJUDICABLE",
+      "owner": null,
+      "role": "NONCANONICAL_RECORD; preserve OBS archival evidence; not used by TRA"
+    }
+  ],
+  "prior_own_108_blobs": "PASS",
+  "cdd_sha256": "178e2722c8fadb7a527d59195771a7cb8fce5c9e7bc0533d4c1247720d82e26d",
+  "ocp_sha256": "3da607132af56710577a32da86c0ce7b2696c686bdabd21be794048278d9489c",
+  "cdc": "9 controls preserved",
+  "dg_ni": "unchanged",
+  "installation": "own CDD and OCP only; remote re-read and CI before own shared acuse",
+  "product_changed": false,
+  "real_delivery": false,
+  "next": "Canonicalize AC/OVE local guards with their owners; contribution reconciliation/CI; no adjudication before critical gates"
+}

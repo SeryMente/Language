@@ -1,0 +1,206 @@
+{
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "revision": 19,
+  "task": "TRN-WHISPER-01",
+  "authority": "F vigente; mandato E2E anterior y continuación literal, no autorización inferida de tratamiento de terceros",
+  "continuity": "R4; central/local y nuevo vínculo INT-63 no cotejados",
+  "source": {
+    "path": "fuentes/20261206-continuacion-e2e-r19.txt",
+    "sha256": "b3eb8e2a09b9c7735ab5b4a69cf7da820bb2b70bbd8017223ce78748c60d5c9f"
+  },
+  "product": {
+    "repository": "SeryMente/signal-interpreter",
+    "pr": 114,
+    "draft": true,
+    "head": "1bea0055573b22093a3ba6bff012fcb14f285f57",
+    "base": "82f2286deaa6f2f025db0da0f6273069cfdb3f26",
+    "updated_at": "2026-12-06T22:18:46Z",
+    "version_main": "0.10.53",
+    "ci": {
+      "official": [
+        {
+          "id": 47709314280,
+          "name": "signal-observability-audit",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 47709314271,
+          "name": "Signal Interpreter extension package",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 47709314227,
+          "name": "Package integrity",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 47709314304,
+          "name": "native-caption-host-build",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "synthetic": [
+        {
+          "id": 146271020774,
+          "name": "synthetic",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run node --test tools/tra-opi/engine.test.mjs tools/tra-opi/relay.test.mjs tools/tra-opi/source-context.test.mjs tools/tra-opi/authority.test.mjs tools/tra-opi/live-broker.test.mjs tools/tra-opi/live-controller.test.mjs",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run node tools/tra-opi/lab-static-test.mjs",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run node tools/verify-release-package.mjs",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run node tools/microphone-preflight-test.mjs",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install pinned isolated Chromium test harness",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify actual Chromium lab (no live data or Groq)",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 146271021179,
+          "name": "Verify MSI credential provisioning (no call audio)",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Inspect dedicated MSI key availability and model access without revealing it",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "evidence": [
+    {
+      "sha": "d4cdaecaef27f5a94360834046b8fb44a8709268",
+      "run": 47698187186,
+      "result": "PASS Chromium sintético, purga, cuatro workflows oficiales PASS"
+    },
+    {
+      "sha": "99453b3615bbe28bcfe5009675c54f99be925029",
+      "run": 47707910873,
+      "result": "PASS cinco workflows; vínculo llamada/pestaña/documento exacto, sonda sólo lectura, importación aislada sin romper Observabilidad; sin ZIP laboratorio adicional"
+    },
+    {
+      "sha": "a40e65333c2931f1f91cb3d74335595abe697b46",
+      "run": 47708601597,
+      "result": "33/33, inventario 70, Chromium laboratorio y fixture documento productivo PASS, sin datos reales"
+    },
+    {
+      "sha": "ec63a9269041120404389e3fa868b5dc6fdd5b69",
+      "run": 47708816857,
+      "result": "PASS; protocolo compartido, preflight sin audio y autoridad firmada temporal, vinculada a identidad y ventana, consulta de autoridad independiente obligatoria"
+    },
+    {
+      "sha": "95d0306277fb19c4792a4c7f6e8ecf251a4c2462",
+      "run": 47709030051,
+      "result": "PASS; intermediario de sesión en service worker, permiso de un uso en memoria, revisión de contexto y MIC, cancelación"
+    },
+    {
+      "sha": "1bea0055573b22093a3ba6bff012fcb14f285f57",
+      "run": 47709309671,
+      "result": "Controlador live y overlay existente conectados, preflight previo a captura, purga/revocación, sin activar proveedor; estado de CI en product.ci"
+    }
+  ],
+  "decisions": [
+    "Retirar generación del ZIP separado de laboratorio por mandato literal; preservar validaciones oficiales",
+    "Usar entrada Whisper del overlay existente y entrada de permiso de sesión en popup existente sólo si proveedor configurado; sin nueva ventana",
+    "Endpoint MSI_OPI_RELAY_ENDPOINT=null hasta aprovisionamiento acreditado; no reutilizar Observabilidad/Khora",
+    "No enviar texto OPI a búsqueda externa ni portapapeles; purga local; no datos clínicos"
+  ],
+  "provider": {
+    "job": 146271021179,
+    "dedicated_credential": "ABSENT",
+    "generic_credential": "ABSENT",
+    "model": "NOT_VERIFIED_NO_DEDICATED_CREDENTIAL",
+    "zdr_quota_processing": "NOT_ATTESTED_BY_MODEL_ACCESS",
+    "endpoint": "null",
+    "actual_audio_sent": false
+  },
+  "remaining": [
+    "aprovisionamiento seguro credencial propia MSI, endpoint autenticado y autoridad verificable; ZDR/cuota/permiso de tratamiento",
+    "fuentes de voz reales y tres roles OPI verificados, incluida separación de remoto mezclado",
+    "prueba controlada E2E real autorizada, regresiones de SHA final y liberación main",
+    "cotejo Barril/IPZ/INT-63, sincronización central/local y publicación documental"
+  ],
+  "cdd": "unchanged",
+  "status": "OPEN_P0"
+}

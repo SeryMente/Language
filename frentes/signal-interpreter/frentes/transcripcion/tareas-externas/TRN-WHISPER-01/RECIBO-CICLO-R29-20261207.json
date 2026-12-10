@@ -1,0 +1,180 @@
+{
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "task": "TRN-WHISPER-01",
+  "revision": 29,
+  "date": "2026-12-07",
+  "observed_at": "2026-12-07T17:32:26.489Z",
+  "status": "OPEN_P0_R28_CANDIDATE_PRESERVED_INDEPENDENT_AUDIT",
+  "dg": "Transcripción bilingüe simultánea OPI, máxima precisión, mínima latencia y absoluta no interferencia con Signal Interpreter.",
+  "ni": "Resolver la pérdida de negación en inglés, acreditar la fidelidad bilingüe y completar la integración productiva de Whisper.",
+  "immediate_objective": "Determinar si la pérdida de negación EN es sensible a la posición de la misma señal en la ventana; conservar prueba original y no alterar runtime sin evidencia.",
+  "continuity": {
+    "F": "PRESERVED",
+    "R4": true,
+    "contract": "0.1.0",
+    "central_revision": "R49-20261207",
+    "central_blob": "11b8b7001a5995cfe873a17afd95d7551e44cfb8",
+    "document_base": "231d8adb46a91016b90f8a32f303d8be07f1c81d",
+    "conversation_link": "UNATTESTED",
+    "ipz_current": "UNATTESTED",
+    "fila4": "DEFERRED",
+    "handoff": "Integridad, OCP-44/INT-35: reconciliar únicamente el registro existente local:signal-interpreter/transcripcion de Directorio R49 con OCP/CDD/SAM/expediente de Language PR #22; verificar vigencia IPZ, vínculo conversacional efectivo y retornos; conservar F/ID/titularidad, no declarar rama candidata canon total."
+  },
+  "source": {
+    "path": "fuentes/20261207-continuacion-r29.txt",
+    "sha256": "f7bec12e81ae68e4a8542417a278ac15703079501510133a2746120ceac1fc63",
+    "interpretation": "Continuación ordinaria en F vigente, agotar trabajo independiente y listar pendientes; no constituye confirmación de la variable ni nueva aprobación exacta de consumo, ni amplía alcance."
+  },
+  "previous_turn_delta": {
+    "scope_changed_files": 32,
+    "scope_paths_authorized": 32,
+    "head_ahead": 34,
+    "head_behind": 0,
+    "maintainer_label": "critical-path-authorized PRESENT",
+    "workflow_blobs_identical_main_candidate": {
+      "scope": "717a6abdb9be0cf99a5077635fdfc2f54fb39598",
+      "version": "945fa61cffef7bf2f739c9b71b4de922e0572289"
+    },
+    "independent_workflows_active": true,
+    "retry_scope_http": 403,
+    "retry_message": "This workflow run cannot be retried",
+    "manual_dispatch_exists": true,
+    "manual_dispatch_connector": "NOT_AVAILABLE"
+  },
+  "candidate": {
+    "repo": "SeryMente/signal-interpreter",
+    "pr": 114,
+    "head": "b4316f5c8939630bbbf4f386dd704ed712ef25a6",
+    "base": "82f2286deaa6f2f025db0da0f6273069cfdb3f26",
+    "main": "82f2286deaa6f2f025db0da0f6273069cfdb3f26",
+    "draft": true,
+    "merged": false,
+    "runtime_changed_this_cycle": false,
+    "provider_test_R28": "SKIPPED_EXACT_SHA_NOT_APPROVED",
+    "provider_job": 146826414214,
+    "ordinary_tests": "61/61",
+    "ordinary_workflows": "5/5",
+    "regressions": 0,
+    "check_runs": {
+      "success": 8,
+      "total": 8,
+      "source": "https://api.github.com/repos/SeryMente/signal-interpreter/commits/b4316f5c8939630bbbf4f386dd704ed712ef25a6/check-runs"
+    },
+    "internal_scope": {
+      "run": 47875648885,
+      "job": 146826470149,
+      "conclusion": "PASS",
+      "changed_files": 32,
+      "critical_files": [
+        ".github/sprint-scope.json",
+        "extension/background.js",
+        "extension/live-caption-overlay.js",
+        "manifest.json"
+      ]
+    },
+    "internal_version": {
+      "run": 47875648885,
+      "job": 146826469397,
+      "conclusion": "PASS",
+      "version": "0.10.53",
+      "inventory": "73/73"
+    },
+    "independent_gates": {
+      "scope": {
+        "run": 47875644716,
+        "conclusion": "startup_failure",
+        "jobs": 0
+      },
+      "version": {
+        "run": 47875641739,
+        "conclusion": "startup_failure",
+        "jobs": 0
+      },
+      "recent_pull_request_target_sample": {
+        "count": 30,
+        "startup_failure": 30,
+        "all_branch": "tra/whisper-opi-v1-candidate",
+        "source": "https://api.github.com/repos/SeryMente/signal-interpreter/actions/runs?event=pull_request_target&per_page=30"
+      },
+      "independent_cause": "UNATTESTED; no jobs or diagnostic annotations obtained",
+      "ruleset_visibility": "repository ruleset list returned empty; detailed branch protection denied HTTP 403; do not infer complete enforcement or waive OCP controls",
+      "manual_recovery": {
+        "scope": {
+          "workflow": "scope-guard.yml",
+          "ref": "main",
+          "inputs": {
+            "base_sha": "82f2286deaa6f2f025db0da0f6273069cfdb3f26",
+            "head_sha": "b4316f5c8939630bbbf4f386dd704ed712ef25a6"
+          }
+        },
+        "version": {
+          "workflow": "version-consistency.yml",
+          "ref": "main",
+          "inputs": {
+            "head_sha": "b4316f5c8939630bbbf4f386dd704ed712ef25a6"
+          }
+        },
+        "limitation": "Manual Scope Lock runs trusted base policy but does not execute pull_request_target-only maintainer label step. Keep separate proof of label; no claim of full independent gate acceptance until successful exact SHA evidence and applicable automatic check."
+      }
+    }
+  },
+  "provider": {
+    "last_real_approval": "9d92a9852f2d2b718f0effef6dfeb67f5b7409b3",
+    "consumed": true,
+    "EN_negation": "FAIL",
+    "ES": "PASS",
+    "R28_approval": "NOT_ATTESTED",
+    "new_provider_audio_requests": 0,
+    "clinical_audio_sent": 0,
+    "account_quota": "UNATTESTED",
+    "ZDR": "UNATTESTED",
+    "processing_authority": "UNATTESTED",
+    "next": "Set existing MSI_TRA_GROQ_APPROVED_SHA to exact head with explicit approval, run provider job once, compare identical English PCM without/with 350 ms leading shift; restore EN/ES acceptance after diagnosis. Do not change runtime before evidence."
+  },
+  "endpoint": {
+    "configured": null,
+    "background_blob": "77cb593719d64f1d89325b278b89ac7e0cc22169",
+    "manifest_blob": "a719a825ebc1d360d60a77c73253ce549221966d",
+    "csp": "No dedicated MSI ASR destination in connect-src; configure exact approved HTTPS origin when it is evidenced, not a wildcard or Groq key in extension.",
+    "server_contracts": {
+      "handler": "b59df5831e7198f090773e0339fe185c7ad145e6",
+      "authority": "92ed186206c383d95b6ce1b6061552ef09cdc542",
+      "transport": "011b0522aaf9c46a4fa9669636b362bfa74890ea"
+    },
+    "requirements": [
+      "Authorized dedicated HTTPS endpoint",
+      "Independent current-authority callback verifies call/tab/document/track/window and revocation; no echo of client assertions",
+      "Dedicated Groq credential and separate signing key kept server-side",
+      "Account-specific ZDR, quota and third-party processing authority",
+      "Explicit narrow CSP origin and no direct Groq secret in extension"
+    ],
+    "source_topology": {
+      "blob": "869eb84bd2e8b2b8b9e9a99213f1624cb151f138",
+      "finding": "Probe is read-only, resolves one outgoing track and 1-2 rendered remote track references. If outgoing track is not exposed among media elements, current adapter rejects; two remote candidates are not verified roles; a single remote may be mixed. No inference by language. Real platform topology and source/role evidence remain pending."
+    },
+    "no_deployment": true
+  },
+  "decisions": [
+    "Preserve exact R28 product SHA and frozen scope; do not write code for unproven acoustic cause.",
+    "Keep independent gates mandatory despite eight successful checks; no weakening or permission expansion.",
+    "Apply TRN-05, IF01 ordinary sufficient route; no Codex, CI-LAB, paid or clinical audio, infrastructure duplication, or product activation.",
+    "No new CDD obligation; record only material evidence and decisions."
+  ],
+  "pending_P0": [
+    "Diagnosticar y resolver pérdida de negación EN.",
+    "Certificar fidelidad bilingüe completa.",
+    "Resolver Scope Lock independiente.",
+    "Resolver Version Consistency independiente.",
+    "Acreditar cuota efectiva Groq.",
+    "Acreditar ZDR y autoridad de tratamiento.",
+    "Habilitar endpoint propio de MSI.",
+    "Acreditar fuentes reales de audio.",
+    "Validar atribución de los tres roles OPI.",
+    "Certificar latencia y aislamiento productivos.",
+    "Integrar en main y liberar."
+  ],
+  "pending_P1": [
+    "Reconciliar IPZ y vínculo conversacional con Integridad.",
+    "Sincronizar FILA4."
+  ]
+}

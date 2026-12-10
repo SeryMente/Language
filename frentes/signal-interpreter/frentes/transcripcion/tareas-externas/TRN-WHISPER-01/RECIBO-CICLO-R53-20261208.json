@@ -1,0 +1,229 @@
+{
+  "schema": "TRA-CYCLE-RECEIPT/v1",
+  "revision": 53,
+  "recorded_at": "2026-12-08T20:40:25.884Z",
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "authority": {
+    "mode": "F TRA; T General R47 retained",
+    "literal_source": "fuentes/20261208-autorizacion-obs-r53.txt",
+    "source_sha256": "484c2aa36f455a67105f7af444278c88a680458d97d1ad1afc6381fa06353a2f",
+    "plan": "tareas-externas/TRN-WHISPER-01/PLAN-MIGRACION-OBS-R50.json",
+    "plan_sha256": "01e64fe29efce36cb89c5518e8f15967068a34c1be9b47a4e5ec09671ab20bee",
+    "interpretation": "Approval is exact R50 17 routes; no label, independent review, merge, release, real audio, production processing or new provider cost authorization inferred."
+  },
+  "ipz": {
+    "effective_text_match": true,
+    "ocp_sha256": "0530749d219294e8a674fd52e68ea5ac95f95af65289bed9a66042a85df01084",
+    "approved_replacement_sha256": "90d159645722f327e5d754873e4bcfb88802ba2499eb37c12d9475bf030078ad",
+    "settings_inspection": false
+  },
+  "continuity": {
+    "base_documental": "e03e5fb54da510d8144126c827c2d8925be61700",
+    "central_pointer_at_entry": "e598195a8fd44f181a49c89c0367907231f40eb1",
+    "url": "https://chatgpt.com/c/6b18417a-cb14-83e8-b6ff-0c19454186e3",
+    "local_barril": "temporarily unavailable at entry, restored/read before persistence; no mutation by TRA",
+    "CDD_sha256": "24d7cd7923e751f06b6e3940910e16a4401d10b5d64495afcfa99d491647a487"
+  },
+  "product": {
+    "repo": "SeryMente/signal-interpreter",
+    "pr": 115,
+    "version": "0.10.63",
+    "draft": true,
+    "base": "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
+    "before": "4ad592535cbf24e9dfc50760d2922432a731f716",
+    "head": "7b9380b9837a15556736e42b4df2d2c0c462a673",
+    "successors": [
+      "61201956c451796f2aac58ffb3ad15b3c84e7699",
+      "d9008d897826fc00a5b4f06ad37c24f9f174c4c3",
+      "f795b0213cdc96fcfb90585d1730495a4b31ccaf",
+      "25776b5e8096692240f12397db6f9d591295c8f8",
+      "7b9380b9837a15556736e42b4df2d2c0c462a673"
+    ],
+    "changed_paths": [
+      ".github/sprint-scope.json",
+      ".github/workflows/observability-audit.yml",
+      "tools/bundled-lab-sample-test.mjs",
+      "tools/call-caption-runtime-test.mjs",
+      "tools/call-export-runtime-test.mjs",
+      "tools/caption-language-spans-test.mjs",
+      "tools/cloud-login-bootstrap-test.mjs",
+      "tools/earnings-overlay-tests.mjs",
+      "tools/hotload-active-call-test.mjs",
+      "tools/hotload-caption-runtime-test.mjs",
+      "tools/installer-inventory-shape-test.mjs",
+      "tools/live-caption-bridge-tests.mjs",
+      "tools/live-caption-core-test.mjs",
+      "tools/live-caption-static-audit.mjs",
+      "tools/live-reader-native-caption-regression-test.mjs",
+      "tools/microphone-feedback-test.mjs",
+      "tools/observability-static-audit.mjs"
+    ],
+    "runtime_payload_modified": false,
+    "original_execution_commands": 49,
+    "node_operations": 118,
+    "all_assertions_collected": true
+  },
+  "runs": [
+    {
+      "id": 48153629424,
+      "name": "signal-observability-audit",
+      "head_sha": "61201956c451796f2aac58ffb3ad15b3c84e7699",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48153629424"
+    },
+    {
+      "id": 48153998414,
+      "name": "signal-observability-audit",
+      "head_sha": "d9008d897826fc00a5b4f06ad37c24f9f174c4c3",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48153998414"
+    },
+    {
+      "id": 48154818001,
+      "name": "signal-observability-audit",
+      "head_sha": "f795b0213cdc96fcfb90585d1730495a4b31ccaf",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48154818001"
+    },
+    {
+      "id": 48155020665,
+      "name": "signal-observability-audit",
+      "head_sha": "25776b5e8096692240f12397db6f9d591295c8f8",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48155020665"
+    },
+    {
+      "id": 48155406441,
+      "name": "signal-observability-audit",
+      "head_sha": "7b9380b9837a15556736e42b4df2d2c0c462a673",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48155406441"
+    },
+    {
+      "id": 48155406116,
+      "name": "Package integrity",
+      "head_sha": "7b9380b9837a15556736e42b4df2d2c0c462a673",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48155406116"
+    },
+    {
+      "id": 48155406556,
+      "name": "Signal Interpreter extension package",
+      "head_sha": "7b9380b9837a15556736e42b4df2d2c0c462a673",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48155406556"
+    },
+    {
+      "id": 48155398878,
+      "name": "Scope Lock",
+      "head_sha": "7b9380b9837a15556736e42b4df2d2c0c462a673",
+      "status": "completed",
+      "conclusion": "startup_failure",
+      "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48155398878"
+    },
+    {
+      "id": 48155401125,
+      "name": "Version Consistency",
+      "head_sha": "7b9380b9837a15556736e42b4df2d2c0c462a673",
+      "status": "completed",
+      "conclusion": "startup_failure",
+      "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48155401125"
+    },
+    {
+      "id": 48155550061,
+      "name": "Scope Lock",
+      "head_sha": "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48155550061"
+    },
+    {
+      "id": 48155557089,
+      "name": "Version Consistency",
+      "head_sha": "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/SeryMente/signal-interpreter/actions/runs/48155557089"
+    }
+  ],
+  "results": {
+    "audit_initial": "syntax and retired reference corrected; screenshot legacy fixture blocked subsequent steps",
+    "complete_first": {
+      "pass": 43,
+      "fail": 6,
+      "run": 48153998414
+    },
+    "complete_latest": {
+      "pass": 45,
+      "fail": 4,
+      "run": 48155406441
+    },
+    "static_latest": {
+      "pass": 290,
+      "fail": 3,
+      "total": 293,
+      "run": 48155406441
+    },
+    "package_integrity": "PASS",
+    "package_status": "PASS",
+    "synthetic_browser_step": "success",
+    "groq_real": "skipped",
+    "manual_scope": "PASS exact HEAD; maintainer label step skipped",
+    "manual_version": "PASS exact HEAD",
+    "independent_automatic_scope": "startup_failure",
+    "independent_automatic_version": "startup_failure",
+    "blocks": [
+      {
+        "test": "tools/platform-screenshot-test.mjs",
+        "disposition": "Outside R50 exact scope. Expected capture conflicts with deliberate privacy denial; authorized static audit now proves zero privileged API calls in synthetic VM. No capture re-enable. Require exact scope extension to migrate the unit test."
+      },
+      {
+        "test": "tools/pipeline-hotkey-consistency-test.mjs",
+        "disposition": "Outside R50 exact scope. Expects old mutable config assignment; current writePreferences(fresh) toggles safely; independent lifecycle test passes. Require exact extension and owner-preserving compatibility check."
+      },
+      {
+        "test": "tools/earnings-overlay-tests.mjs",
+        "disposition": "R50 authorizes fixed version only; old missedCalls/totalCalls auto-increment regex fails. Current unconfirmed attempts and official notices have different semantics. Require explicit cross-front contract; do not infer counter or remove control."
+      },
+      {
+        "test": "tools/observability-static-audit.mjs",
+        "disposition": "3 retained independent conditions fail: old MISSED_CALL_CLASSIFIED, relay publishHistory, relay modelContextAccess. Private Drive transition verified; not enough evidence to declare equivalence of omitted independent functions. Keep red pending owner contract/evidence."
+      }
+    ]
+  },
+  "defects": [
+    "Initial publish response stale after successful ref advance; actual head subsequently read.",
+    "Initial local diagnostic selector expected 7 commands; actual 8, corrected before modification.",
+    "Original audit stopped at first FAIL; converted to individual gated steps and all static checks with final hard failure, no continue-on-error.",
+    "First corrected static audit exposed seven conditions; alarms and privacy-denial contract subsequently verified; three independent obligations preserved as FAIL.",
+    "Initial version dispatch included unexpected base_sha; corrected; exact final runs observed PASS."
+  ],
+  "limits": {
+    "no_local_ci": true,
+    "no_screenshots": true,
+    "no_audio": true,
+    "no_groq_new_requests": true,
+    "no_install": true,
+    "no_deploy": true,
+    "no_merge": true,
+    "no_auto_label": true,
+    "no_new_runtime_implementation": true
+  },
+  "remaining": {
+    "ni": "ABIERTO_NO_VALIDADO",
+    "p0_historical": 1,
+    "p0_open": 10,
+    "p1_open": 1,
+    "acoustic_open": 8,
+    "msi": "Missing verified productive service/relay, grants, processing authority/ZDR/quota/cost, nonclinical topology, final exact-SHA acceptance.",
+    "gates": "Automatic trusted Scope/Version startup_failure and independent maintainer label/review; no substitution by manual diagnostics."
+  },
+  "next": "Resolve exact additional two test paths and confirm Missed Calls and OBS cross-front successor contracts; no weakening; independent automatic gates and productive prerequisites. Maintain distinct F/T. Do not send external correspondence."
+}

@@ -1,0 +1,139 @@
+{
+  "schema": "TRA-OBS-RESIDUAL-PROPOSAL/v1",
+  "revision": 54,
+  "status": "PREPARED_NOT_AUTHORIZED_NOT_APPLIED_NOT_TESTED",
+  "repo": "SeryMente/signal-interpreter",
+  "pr": 115,
+  "head": "75cd633234dd272092136a770e2b86509c212cc4",
+  "version": "0.10.63",
+  "previous_scope": "R50 exact 17 paths; earnings fixed version only",
+  "requested_scope": [
+    {
+      "path": ".github/sprint-scope.json",
+      "base_blob": "b5cd5af21c4b3e1f4784fea93e6ef4017fca92a0"
+    },
+    {
+      "path": "tools/platform-screenshot-test.mjs",
+      "base_blob": "1dfdf1f39ea76613a6ad1be4f19dd7da7d168bbd"
+    },
+    {
+      "path": "tools/pipeline-hotkey-consistency-test.mjs",
+      "base_blob": "266a402bb055465866e33167faa26814d280f7ca"
+    },
+    {
+      "path": "tools/earnings-overlay-tests.mjs",
+      "base_blob": "76f49e18f432d7809adc8d99b81a8296984a3dad"
+    }
+  ],
+  "instructions": [
+    "Modify only these four exact paths on an unchanged HEAD. Only platform-screenshot-test is absent from allowedPaths; append exactly that path, preserve previous permissions and critical path list, and cite the new literal approval only if received.",
+    "No runtime, manifest, payload, capture, upload, network request, install, deploy, new Groq acceptance, merge, label or policy change. All 49 independent executions must remain. Do not claim fixture PASS until cloud CI executes the actual successor.",
+    "Preserve official Missed Calls contract OBS-003/05 and OBS-08. No new counting or denominator policy. Verify the currently implemented UI separately; if Estadísticas/General dispute it, keep red and return to owner."
+  ],
+  "sources": [
+    {
+      "path": "tools/platform-screenshot-test.mjs",
+      "blob": "1dfdf1f39ea76613a6ad1be4f19dd7da7d168bbd"
+    },
+    {
+      "path": "tools/pipeline-hotkey-consistency-test.mjs",
+      "blob": "266a402bb055465866e33167faa26814d280f7ca"
+    },
+    {
+      "path": "tools/earnings-overlay-tests.mjs",
+      "blob": "76f49e18f432d7809adc8d99b81a8296984a3dad"
+    },
+    {
+      "path": ".github/sprint-scope.json",
+      "blob": "b5cd5af21c4b3e1f4784fea93e6ef4017fca92a0"
+    },
+    {
+      "path": "extension/content.js",
+      "blob": "b755466e1dd942aa0ac751c3491b35f96872c15a"
+    },
+    {
+      "path": "extension/background.js",
+      "blob": "cd6d03aa43fbe9e94368fc228af1ca67e680b358"
+    },
+    {
+      "path": "extension/presence-guard.js",
+      "blob": "bd0a93982c125de576f5e064204969fec3ed597b"
+    },
+    {
+      "path": "extension/platform-screenshot.js",
+      "blob": "80714fc7c3c49f522ceb1a1ac4e8b1d902b553d9"
+    },
+    {
+      "path": "extension/observability-relay.js",
+      "blob": "bdd666250ec013f5c9d0fb1cf6abdfa0314ed945"
+    },
+    {
+      "path": "extension/observation-sync.js",
+      "blob": "60d9d774bf12fd877f9309d6a54a1945980912c5"
+    },
+    {
+      "path": "extension/ui/popup.js",
+      "blob": "87fb6cdcbb897591c760090dfba80ca187420091"
+    }
+  ],
+  "tests": [
+    {
+      "path": "tools/platform-screenshot-test.mjs",
+      "approach": "Retain all existing capture/deduplication/JPEG/hash/route/mask assertions as an explicitly historical, isolated unit test of the internal helper using a synthetic VM seam. First execute untouched product source in a separate poison-API VM, assert public captureActive/request skip and start clears alarm without reading tab, storage, capture, mask, relay or network. Never expose seam in shipped source; no real screenshot.",
+      "acceptance": [
+        "Public manual and alarm calls deny before privileged APIs; zero privileged calls; no capture or upload",
+        "Historical helper uses dummy JPEG strings and VM mock only, preserves all old assertions (changed/duplicate/changed, route redaction, SHA256, mask restore, event markers)",
+        "Historical helper success is not current permission or evidence of privacy adequacy"
+      ]
+    },
+    {
+      "path": "tools/pipeline-hotkey-consistency-test.mjs",
+      "approach": "Retain existing manifest and hotkey assertions; replace obsolete direct mutable config regex with actual background handler and serialized writePreferences contract. Isolated VM of exact writeConfig/writePreferences functions and exact background handler, fake storage only; two concurrent toggles restore initial value, other settings preserved, unauthorized autoAnswerEnabled/presenceIdleSeconds keys cannot be modified; rejected write does not poison queue.",
+      "acceptance": [
+        "Ctrl+Shift+8 unchanged, no old duplicate/shortcut",
+        "Two serialized toggles operate on fresh state and emit correct event",
+        "No call/media changes; independent preference policy retained"
+      ]
+    },
+    {
+      "path": "tools/earnings-overlay-tests.mjs",
+      "approach": "Preserve every independent earnings/no-navigation assertion. Migrate only legacy missedCalls++ / totalCalls++ assertion: official counter is independent, positive dated deduplicated notices proven by R54 static test; validate existing callStatsForPeriod from actual content.js in isolated VM using completed, unfinished, official dated missed, legacy inferred missed, undated, out-of-period, active. Preserve separate underlying totalCalls increment on call start. No redefine state semantics or statistics. If owner contract differs, leave failed.",
+      "acceptance": [
+        "Only official dated record contributes to missed for requested period; legacy and undated excluded from dated presentation",
+        "Each visible category counted independently and displayed total equals sum of categories per existing source; not ratification of universal denominator",
+        "No runtime edits, no new policy, no private data"
+      ]
+    }
+  ],
+  "external_unresolved": [
+    {
+      "obligation": "publishHistory",
+      "evidence": "Popup render has verified Drive local sync fallback lastAutomaticPublishAt/lastManualPublishAt, but relay getStatus has no history return, and cross-device/recovery continuity has not been established. Original OBS-003/01 authorizes migration of new data to Drive, not abandonment of history. Keep existing assertion red.",
+      "owner": "Observabilidad / General",
+      "required": "Return authoritative scope and verified private Drive history/recovery equivalence, or express retirement of the independent obligation. No return to GitHub for new private data."
+    },
+    {
+      "obligation": "modelContextAccess",
+      "evidence": "Popup reads info.modelContextAccess.accessedAt; current Drive getStatus has no equivalent. Legacy CLI uses observations GitHub branch; not valid for new private Drive data.",
+      "owner": "Observabilidad / General",
+      "required": "Approved developer-bound, read-only, privacy-minimized model-context provenance or explicit owner decision; no synthetic PASS."
+    }
+  ],
+  "authority_sources": [
+    {
+      "source": "OBS-003-google-drive/intentos/01/PROMPT.txt",
+      "sha256": "0b472f4f6f3dd0a9fe5a5496edef0d7d126c4c89196a7cb7403055daa3e7ccc8"
+    },
+    {
+      "source": "OBS-003-google-drive/intentos/05/PROMPT.txt",
+      "sha256": "bf3047387a5427f702c62d1824f3e81feb20b5cb363c641428a3aba19049bb35"
+    },
+    {
+      "source": "OBS CDD OBS-08: positive dated official notification only; private Drive"
+    }
+  ],
+  "release_blockers": [
+    "Independent automatic Scope Lock and Version Consistency startup_failure; maintainer label skipped by manual runs.",
+    "Production MSI relay endpoint/grants/authority, ZDR, quota, nonclinical topology and exact SHA acceptance."
+  ]
+}

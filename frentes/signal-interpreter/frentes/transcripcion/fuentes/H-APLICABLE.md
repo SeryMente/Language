@@ -19,3 +19,27 @@ e5d8a06c71e48f284b85947200d85056c6117ad333a242d1f744f18b79212e35  metodologia/fr
 
 ## Adenda TRN-05
 Mandato expreso de Interprete: «No usaras CI LAB, solo github nube». Aplica a la ejecución de Transcripción, sin sustituir derechos ni reglas de otros frentes. Las referencias históricas a CI-LAB en este H describen el flujo anterior/general, no un requisito operativo de este frente bajo TRN-05. Conserva sus garantías mediante controles de GitHub aplicables; si no son equivalentes, registra la brecha y no declares certificación completa.
+
+## Adenda de retoma INT-61/63, 2026-12-05
+INT-61/62/63 y flujo N45: URL real y continuidad verificadas mediante UIA; anterior historica, F preservada. CDD Integridad SHA-256 d66198aaf952e04569085ed5b68ae33d752cf35dea0a7e2d9b6e3706dee8c7e5; flujo manual SHA-256 3ddb17c4a33f43f2252c52dd88475fa66600fc9fa6d25af9285107318a71ee47. Madre local 24c2d8c77cd51ddb924a326300a06af4a55e42d63ac4f2bcb6f2ef40a452aebf, distinta de revision remota previa; no publicar cambios ajenos. H parcial, no certificado universal.
+
+
+## Adenda de gobernanza anticipada R51
+
+Seleccion por necesidad y autoridad. TRN-12 y CDC R76/R83; sin importar responsabilidades exclusivas, ejemplos BOO, objetivos o NI ajenos ni activar propuestas futuras. TRN-05, TRN-01/02/09/11 y condicion terminal preservados. Localizadores relativos a metodologia; cortes cotejados, no sustituyen lectura ni prueban cobertura universal. [Recibo local](RECIBO-GOBERNANZA-R52.json).
+
+- ipz/OCP.md / SHA-256 0530749d219294e8a674fd52e68ea5ac95f95af65289bed9a66042a85df01084 / Contrato y R4/IF01; revisión N17 y remisiones vigentes
+- frentes/ocp/OCP.md / SHA-256 819635c7077fc9c9c527416ab28b9a34d6d9b80932eba70a8de9c009f3440d93 / Contrato v0.1.0; distinguir candidatos y SAM derivado; OCP-44
+- frentes/integridad/OCP.md / SHA-256 7c190374d0b62b68fb612a4d45e6dc9947db4690f73596a953288164ca0cc464 / Estado local posterior a R91; transferencia expresa; excepciones exclusivas
+- frentes/integridad/CORPUS-DIRECTRICES.md / SHA-256 67c1f2126605890083efa97867b3ae40adcfee01d99ceab5c00688f718effc2d / INT-56/57/63/64 y adendas; exclusiones y autoridad
+- frentes/integridad/AUDITORIA-CICLO.md / SHA-256 d5a2720dccb4379e441eeb59e917b5cfc85c1fc37e3ec13e054589aa58be6922 / Cotejo, clasificación, cobertura, cumplimiento y persistencia; no importar auditoría exclusiva como lista paralela
+- frentes/integridad/evidencia-R91-refresco-20261208/FUENTE-RECUPERACION-R91.md / SHA-256 a13a0722323296ca22fe5285a4e3f2a29c7291b1b34bd2897c779b1332632dcf / R51/52, CDC R76, reformulación PAO R83, R90/R91; extracción selectiva pertinente
+- frentes/integridad/evidencia-R91-refresco-20261208/RECIBO-CIERRE-NI-LOCAL.json / SHA-256 e94d9fd8503749df7bda933263b68572a9dd7a3d0ad7d1b706ea5e6904200b68 / Recibo histórico, subordinado a rectificación de continuidad
+- frentes/integridad/evidencia-20261208-boo-canon-horizontal/CANON-BOO.json / SHA-256 ee2c96f5ef8b80604e94eea82fcbfe4d12adc6d8aadde7b53cc0c7861a737230 / Alternativa 2, no importar ejemplo ni N
+- frentes/integridad/evidencia-20261208-ci-diferimiento/RECIBO.json / SHA-256 aac48b03ecfc8dc2612b19f5ece68bca9faf01085bb44ea0f1aa9c298ed09571 / CI general diferida; conservar pruebas y TRN-05
+- frentes/integridad/evidencia-20261208-continuidad-y-retroactividad/RECIBO.json / SHA-256 f4c268610c649862e34b3132ff7b1b008d52c56ead48eff65684ae282da11833 / NI anterior Integridad abierto/no validado; excepción particular; retroactividad CR
+- frentes/integridad/delta-cr-estandar-antiplagio-20261204/ADENDA.md / SHA-256 4ba2cb6ab50e296f7f695a1eff44f19d7577ab15f00c2057f0a57631429aef94 / C1-C7, criterios por activo; ejecución técnica CR
+- frentes/integridad/evidencia-20261208-ipz-bloqueo-sustitucion/IPZ-SUSTITUCION.txt / SHA-256 90d159645722f327e5d754873e4bcfb88802ba2499eb37c12d9475bf030078ad / Texto efectivo coincide con sustitución visible; no inspección de ajustes
+- frentes/integridad/evidencia-20261208-gobernanza-transferible/RECIBO.json / SHA-256 d59b1297c18bed4fc6a10eb849e6dbb9bf1f7cdbf8e1faac150485216b7bc5bd / Corte 19:41:14Z; transferencia localizada; discrepancia TRA en CR
+- frentes/integridad/evidencia-20261208-gobernanza-transferible/PROMPT.md / SHA-256 4d66f6e8a86ce5b6f7b6e0d850f4793a4080f1cb8e247252ccc77f58e6c6d08f / Antecedente de diseño; no sustituye literal efectivamente recibido
+- frentes/integridad/evidencia-20261208-cr-refresco-refs/RECIBO.json / SHA-256 bd29868ddc2d5e744d210f3a857865d8182d1cb1b9f6aacfe2ceefd7d6805b78 / Cotejo refs 19: 11 coincidentes, 3 cambiadas, 1 por conciliar, 4 sin restauracion; discrepancia TRA reobservada, no corrupcion ni restauracion nueva

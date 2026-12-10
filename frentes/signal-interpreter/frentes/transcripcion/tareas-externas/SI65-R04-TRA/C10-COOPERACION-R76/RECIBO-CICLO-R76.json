@@ -1,0 +1,212 @@
+{
+    "schema":  "tra-r76-cycle/v1",
+    "revision":  "R76",
+    "literal":  "Avanza implacablemente bajo riguroso PAO\n\n####\n\nProcesó durante 3m 44s\n\n##",
+    "identity":  {
+                     "id":  "local:signal-interpreter/transcripcion",
+                     "F":  "F vigente",
+                     "url":  "https://chatgpt.com/c/6b19c32f-204c-83e8-bb11-9b240515b883",
+                     "device":  "PC10RCIF4EI4/fila4",
+                     "pid":  12232,
+                     "observedAt":  "2026-12-10T16:56:11.4861919+00:00",
+                     "method":  "CLI UIA unique TRA tab, exact omnibox; matching visible user literal; prior selection restored",
+                     "verified":  true,
+                     "ipz":  "0530749d219294e8a674fd52e68ea5ac95f95af65289bed9a66042a85df01084"
+                 },
+    "baseOCP":  "c21499e128b102f096cb600098d292b415b0041af5f4f99759dcaa03c4f05ff4",
+    "baseSAM":  "48b251ecc9078596632cc75651946fdcd41906e9beee37a581dfb651181ab7d6",
+    "cdd":  "178e2722c8fadb7a527d59195771a7cb8fce5c9e7bc0533d4c1247720d82e26d",
+    "sprint":  "SI-SPRINT-20261209-0.10.65",
+    "sprintRevision":  "R04",
+    "specBlob":  "357e7671141a6d7562d7437301c24f3aba49663c",
+    "product":  "52693d5a7be64934047ccdbcecf0bff05f2c957a",
+    "cooperativeSnapshot":  "689408a00bc7af14d44d57a189109c4333e69dfa",
+    "visibility":  {
+                       "Language":  "private",
+                       "signal-interpreter":  "public",
+                       "peerArtifactsTransferredToPublic":  false
+                   },
+    "staticAudit":  {
+                        "qualification":  "Exact remote Git blob path and hunk audit, not applied or executed",
+                        "patches":  [
+                                        {
+                                            "id":  "AC C09-R02",
+                                            "blob":  "abbf1b650f568ac7f0994561c06f3d68d71e23eb",
+                                            "sha256":  "4d343e240e703a6e9f7a71b150e062bfa449086cf7ec6df7ad4492ee1da740a0",
+                                            "paths":  4
+                                        },
+                                        {
+                                            "id":  "OBS C02",
+                                            "blob":  "7f2640b17c2f9525481066e52ce971b6c65d3282",
+                                            "sha256":  "e8bc7c6689c7a6acdff29667a61882469fcba51ec2680c1844e4a655724e7d62",
+                                            "paths":  3
+                                        },
+                                        {
+                                            "id":  "OBS C10",
+                                            "blob":  "f13661a81aeb49b89681cc04ed56153c4e39a478",
+                                            "sha256":  "562351be44a2b07ed0a37631c8495f46f8a3aa4d8d44caf0c09b5ad48165cf67",
+                                            "paths":  2
+                                        },
+                                        {
+                                            "id":  "OVE C07",
+                                            "blob":  "d278e81b305880fb54a8cedc3061f4c7752f7b1e",
+                                            "sha256":  "cbf07584f93271e3b0d7d0696cb5829a8866b3b4fb961d271fd214f6dede2a15",
+                                            "paths":  22
+                                        },
+                                        {
+                                            "id":  "OVE C08",
+                                            "blob":  "cbda40ad5d5b5a4a79f85cf4fca17e7955a335e6",
+                                            "sha256":  "2e435c5b8c2ce76e7f351e6112403ee4b6a5fd7d1f0569c6b696caa9463b515c",
+                                            "paths":  4
+                                        }
+                                    ],
+                        "adapters":  [
+                                         {
+                                             "path":  "OBS-C06/attempt-evidence.mjs",
+                                             "blob":  "ccf4f8d5ac17ebd6503df5a15a12bd06e392c380"
+                                         },
+                                         {
+                                             "path":  "OBS-C06/owner-signals.mjs",
+                                             "blob":  "27d1de892d58797a7f6ede22cf413b8d1cb41d8e"
+                                         }
+                                     ],
+                        "traPaths":  18,
+                        "distinctPeerPatchPaths":  31,
+                        "traCollisions":  [
+
+                                          ],
+                        "overlaps":  [
+                                         [
+                                             "extension/content.js",
+                                             [
+                                                 "AC",
+                                                 "OBS-C02"
+                                             ]
+                                         ],
+                                         [
+                                             "extension/background.js",
+                                             [
+                                                 "OBS-C02",
+                                                 "OVE-C08"
+                                             ]
+                                         ],
+                                         [
+                                             "extension/observability-relay.js",
+                                             [
+                                                 "OBS-C02",
+                                                 "OBS-C10"
+                                             ]
+                                         ],
+                                         [
+                                             "extension/ove-ui/view-broker.mjs",
+                                             [
+                                                 "OVE-C07",
+                                                 "OVE-C08"
+                                             ]
+                                         ]
+                                     ],
+                        "acContentOldHunks":  [
+                                                  [
+                                                      966,
+                                                      981
+                                                  ],
+                                                  [
+                                                      985,
+                                                      995
+                                                  ],
+                                                  [
+                                                      1154,
+                                                      1182
+                                                  ],
+                                                  [
+                                                      1186,
+                                                      1191
+                                                  ],
+                                                  [
+                                                      1209,
+                                                      1217
+                                                  ],
+                                                  [
+                                                      1230,
+                                                      1235
+                                                  ]
+                                              ],
+                        "obsContentOldHunks":  [
+                                                   [
+                                                       595,
+                                                       601
+                                                   ],
+                                                   [
+                                                       615,
+                                                       624
+                                                   ],
+                                                   [
+                                                       813,
+                                                       818
+                                                   ],
+                                                   [
+                                                       1655,
+                                                       1661
+                                                   ],
+                                                   [
+                                                       1675,
+                                                       1681
+                                                   ],
+                                                   [
+                                                       2831,
+                                                       2836
+                                                   ],
+                                                   [
+                                                       2844,
+                                                       2849
+                                                   ]
+                                               ],
+                        "acObsHunkIntersections":  [
+
+                                                   ]
+                    },
+    "CI":  {
+               "qualification":  "Private diagnostic only, 0 steps",
+               "repo":  "SeryMente/Language",
+               "branch":  "ocp/tra/diagnostico-cooperativo-c10-20261210",
+               "workflow":  "23e04300a49dfe5a2c3c390702cbd85776bbfe3b",
+               "workflowBlob":  "326ac94b9c4b6090642b896a8dce5bcb8defde85",
+               "run":  48599059100,
+               "job":  149339824332,
+               "status":  "completed",
+               "conclusion":  "failure",
+               "steps":  0,
+               "annotation":  "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the \u0027Billing \u0026 plans\u0027 section in your settings",
+               "testsExecuted":  0,
+               "prior":  "R74 136/136, R75 20/20 exact historical SHA evidence only"
+           },
+    "handoff":  "https://github.com/SeryMente/Language/issues/13#issuecomment-7593726666",
+    "requirements":  [
+                         {
+                             "id":  "SI65-R08",
+                             "status":  "C",
+                             "levelProposed":  2
+                         },
+                         {
+                             "id":  "SI65-R15",
+                             "status":  "C",
+                             "levelProposed":  2
+                         }
+                     ],
+    "progress":  "N/D exact common execution cut absent",
+    "limits":  [
+                   "No product mutation, real provider, call, MIC, media, install, merge, deploy, budget changes or ownership transfer",
+                   "No apply-check or tests executed; public repo cannot host private peer artifacts",
+                   "No proof of runtime mounting, durable store/authority or bilateral media"
+               ],
+    "next":  "Authorize/restore private GitHub Actions capacity without inferred budget change, then rerun frozen private diagnostic, reconcile owner mounts and actual MSI endpoint/store/independent authority/ZDR/quota/processing/secure handoff, bilateral and exact common CI/package; no adjudication until gates",
+    "norms":  [
+                  "INT-67-R01:435ce1f8a46140e47cd05fd7ccce18d109523a9c7f1e9cdeb7300715a740db12",
+                  "INT-68-R01:a63a623a48616e271b0640a26ee047a17b371d034951402d8ff0ca336c4e299e",
+                  "INT-70-R01:331539b659a8aed3f9a20837f0a24c987e6b896a1bafe5fe90c54d687f277460",
+                  "INT-71-R01:7b5140a40a2767dc9cfe23384da512337872a0d3f9c61835b944a26dc0e45b53",
+                  "INT-72-R01:364ef492ff4199ca43afa2d8e95339a0dd0a7c1c7abaf9720c5d19e1dec38875",
+                  "INT-69-R03:3dc7ea672b771db8571aaf67d30555c443ef6209088ce360c2583c59a309bc2f"
+              ],
+    "utc":  "2026-12-10T17:00:59.9169463+00:00"
+}

@@ -1,0 +1,285 @@
+{
+  "schema": "TRA-GOBERNANZA-R52/1",
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "estado": "INCORPORACION_DOCUMENTAL_LOCALIZADA_CON_COMPUERTA_DE_PUBLICACION_Y_PRUEBA",
+  "prior_r51": {
+    "base": "49d14b93e645510424eea3e288b6fa0a3e682e11",
+    "delta_sha256": "342e52d04da4005b530551b1cb6dbfe114d40d4a04aac13c1d932e8f50d4a141",
+    "status": "PREPARADO_NO_MATERIALIZADO_R4",
+    "retorno_no_enviado": true
+  },
+  "authority": {
+    "mode": "F",
+    "same_owner": true,
+    "no_transfer": true,
+    "task": "T administrativa localizada",
+    "literal": "Resuelve asuntos adminsitrativos sin responderle a Integridad.  Usa RDC cli par aobtener cualquier dato que necesies",
+    "contract": "0.1.0",
+    "execution": "GITHUB_CLOUD_ONLY",
+    "codex_reference": "6b142d18-4ae4-83ea-ab6f-497b1bb130da",
+    "no_response_to_integridad": true
+  },
+  "conversation_evidence": {
+    "path": "tareas-externas/TRN-WHISPER-01/REFRESCO-20261208-R52.json",
+    "sha256": "420990595796dcd8ee5a0117c331f3c17072f6585fd04455c51a81f0a761c84d",
+    "observed_at": "2026-12-08T13:57:35.3466120-06:00"
+  },
+  "source_cut": "Corte localizado Integridad 2026-12-08T19:48:59.147Z; 15 fuentes con pasajes pertinentes, sin cobertura integral universal.",
+  "sources": [
+    {
+      "path": "ipz/OCP.md",
+      "sha256": "0530749d219294e8a674fd52e68ea5ac95f95af65289bed9a66042a85df01084",
+      "scope": "Contrato y R4/IF01; revisión N17 y remisiones vigentes"
+    },
+    {
+      "path": "frentes/ocp/OCP.md",
+      "sha256": "819635c7077fc9c9c527416ab28b9a34d6d9b80932eba70a8de9c009f3440d93",
+      "scope": "Contrato v0.1.0; distinguir candidatos y SAM derivado; OCP-44"
+    },
+    {
+      "path": "frentes/integridad/OCP.md",
+      "sha256": "7c190374d0b62b68fb612a4d45e6dc9947db4690f73596a953288164ca0cc464",
+      "scope": "Estado local posterior a R91; transferencia expresa; excepciones exclusivas"
+    },
+    {
+      "path": "frentes/integridad/CORPUS-DIRECTRICES.md",
+      "sha256": "67c1f2126605890083efa97867b3ae40adcfee01d99ceab5c00688f718effc2d",
+      "scope": "INT-56/57/63/64 y adendas; exclusiones y autoridad"
+    },
+    {
+      "path": "frentes/integridad/AUDITORIA-CICLO.md",
+      "sha256": "d5a2720dccb4379e441eeb59e917b5cfc85c1fc37e3ec13e054589aa58be6922",
+      "scope": "Cotejo, clasificación, cobertura, cumplimiento y persistencia; no importar auditoría exclusiva como lista paralela"
+    },
+    {
+      "path": "frentes/integridad/evidencia-R91-refresco-20261208/FUENTE-RECUPERACION-R91.md",
+      "sha256": "a13a0722323296ca22fe5285a4e3f2a29c7291b1b34bd2897c779b1332632dcf",
+      "scope": "R51/52, CDC R76, reformulación PAO R83, R90/R91; extracción selectiva pertinente"
+    },
+    {
+      "path": "frentes/integridad/evidencia-R91-refresco-20261208/RECIBO-CIERRE-NI-LOCAL.json",
+      "sha256": "e94d9fd8503749df7bda933263b68572a9dd7a3d0ad7d1b706ea5e6904200b68",
+      "scope": "Recibo histórico, subordinado a rectificación de continuidad"
+    },
+    {
+      "path": "frentes/integridad/evidencia-20261208-boo-canon-horizontal/CANON-BOO.json",
+      "sha256": "ee2c96f5ef8b80604e94eea82fcbfe4d12adc6d8aadde7b53cc0c7861a737230",
+      "scope": "Alternativa 2, no importar ejemplo ni N"
+    },
+    {
+      "path": "frentes/integridad/evidencia-20261208-ci-diferimiento/RECIBO.json",
+      "sha256": "aac48b03ecfc8dc2612b19f5ece68bca9faf01085bb44ea0f1aa9c298ed09571",
+      "scope": "CI general diferida; conservar pruebas y TRN-05"
+    },
+    {
+      "path": "frentes/integridad/evidencia-20261208-continuidad-y-retroactividad/RECIBO.json",
+      "sha256": "f4c268610c649862e34b3132ff7b1b008d52c56ead48eff65684ae282da11833",
+      "scope": "NI anterior Integridad abierto/no validado; excepción particular; retroactividad CR"
+    },
+    {
+      "path": "frentes/integridad/delta-cr-estandar-antiplagio-20261204/ADENDA.md",
+      "sha256": "4ba2cb6ab50e296f7f695a1eff44f19d7577ab15f00c2057f0a57631429aef94",
+      "scope": "C1-C7, criterios por activo; ejecución técnica CR"
+    },
+    {
+      "path": "frentes/integridad/evidencia-20261208-ipz-bloqueo-sustitucion/IPZ-SUSTITUCION.txt",
+      "sha256": "90d159645722f327e5d754873e4bcfb88802ba2499eb37c12d9475bf030078ad",
+      "scope": "Texto efectivo coincide con sustitución visible; no inspección de ajustes"
+    },
+    {
+      "path": "frentes/integridad/evidencia-20261208-gobernanza-transferible/RECIBO.json",
+      "sha256": "d59b1297c18bed4fc6a10eb849e6dbb9bf1f7cdbf8e1faac150485216b7bc5bd",
+      "scope": "Corte 19:41:14Z; transferencia localizada; discrepancia TRA en CR"
+    },
+    {
+      "path": "frentes/integridad/evidencia-20261208-gobernanza-transferible/PROMPT.md",
+      "sha256": "4d66f6e8a86ce5b6f7b6e0d850f4793a4080f1cb8e247252ccc77f58e6c6d08f",
+      "scope": "Antecedente de diseño; no sustituye literal efectivamente recibido"
+    },
+    {
+      "path": "frentes/integridad/evidencia-20261208-cr-refresco-refs/RECIBO.json",
+      "sha256": "bd29868ddc2d5e744d210f3a857865d8182d1cb1b9f6aacfe2ceefd7d6805b78",
+      "scope": "Cotejo refs 19: 11 coincidentes, 3 cambiadas, 1 por conciliar, 4 sin restauracion; discrepancia TRA reobservada, no corrupcion ni restauracion nueva"
+    }
+  ],
+  "source_hashes_current": "15/15",
+  "matrix": [
+    {
+      "improvement": "Identidad y autoridad / INT-61/63",
+      "applicability": "APLICABLE",
+      "verdict": "CONFORME_EN_ALCANCE",
+      "evidence": "URL real https://chatgpt.com/c/6b18417a-cb14-83e8-b6ff-0c19454186e3 comprobada 13:57:35, literal actual y respuesta R51; identidad y F únicas; fuentes R50 97/97; registro histórico discrepante, reparación focal autorizada.",
+      "next": "Conciliar fila TRA y verificar relectura; no transferir F.",
+      "estado": "VINCULO_REAL_ACREDITADO; REGISTRO A CONCILIAR"
+    },
+    {
+      "improvement": "IPZ, O/T/F, R4",
+      "applicability": "APLICABLE",
+      "verdict": "CONFORME_EN_ALCANCE",
+      "evidence": "Texto efectivo y sustitución cotejados, OCP IPZ hash fijado; sin acceso a configuración. Preparación únicamente por INT-63.",
+      "next": "Reevaluar al cambio; no importar indicador/bloqueo especial.",
+      "estado": "ACREDITADA_EN_CICLO_DELIMITADO"
+    },
+    {
+      "improvement": "CDD: instrucciones verbatim R51/R52",
+      "applicability": "APLICABLE",
+      "verdict": "PARCIAL",
+      "evidence": "Literal R51 11409 bytes exactos, TRN-12 y adenda R52 con mandato literal; las 11 reglas previas preservadas. No duplicar CDD.",
+      "next": "Relectura de documentos y comprobación real de adquisición al siguiente insumo.",
+      "estado": "INCORPORACION_DOCUMENTAL_R52; VERIFICACION_POR_EVENTO"
+    },
+    {
+      "improvement": "CDD: propuestas aprobadas R51/R52",
+      "applicability": "APLICABLE",
+      "verdict": "CONFORME_EN_ALCANCE",
+      "evidence": "TRN-10 conserva aprobación de diseño; R50 plan OBS no autorizado por traslado ni aprobación de otro elemento. Se retiene como propuesta.",
+      "next": "Prueba de nueva aprobación concreta no activada; no inventar aprobación.",
+      "estado": "ACREDITADA_EN_CICLO_DELIMITADO"
+    },
+    {
+      "improvement": "Destilación/Genética/auditoría",
+      "applicability": "APLICABLE",
+      "verdict": "PARCIAL",
+      "evidence": "CDD 11 IDs previos y adendas preservadas; 1 incorporación preparada, no objetivos nuevos. H anterior y huellas cotejadas; cobertura de herencia integral no certificada.",
+      "next": "Resolver fuente formal DG/NI y amplitud, validar trazabilidad individual y cambios.",
+      "estado": "BLOQUEADA_O_PARCIAL"
+    },
+    {
+      "improvement": "CDC R76",
+      "applicability": "APLICABLE",
+      "verdict": "PARCIAL",
+      "evidence": "Nombres, fases y orden 9/9 exactos contra R76. Error previo de expectativa de fases corregido. Aplicación de ingreso, admisión, PAO y persistencia en este ciclo.",
+      "next": "Verificar operación y salida; no confundir estructura con eficacia longitudinal.",
+      "estado": "INCORPORACION_DOCUMENTAL_R52; APLICACION_PARCIAL"
+    },
+    {
+      "improvement": "PAO R83 / IF01 / Frugalidad",
+      "applicability": "APLICABLE",
+      "verdict": "CONFORME_EN_ALCANCE",
+      "evidence": "Cotejos útiles, se preservó R50 sin repetir CI producto; sin reintento de captura/gasto ni pausa para aprobación trivial. No duración artificial; no prueba longitudinal de eficacia.",
+      "next": "Agotar independientes; límites sólo cuando ocurran.",
+      "estado": "ACREDITADA_EN_CICLO_DELIMITADO"
+    },
+    {
+      "improvement": "DG/NI, PDCP y aceptación",
+      "applicability": "APLICABLE",
+      "verdict": "CONFORME_EN_ALCANCE",
+      "evidence": "Proyección DG/NI literal recuperada de export 1143 SHA a629ce5dcbda22b94e70f19995be47eca93ea3426916f3423f4f6aa91f8a554d; §4 y §9 preservados, NI abierto sin validación; alcance no cambia.",
+      "next": "Usar alcance activo conocido; N total no acreditada, no inventarla.",
+      "estado": "ORIENTACION_RECUPERADA"
+    },
+    {
+      "improvement": "Continuidad particular de Integridad",
+      "applicability": "NO_ACTIVADA",
+      "verdict": "CONFORME_EN_ALCANCE",
+      "evidence": "R91 anterior de Integridad abierto/no validado por mandato particular; no se importa excepción de avance simultáneo ni DG/NI/objetivos ajenos.",
+      "next": "Aplicar sólo si Interprete lo autoriza específicamente a TRA.",
+      "estado": "ACREDITADA_EN_CICLO_DELIMITADO"
+    },
+    {
+      "improvement": "R90/R91 formatos primarios",
+      "applicability": "NO_ACTIVADA",
+      "verdict": "PARCIAL",
+      "evidence": "Seis leyendas y pasos recuperados; encargo actual T de incorporación, no operación expresa I/R/I; no falsa salida positiva.",
+      "next": "Materializar y verificar aplicación cuando proceda una operación genuina.",
+      "estado": "INCORPORACION_PREPARADA_PENDIENTE_ACTIVACION"
+    },
+    {
+      "improvement": "BOO horizontal alternativa 2",
+      "applicability": "APLICABLE",
+      "verdict": "PARCIAL",
+      "evidence": "Canon consultado; proyección parcial al pie, sin inventar N ni afirmar UI real; no normalización completa acreditada.",
+      "next": "Acreditar amplitud, grupos y objetivos propios y comportamiento real; no importar N de ejemplo.",
+      "estado": "BLOQUEADA_O_PARCIAL"
+    },
+    {
+      "improvement": "Persistencia y SAM / R64",
+      "applicability": "APLICABLE",
+      "verdict": "PARCIAL",
+      "evidence": "Base R50 97/97; nueva proyección R52 derivada de CDD/H/OCP, nombre y fecha de nombre preservados; guardado y relectura sólo por evidencia real.",
+      "next": "Publicación y relectura exactas, recuperación fría en esta conversación.",
+      "estado": "INCORPORACION_DOCUMENTAL_R52; PENDIENTE_READBACK_Y_CI"
+    },
+    {
+      "improvement": "Prueba conversación nueva / CI general / SAM integral",
+      "applicability": "DIFERIDA_CON_MANDATO",
+      "verdict": "CONFORME_EN_ALCANCE",
+      "evidence": "R64/1.x, CI general diferida, SAM integral futuro no exigible; TRN-05 nube exclusiva y pruebas particulares siguen obligatorias.",
+      "next": "No iniciar prueba nueva ni activar versión candidata.",
+      "estado": "ACREDITADA_EN_CICLO_DELIMITADO"
+    },
+    {
+      "improvement": "Antirregresiones y antivariación",
+      "applicability": "APLICABLE",
+      "verdict": "PARCIAL",
+      "evidence": "Preparación conserva bytes de CDD previo, matriz P0/NI, contrato y producto; no ejecución UI ni CI nueva antes de admisión.",
+      "next": "Verificar diferencia exacta, CI documental nube y relectura; prueba real por evento.",
+      "estado": "BLOQUEADA_O_PARCIAL"
+    },
+    {
+      "improvement": "CR C1-C7 / INT-64",
+      "applicability": "APLICABLE",
+      "verdict": "PARCIAL",
+      "evidence": "Cotejo documentos TRA con hash, discrepancia central y evidencia CR-N04; no restauración actual, sello nuevo, derechos, cobertura global ni inventario de todo activo acreditados.",
+      "next": "Integridad/CR: conciliar hash y universo, recuperación real Signal Interpreter, atribución/derechos/exposición, continuidad y respuesta; no transferir F.",
+      "estado": "BLOQUEADA_O_PARCIAL"
+    },
+    {
+      "improvement": "Indicador binario/bloqueo especial Integridad",
+      "applicability": "NO_ACTIVADA",
+      "verdict": "CONFORME_EN_ALCANCE",
+      "evidence": "Mandatos exclusivos corroborados en OCP/CDD Integridad; se preserva alerta IPZ ordinaria.",
+      "next": "No importar como formato universal.",
+      "estado": "ACREDITADA_EN_CICLO_DELIMITADO"
+    },
+    {
+      "improvement": "Retorno OCP-44/INT-35",
+      "applicability": "APLICABLE",
+      "verdict": "CONFORME_EN_ALCANCE",
+      "evidence": "Interprete: sin responderle a Integridad. Evidencia y discrepancias registradas localmente; no traslado ni acuse simulado.",
+      "next": "Resolver conciliación administrativa focal; no enviar retorno.",
+      "estado": "DIFERIDO_EN_ESTE_ENCARGO_POR_MANDATO_EXPRESO"
+    }
+  ],
+  "orientation": {
+    "dg": "garantizar la transcripción bilingüe simultánea OPI, con máxima precisión, mínima latencia y absoluta no interferencia con Signal Interpreter.",
+    "ni": "completar, certificar y cerrar la integración de Whisper, preservando íntegramente la calidad del audio entrante y saliente.",
+    "origin": "ChatGPT-TRA-20261208-1143.md, Contexto R40 recuperado; restored last projection, not a new DG/NI approval",
+    "scope_amplitude": "NO_ACREDITADA; one active first-delivery scope recovered; no inferred total",
+    "terminal": "OCP §9 and ENCARGO R35/R39 unchanged"
+  },
+  "cr": {
+    "C1": "PARCIAL: documentary universe 97 tracked + 8 historic local extras at R50; not whole product/workspace",
+    "C2": "PARCIAL: hashes/commits, no independent timestamp claimed",
+    "C3": "PENDIENTE: Signal Interpreter sin restauracion acreditada; recibo 19:48:59Z confirma 4 repositorios sin restauracion verificada; no confundir cotejo refs con restauracion.",
+    "C4": "NO_VERIFICABLE: rights chain not accredited",
+    "C5": "PARCIAL: documentary repo private previously; product visibility/exception decision by owner, no change",
+    "C6": "PARCIAL: incremental document snapshots readback R50; new delta pending",
+    "C7": "NO_ACTIVADA: no empirical IP incident claimed; refer observed incident if applicable"
+  },
+  "precedence": {
+    "PAO": "R83 approved refinement over R76 interpretation of time limits",
+    "NI": "R91 historical 5/5 Integridad superseded as closure by later specific ABIERTO_NO_VALIDADO; no import",
+    "BOO": "horizontal alt 2 approved, applicability to normalized OCP; no universal certification",
+    "TRN05": "specific GitHub cloud-only prevails over general CI-LAB preference",
+    "IPZ": "special binary/block exclusively Integridad, not imported"
+  },
+  "pending": {
+    "product": {
+      "P0": 10,
+      "P0_historical": 1,
+      "P1": 1,
+      "acoustic_NI": 8
+    },
+    "formal_amplitude": "NO_ACREDITADA",
+    "render_and_actual_operation": "PENDIENTE_PRUEBA_PERTINENTE",
+    "central_cdd": "reconcile exact row from stale a2e5e5bfe64b139bd646c8728a63619415938bb4c38360132e38d3f55e3b7e5d and live f96244c0485e9c4d8abe08634a65a7deda6b0c07cf1cbedb7052136aa79d0eae to actual R52 after write",
+    "ci": "separate actual result; no inference"
+  },
+  "proof_limits": "Documentary incorporation not equivalent to full operational adoption; no new conversation; CI general deferred; TRN-05 and product gates preserved.",
+  "literal_sha256": "410b718ec4e9a04a401726bbe51eba58ee16469f422df1acf59dc5c762f80317",
+  "cdd_previous_sha256": "f96244c0485e9c4d8abe08634a65a7deda6b0c07cf1cbedb7052136aa79d0eae",
+  "documentary_prior_ci": 48144800226,
+  "product_head": "4ad592535cbf24e9dfc50760d2922432a731f716",
+  "no_response_to_integridad": true
+}

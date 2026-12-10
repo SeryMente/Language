@@ -1,0 +1,269 @@
+{
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "revision": 22,
+  "task": "TRN-WHISPER-01",
+  "status": "OPEN_P0",
+  "literal": "Siguiente, cubre el maximo terreno, con la mas alta calidad, sin detenerte o parar de trabajar hasta gastar el time out del turno.\n\n####",
+  "continuity": {
+    "mode": "R4",
+    "prior_document_head": "0f243d289b009789faec236cc81c0009ea91d08a",
+    "predecessor_export": "ChatGPT-TRA-20261206-1733.md",
+    "export_sha256": "303223725758ff404958e1b4159d8499045e4a65163a6388ac3439d5d34517f8",
+    "observed_conversation": "https://chatgpt.com/c/6b15f123-057c-83e8-b006-229a28e836ea",
+    "registered_conversation_unchanged": true,
+    "central_main_barril": "fd2f4856bdea92997385be3f00070535dd08a2f1",
+    "central_status": "historical 2026-11-29; no TRA entry in this revision, not proof of non-registration; approved active revision and local sync pending"
+  },
+  "product": {
+    "repository": "SeryMente/signal-interpreter",
+    "pr": 114,
+    "head": "ab6cd8f2b0520164ff6fe240185c1c9c400d2907",
+    "base": "82f2286deaa6f2f025db0da0f6273069cfdb3f26",
+    "draft": true,
+    "merged": false,
+    "certified_prior": {
+      "head": "37d39e533118852c364837a595c7cfc2552823b3",
+      "run": 47717992322,
+      "synthetic_job": 146298723947,
+      "provider_job": 146298724120,
+      "passed": 50,
+      "failed": 0,
+      "inventory": 73,
+      "official": [
+        47717996714,
+        47717996701,
+        47717996687,
+        47717996699
+      ],
+      "chromium": "PASS",
+      "credential": "ABSENT",
+      "generic": "ABSENT",
+      "call_audio_sent": 0
+    },
+    "latest": {
+      "runs": [
+        {
+          "id": 47718877809,
+          "name": "TRA OPI isolated candidate",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 47718882141,
+          "name": "Signal Interpreter extension package",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 47718882155,
+          "name": "native-caption-host-build",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 47718882091,
+          "name": "signal-observability-audit",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 47718882094,
+          "name": "Package integrity",
+          "status": "in_progress",
+          "conclusion": null
+        }
+      ],
+      "jobs": [
+        {
+          "id": 146301548147,
+          "name": "Verify MSI credential provisioning (no call audio)",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Inspect dedicated MSI key availability and model access without revealing it",
+              "conclusion": "success"
+            },
+            {
+              "name": "Checkout exact candidate for approved synthetic provider test",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Install synthetic speech generator",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Real Groq functional acceptance (two synthetic windows only)",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Declare blocked or unapproved real provider acceptance",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 146301548557,
+          "name": "synthetic",
+          "status": "in_progress",
+          "conclusion": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run node --test tools/tra-opi/engine.test.mjs tools/tra-opi/relay.test.mjs tools/tra-opi/source-context.test.mjs tools/tra-opi/authority.test.mjs tools/tra-opi/live-broker.test.mjs tools/tra-opi/live-controller.test.mjs",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run node tools/tra-opi/lab-static-test.mjs",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run node tools/verify-release-package.mjs",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run node tools/microphone-preflight-test.mjs",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install pinned isolated Chromium test harness",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify actual Chromium lab (no live data or Groq)",
+              "conclusion": null
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "conclusion": null
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "conclusion": null
+            }
+          ]
+        }
+      ],
+      "real_provider_acceptance": "NOT_RUN_EXACT_SHA_APPROVAL_REQUIRED",
+      "candidate_commit_date": "2026-12-06T23:53:21Z",
+      "final_certification": {
+        "runs": [
+          {
+            "id": 47718877809,
+            "name": "TRA OPI isolated candidate",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 47718882141,
+            "name": "Signal Interpreter extension package",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 47718882094,
+            "name": "Package integrity",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 47718882155,
+            "name": "native-caption-host-build",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 47718882091,
+            "name": "signal-observability-audit",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ],
+        "passed": 50,
+        "failed": 0,
+        "inventory": 73,
+        "markers": [
+          "2026-12-06T23:53:42.1935619Z # tests 50",
+          "2026-12-06T23:53:42.1936231Z # pass 50",
+          "2026-12-06T23:53:42.1936501Z # fail 0",
+          "2026-12-06T23:53:42.3376921Z PASS: package inventory and SHA-256 (73 files)",
+          "2026-12-06T23:54:17.2802193Z TRA_CHROMIUM_LAB=PASS; actual worklet, three roles, overlay, clear; mock ASR only, no external network",
+          "2026-12-06T23:54:17.6318796Z TRA_PRODUCTION_LIVE_GATE=PASS; actual extension module and worker port refuse unprovisioned provider before capture",
+          "2026-12-06T23:54:24.7452823Z TRA_PRODUCTION_CAPTURE_GRAPH=PASS; actual document-bound PCM and two remote roles, MIC paused, revocation/purge, call tracks unchanged; injected CI-only port",
+          "2026-12-06T23:54:24.8889087Z TRA_PRODUCTION_DOCUMENT=PASS; actual extension document binding, same-world track references, loss and lab revocation; synthetic fixture only"
+        ],
+        "provider_markers": [
+          "2026-12-06T23:53:29.9045327Z MSI_DEDICATED_CREDENTIAL=ABSENT",
+          "2026-12-06T23:53:29.9046671Z GENERIC_CREDENTIAL=ABSENT",
+          "2026-12-06T23:53:29.9048008Z GROQ_MODEL_ACCESS=NOT_VERIFIED_NO_DEDICATED_CREDENTIAL",
+          "2026-12-06T23:53:29.9049830Z GROQ_ZDR_QUOTA_AND_PROCESSING_PERMISSION=NOT_ATTESTED_BY_MODEL_ACCESS",
+          "2026-12-06T23:53:29.9051558Z CALL_AUDIO_SENT=0",
+          "2026-12-06T23:53:29.9302804Z TRA_GROQ_SYNTHETIC_ACCEPTANCE=NOT_RUN_EXACT_SHA_APPROVAL_REQUIRED"
+        ],
+        "jobs": [
+          {
+            "id": 146301548147,
+            "name": "Verify MSI credential provisioning (no call audio)",
+            "conclusion": "success"
+          },
+          {
+            "id": 146301548557,
+            "name": "synthetic",
+            "conclusion": "success"
+          }
+        ],
+        "real_asr": "NOT_RUN",
+        "limits": "synthetic Chromium only; no dedicated key, no exact SHA approval; real provider test harness not exercised"
+      }
+    }
+  },
+  "changes": [
+    "25 s maximum relay request, bounded reads, JS-owned buffer purge and unread body cancellation; independently recheck current credential before approving window upload",
+    "exact SHA gated real synthetic EN/ES provider functional test in existing workflow, two windows maximum per approved run, critical negation/number/unit and language assertions, relay latency without transcript log",
+    "no new runtime function, no additional service or package"
+  ],
+  "limits": [
+    "No provider credential, live endpoint, independent current-authority evidence, third-party processing permission, ZDR/quota or real participant evidence",
+    "Synthetic real Groq path skipped; no assertion of acceptance from job PASS",
+    "No main merge, no microphone modification, no new lab ZIP",
+    "F preserved, CDD unchanged, R4 central/local and IPZ revision pending"
+  ],
+  "next": "Obtain dedicated MSI key and independently verify authority, permitted quota/cost and ZDR; run exact-SHA gated synthetic acceptance, then attest real source topology and roles, test real no-interference and release only on evidence. No real call audio before prerequisites.",
+  "decisions": [
+    "Limit request lifetime to 25 s; measure real latency of extra credential check",
+    "Use eSpeak + FFmpeg for short synthetic test data, opt-in exact candidate SHA; no paid requests by default; remove approval after use"
+  ],
+  "document_candidate_previous": {
+    "head": "b98ac782051670f80d87f83d2751be461ed27ba2",
+    "run": 47718962064,
+    "conclusion": "success",
+    "readback": "4/4 exact"
+  }
+}

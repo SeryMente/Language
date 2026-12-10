@@ -1,0 +1,298 @@
+{
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "task": "TRN-WHISPER-01",
+  "revision": 27,
+  "date": "2026-12-07",
+  "observed_at": "2026-12-07T17:05:37.636Z",
+  "status": "OPEN_P0_PROVIDER_TRANSPORT_PASS_CONTENT_EN_FAIL_ES_NOT_RUN",
+  "dg": "Transcripción bilingüe simultánea OPI, máxima precisión, mínima latencia y absoluta no interferencia con Signal Interpreter.",
+  "ni": "Acreditar contenido crítico EN y ES, sin repetir consumo no autorizado; conservar no interferencia.",
+  "continuity": {
+    "F": "PRESERVED",
+    "R4": true,
+    "contract": "0.1.0",
+    "central_revision": "R49-20261207",
+    "document_base": "7b12703d9c431a46688017bba245717b94f44226",
+    "conversation_link": "UNATTESTED",
+    "ipz_current": "UNATTESTED",
+    "fila4": "DEFERRED"
+  },
+  "provider": {
+    "run": 47860006787,
+    "attempt": 2,
+    "job": 146818287969,
+    "approved_sha": "f35416c592b8398914bf47a3ecd044fb5102aab8",
+    "authorization_consumed": true,
+    "diagnostic": {
+      "window": "EN",
+      "providerAttempts": 1,
+      "providerHttpStatuses": [
+        200
+      ],
+      "engineCode": "ok",
+      "rows": 2,
+      "criticalContent": false,
+      "language": true,
+      "role": true,
+      "elapsedMs": 298
+    },
+    "ES": "NOT_RUN",
+    "clinical_audio_sent": 0,
+    "model_access": "PASS",
+    "latency_scope": "engine enqueue through relay and provider to dialogue; excludes audio-window acquisition and UI display",
+    "cause": "Critical content predicate failed; exact lexical component and whether recognition or whitespace caused it are not established.",
+    "approval_variable_removal": "NOT_PERFORMED_NO_SETTINGS_WRITE_ACTION; old SHA not valid for new candidate"
+  },
+  "candidate": {
+    "repo": "SeryMente/signal-interpreter",
+    "pr": 114,
+    "head": "9d92a9852f2d2b718f0effef6dfeb67f5b7409b3",
+    "old_head": "f35416c592b8398914bf47a3ecd044fb5102aab8",
+    "changed_files": [
+      "tools/tra-opi/relay.test.mjs"
+    ],
+    "blob": "9f57bb8a5e231cd32b8f5bf97530a9e3220069da",
+    "readback": "EXACT",
+    "runtime_change": false,
+    "changes": [
+      "Normalize equivalent whitespace only; same original negation/number/unit/order predicate.",
+      "Separate non-sensitive booleans for negation, quantity, unit, dose phrase, ordered meaning and whitespace-only mismatch.",
+      "Add deterministic EN/ES regression for valid whitespace, wrong quantity, missing negation/unit and order.",
+      "On successful provider/engine response, execute other authorized language fixture even if content/language/role fails; still fail overall if either fails; abort on transport failure. At most one submission per source and two total. No raw transcript logged."
+    ],
+    "ci": [
+      {
+        "name": "TRA OPI isolated candidate",
+        "id": 47874230479,
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "signal-observability-audit",
+        "id": 47874249113,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "native-caption-host-build",
+        "id": 47874248780,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Signal Interpreter extension package",
+        "id": 47874248908,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Package integrity",
+        "id": 47874249057,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Version Consistency",
+        "id": 47874245738,
+        "status": "completed",
+        "conclusion": "startup_failure"
+      },
+      {
+        "name": "Scope Lock",
+        "id": 47874241902,
+        "status": "completed",
+        "conclusion": "startup_failure"
+      }
+    ],
+    "jobs": [
+      {
+        "id": 146821527070,
+        "name": "synthetic",
+        "status": "in_progress",
+        "conclusion": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node --test tools/tra-opi/engine.test.mjs tools/tra-opi/relay.test.mjs tools/tra-opi/source-context.test.mjs tools/tra-opi/authority.test.mjs tools/tra-opi/live-broker.test.mjs tools/tra-opi/live-controller.test.mjs",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node tools/tra-opi/lab-static-test.mjs",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node tools/verify-release-package.mjs",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node tools/microphone-preflight-test.mjs",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install pinned isolated Chromium test harness",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify actual Chromium lab (no live data or Groq)",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "pending",
+            "conclusion": null
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "pending",
+            "conclusion": null
+          }
+        ]
+      },
+      {
+        "id": 146821527521,
+        "name": "Verify MSI credential provisioning (no call audio)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Inspect dedicated MSI key availability and model access without revealing it",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Checkout exact candidate for approved synthetic provider test",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Install synthetic speech generator",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Real Groq functional acceptance (two synthetic windows only)",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Declare blocked or unapproved real provider acceptance",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "real_new_sha_approval": "NOT_ATTESTED; old approval consumed",
+    "main": "82f2286deaa6f2f025db0da0f6273069cfdb3f26",
+    "draft": true,
+    "merged": false,
+    "endpoint": "NULL",
+    "final_certification": {
+      "observed_at": "2026-12-07T17:06:19.778Z",
+      "sha": "9d92a9852f2d2b718f0effef6dfeb67f5b7409b3",
+      "workflows": [
+        {
+          "name": "TRA OPI isolated candidate",
+          "id": 47874230479,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "signal-observability-audit",
+          "id": 47874249113,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "native-caption-host-build",
+          "id": 47874248780,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Signal Interpreter extension package",
+          "id": 47874248908,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Package integrity",
+          "id": 47874249057,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Version Consistency",
+          "id": 47874245738,
+          "status": "completed",
+          "conclusion": "startup_failure"
+        },
+        {
+          "name": "Scope Lock",
+          "id": 47874241902,
+          "status": "completed",
+          "conclusion": "startup_failure"
+        }
+      ],
+      "ordinary": "5/5 PASS",
+      "tests": "59/59",
+      "failures": 0,
+      "chromium": "PASS_SYNTHETIC",
+      "new_diagnostic_regression": "PASS",
+      "provider_real_acceptance": "SKIPPED_EXACT_SHA_NOT_APPROVED",
+      "independent_gates": "STARTUP_FAILURE (2/2); do not bypass",
+      "evidence": {
+        "run": 47874230479,
+        "synthetic_job": 146821527070,
+        "provider_job": 146821527521
+      }
+    }
+  },
+  "decisions": [
+    "No product recognition/prompt/profile modification: observed fault is content assertion, not identified lexical cause.",
+    "Fix deterministic false-negative on equivalent whitespace without changing semantic expectations.",
+    "Complete both authorized synthetic language observations after a semantic failure, not after transport/authority failure; no extra windows.",
+    "Do not re-run previously consumed SHA. Keep independent gates mandatory. IF01 ordinary GitHub cloud only; no Codex, no CI-LAB."
+  ],
+  "next": "Replace consumed SHA approval with exact certified candidate only on explicit operator approval for up to two synthetic windows; run provider job once and remove approval afterwards. Correct demonstrated fidelity issue, not speculative runtime changes. Independent gates, endpoint, real authority/ZDR/quota, actual sources/roles, fidelity/latency/isolation and main release remain open."
+}

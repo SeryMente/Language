@@ -1,0 +1,110 @@
+{
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "task": "TRN-WHISPER-01",
+  "status": "CONTEXT_RECOVERED_R4_CENTRAL_LINK_PENDING",
+  "date": "2026-12-06",
+  "literal": "ChatGPT-TRA-20261206-1851.md\n\nRfresca Transcripcion, nbo te deetenbgas hasta que el refresco sea total y completo.",
+  "authority": {
+    "mode": "F",
+    "original_date": "2026-12-04",
+    "contract": "0.1.0",
+    "sam_candidate_revision": 23,
+    "execution": "GITHUB_CLOUD_ONLY",
+    "scope": "REFRESH_ONLY",
+    "ownership_transferred": false
+  },
+  "input": {
+    "name": "ChatGPT-TRA-20261206-1851.md",
+    "device": "015RENTA01",
+    "bytes": 8211,
+    "lines": 224,
+    "read_remaining": 0,
+    "sha256": "4ff951ff949cf53437d764f22950160c3d320cd52cb4ead0c5f7535f7b5a4f36",
+    "predecessor_url": "https://chatgpt.com/c/6b15f689-6664-83e8-aebe-551500468edd",
+    "coverage": "FULL_EXACT_EXPORT_AND_PREVIOUS_RECEIPTS; NOT_ALL_HISTORY_INDEPENDENTLY_REREAD"
+  },
+  "documentation": {
+    "repository": "SeryMente/Language",
+    "pr": 22,
+    "branch": "ocp/nube/signal-interpreter/tra-refresco-20261205",
+    "base": "acc8436646e2da7e8ed142fdb37ab1efd2ee04be",
+    "ocp_blob": "518d1f3f31fa11549236924ee1c74f4e861dfa83",
+    "cdd_blob": "615bb92c984a008b21907a64eb5a8dfb92330fe8",
+    "sam_blob": "5d82002f6b95e89f818adc934749667e971ecef7",
+    "h_blob": "cd3ef54a0c73e7dea252e2b2b5ba2a75fe5182ab",
+    "task_blob": "0bb92b3799e2d59f7cd976f5cf32e1c8fb4bd967",
+    "design_blob": "21aa1dbdd35824cd2c7eae2b84b5a50bfabdc8ff",
+    "r23_receipt_blob": "b4e7794448cfe5a93b46f5743f7b81b316975f0e",
+    "prior_refresh_blob": "8728dfebbfd0b684292cf5b3482f722ec73dad9a",
+    "historical_attestation_blob": "cf637e9969d35dd1a67d6eca596237600a997101",
+    "ci": {
+      "run": 47720198508,
+      "conclusion": "success"
+    },
+    "change_to_ocp_cdd_sam": "NONE_NONCONSTITUTIVE_REFRESH"
+  },
+  "product": {
+    "repository": "SeryMente/signal-interpreter",
+    "pr": 114,
+    "head": "b9e42a891f7548d885cac49104fe329cf9d3aa19",
+    "main": "82f2286deaa6f2f025db0da0f6273069cfdb3f26",
+    "state": "open",
+    "merged": false,
+    "synthetic_tests": "56/56_PER_R23_RECEIPT",
+    "inventory": "73/73_PER_R23_RECEIPT",
+    "ordinary_workflows": [
+      47719972825,
+      47719977280,
+      47719977232,
+      47719977223,
+      47719977306
+    ],
+    "ordinary_success": true,
+    "provider_job": 146305118714,
+    "synthetic_job": 146305119001,
+    "provider_credential": "ABSENT_AT_CERTIFICATION",
+    "real_provider_acceptance": "SKIPPED_AT_CERTIFICATION",
+    "trusted_gates": [
+      {
+        "run": 47719975043,
+        "conclusion": "startup_failure"
+      },
+      {
+        "run": 47719976092,
+        "conclusion": "startup_failure"
+      }
+    ],
+    "real_roles": "UNATTESTED",
+    "live_endpoint": "UNPROVISIONED_AT_CERTIFICATION",
+    "real_call_audio_sent": 0,
+    "product_changes": "NONE"
+  },
+  "central": {
+    "barril_blob": "fd2f4856bdea92997385be3f00070535dd08a2f1",
+    "registry_candidates": [
+      {
+        "ref": "9361da7fd0744443046d3d54e43a6ade30e85432",
+        "blob": "d85c384d937afe74ab4a25e1d02cbe6a687d46b0",
+        "cut": "2026-12-03"
+      },
+      {
+        "ref": "0e5d386761318f122afc333c5ada427219c82fb8",
+        "blob": "5771f001e8440040be586e6b9cc0e7f1186b6dfe",
+        "cut": "2026-12-03"
+      }
+    ],
+    "status": "HISTORICAL_NOT_PROOF_OF_ABSENCE",
+    "active_local": "UNAVAILABLE_PC10RCIF4EI4_OFFLINE",
+    "ipz_current": "NOT_INDEPENDENTLY_ATTESTED",
+    "current_conversation_url": "NOT_ATTESTED",
+    "registered_conversation_modified": false
+  },
+  "dg": "Garantizar la transcripción bilingüe simultánea de llamadas OPI con máxima precisión, mínima latencia y absoluta no interferencia con Signal Interpreter.",
+  "ni": "Resolver aprovisionamiento dedicado y autoridad independiente; acreditar operación de Whisper y controles de liberación antes de integración productiva.",
+  "decisions": [
+    "Preserve F, exact registered ID, CDD and SAM 23; no new scope or product changes.",
+    "Use existing private documentary candidate for nonconstitutive receipt; do not modify canonical URL or register new front.",
+    "Do not infer live acceptance or authority from successful synthetic CI."
+  ],
+  "next": "Acreditar directorio central vigente, contrato IPZ y URL real; conciliar enlace y clon sin duplicar. Continuar independientemente bajo R4 desde el SHA de producto indicado, con credencial MSI propia, autorización, cuota/ZDR, aceptación sintética SHA exacto, roles/fuentes reales acreditados y controles independientes de liberación. No captura clínica, merge ni activación sin precondiciones."
+}

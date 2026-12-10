@@ -1,0 +1,179 @@
+{
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "task": "TRN-WHISPER-01",
+  "status": "CANDIDATO_NO_INTEGRADO",
+  "authority": "Continuación del mismo encargo y autorización; no nueva directriz.",
+  "product": {
+    "repo": "SeryMente/signal-interpreter",
+    "pr": 114,
+    "head": "349cf4ee85008767f29311e42ebda11d3c912447",
+    "base": "82f2286deaa6f2f025db0da0f6273069cfdb3f26",
+    "draft": true,
+    "merged": false,
+    "stable": "0.10.53",
+    "observed": {
+      "head": "04009a1e0df76a7fbeb9bdbdc6952e3eed4f2683",
+      "run": 47697836198,
+      "node": "23/23 PASS",
+      "inventory": "69/69 PASS",
+      "browser": "FAIL capture-running; reason=platform-tab-present; isolation refused correctly",
+      "official": "4/4 PASS",
+      "artifact": {
+        "id": 16007543419,
+        "run": 47697840422,
+        "digest": "sha256:267b5c1b7a137384326a98b6c83123726636a9a62e8e2b33f1d854f5ec5f1b3e",
+        "candidate_only": true
+      }
+    },
+    "latest": {
+      "head": "349cf4ee85008767f29311e42ebda11d3c912447",
+      "run": 47697988928,
+      "jobs": [
+        {
+          "id": 146235301581,
+          "name": "synthetic",
+          "status": "completed",
+          "conclusion": "failure",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run node --test tools/tra-opi/engine.test.mjs tools/tra-opi/relay.test.mjs",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run node tools/tra-opi/lab-static-test.mjs",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run node tools/verify-release-package.mjs",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run node tools/microphone-preflight-test.mjs",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install pinned isolated Chromium test harness",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify actual Chromium lab (no live data or Groq)",
+              "status": "completed",
+              "conclusion": "failure"
+            },
+            {
+              "name": "Build isolated candidate package (not release)",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 146235301880,
+          "name": "Verify MSI credential provisioning (no call audio)",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Inspect dedicated MSI key availability and model access without revealing it",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ],
+      "official": [
+        {
+          "id": 47697992334,
+          "name": "Signal Interpreter extension package",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 47697992348,
+          "name": "signal-observability-audit",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 47697992353,
+          "name": "native-caption-host-build",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 47697992360,
+          "name": "Package integrity",
+          "status": "in_progress",
+          "conclusion": null
+        }
+      ]
+    }
+  },
+  "change": "Restart disposable CI Chromium profile with its existing persisted laboratory lock before smoke test, stop in-flight login bootstrap; do not disable production guard.",
+  "remaining": [
+    "Verify Chromium and latest official checks; no promotion on failure.",
+    "Dedicated MSI Groq credential, authorized real endpoint, quota/ZDR and third-party processing evidence.",
+    "Attest real sources/roles and complete controlled nonclinical acceptance before release."
+  ],
+  "continuity": "F conserved; R4, local/central synchronization and INT-63 binding pending; CDD unchanged."
+}

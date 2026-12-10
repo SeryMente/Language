@@ -1,0 +1,99 @@
+{
+  "schema": "tra-r78-preparation/v1",
+  "status": "PROPOSED_NOT_APPLIED_NOT_TESTED",
+  "cycle": "R78-PREP",
+  "sprint": "SI-SPRINT-20261209-0.10.65",
+  "sprintRevision": "R04",
+  "specBlob": "357e7671141a6d7562d7437301c24f3aba49663c",
+  "owner": "local:signal-interpreter/transcripcion",
+  "baseOwnerOCP": "6c39108a5f115380d2d7df810cf7636576c9d55a95834478a6e991ece5a7899f",
+  "baseOwnerSAM": "61907df890241583a33e35ed7f7522d83d51458c8a6f75a68710fcc7cf523df3",
+  "baseProduct": "a87f1f6fb30a2972f0c0ca1b393fb7b26c5201d6",
+  "authority": "F vigente; R4 isolated preparation; registered revision matched but fresh INT63 observation negative. Chrome exactCount=0, tra=1, traSelected=0 at 2026-12-10T21:47:37.7095846Z. Earlier temporary selection attempt not confirmed restored, no further focus changes. No owner or product writes.",
+  "newRule": {
+    "id": "INT-74-R03",
+    "revision": "598aca39c1a89b81cdeda65cc8b0f00dee141107202591ced0b39337e4c0c0cb",
+    "authority": "b237ceda63dc2ce1c988b6ebda1181d3d3eb1f3848bd0bdd032dc45d1ad1cb25",
+    "receipt": "6838ba293f9e035cfd728ca28824fb16521aebb98bfdee865cb5e6ea0b15ffea",
+    "adoption": "effective IPZ sufficient; seven rules active; previous interruption contradiction NO, recovered OVE receipt with exact path; no owner write pending INT63"
+  },
+  "directive": "OBS return 7601475807 communicates operator mandate GitHub Actions cloud, no waiting on CI-LAB; no new spending or transfer private artifacts to public.",
+  "finding": "R15 and R08: engine snapshot retains gap records, renderer accepts gaps array but ignores content and cache only compares rows, so gap-only changes are invisible. Static exact-source finding, not real audio incident. No role attribution or total silence inferred.",
+  "artifacts": [
+    {
+      "path": "extension/tra-opi/semantic-renderer.mjs",
+      "preimageGitBlob": "9accc4e1d99946b74f97741a42a34505719cc28d",
+      "content": "// A single semantic renderer for both OPI presentations. No storage, network,\n// audio, language inference, role inference, or HTML interpretation.\nconst roles=new Set([\"CLIENTE\",\"LEP\",\"INTÉRPRETE\",\"POR IDENTIFICAR\"]);\nconst roleOf=v=>roles.has(v)?v:\"POR IDENTIFICAR\";\nconst timeOf=ms=>{if(!Number.isFinite(ms)||ms<0)return \"—\";const n=Math.floor(ms/1000);return String(Math.floor(n/60)).padStart(2,\"0\")+\":\"+String(n%60).padStart(2,\"0\")};\nfunction same(a,b){return a&&[\"id\",\"role\",\"language\",\"text\",\"startMs\",\"endMs\",\"overlap\"].every(k=>a[k]===b[k])}\n// Technical gap markers never assert silence, a particular speaker, or\n// that other sources had no result. Never expose source IDs or raw codes.\nconst gapReasons=new Map([\n [\"backlog\",\"Cola de transcripción saturada\"],[\"sequence-gap\",\"Secuencia incompleta\"],\n [\"tail-not-transcribed\",\"Final de intervalo sin transcribir\"],[\"provider-rate-limit\",\"Límite del proveedor\"],\n [\"provider-unavailable\",\"Proveedor no disponible\"],[\"provider-rejected\",\"Solicitud rechazada\"],\n [\"provider-response\",\"Respuesta no utilizable\"],[\"timeout\",\"Tiempo de espera agotado\"],\n [\"capture-permission\",\"Procesamiento no autorizado\"],[\"identity-lost\",\"Identidad no vigente\"],\n [\"cancelled\",\"Procesamiento interrumpido\"],[\"transport-error\",\"Error de transporte\"],\n [\"invalid-window\",\"Intervalo no válido\"],[\"speaker-attribution\",\"Atribución no verificada\"]\n]);\nconst safeMs=ms=>Number.isSafeInteger(ms)&&ms>=0;\nconst preciseTime=ms=>timeOf(ms)+\".\"+String(ms%1000).padStart(3,\"0\");\nfunction gapOf(g){\n const valid=safeMs(g?.startMs)&&safeMs(g?.endMs)&&g.endMs>g.startMs;\n return {startMs:valid?g.startMs:null,endMs:valid?g.endMs:null,\n  label:gapReasons.get(g?.code)||\"Resultado no disponible\"};\n}\nconst sameGap=(a,b)=>a&&a.startMs===b.startMs&&a.endMs===b.endMs&&a.label===b.label;\nfunction gapOrder(a,b){\n if(a.startMs===null)return b.startMs===null?0:1;\n if(b.startMs===null)return -1;\n return a.startMs-b.startMs||a.endMs-b.endMs;\n}\nexport function createOpiSemanticRenderer(host,{onAssign}={}){\n if(!host?.ownerDocument||typeof host.replaceChildren!==\"function\")throw Error(\"renderer-host-required\");\n const doc=host.ownerDocument;let nodes=new Map(),last=[],lastGaps=[];\n function turn(row){\n   const el=doc.createElement(\"article\"),meta=doc.createElement(\"div\"),body=doc.createElement(\"div\"),role=roleOf(row.role);\n   el.className=\"turn \"+(role===\"INTÉRPRETE\"?\"me\":role===\"LEP\"?\"professional\":role===\"CLIENTE\"?\"client\":\"\");\n   el.dataset.opiRole=role;meta.className=\"turn-meta\";body.className=\"text\";\n   for(const [cls,v] of [[\"name\",role],[\"lang\",String(row.language||\"und\").toUpperCase()],[\"time\",timeOf(row.startMs)]]){\n     const n=doc.createElement(\"span\");n.className=cls;n.textContent=v;meta.appendChild(n)\n   }\n   if(row.overlap){const n=doc.createElement(\"span\");n.className=\"source\";n.textContent=\"SOLAPAMIENTO\";meta.appendChild(n)}\n   if(role===\"POR IDENTIFICAR\"&&typeof onAssign===\"function\")for(const r of [\"CLIENTE\",\"LEP\"]){\n     const b=doc.createElement(\"button\");b.type=\"button\";b.textContent=r;b.setAttribute(\"aria-label\",\"Confirmar \"+r);\n     b.addEventListener(\"click\",e=>{if(e.isTrusted)onAssign(row.id,r,e)});meta.appendChild(b)\n   }\n   body.textContent=row.text;el.append(meta,body);return el\n }\n function gapMarker(g){\n   const p=doc.createElement(\"p\");p.className=\"empty\";\n   p.setAttribute(\"data-opi-gap\",\"true\");\n   const range=g.startMs===null?\"Tiempo no verificable\":preciseTime(g.startMs)+\"–\"+preciseTime(g.endMs);\n   p.textContent=\"Cobertura incompleta · \"+range+\" · \"+g.label+\". Al menos una fuente sin resultado; no equivale a silencio.\";\n   return p\n }\n function clear(){host.replaceChildren();nodes.clear();last=[];lastGaps=[];return host.childNodes.length===0}\n function render(s){\n   if(!s||!Array.isArray(s.rows)||!Array.isArray(s.gaps)||s.state!==\"active\"){clear();return false}\n   const ids=new Set();for(const r of s.rows){if(!r||typeof r.id!==\"string\"||ids.has(r.id)||typeof r.text!==\"string\"){clear();return false}ids.add(r.id)}\n   const gaps=s.gaps.map(gapOf).sort(gapOrder);\n   if(last.length===s.rows.length&&s.rows.every((r,i)=>same(last[i],r))&&\n      lastGaps.length===gaps.length&&gaps.every((g,i)=>sameGap(lastGaps[i],g))&&host.childNodes.length)return true;\n   const next=new Map(),fragment=doc.createDocumentFragment();let index=0;\n   // Preserve the engine's row sequence verbatim. Insert technical markers\n   // by interval start; simultaneous rows from other sources stay visible.\n   for(const row of s.rows){\n     while(index<gaps.length&&gaps[index].startMs!==null&&safeMs(row.startMs)&&gaps[index].startMs<=row.startMs)fragment.appendChild(gapMarker(gaps[index++]));\n     const old=nodes.get(row.id),node=old&&same(old.row,row)?old.node:turn(row);next.set(row.id,{row:{...row},node});fragment.appendChild(node)\n   }\n   while(index<gaps.length)fragment.appendChild(gapMarker(gaps[index++]));\n   if(!s.rows.length&&!gaps.length){const e=doc.createElement(\"p\");e.className=\"empty\";e.textContent=\"Sin texto todavía; no se infiere silencio.\";fragment.appendChild(e)}\n   host.replaceChildren(fragment);nodes=next;last=s.rows.map(r=>({...r}));lastGaps=gaps;return host.childNodes.length>0\n }\n return Object.freeze({render,clear})\n}\n"
+    },
+    {
+      "path": "tools/tra-opi/semantic-renderer-gaps.test.mjs",
+      "new": true,
+      "content": "// Synthetic DOM contract only. No browser, audio, provider, storage or network.\nimport test from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport {createOpiSemanticRenderer} from \"../../extension/tra-opi/semantic-renderer.mjs\";\nclass Node {\n constructor(doc,tag){this.ownerDocument=doc;this.tag=tag;this.childNodes=[];this.dataset={};this.attrs={};this.value=\"\";this.listeners=[]}\n get textContent(){return this.value+this.childNodes.map(n=>n.textContent).join(\"\")}\n set textContent(v){this.value=String(v);this.childNodes=[]}\n setAttribute(k,v){this.attrs[k]=String(v)}\n appendChild(n){if(n.tag===\"#fragment\"){for(const c of [...n.childNodes])this.appendChild(c);n.childNodes=[];return n}this.childNodes.push(n);return n}\n append(...items){for(const n of items)this.appendChild(n)}\n replaceChildren(...items){this.childNodes=[];this.value=\"\";this.append(...items)}\n addEventListener(type,fn){this.listeners.push([type,fn])}\n}\nfunction fixture(){const doc={createElement:t=>new Node(doc,t),createDocumentFragment:()=>new Node(doc,\"#fragment\")};const host=doc.createElement(\"main\");let assigned=0;\n const renderer=createOpiSemanticRenderer(host,{onAssign:()=>assigned++});\n return {host,renderer,assigned:()=>assigned,markers:()=>host.childNodes.filter(n=>n.attrs[\"data-opi-gap\"]===\"true\"),rows:()=>host.childNodes.filter(n=>n.tag===\"article\")}\n}\nconst row=(id,startMs,text=id,role=\"POR IDENTIFICAR\")=>({id,startMs,endMs:startMs+250,language:\"es\",role,text,overlap:false});\nconst gap=(startMs,endMs,code=\"timeout\")=>({source:\"private-fixture-source\",sequence:1,startMs,endMs,code});\nconst active=(rows=[],gaps=[])=>({state:\"active\",rows,gaps});\ntest(\"empty initial view keeps original no-silence statement\",()=>{const f=fixture();assert.equal(f.renderer.render(active()),true);assert.equal(f.host.textContent,\"Sin texto todavía; no se infiere silencio.\");assert.equal(f.markers().length,0)});\ntest(\"gap-only snapshot exposes incomplete coverage and exact milliseconds\",()=>{const f=fixture();assert.equal(f.renderer.render(active([],[gap(125,6500)])),true);assert.equal(f.markers().length,1);assert.match(f.host.textContent,/00:00\\.125–00:06\\.500/);assert.match(f.host.textContent,/no equivale a silencio/);assert.doesNotMatch(f.host.textContent,/Sin texto todavía|private-fixture-source/)});\ntest(\"gap-only mutation refreshes even when the text rows do not change\",()=>{const f=fixture(),rows=[row(\"first\",0)];f.renderer.render(active(rows));const node=f.rows()[0];f.renderer.render(active(rows,[gap(100,200)]));assert.equal(f.rows()[0],node);assert.equal(f.markers().length,1);f.renderer.render(active(rows,[gap(100,200,\"provider-rate-limit\")]));assert.match(f.markers()[0].textContent,/Límite del proveedor/);f.renderer.render(active(rows));assert.equal(f.markers().length,0);assert.equal(f.rows()[0],node)});\ntest(\"markers ordered by interval, existing turn order and overlapping source text remain\",()=>{const f=fixture(),rows=[row(\"early\",0,\"texto uno\"),row(\"middle\",1000,\"texto dos\"),row(\"late\",2000,\"texto tres\")];f.renderer.render(active(rows,[gap(1600,5000),gap(500,3500)]));assert.deepEqual(f.host.childNodes.map(n=>n.tag),[\"article\",\"p\",\"article\",\"p\",\"article\"]);assert.deepEqual(f.rows().map(n=>n.childNodes[1].textContent),rows.map(r=>r.text));assert.match(f.markers()[0].textContent,/00:00\\.500/);assert.match(f.markers()[1].textContent,/00:01\\.600/)});\ntest(\"unknown reasons and malformed intervals show typed generic marker without raw data\",()=>{const f=fixture();f.renderer.render(active([],[{source:\"secret-test-id\",code:\"<script>arbitrary</script>\",startMs:-1,endMs:9},null]));assert.equal(f.markers().length,2);for(const n of f.markers()){assert.match(n.textContent,/Tiempo no verificable.*Resultado no disponible/);assert.equal(n.childNodes.length,0);assert.equal(n.listeners.length,0)}assert.doesNotMatch(f.host.textContent,/secret-test-id|script|arbitrary/)});\ntest(\"known tail marker is not attributed to a speaker or counted as dialogue\",()=>{const f=fixture();f.renderer.render(active([row(\"x\",0,\"hola\")],[{...gap(250,400,\"tail-not-transcribed\"),sequence:null}]));assert.equal(f.rows().length,1);const marker=f.markers()[0];assert.match(marker.textContent,/Final de intervalo sin transcribir/);assert.equal(marker.dataset.opiRole,undefined);assert.equal(marker.listeners.length,0);assert.equal(f.assigned(),0)});\ntest(\"unchanged normalized gap snapshot does not remount or duplicate markers\",()=>{const f=fixture();const a=active([row(\"x\",0)],[gap(0,100)]);f.renderer.render(a);const before=f.markers()[0];f.renderer.render(structuredClone(a));assert.equal(f.markers()[0],before);assert.equal(f.markers().length,1)});\ntest(\"clear, stop and invalid row input remove both transcript and gap markers\",()=>{const f=fixture(),a=active([row(\"x\",0)],[gap(0,100)]);f.renderer.render(a);assert.equal(f.renderer.clear(),true);assert.equal(f.host.childNodes.length,0);assert.equal(f.renderer.render(a),true);assert.equal(f.renderer.render({...a,state:\"stopped\"}),false);assert.equal(f.host.childNodes.length,0);f.renderer.render(a);assert.equal(f.renderer.render(active([row(\"x\",0),row(\"x\",2)],a.gaps)),false);assert.equal(f.host.childNodes.length,0)});\n"
+    }
+  ],
+  "testPlan": {
+    "cases": 8,
+    "executed": 0,
+    "command": "node --test tools/tra-opi/semantic-renderer-gaps.test.mjs",
+    "qualification": "Cloud only, pending exact candidate publication after INT63. Synthetic DOM not actual portal; OVE must rerun both surfaces on new candidate. No media/provider tests."
+  },
+  "peerAudit": {
+    "snapshot": "f995b8e652c8dabdb9bd3d13dd88a123b03bea3f",
+    "registeredStateBlob": "94e62ba22cdec0f6816e578056476317cc09a6f8",
+    "ownRoutes": 19,
+    "peerDistinctPatchRoutes": 37,
+    "collisions": 0,
+    "patches": [
+      [
+        "AC C09-R02",
+        "abbf1b650f568ac7f0994561c06f3d68d71e23eb",
+        4
+      ],
+      [
+        "OBS C02",
+        "7f2640b17c2f9525481066e52ce971b6c65d3282",
+        3
+      ],
+      [
+        "OBS C10",
+        "f13661a81aeb49b89681cc04ed56153c4e39a478",
+        2
+      ],
+      [
+        "OBS C11-R02",
+        "652a4cede2f075803e2e406528145dfcaf47f7c8",
+        2
+      ],
+      [
+        "OVE C07",
+        "d278e81b305880fb54a8cedc3061f4c7752f7b1e",
+        22
+      ],
+      [
+        "OVE C08",
+        "cbda40ad5d5b5a4a79f85cf4fca17e7955a335e6",
+        4
+      ],
+      [
+        "OVE C09",
+        "527ba56311c32af5997134d041c8301f0a540557",
+        11
+      ]
+    ],
+    "oveReceipt": {
+      "path": "OVE-C09/RECIBO-C09-OVE-R04.json",
+      "blob": "febdd3b578963b672a666b938e0adc3cad5d210b"
+    },
+    "obsReceipt": {
+      "path": "OBS-C11/RECIBO-C11-R02.json",
+      "blob": "125fe5b9b67ede47bfe8250b8bb645a884d9d844"
+    },
+    "qualification": "static exact Git blob audit, 9 shared peer paths, no actual apply/build or certification; reconcile C09 OVE on C11 OBS exact after base+suppliers, not infer acceptance"
+  },
+  "limits": [
+    "No capture/real provider, endpoint, deploy, spend, install, owner change or product mutation",
+    "Gap records are not measured missing seconds; overlapping windows and other sources may contain text; no role or silence inference",
+    "Private CI blocked earlier; Integridad fresh run 48582897306 attempt2 job149524763808 0 steps, no payment or budget change; user cloud mandate, no local bypass"
+  ],
+  "next": "Reaccredit actual TRA URL, apply two exact proposal files in own branch and execute cloud diagnostic; OVE validate both surfaces, General reconcile seven private patches + two OBS adapters with exact pre/postimages, authorized private CI, endpoint/store/independent authority/ZDR/quota/processing and bilateral acceptance. R08/R15 C, INT72 N/D. R77 owner revision preserved. INT74 termination review pending on next manual PAO."
+}

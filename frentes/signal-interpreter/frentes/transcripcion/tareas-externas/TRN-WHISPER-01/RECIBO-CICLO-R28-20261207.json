@@ -1,0 +1,233 @@
+{
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "task": "TRN-WHISPER-01",
+  "revision": 28,
+  "date": "2026-12-07",
+  "observed_at": "2026-12-07T17:12:54.556Z",
+  "status": "OPEN_P0_EN_NEGATION_FAIL_ES_PASS_ONSET_DIAGNOSTIC_PREPARED",
+  "dg": "Transcripción bilingüe simultánea OPI, máxima precisión, mínima latencia y absoluta no interferencia con Signal Interpreter.",
+  "ni": "Determinar si la pérdida de negación EN es sensible a la posición de la misma señal en la ventana; conservar prueba original y no alterar runtime sin evidencia.",
+  "continuity": {
+    "F": "PRESERVED",
+    "R4": true,
+    "contract": "0.1.0",
+    "central_revision": "R49-20261207",
+    "document_base": "c668cb6b1a23b14f7e780159381e25cf31af05fa",
+    "conversation_link": "UNATTESTED",
+    "ipz_current": "UNATTESTED",
+    "fila4": "DEFERRED",
+    "handoff": "Integridad: reconciliar exclusivamente el registro existente local:signal-interpreter/transcripcion en Directorio R49 con el OCP/CDD/SAM/recibo R28 de Language PR #22; mantener F, ID y titularidad. Acreditar IPZ vigente y enlace conversacional efectivo antes de cambiar Barril. No declarar rama candidata canon total; retornar evidencia y relectura."
+  },
+  "source": {
+    "path": "fuentes/20261207-aprobacion-r28-groq.txt",
+    "sha256": "b23ac8a806952ad2b4a99d087c9eb569c73ffbab8a49aac1951b77d96513f9b4",
+    "literal": "Sustituido",
+    "interpretation": "Approval of exact R27 SHA for at most two synthetic windows, now consumed; not authorization for future SHA or real calls."
+  },
+  "provider": {
+    "run": 47874230479,
+    "attempt": 2,
+    "job": 146823885415,
+    "approved_sha": "9d92a9852f2d2b718f0effef6dfeb67f5b7409b3",
+    "authorization_consumed": true,
+    "conclusion": "failure",
+    "model_access": "PASS",
+    "diagnostics": [
+      {
+        "window": "EN",
+        "providerAttempts": 1,
+        "providerHttpStatuses": [
+          200
+        ],
+        "engineCode": "ok",
+        "rows": 2,
+        "criticalContent": false,
+        "criticalChecks": {
+          "negation": false,
+          "quantity": true,
+          "unit": true,
+          "dosePhrase": true,
+          "orderedMeaning": false,
+          "whitespaceOnlyMismatch": false
+        },
+        "language": true,
+        "role": true,
+        "elapsedMs": 420
+      },
+      {
+        "window": "ES",
+        "providerAttempts": 2,
+        "providerHttpStatuses": [
+          200,
+          200
+        ],
+        "engineCode": "ok",
+        "rows": 1,
+        "criticalContent": true,
+        "criticalChecks": {
+          "negation": true,
+          "quantity": true,
+          "unit": true,
+          "dosePhrase": true,
+          "orderedMeaning": true,
+          "whitespaceOnlyMismatch": false
+        },
+        "language": true,
+        "role": true,
+        "elapsedMs": 263
+      }
+    ],
+    "clinical_audio_sent": 0,
+    "latency_scope": "enqueue to accepted engine result, not audio acquisition plus screen display",
+    "cause": "EN output failed literal standalone negation predicate; quantity/unit/order of dose recognized; whitespace-only mismatch false; exact omitted or substituted word and acoustic cause not established. ES all tested criteria pass.",
+    "downstream_review": "groq-transport compares normalized global text against joined segments; engine OK, first-window rows present, dedup only adjacent sequences. No evidence of removal of negation by downstream processing.",
+    "old_variable_removal": "NOT_PERFORMED_NO_SETTINGS_WRITE_ACTION"
+  },
+  "candidate": {
+    "repo": "SeryMente/signal-interpreter",
+    "pr": 114,
+    "head": "b4316f5c8939630bbbf4f386dd704ed712ef25a6",
+    "parent": "9d92a9852f2d2b718f0effef6dfeb67f5b7409b3",
+    "changed_files": [
+      "tools/tra-opi/relay.test.mjs",
+      ".github/workflows/tra-opi-candidate.yml"
+    ],
+    "blobs": {
+      "tools/tra-opi/relay.test.mjs": "4e45c5aaf0e196e5328a7eaf1fabdfa7a3e378f4",
+      ".github/workflows/tra-opi-candidate.yml": "c3f2b4990d85642fe58997a4249365cc797e305c"
+    },
+    "readback": "EXACT",
+    "runtime_change": false,
+    "mode": "en-onset-diagnostic",
+    "acceptance_mode_preserved": true,
+    "diagnostic_only": true,
+    "description": "Generate the same original English PCM once, compare unshifted and 350ms delayed with zero fill and unchanged 6.5s length; reject before requests if shifted tail would discard any nonzero sample. Keep original lexical requirements, no raw transcript, no extra source or provider. Bilingual acceptance remains separate and must be restored in workflow after diagnosis; diagnostic cannot certify EN/ES.",
+    "max_synthetic_windows": 2,
+    "approval_gate": "unchanged exact SHA",
+    "ci": [
+      {
+        "name": "TRA OPI isolated candidate",
+        "id": 47875633276,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "signal-observability-audit",
+        "id": 47875648521,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Signal Interpreter extension package",
+        "id": 47875648317,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Package integrity",
+        "id": 47875648885,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "native-caption-host-build",
+        "id": 47875648446,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Scope Lock",
+        "id": 47875644716,
+        "status": "completed",
+        "conclusion": "startup_failure"
+      },
+      {
+        "name": "Version Consistency",
+        "id": 47875641739,
+        "status": "completed",
+        "conclusion": "startup_failure"
+      }
+    ],
+    "certification": {
+      "status": "PASS_ORDINARY",
+      "ordinary_pass": 5,
+      "ordinary_total": 5,
+      "synthetic_job": 146826413632,
+      "provider_job": 146826414214,
+      "real_diagnostic": "SKIPPED_EXACT_SHA_NOT_APPROVED",
+      "tests": "61/61",
+      "failures": 0,
+      "chromium": "PASS_SYNTHETIC"
+    },
+    "main": "82f2286deaa6f2f025db0da0f6273069cfdb3f26",
+    "draft": true,
+    "merged": false,
+    "endpoint": "NULL"
+  },
+  "independent_gates": {
+    "scope": {
+      "run": 47875644716,
+      "conclusion": "startup_failure",
+      "jobs": 0
+    },
+    "version": {
+      "run": 47875641739,
+      "conclusion": "startup_failure",
+      "jobs": 0
+    },
+    "maintainer_label": "critical-path-authorized PRESENT",
+    "previous_retry": "HTTP_403",
+    "controls_unchanged": true
+  },
+  "capacity": {
+    "profile": {
+      "hop_ms": 6000,
+      "window_ms": 6500,
+      "requests_per_minute_per_continuous_lane": 10
+    },
+    "continuous_demand": [
+      {
+        "lanes": 2,
+        "rpm": 20,
+        "raw_audio_seconds_per_hour": 7800
+      },
+      {
+        "lanes": 3,
+        "rpm": 30,
+        "raw_audio_seconds_per_hour": 11700
+      }
+    ],
+    "public_reference": {
+      "source": "https://console.groq.com/docs/rate-limits",
+      "observed": "2026-12-07",
+      "free_plan_baseline": {
+        "rpm": 20,
+        "ash": 7200,
+        "rpd": 2000,
+        "asd": 28800
+      },
+      "account_limits": "UNATTESTED; limits may differ",
+      "minimum_billed_seconds": 10,
+      "billing_source": "https://console.groq.com/docs/speech-to-text",
+      "settings": "https://console.groq.com/settings/limits"
+    },
+    "conclusion": "Baseline free quota may be insufficient even with two continuous active lanes; three exceed baseline RPM and ASH before retries. Do not assume account quota or change profile/spend; verify actual limits and authorized capacity."
+  },
+  "privacy": {
+    "public_doc": "https://console.groq.com/docs/your-data",
+    "data_controls": "https://console.groq.com/settings/data-controls",
+    "conclusion": "Audio transcriptions eligible for ZDR, enabled through organization Data Controls; account-specific ZDR and clinical processing authorization unverified. Model access alone insufficient."
+  },
+  "deployment": {
+    "existing_observability_relay": "docs/OBSERVABILITY-RELAY-VERCEL-SETUP.md",
+    "finding": "Existing relay writes observation JSON to GitHub; not trusted user/call authority or ASR endpoint. No reuse by inference, no new deployment."
+  },
+  "decisions": [
+    "No model, prompt, window, capture or runtime changes: no proven product fault or acoustic cause.",
+    "Controlled onset comparison on identical synthetic PCM, no truncation, no acceptance weakening, no claim of correction yet.",
+    "No new external audio after authorized two requests; new SHA requires separate explicit approval.",
+    "Public capacity/retention documentation is external reference, not proof of account settings.",
+    "IF01 ordinary GitHub cloud only; no Codex or CI-LAB."
+  ],
+  "next": "Certify exact candidate ordinary CI if pending. Upon operator approval substitute consumed variable with b4316f5c8939630bbbf4f386dd704ed712ef25a6, run only provider diagnostic job once; remove approval afterwards. Compare baseline and shifted EN, correct only demonstrated cause, then restore EN/ES acceptance workflow. Independent gates, actual quota/ZDR/processing authority, dedicated endpoint, real source/role topology, full real fidelity/latency/isolation and release remain open."
+}

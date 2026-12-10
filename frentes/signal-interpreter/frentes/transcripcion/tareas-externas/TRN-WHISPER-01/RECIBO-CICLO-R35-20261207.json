@@ -1,0 +1,172 @@
+{
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "task": "TRN-WHISPER-01",
+  "revision": 35,
+  "date": "2026-12-07",
+  "status": "OPEN_P0_CLOSURE_CRITERIA_DEFINED_NOT_CERTIFIED",
+  "base_document": "cc0800e9c0394838f21d66e7591250e68b429a8d",
+  "authority": {
+    "F": "PRESERVED",
+    "R4": true,
+    "contract": "0.1.0",
+    "central": "R49-20261207",
+    "literal_source": "fuentes/20261207-no-interferencia-audio.txt",
+    "literal_sha256": "88da40bae3ca92ad2cd40557db2d0c7ceab327efb08a987a213cb356d42ed8c8",
+    "authorized_change": "OCP/CDD/SAM/expediente, no product mutation"
+  },
+  "candidate": {
+    "pr": 115,
+    "version": "0.10.63",
+    "sha": "54bf1d35edf61686ff4fb7c7295cae1695fb12e4",
+    "unchanged": true,
+    "not_released": true
+  },
+  "requirements": [
+    {
+      "id": "TRN-11/NI-01",
+      "title": "Audio entrante íntegro",
+      "status": "OPEN_NOT_ATTESTED",
+      "conduct": "Conservar ruta, calidad e inteligibilidad de la reproducción original que recibe el intérprete. No interceptar, silenciar, reinyectar ni sustituir el audio original; ningún corte, distorsión, eco, pérdida de muestras o latencia atribuible a TRA.",
+      "evidence": "Comparar recepción efectiva con TRA desactivada/activada en entorno autorizado controlado; señales sintéticas idénticas, controles equivalentes y observación de continuidad, nivel, calidad, latencia y pérdidas. No basta probar el WAV de Whisper."
+    },
+    {
+      "id": "TRN-11/NI-02",
+      "title": "Audio saliente íntegro",
+      "status": "OPEN_NOT_ATTESTED",
+      "conduct": "Conservar lo que recibe Cliente/LEP: pista saliente, calidad, inteligibilidad, nivel, tiempos y comportamiento de mute originales. No reemplazar, remuestrear, mezclar, comprimir ni alterar la pista entregada.",
+      "evidence": "Medir en extremo remoto controlado con TRA OFF/ON; verificar además que ni datos ni sonidos propios de TRA llegan al canal saliente. Preservar pruebas MIC oficiales; no probar en llamadas de trabajo."
+    },
+    {
+      "id": "TRN-11/NI-03",
+      "title": "Plataforma no invasiva",
+      "status": "OPEN_NOT_ATTESTED",
+      "conduct": "Prohibir modificación o sustitución de WebRTC, sender/receiver/tracks, código o protocolos de plataforma, hooks o monkey-patching invasivos, elusión de permisos, automatizaciones no autorizadas, manipulación de códecs/SDP/dispositivos y rutas que requieran reconstruir la reproducción original. Utilizar sólo interfaces permitidas, no invasivas y con identidad/autoridad verificables; si no existen, mantener TRA deshabilitada.",
+      "evidence": "Auditoría estática y prueba de runtime de cambios y permisos; inventario de rutas críticas, identidad de fuente y controles; cero alteraciones invasivas. Una API oficial no acredita por sí sola no interferencia."
+    },
+    {
+      "id": "TRN-11/NI-04",
+      "title": "ASR fuera de la ruta crítica",
+      "status": "OPEN_NOT_ATTESTED",
+      "conduct": "Consumir únicamente copia autorizada y aislada; PCM, downmix, remuestreo, prefijo 350 ms, cola, red y respuesta del proveedor operan sólo sobre copia ASR. Audio original nunca depende de ASR, red del relay, respuesta, cola ni liberación de recursos de TRA.",
+      "evidence": "Verificar grafo y dependencias; comparación determinista de señal original donde sea observable, y bloqueo artificial del proveedor sin cambio de la llamada."
+    },
+    {
+      "id": "TRN-11/NI-05",
+      "title": "MIC y reproducción preservados",
+      "status": "OPEN_NOT_ATTESTED",
+      "conduct": "Preservar dispositivos, permisos, códecs, ganancia, frecuencia, silenciamiento, cancelación de eco, autocontestador y comportamiento de reproducción/llamada existentes. No tomar control exclusivo del dispositivo ni abrir captura competidora que afecte operación; no detener pistas originales al limpiar.",
+      "evidence": "Pruebas de inicio/parada/revocación, cambios de estado MIC, fin de llamada y teardown; sólo recursos propios son liberados, sin alterar las protecciones ni el comportamiento previo."
+    },
+    {
+      "id": "TRN-11/NI-06",
+      "title": "Aislamiento de recursos",
+      "status": "OPEN_NOT_ATTESTED",
+      "conduct": "Prioridad absoluta de audio y llamada sobre consumo CPU/memoria/red de TRA; colas y reintentos acotados, sin bloquear hilo crítico; ante presión, descartar o detener únicamente TRA, informar estado parcial; no trasladar backpressure al audio.",
+      "evidence": "Prueba funcional con carga y colas saturadas, red degradada, 429 y timeout; comparar ambos extremos, verificar límites y limpieza. No generar infraestructura ni benchmarking accesorio."
+    },
+    {
+      "id": "TRN-11/NI-07",
+      "title": "Fallo cerrado y reversibilidad",
+      "status": "OPEN_NOT_ATTESTED",
+      "conduct": "Ante pérdida de identidad/autoridad, riesgo de interferencia, error, saturación, revocación o final de sesión, cesar captura/transferencia de TRA, purgar sus recursos y texto según política; mantener llamada y MIC originales. Activación explícita, posibilidad de desactivar TRA sin reiniciar/navegar/cerrar llamada; no reactivar por inferencia.",
+      "evidence": "Inyectar fallos, permisos revocados, desconexión y parada manual en fixture; llamada sigue operativa, no quedan procesos ni capturas propios activos ni audio clínico persistido."
+    },
+    {
+      "id": "TRN-11/NI-08",
+      "title": "Evidencia de antirregresión bilateral",
+      "status": "OPEN_NOT_ATTESTED",
+      "conduct": "La no interferencia es compuerta de liberación independiente, no se presume por tests sintéticos de ASR o integridad de paquete. Acreditar NI-01–07 en SHA final, con referencia previa, método reproducible, entorno y métricas de ambos extremos, regresiones oficiales y aceptación del operador. Ninguna degradación atribuible; si diferencia no puede resolverse dentro de la precisión y variación basal del método, queda NO ACREDITADO.",
+      "evidence": "Prueba funcional A/B OFF/ON en entorno no productivo autorizado, inicio, operación, parada y fallo. Definir método/resolución y condiciones antes de ejecutar, no inventar tolerancias. Bloquear liberación ante FAIL, SKIP o evidencia insuficiente; no ensayo invasivo ni exposición de llamadas clínicas."
+    }
+  ],
+  "closure": [
+    {
+      "id": "P0-1",
+      "title": "Negación EN",
+      "criterion": "Aceptación Groq real sintética del SHA final: negaciones críticas, cifras, unidades/dosis y orden preservados.",
+      "status": "OPEN"
+    },
+    {
+      "id": "P0-2",
+      "title": "Fidelidad bilingüe",
+      "criterion": "EN/ES literal, cambio de idioma, turnos, solapamiento, sin pérdidas ni duplicaciones; todos los criterios funcionales aprobados.",
+      "status": "OPEN"
+    },
+    {
+      "id": "P0-3",
+      "title": "Scope Lock",
+      "criterion": "Control independiente genuino PASS sobre candidato final.",
+      "status": "OPEN"
+    },
+    {
+      "id": "P0-4",
+      "title": "Version Consistency",
+      "criterion": "Control independiente genuino PASS sobre candidato final.",
+      "status": "OPEN"
+    },
+    {
+      "id": "P0-5",
+      "title": "Cuota efectiva Groq",
+      "criterion": "Cuota, límites y coste efectivo acreditados para topología autorizada; sin gasto inferido.",
+      "status": "OPEN"
+    },
+    {
+      "id": "P0-6",
+      "title": "Privacidad y autoridad",
+      "criterion": "ZDR, autorización de tratamiento, credencial dedicada, permisos, minimización y no persistencia acreditados.",
+      "status": "OPEN"
+    },
+    {
+      "id": "P0-7",
+      "title": "Endpoint MSI",
+      "criterion": "HTTPS/CSP, relay y autoridad de grants/revocación propios acreditados; sin dependencia de Khora/OBS.",
+      "status": "OPEN"
+    },
+    {
+      "id": "P0-8",
+      "title": "Fuentes reales",
+      "criterion": "Identidad exacta de sesión/pestaña/documento y fuentes autorizadas mediante interfaces no invasivas, NI-03/04; ninguna captura laboral como prueba.",
+      "status": "OPEN"
+    },
+    {
+      "id": "P0-9",
+      "title": "Tres roles OPI",
+      "criterion": "Cliente, LEP, Intérprete atribuidos con evidencia; incertidumbre explícita, no inferir por idioma.",
+      "status": "OPEN"
+    },
+    {
+      "id": "P0-10",
+      "title": "Latencia y aislamiento",
+      "criterion": "NI-01–08 íntegros PASS, no interferencia bilateral, pruebas de fallo y regresiones del producto; latencia ASR funcional sin degradar llamada.",
+      "status": "OPEN"
+    },
+    {
+      "id": "P0-11",
+      "title": "Integración y liberación",
+      "criterion": "Consolidado, live/TAB, auditoría OBS, empaque, controles oficiales y aceptación final sobre SHA exacto; merge/liberación/instalación sólo bajo flujo y autoridad aplicables.",
+      "status": "OPEN"
+    }
+  ],
+  "pending": {
+    "P0": 11,
+    "P1": 2,
+    "NI_subcriteria_open": 8,
+    "NI_subcriteria_increment_P0": 0
+  },
+  "hashes": {
+    "OCP": "c2a667e7ebf83f2bad5b858884f45d58e3502ba67a098ecdebc5f9a4df155644",
+    "CDD": "61a5e9d9a4b6fa2a892110bbce75a5973700c61ff0faa63ee28499a55f1647db",
+    "ENCARGO": "7f2347380b49fa42a6117bd1f769040459039aa23daa20c1b19b22ab909ad474",
+    "source": "88da40bae3ca92ad2cd40557db2d0c7ceab327efb08a987a213cb356d42ed8c8"
+  },
+  "continuity": {
+    "sam_base_metadata": 33,
+    "sam_base_body": 34,
+    "sam_reconciliation": 35,
+    "ipz": "UNATTESTED",
+    "canonical_conversation": "PENDING_RECONCILIATION",
+    "fila4": "PENDING"
+  },
+  "next": "Auditar captura no invasiva y portabilidad, acreditar NI-01–08 sobre SHA final y resolver 11 P0, sin pruebas laborales ni activar si falta evidencia.",
+  "handoff": "OCP-44/INT-35: propietario Signal Interpreter e Integridad: respetar TRN-11 como compuerta del PR #115; conservar audio bilateral y no invasión, corregir auditoría y recuperar candados independientes sin exenciones; reconciliar IPZ/vínculo/registro central, sin transferir titularidad. Retornar evidencia."
+}

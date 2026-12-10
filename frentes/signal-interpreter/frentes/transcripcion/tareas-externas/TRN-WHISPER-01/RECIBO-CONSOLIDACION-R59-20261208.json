@@ -1,0 +1,87 @@
+{
+  "schema": "TRA-CYCLE-RECEIPT/v1",
+  "revision": 59,
+  "recorded_at": "2026-12-09T01:10:27.832Z",
+  "documentaryBase": "b276038f27c97ee09f4b372a89e6611a50d38e3c",
+  "consolidates": [
+    57,
+    58,
+    59
+  ],
+  "product": "9dad691859a6a3a5c2617ced13b5e0188f237653",
+  "delivery": "SI-20261208-0.10.63-01",
+  "canonicalRef": "ocp/si-cooperacion-1n",
+  "canonicalHead": "ea5544fd724a6a699b3931a12584bab2955e9893",
+  "adoptions": "4/4",
+  "readiness": {
+    "observabilidad": null,
+    "autocontestador": null,
+    "transcripcion": null,
+    "overlays": null
+  },
+  "authority": {
+    "F": "TRA unchanged",
+    "T": "General R47 unchanged",
+    "R58": "Tienes la autorzacion por mi parte",
+    "limits": "R58 exact AC/OVE scope only; OBS scope not approved by inference"
+  },
+  "ipz": {
+    "ocp_sha256": "0530749d219294e8a674fd52e68ea5ac95f95af65289bed9a66042a85df01084",
+    "substitution_sha256": "90d159645722f327e5d754873e4bcfb88802ba2499eb37c12d9475bf030078ad",
+    "effective_text_match": true,
+    "settings_inspected": false
+  },
+  "evidence": {
+    "REVISION-AC-OVE-C06-R57.json": {
+      "local": "TRA-R57-C06-REVIEW.json",
+      "sha256": "467bf49202ba504123b8194a423139b253e84df9bf6d534675f2d4101e0d498b"
+    },
+    "RECIBO-INTEGRACION-R58.json": {
+      "local": "TRA-R58-INTEGRATION-RECEIPT.json",
+      "sha256": "bf2240012367934b37e078d05936c400f06decb3d0d03a63a50e3ed310a191d7"
+    },
+    "DELTA-CI-R58.json": {
+      "local": "TRA-R58-CI-DELTA.json",
+      "sha256": "eec938933954676031c3ae3477f67f212d25cec6ecae69552eba015a97c435b9"
+    },
+    "RECIBO-COORDINACION-R58.json": {
+      "local": "TRA-R58-COORDINACION-RECIBO.json",
+      "sha256": "85aa63a4719eb51e1381da617f2af23177f35395be279a17659378efe9f1f001"
+    },
+    "REVISION-OBS-R59.json": {
+      "local": "TRA-R59-OBS-RECONCILIACION.json",
+      "sha256": "751dae684ba56a49c2543bcf38e149eb70aacd24a2b3af6d0619ebe37db74aa3"
+    }
+  },
+  "observed": {
+    "r57": "8/8 preimages/postimages, 70/70 inventory, 9/9 TRA; old documentary attempt blocked",
+    "r58": "9/9 integrated, exact CI 48/49, 292/294, package/loopback and integrity PASS; real Groq skipped",
+    "ove": "54/54 exact integrated SHA, owner return 7536379422",
+    "r59": "6/6 owner source hashes; git merge-file disjoint popup hunks, identical in both orders; 68 inherited inventory entries, two recomputed; nine TRA unchanged; 7 paths prepared, not applied"
+  },
+  "defects": [
+    "Private source tree lacks generated inventory; initial read 404, recovered exact CI ZIP and verified SHA-256",
+    "First artifact fetch inline PowerShell/Node quoting failed; corrected by script file before download; no state change"
+  ],
+  "remaining": {
+    "scope": {
+      "path": ".github/sprint-scope.json",
+      "before": "42688c4cfed578114eab17a68acc80fe7834c978",
+      "allowedAdditions": [
+        "tools/observability-drive-context-test.mjs",
+        "tools/observability-model-context-access.mjs"
+      ],
+      "criticalListUnchanged": true,
+      "requiredTotal": 7
+    },
+    "obs_real": "same-app credential authorization not established, no secret access",
+    "CI": "current R58 48/49; OBS proposal 295/295,14/14 only isolated; no transfer to combined SHA; automatic independent Scope/Version startup_failure, independent label absent",
+    "TRA": "10 P0, 1 P1, 8 acoustic NI remain; no productive acceptance",
+    "delivery": "EN_PREPARACION, no claim or final package"
+  },
+  "next": "Exact authorization of six OBS paths plus scope declaration; publish integrated successor only in draft with CAS; cloud CI full, four owner attestations and critical gates; no product change in R59",
+  "noProductMutation": true,
+  "noRealAudio": true,
+  "noProviderUse": true,
+  "noInstall": true
+}

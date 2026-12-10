@@ -1,0 +1,154 @@
+{
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "task": "TRN-WHISPER-01",
+  "revision": 43,
+  "date": "2026-12-08",
+  "document_base": "b1fee4de9c9f1e8ebd35828ce53baedbf5fcf969",
+  "source": {
+    "path": "fuentes/20261208-continuacion-r43.txt",
+    "sha256": "3662d66d43fd0f405d5096c18acfdb60e744e935fbd64e551eab7386cdecb08f"
+  },
+  "authority": {
+    "F": "PRESERVED",
+    "R4": true,
+    "contract": "0.1.0",
+    "scope": "PAO R83; TRN-05/06/09/10/11 and finite plan unchanged; no new spend or authorization"
+  },
+  "product": {
+    "pr": 115,
+    "version": "0.10.63",
+    "head": "2353c7313995a83f67c94cdfc03c59792f370efc",
+    "base": "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
+    "draft": true,
+    "code_changes": 0,
+    "provider": {
+      "run": 48103939732,
+      "attempt": 2,
+      "job": 147626765238,
+      "previous_result": "PASS; EN 321 ms / ES 233 ms; two HTTP 200; no call audio",
+      "new_requests": 0,
+      "authorization_consumed": true,
+      "approval_retirement": "PASS",
+      "absence_readback": "PASS",
+      "operation_receipt": "APPROVAL_RETIRED_ABSENCE_REREAD=PASS; job=147626765238; conclusion=success; RDC PID 3544, exit 0"
+    },
+    "independent": {
+      "scope": {
+        "run": 48103933605,
+        "result": "startup_failure"
+      },
+      "version": {
+        "run": 48103936510,
+        "result": "startup_failure"
+      },
+      "maintainer_label": "ABSENT",
+      "obs": {
+        "run": 48103939521,
+        "job": 147610426750,
+        "result": "FAIL",
+        "failed_step": "JavaScript syntax",
+        "tree": "b72907a5080481a2659a7edd6a1943e52f641fee",
+        "workflow_blob": "21da3a1fba6defa34d8006db6c73c3cb632e27fb",
+        "node_operations": 111,
+        "unique_paths": 78,
+        "executed_paths": 49,
+        "missing_direct": 3,
+        "migration_map": [
+          {
+            "legacy": "JavaScript syntax: extension/live-caption-core.js, extension/live-caption-bridge.js, extension/live-caption-overlay.js",
+            "status": "3 direct missing paths, lines 51–53, current audit fails here",
+            "retain": "Syntax checks on successor TRA runtime and existing historical reader; assert removed modules not packaged or injected. Keep all unaffected syntax checks.",
+            "evidence": "transcription-disabled-regression-test.mjs; source-context.test.mjs; complete 70-file payload inventory"
+          },
+          {
+            "legacy": "caption-language-spans-test.mjs; live-caption-core-test.mjs",
+            "status": "Direct reads of missing core (lines 2 and 5)",
+            "retain": "Literal content preservation, language change, unknown fragments, ordering, duplicate boundaries and no speaker inference; re-express tests through independent TRA engine; do not reuse language heuristic as role authority.",
+            "evidence": "engine.test.mjs lines 18–31, 358+, relay.test.mjs criticalDiagnostic and exact R42 fixtures; mixed-within-one-window language preservation not fully demonstrated"
+          },
+          {
+            "legacy": "live-caption-bridge-tests.mjs; hotload-caption-runtime-test.mjs",
+            "status": "Direct read of missing bridge; reinjection assertion line 15 assumes retired overlay",
+            "retain": "Preserve call lifecycle, no page navigation, protected hotload deferral, correct document binding, old/late session rejection and ASR-only purge; adapt native-only historical behavior explicitly, do not restore old injection.",
+            "evidence": "source-context.test.mjs; live-broker.test.mjs; live-controller.test.mjs; existing hotload-active-call-test.mjs; package bilateral and longitudinal tests"
+          },
+          {
+            "legacy": "call-caption-runtime-test.mjs; live-reader-native-caption-regression-test.mjs",
+            "status": "Legacy start/native reader assertions, need owner verify against exact runtime; not executed in this audit",
+            "retain": "Legacy paths deny acquisition, historical manual reader remains separate, explicit trusted start, wrong-context denial, end/revoke purge and zero transcript persistence. Preserve call-ended OBS checkpoint and official earnings order.",
+            "evidence": "transcription-disabled-regression-test.mjs; live-broker.test.mjs; source-context.test.mjs packaged TAB; preserve existing OBS call lifecycle sync checks"
+          },
+          {
+            "legacy": "live-caption-static-audit.mjs; observability-static-audit.mjs",
+            "status": "Direct missing files in first; line 57 of second expects retired imports",
+            "retain": "Split obsolete architecture assumptions from surviving privacy, call protection, observability, payload, installer and routing invariants. Reconcile exact import manifest and deny legacy host/bridge; retain unrelated assertions in their existing independent owner audit.",
+            "evidence": "transcription-disabled-regression-test.mjs; TRA source, engine, relay and authority tests; existing OBS static assertions after explicit migration"
+          },
+          {
+            "legacy": "live-caption-offscreen-tests.mjs; call-export-runtime-test.mjs",
+            "status": "Contain still-relevant privacy/no legacy acquisition and redaction checks, not remove",
+            "retain": "Retain fail-closed stale messages, zero audio acquisition by offscreen, checkpoint retry, phone/caption redaction and metadata-only export; adapt only genuinely changed capture-scope assertions if needed; no transcript in OBS.",
+            "evidence": "Existing tests directly inspect offscreen.js and observation-sync.js; packaged TAB verifies ephemeral purge; full OBS execution still required"
+          }
+        ],
+        "assessment": "STATIC_REVIEW_ONLY; downstream failures not executed or certified; workflow outside authorized write scope"
+      }
+    },
+    "production": {
+      "endpoint": "null; CSP excludes dedicated origin",
+      "relay_contract": "createOpiRelayHandler requires exact extension origin, authorizeSession/authorizeStart and dedicated secret supplier",
+      "grant_contract": "createOpiGrantAuthority requires independent readAuthority and signing key >=32 bytes; max lifetime 900000 ms, current binding/window proof and revalidation",
+      "unattested": [
+        "account plan and effective continuous quota",
+        "ZDR and processing authority",
+        "authorized dedicated HTTPS host and operational authority source",
+        "actual nonclinical topology and role provenance",
+        "integrated NI and audio-to-display latency"
+      ],
+      "no_activation": true
+    },
+    "release": "NOT_MERGED_NOT_INSTALLED_NOT_DEPLOYED"
+  },
+  "document_ci": {
+    "sha": "b1fee4de9c9f1e8ebd35828ce53baedbf5fcf969",
+    "run": 48109327770,
+    "conclusion": "success"
+  },
+  "local_sync": {
+    "workspace": "01a2387e-ff2a-72d9-a2e9-6f6e40f32be5",
+    "path": "C:\\Users\\fila4\\Desktop\\Ser y Mente\\Language\\frentes\\signal-interpreter\\frentes\\transcripcion",
+    "from": "a0125facae3b3542db6144dc130cf295375748e4",
+    "to": "b1fee4de9c9f1e8ebd35828ce53baedbf5fcf969",
+    "old_blobs": 76,
+    "target_blobs": 80,
+    "verified": 80,
+    "updated": 4,
+    "added": 4,
+    "unchanged": 72,
+    "extras_preserved": 8,
+    "first_attempt": "PID 8928: all preflight PASS; File.Replace null backup path invalid; two adds already matched on retry; no conflicting file overwritten",
+    "second_attempt": "PID 1728: preflight PASS, exact same target; staged 6, two already matched; final 80/80 blob readback PASS",
+    "checkout_changed": false,
+    "working_clone": "Not the snapshot; no checkout or unrelated modifications"
+  },
+  "central": {
+    "id": "local:signal-interpreter/transcripcion",
+    "revision": "R49-20261207",
+    "state": "R4_CONDICIONADA",
+    "F": "preserved",
+    "current_link": "UNATTESTED",
+    "owner": "Integridad serialized writer"
+  },
+  "pending": {
+    "P0_before": 10,
+    "P0_after": 10,
+    "P0_candidate_pass": 1,
+    "P1_before": 1,
+    "P1_after": 1,
+    "NI_before": 8,
+    "NI_after": 8,
+    "approval_retirement_before": "PENDING",
+    "approval_retirement_after": "PASS"
+  },
+  "next": "Existing owners resolve independent scope/version/critical label and OBS migration using exact SHA and preservation map; Integridad reconciles central entry. Obtain production account evidence, authorized endpoint and independent authority; only then configure minimal existing relay and run nonclinical topology/role/NI functional validation. Keep final acceptance against exact SHA. No real provider repeat, policy edits, deploy, or release by inference."
+}

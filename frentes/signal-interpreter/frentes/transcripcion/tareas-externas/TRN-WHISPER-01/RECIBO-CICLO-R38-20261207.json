@@ -1,0 +1,372 @@
+{
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "task": "TRN-WHISPER-01",
+  "revision": 38,
+  "date": "2026-12-07",
+  "document_base": "3c29505feb6472ab0f7f48d2ac9da97f3121c1fd",
+  "source": {
+    "path": "fuentes/20261207-continuacion-r38.txt",
+    "sha256": "52b4e361fbb956f9097e6d1d68241b187236bd6afd15e895b3af5bed27a5376f"
+  },
+  "authority": {
+    "F": "PRESERVED",
+    "R4": true,
+    "contract": "0.1.0",
+    "rule": "TRN-06 reiterada; TRN-11 prevalece; capacidad efectiva sin duración garantizada"
+  },
+  "product": {
+    "pr": 115,
+    "version": "0.10.63",
+    "head": "53e181355625e9c1f20fbb1831c5a9fded5faf67",
+    "draft": true,
+    "base": "ab3f67cc3075666a0537430ec6e74d9d8ae035d6",
+    "paths": [
+      ".github/workflows/extension-package.yml",
+      "extension/tra-opi/call-document.js",
+      "extension/tra-opi/capture.mjs",
+      "extension/tra-opi/live-controller.mjs",
+      "extension/tra-opi/pcm-worklet.js",
+      "extension/ui/live.html",
+      "extension/ui/live.js",
+      "manifest.json",
+      "payload-sha256.json",
+      "tools/tra-opi/README.md",
+      "tools/tra-opi/engine.test.mjs",
+      "tools/tra-opi/relay.test.mjs",
+      "tools/tra-opi/source-context.test.mjs"
+    ],
+    "steps": [
+      {
+        "sha": "ae4cdcf98b5da059738425681d90598ec8fe6cf4",
+        "run": 47948816919,
+        "job": 147081199432,
+        "synthetic": "68/68",
+        "browser": "2/2",
+        "inventory": "70/70",
+        "provider": "NOT_RUN_EXACT_SHA_APPROVAL_REQUIRED",
+        "artifact_id": 16118520665,
+        "zip_sha256": "e3d680fe74483d8aacc3d8f4013328f6844858abb6c515ec3fc81fc37503c699",
+        "pressure": "26 s; 1320 packets each, zero lost/concealed; stopped and drained TRA only"
+      },
+      {
+        "sha": "53e181355625e9c1f20fbb1831c5a9fded5faf67",
+        "run": 47949480049,
+        "job": 147083494691,
+        "synthetic": "68/68",
+        "browser": "2/2",
+        "inventory": "70/70",
+        "artifact_id": 16117979704,
+        "zip_sha256": "0583ac17ceb91266941688ff30766fc6631bfc0879fbdd745f62bd7aff47d70e",
+        "merge_checkout": "76e4dbc8ab9a3d6b13a0d64354b34112833c0694",
+        "identical_tree": "a2f588e12ab20f0ff4d1d230bfb82c6e27c6a472",
+        "provider_job": 147084333087,
+        "provider": "NOT_RUN_EXACT_SHA_APPROVAL_REQUIRED",
+        "actual_provider_requests": 0
+      }
+    ],
+    "final_bilateral": {
+      "continuity": true,
+      "originalTracksPreserved": true,
+      "asrOnlyRevoked": true,
+      "pressureStoppedAndDrained": true,
+      "frequencyBinHz": 11.71875,
+      "providerRequests": 0,
+      "phases": [
+        {
+          "label": "OFF-A",
+          "lanes": [
+            {
+              "samples": 10,
+              "minRms": 0.09766043223904364,
+              "maxRms": 0.14219869554790818,
+              "peakBins": [
+                64
+              ],
+              "delta": {
+                "packetsReceived": 100,
+                "packetsLost": 0,
+                "totalSamplesReceived": 96000,
+                "concealedSamples": 0,
+                "totalAudioEnergy": 0,
+                "totalSamplesDuration": 1.9999999999999998,
+                "jitterBufferDelay": 4137.599999999999,
+                "jitterBufferEmittedCount": 96000
+              }
+            },
+            {
+              "samples": 10,
+              "minRms": 0.09829319974621213,
+              "maxRms": 0.14225174217915929,
+              "peakBins": [
+                32
+              ],
+              "delta": {
+                "packetsReceived": 100,
+                "packetsLost": 0,
+                "totalSamplesReceived": 96480,
+                "concealedSamples": 0,
+                "totalAudioEnergy": 0,
+                "totalSamplesDuration": 2.01,
+                "jitterBufferDelay": 3782.3999999999996,
+                "jitterBufferEmittedCount": 96960
+              }
+            }
+          ]
+        },
+        {
+          "label": "OFF-B",
+          "lanes": [
+            {
+              "samples": 10,
+              "minRms": 0.142047952143228,
+              "maxRms": 0.14216700685192535,
+              "peakBins": [
+                64
+              ],
+              "delta": {
+                "packetsReceived": 101,
+                "packetsLost": 0,
+                "totalSamplesReceived": 96480,
+                "concealedSamples": 0,
+                "totalAudioEnergy": 0,
+                "totalSamplesDuration": 2.0099999999999576,
+                "jitterBufferDelay": 1977.6000000000004,
+                "jitterBufferEmittedCount": 96960
+              }
+            },
+            {
+              "samples": 10,
+              "minRms": 0.1419465879269307,
+              "maxRms": 0.14223591553515869,
+              "peakBins": [
+                32
+              ],
+              "delta": {
+                "packetsReceived": 101,
+                "packetsLost": 0,
+                "totalSamplesReceived": 96000,
+                "concealedSamples": 0,
+                "totalAudioEnergy": 0,
+                "totalSamplesDuration": 1.9999999999999578,
+                "jitterBufferDelay": 1958.4000000000005,
+                "jitterBufferEmittedCount": 96000
+              }
+            }
+          ]
+        },
+        {
+          "label": "ON-provider-stalled",
+          "lanes": [
+            {
+              "samples": 40,
+              "minRms": 0.14204319332330959,
+              "maxRms": 0.14224307386832005,
+              "peakBins": [
+                64
+              ],
+              "delta": {
+                "packetsReceived": 407,
+                "packetsLost": 0,
+                "totalSamplesReceived": 385920,
+                "concealedSamples": 0,
+                "totalAudioEnergy": 0,
+                "totalSamplesDuration": 8.039999999999829,
+                "jitterBufferDelay": 9571.2,
+                "jitterBufferEmittedCount": 385920
+              }
+            },
+            {
+              "samples": 40,
+              "minRms": 0.14188894549648,
+              "maxRms": 0.14226387570155333,
+              "peakBins": [
+                32
+              ],
+              "delta": {
+                "packetsReceived": 407,
+                "packetsLost": 0,
+                "totalSamplesReceived": 385920,
+                "concealedSamples": 0,
+                "totalAudioEnergy": 0,
+                "totalSamplesDuration": 8.039999999999829,
+                "jitterBufferDelay": 9542.4,
+                "jitterBufferEmittedCount": 385920
+              }
+            }
+          ]
+        },
+        {
+          "label": "OFF-after-revocation",
+          "lanes": [
+            {
+              "samples": 10,
+              "minRms": 0.1421784032091379,
+              "maxRms": 0.1422657267851658,
+              "peakBins": [
+                64
+              ],
+              "delta": {
+                "packetsReceived": 101,
+                "packetsLost": 0,
+                "totalSamplesReceived": 96000,
+                "concealedSamples": 0,
+                "totalAudioEnergy": 0,
+                "totalSamplesDuration": 1.9999999999999574,
+                "jitterBufferDelay": 2054.399999999998,
+                "jitterBufferEmittedCount": 96000
+              }
+            },
+            {
+              "samples": 10,
+              "minRms": 0.14192122471965182,
+              "maxRms": 0.14216502449925975,
+              "peakBins": [
+                32
+              ],
+              "delta": {
+                "packetsReceived": 101,
+                "packetsLost": 0,
+                "totalSamplesReceived": 96000,
+                "concealedSamples": 0,
+                "totalAudioEnergy": 0,
+                "totalSamplesDuration": 1.9999999999999574,
+                "jitterBufferDelay": 2054.4000000000015,
+                "jitterBufferEmittedCount": 96000
+              }
+            }
+          ]
+        },
+        {
+          "label": "ON-backlog-pressure",
+          "lanes": [
+            {
+              "samples": 130,
+              "minRms": 0.14204305321008825,
+              "maxRms": 0.14226711967598654,
+              "peakBins": [
+                64
+              ],
+              "delta": {
+                "packetsReceived": 1320,
+                "packetsLost": 0,
+                "totalSamplesReceived": 1252800,
+                "concealedSamples": 0,
+                "totalAudioEnergy": 0,
+                "totalSamplesDuration": 26.100000000000826,
+                "jitterBufferDelay": 30662.4,
+                "jitterBufferEmittedCount": 1252800
+              }
+            },
+            {
+              "samples": 130,
+              "minRms": 0.14188697013349355,
+              "maxRms": 0.14226439789237091,
+              "peakBins": [
+                32
+              ],
+              "delta": {
+                "packetsReceived": 1320,
+                "packetsLost": 0,
+                "totalSamplesReceived": 1252800,
+                "concealedSamples": 0,
+                "totalAudioEnergy": 0,
+                "totalSamplesDuration": 26.100000000000826,
+                "jitterBufferDelay": 30585.6,
+                "jitterBufferEmittedCount": 1252800
+              }
+            }
+          ]
+        },
+        {
+          "label": "OFF-after-pressure",
+          "lanes": [
+            {
+              "samples": 10,
+              "minRms": 0.14207486486198534,
+              "maxRms": 0.1422334003432916,
+              "peakBins": [
+                64
+              ],
+              "delta": {
+                "packetsReceived": 103,
+                "packetsLost": 0,
+                "totalSamplesReceived": 96480,
+                "concealedSamples": 0,
+                "totalAudioEnergy": 0,
+                "totalSamplesDuration": 2.0099999999996,
+                "jitterBufferDelay": 1920,
+                "jitterBufferEmittedCount": 96000
+              }
+            },
+            {
+              "samples": 10,
+              "minRms": 0.14192120684686443,
+              "maxRms": 0.1422629331001199,
+              "peakBins": [
+                32
+              ],
+              "delta": {
+                "packetsReceived": 103,
+                "packetsLost": 0,
+                "totalSamplesReceived": 96480,
+                "concealedSamples": 0,
+                "totalAudioEnergy": 0,
+                "totalSamplesDuration": 2.0099999999996,
+                "jitterBufferDelay": 1920,
+                "jitterBufferEmittedCount": 96000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "final_document": "PASS exact source objects, MIC fail-closed, no capture/role authority, unconfigured provider, missing-reference and lab-lock denial; synthetic only",
+    "final_tab": "PASS unconfigured provider denied, trusted explicit start, three roles and unknown, ephemeral projection and purge; synthetic only",
+    "integrity": {
+      "run": 47949479902,
+      "internal": "3/3 PASS"
+    },
+    "independent": {
+      "scope": {
+        "run": 47949475953,
+        "status": "startup_failure"
+      },
+      "version": {
+        "run": 47949474515,
+        "status": "startup_failure"
+      },
+      "check_suite_access": "connector INVALID_ARGUMENT",
+      "root_cause": "NOT_ESTABLISHED"
+    },
+    "obs": {
+      "run": 47949479882,
+      "status": "FAIL",
+      "reason": "MODULE_NOT_FOUND extension/live-caption-core.js",
+      "scope": "shared workflow outside allowedPaths"
+    },
+    "main_version": "0.10.53",
+    "actual_release": false
+  },
+  "pending": {
+    "P0_before": 11,
+    "P0_after": 11,
+    "P1_before": 2,
+    "P1_after": 2,
+    "NI_open": 8,
+    "partial_progress": [
+      2,
+      8,
+      9,
+      10,
+      11
+    ]
+  },
+  "handoff": "OCP-44/INT-35 — propietario Signal Interpreter e Integridad: TRA local:signal-interpreter/transcripcion, F preservada, contrato v0.1.0, R38, PR #115 draft 0.10.63, HEAD 53e181355625e9c1f20fbb1831c5a9fded5faf67; no merge/instalación/activación. (A) Restituir Scope Lock 47949475953 y Version Consistency 47949474515 pull_request_target independientes (startup_failure) sin exención ni sustitución por jobs internos; ambos activos, blobs de main 717a6abdb9be0cf99a5077635fdfc2f54fb39598 y 945fa61cffef7bf2f739c9b71b4de922e0572289; check-suite 129633716006/129633712149 no accesibles mediante conector; causa no demostrada. Migrar auditoría OBS 47949479882, MODULE_NOT_FOUND extension/live-caption-core.js retirado, fuera del alcance exacto TRA, conservando cobertura equivalente y controles. (B) Proveer vía autorizada Variables:write y lectura del repositorio para MSI_TRA_GROQ_APPROVED_SHA, sin entregar secretos en chat, sin ampliar permisos por cuenta propia. Cotejar HEAD, alcance, package PASS, autorización de coste/cuota de dos ventanas sintéticas, no consumo; escribir sólo HEAD exacto, releer, ejecutar una sola vez job 147084333087 ya existente y retirar aprobación consumida. R30 consumido; R38 NOT_RUN. (C) Acreditar cuota/coste de organización/proyecto, ZDR y tratamiento, endpoint HTTPS propio y CSP, credencial canónica y autoridad independiente de grants/revocación. No reutilizar OBS/Khora, no activar sobre llamadas de trabajo, no inventar datos o autoridad. (D) Reconciliar R49, IPZ vivo, URL activa y FILA4; no transferir F. Retornar evidencia exacta y saldo. TRA conserva obligación de fuentes/roles reales, EN/ES, NI-01–08 y aceptación de operador antes de liberar.",
+  "next": "One exact HEAD approved real synthetic EN/ES test only after prerequisites, independent controls, production provider/authority/topology/roles, complete NI and operator acceptance. Do not rerun valid tests without delta.",
+  "limitations": [
+    "No integral P0 closed; bilateral synthetic fixture is not clinical quality equivalence.",
+    "No live provider requests, clinical audio, deployment, merge, release, installation or activation.",
+    "Variable not written; quota/cost, ZDR and treatment authorization not demonstrated. Public rates not account evidence.",
+    "IPZ live, canonical active link and FILA4 pending; R4 preserved."
+  ]
+}

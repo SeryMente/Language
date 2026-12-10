@@ -1,0 +1,3 @@
+# Literal de Interprete · 2026-12-07 · TRA
+
+Y a partir de ahora quiero que reduzcas el tiempo total de consecución del objetivo y la necesidad de intervención recurrente, evitando regresarme el control de manera innecesaria. Es decir, tienes que maximizar el trabajo útil y verificable por ciclo. Es decir, no te detengas a no ser que no haya una buena razón. Cubre el máximo de terreno por ciclo. Y esta instrucción es importante, tómala como regla operativa a partir de ahora y si ya tienes preparado el plan de desarrollo, empieza tomando esto en cuenta.

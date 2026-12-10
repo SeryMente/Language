@@ -1,0 +1,78 @@
+{
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "task": "TRN-WHISPER-01",
+  "revision": 25,
+  "date": "2026-12-07",
+  "status": "OPEN_P0_REAL_SYNTHETIC_EN_FAILED_ES_NOT_RUN",
+  "literal": "A ver, ya creé la variable de aprobación.",
+  "dg": "Transcripción bilingüe simultánea OPI, máxima precisión, mínima latencia y absoluta no interferencia con Signal Interpreter.",
+  "ni": "Diagnosticar rechazo de la primera ventana real mediante evidencia no sensible, sin consumir más muestras sin aprobación exacta.",
+  "continuity": {
+    "F": "PRESERVED",
+    "R4": true,
+    "contract": "0.1.0",
+    "document_base": "259e24e2151c9b560a31e455b9ea2fa3861b3288",
+    "central_revision": "R49-20261207",
+    "current_conversation_link": "UNATTESTED",
+    "fila4": "DEFERRED_TO_2026-12-08"
+  },
+  "source": {
+    "path": "fuentes/20261207-aprobacion-sintetica-groq.txt",
+    "sha256": "049e6f78e27b6ebc4b49707ef1e3387fb38bb64e42b1db3929d2737e3edf0bb2"
+  },
+  "product": {
+    "repo": "SeryMente/signal-interpreter",
+    "pr": 114,
+    "previous_head": "cf53c9ac0dd3e0361e414cd9da81a7c9fa376e8e",
+    "provider": {
+      "run": 47728198846,
+      "attempt": 4,
+      "job": 146769814027,
+      "conclusion": "failure",
+      "dedicated_secret": "PRESENT",
+      "model_access": "PASS",
+      "model": "whisper-large-v3",
+      "approved_sha_recognized": true,
+      "EN": "FAIL_CRITICAL_SYNTHETIC_WINDOW_NOT_ACCEPTED",
+      "ES": "NOT_RUN",
+      "assertion": "critical synthetic window not accepted",
+      "test_duration_ms": 818.775421,
+      "provider_http_status": "NOT_LOGGED",
+      "provider_request_count": "NOT_ATTESTED; bounded at most one attempt for first fixture before assertion",
+      "clinical_audio_sent": 0,
+      "quota_zdr_processing": "NOT_ATTESTED",
+      "secret_read": false
+    },
+    "diagnostic_candidate": {
+      "head": "f35416c592b8398914bf47a3ecd044fb5102aab8",
+      "files": [
+        "tools/tra-opi/relay.test.mjs"
+      ],
+      "blob": "74e29b578498458ea985c69b0ca94ad0a471059c",
+      "readback_exact": true,
+      "runtime_change": false,
+      "acceptance_criteria_weakened": false,
+      "records": [
+        "HTTP status codes only",
+        "provider attempt count",
+        "whitelisted engine code",
+        "row count",
+        "content/language/role booleans",
+        "elapsed milliseconds"
+      ],
+      "ordinary_ci": "REQUESTED_PENDING_AT_COMMIT",
+      "independent_scope_run": 47860018172,
+      "independent_version_run": 47860020698,
+      "independent_result": "STARTUP_FAILURE"
+    },
+    "draft": true,
+    "merged": false,
+    "runtime_endpoint": "NULL"
+  },
+  "decisions": [
+    "No rerun after approved attempt; do not claim ASR acceptance or infer provider status from combined assertion.",
+    "Update existing test diagnostics only; no product feature, no audio retention, no real clinical data, no scope expansion or gate bypass.",
+    "Prior approval applies solely to old SHA; remove or replace only upon explicit approval for diagnostic candidate after ordinary CI."
+  ],
+  "next": "Certificar CI ordinaria del SHA diagnóstico; eliminar aprobación anterior para evitar repetición involuntaria. Si Interprete autoriza dos muestras sintéticas adicionales, sustituir valor de MSI_TRA_GROQ_APPROVED_SHA por f35416c592b8398914bf47a3ecd044fb5102aab8, reejecutar solo proveedor, retirar variable y corregir causa acreditada. No habilitar llamadas reales; quedan autoridad/endpoint/ZDR/cuota/roles y gates independientes. Reconciliar R4 y enlace con Integridad."
+}

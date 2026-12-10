@@ -1,0 +1,156 @@
+{
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "task": "TRN-WHISPER-01",
+  "revision": 42,
+  "date": "2026-12-08",
+  "document_base": "08b14be86ec80ccca9a2719c82080cdc86a4ae0f",
+  "source": {
+    "path": "fuentes/20261208-autorizacion-groq-r42.txt",
+    "sha256": "cafe5c2754e9b734e31a4faf66c9440b94fd87c88fc7785345c60272d5a33ec1",
+    "interpretation": "Explicit operator confirmation of costs and sufficient quota for the bounded two-window synthetic EN/ES assay. Not blanket spend, production quota, ZDR, processing or deployment approval."
+  },
+  "authority": {
+    "F": "PRESERVED",
+    "R4": true,
+    "contract": "0.1.0",
+    "scope": "TRN-05/06/09/10/11, PAO R83, finite plan unchanged; temporary test authorization consumed; no automatic retry"
+  },
+  "product": {
+    "pr": 115,
+    "version": "0.10.63",
+    "head": "2353c7313995a83f67c94cdfc03c59792f370efc",
+    "base": "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
+    "draft": true,
+    "code_changes": 0,
+    "package": {
+      "run": 48103939732,
+      "attempt": 1,
+      "job": 147610430944,
+      "synthetic": "70/70",
+      "browser": "2/2",
+      "inventory": "70/70",
+      "artifact_id": 16185738713
+    },
+    "provider": {
+      "run": 48103939732,
+      "attempt": 2,
+      "job": 147626765238,
+      "approved_sha": "2353c7313995a83f67c94cdfc03c59792f370efc",
+      "previous_attempt": 1,
+      "previous_job": 147611721950,
+      "preflight": "PASS",
+      "approval_create_readback": "PASS",
+      "selective_rerun": "ACCEPTED",
+      "exact_checkout": "PASS",
+      "approval_gate": "PASS",
+      "fixture_preparation": "PASS",
+      "real_step": "PASS",
+      "conclusion": "success",
+      "diagnostics": [
+        {
+          "window": "EN",
+          "mode": "acceptance",
+          "providerLeadMs": 350,
+          "inputPcmBounds": {
+            "firstNonzeroFrame": 0,
+            "lastNonzeroFrame": 32977
+          },
+          "providerAttempts": 1,
+          "providerHttpStatuses": [
+            200
+          ],
+          "engineCode": "ok",
+          "rows": 1,
+          "criticalContent": true,
+          "criticalChecks": {
+            "negation": true,
+            "quantity": true,
+            "unit": true,
+            "dosePhrase": true,
+            "orderedMeaning": true,
+            "literalEquivalent": true,
+            "whitespaceOnlyMismatch": false
+          },
+          "language": true,
+          "role": true,
+          "elapsedMs": 321
+        },
+        {
+          "window": "ES",
+          "mode": "acceptance",
+          "providerLeadMs": 350,
+          "inputPcmBounds": {
+            "firstNonzeroFrame": 0,
+            "lastNonzeroFrame": 31509
+          },
+          "providerAttempts": 2,
+          "providerHttpStatuses": [
+            200,
+            200
+          ],
+          "engineCode": "ok",
+          "rows": 1,
+          "criticalContent": true,
+          "criticalChecks": {
+            "negation": true,
+            "quantity": true,
+            "unit": true,
+            "dosePhrase": true,
+            "orderedMeaning": true,
+            "literalEquivalent": true,
+            "whitespaceOnlyMismatch": false
+          },
+          "language": true,
+          "role": true,
+          "elapsedMs": 233
+        }
+      ],
+      "synthetic_windows": 2,
+      "http_requests": 2,
+      "clinical_audio_sent": 0,
+      "latency_scope": "signed dialogue enqueue-to-result only; not end-to-end audio-to-screen",
+      "charge_actual": "UNATTESTED",
+      "authorization_consumed": true,
+      "approval_retirement": "PENDING; three RDC calls failed at blocked-command preflight (PowerShell nonresponsive), nothing executed; no absence readback; do not repeat assay or trigger same-SHA job",
+      "cleanup_calls": [
+        "a1e229ae-e497-40e1-8aae-ed9f6e6827d2",
+        "381315e6-253d-4d92-b683-ae65bbba58b8",
+        "cdc83e62-0e9b-4936-a359-b6efc786a0a8"
+      ]
+    },
+    "independent": {
+      "scope": {
+        "run": 48103933605,
+        "result": "startup_failure"
+      },
+      "version": {
+        "run": 48103936510,
+        "result": "startup_failure"
+      },
+      "obs": {
+        "run": 48103939521,
+        "result": "FAIL"
+      }
+    },
+    "release": "NOT_MERGED_NOT_INSTALLED_NOT_DEPLOYED"
+  },
+  "prior_document_ci": {
+    "sha": "08b14be86ec80ccca9a2719c82080cdc86a4ae0f",
+    "run": 48104942284,
+    "conclusion": "success"
+  },
+  "sync": {
+    "FILA4": "R40 hash verified; R41/R42 delta not yet synchronized; no checkout or unrelated writes"
+  },
+  "pending": {
+    "P0_current_candidate_pass": 1,
+    "P0_other_open": 10,
+    "P0_final_release": "All criteria still subject to terminal SHA and acceptance; do not treat candidate PASS as release.",
+    "P1_open": 1,
+    "NI_open": 8,
+    "production_quota_ZDR_endpoint": "UNATTESTED",
+    "approval_retirement": "PENDING",
+    "central_link": "PENDING"
+  },
+  "next": "First retire the consumed exact-SHA approval and reread absence through authorized GitHub variables operation; no provider rerun. Reconcile owner/Integridad dependencies and attest production quota/ZDR/authority/endpoint, real topology/roles, bilateral NI and functional latency, terminal release gates; revalidate exact final SHA only as required. Synchronize documentary delta to verified FILA4 snapshot."
+}

@@ -1,0 +1,84 @@
+{
+    "ocp_id":  "local:signal-interpreter/transcripcion",
+    "task":  "TRN-WHISPER-01",
+    "revision":  47,
+    "date":  "2026-12-08",
+    "document_base":  "6940659a9171fd88ecf5cfe05f8bb4c7e72b27f5",
+    "decision":  {
+                     "mode":  "T",
+                     "scope":  "Temporary execution and coordination of General Signal Interpreter dependencies strictly necessary for TRN-WHISPER-01, interpreted from explicit operator request after R46 return. No F General, no new unit, no global takeover.",
+                     "recipient":  "local:signal-interpreter/default",
+                     "source_context":  "R46 operator requests TRA take charge because General is not enabled",
+                     "status":  "RECEIVED_IN_THIS_CONVERSATION",
+                     "F_TRA":  "PRESERVED",
+                     "F_other_owners":  "PRESERVED",
+                     "R4":  "CONDITIONED_REGISTRY_AND_ACTIVE_LINK",
+                     "contract":  "0.1.0",
+                     "limits":  "Existing task, product permissions, exact scope and independently verified approval required; no implied grant, policy/label change, version numbering, unapproved service or spend, capture of third parties, merge/release or owner acceptance."
+                 },
+    "evidence":  {
+                     "general_registry":  "SeryMente/metodologia main DIRECTORIO-WORKSPACE.json R49",
+                     "general_id":  "local:signal-interpreter/default",
+                     "general_local_ocp_sha256":  "aba9fbf841ba1afaa84e7a6905b843067c5c53970832508dd10e186eaca955a8",
+                     "general_cdd_sha256":  "4dd114446ff1ef1e194de2beef07c84f89ec61dd8035da7160e387191813f8d3",
+                     "general_agents_sha256":  "c337eb2dcd667708bc731f9dcb3b414e2ee05272bc4177c8cad69e50b149003b",
+                     "ipz_sha256":  "0530749d219294e8a674fd52e68ea5ac95f95af65289bed9a66042a85df01084",
+                     "general_preexisting_T":  "SI-GEN-T-EXT018-RECONCILIACION-20261208; isolated preparation completed, not integration",
+                     "general_product_grant":  "documented si-package-integrity cloud=true local=false, extension/tools/.github/workflows; does not automatically cover all cumulative critical paths, baseline, manifest, inventory or protections; revalidate per operation",
+                     "tra_exception":  "TRN-05 GitHub cloud exclusively; no CI-LAB for TRA"
+                 },
+    "product":  {
+                    "pr":  115,
+                    "head":  "2353c7313995a83f67c94cdfc03c59792f370efc",
+                    "draft":  true,
+                    "merge_state":  "UNSTABLE",
+                    "labels":  [
+
+                               ],
+                    "base":  "dbc5cfc0538250dbc7f88f0f6155a7a1eb1d6022",
+                    "changes":  0,
+                    "new_provider_requests":  0
+                },
+    "actions":  [
+                    {
+                        "id":  "integration",
+                        "status":  "T_ASSUMED",
+                        "next":  "Reuse verified isolated EXT-018 adaptation, compare exact tree and prepare scoped successor with ownership preserved. Check version decision, scope/grant and review before any formal candidate mutation."
+                    },
+                    {
+                        "id":  "checks",
+                        "status":  "T_ASSUMED",
+                        "next":  "Resolve shared automatic checks and OBS audit from R43/R45 invariant map; evaluate safe existing mechanism; no self-label, policy expansion, deleted coverage or bypass; independent reviewer remains required."
+                    },
+                    {
+                        "id":  "service",
+                        "status":  "T_ASSUMED",
+                        "next":  "Find approved MSI endpoint, authority and grant delivery evidence; establish only within current permissions and accredited processing/quota/ZDR; no inferred deployment or permission."
+                    },
+                    {
+                        "id":  "registry",
+                        "status":  "INTEGRIDAD_OWNER_PENDING",
+                        "next":  "Return evidence to serialized writer only; do not claim reconciliation or active conversation binding."
+                    }
+                ],
+    "handoff":  {
+                    "general_prompt_transfer":  "NOT_REQUIRED; T coordination received here",
+                    "remaining":  "Independent maintainer/OBS/Integridad and account-owner evidence as required. No claim of owner confirmation or work completion."
+                },
+    "pending":  {
+                    "P0_candidate_pass":  1,
+                    "P0_open":  10,
+                    "P1_open":  1,
+                    "NI_open":  8
+                },
+    "document_ci":  {
+                        "sha":  "6940659a9171fd88ecf5cfe05f8bb4c7e72b27f5",
+                        "run":  48127458762,
+                        "conclusion":  "success"
+                    },
+    "next":  "Begin scoped General coordination and product integration preparation with existing verified sources. Work independently in PAO, only escalate material authority or input; no routine resend of General prompt.",
+    "source":  {
+                   "path":  "fuentes/20261208-t-general-r47.txt",
+                   "sha256":  "24af7640201a78da147966f64d1d8bbaba33439d41de8d326d301906bac55b2b"
+               }
+}

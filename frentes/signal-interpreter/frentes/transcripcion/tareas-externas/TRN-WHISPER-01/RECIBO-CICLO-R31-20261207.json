@@ -1,0 +1,258 @@
+{
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "task": "TRN-WHISPER-01",
+  "revision": 31,
+  "date": "2026-12-07",
+  "observed_at": "2026-12-07T18:01:58.541Z",
+  "status": "OPEN_P0_CORRECTED_CANDIDATE_ORDINARY_CI_PASS_REAL_ACCEPTANCE_PENDING",
+  "dg": "Transcripción bilingüe simultánea OPI, máxima precisión, mínima latencia y absoluta no interferencia con Signal Interpreter.",
+  "ni": "Resolver la pérdida de negación en inglés, acreditar la fidelidad bilingüe y completar la integración productiva de Whisper.",
+  "immediate_objective": "Determinar si la pérdida de negación EN es sensible a la posición de la misma señal en la ventana; conservar prueba original y no alterar runtime sin evidencia.",
+  "immediate_objective_result": "R30 demonstrated onset-position sensitivity for the same synthetic EN waveform; no universal causal or clinical claim. R31 implements evidence-driven provider adapter correction; NI unchanged.",
+  "continuity": {
+    "F": "PRESERVED",
+    "R4": true,
+    "contract": "0.1.0",
+    "central_revision": "R49-20261207",
+    "central_blob": "229dd4bb0c963e72705b24ee2be1a490eeb1d97f",
+    "document_base": "5ed84881b8886f9cbf0fab12fb8c0f1b0cbb2536",
+    "conversation_link": "UNATTESTED",
+    "ipz_current": "UNATTESTED",
+    "fila4": "DEFERRED",
+    "handoff": "Integridad, OCP-44/INT-35: reconciliar únicamente el registro existente local:signal-interpreter/transcripcion de Directorio R49 con OCP/CDD/SAM/expediente de Language PR #22; verificar vigencia IPZ, vínculo conversacional efectivo y retornos; conservar F/ID/titularidad, no declarar rama candidata canon total."
+  },
+  "source": {
+    "path": "fuentes/20261207-continuacion-r31.txt",
+    "sha256": "f7bec12e81ae68e4a8542417a278ac15703079501510133a2746120ceac1fc63",
+    "interpretation": "Continue within F, no change of NI, no authority extension or fresh exact-SHA consumption approval."
+  },
+  "diagnostic": {
+    "source_sha": "b4316f5c8939630bbbf4f386dd704ed712ef25a6",
+    "run": 47875633276,
+    "job": 146854625556,
+    "approval": "CONSUMED_DO_NOT_RETRY",
+    "diagnostics": [
+      {
+        "window": "EN_BASELINE",
+        "leadingMs": 0,
+        "pcmBounds": {
+          "firstNonzeroFrame": 0,
+          "lastNonzeroFrame": 32977
+        },
+        "providerAttempts": 1,
+        "providerHttpStatuses": [
+          200
+        ],
+        "engineCode": "ok",
+        "rows": 2,
+        "criticalContent": false,
+        "criticalChecks": {
+          "negation": false,
+          "quantity": true,
+          "unit": true,
+          "dosePhrase": true,
+          "orderedMeaning": false,
+          "whitespaceOnlyMismatch": false
+        },
+        "language": true,
+        "role": true,
+        "elapsedMs": 511
+      },
+      {
+        "window": "EN_LEAD_350",
+        "leadingMs": 350,
+        "pcmBounds": {
+          "firstNonzeroFrame": 5600,
+          "lastNonzeroFrame": 38577
+        },
+        "providerAttempts": 2,
+        "providerHttpStatuses": [
+          200,
+          200
+        ],
+        "engineCode": "ok",
+        "rows": 1,
+        "criticalContent": true,
+        "criticalChecks": {
+          "negation": true,
+          "quantity": true,
+          "unit": true,
+          "dosePhrase": true,
+          "orderedMeaning": true,
+          "whitespaceOnlyMismatch": false
+        },
+        "language": true,
+        "role": true,
+        "elapsedMs": 399
+      }
+    ],
+    "diagnosticCompleted": true,
+    "acceptanceNotRun": true,
+    "interpretation": "Original EN omitted negation; shifted 350 ms passed all critical predicates. Fixed 6.5 s diagnostic did not lose nonzero samples. New 6.85 s provider packet is a distinct candidate requiring real test."
+  },
+  "candidate": {
+    "repo": "SeryMente/signal-interpreter",
+    "pr": 114,
+    "head": "becda6c1f7b85c89287dd25b1e1f24c68b15c43c",
+    "parent": "b4316f5c8939630bbbf4f386dd704ed712ef25a6",
+    "base": "82f2286deaa6f2f025db0da0f6273069cfdb3f26",
+    "main": "82f2286deaa6f2f025db0da0f6273069cfdb3f26",
+    "draft": true,
+    "merged": false,
+    "changed_paths": [
+      "tools/tra-opi/groq-transport.mjs",
+      "tools/tra-opi/relay.test.mjs",
+      ".github/workflows/tra-opi-candidate.yml",
+      "tools/tra-opi/README.md"
+    ],
+    "changed_blobs": {
+      "tools/tra-opi/groq-transport.mjs": "232dceab82a5cc9d5a1470f2c6563a6bf1df07cb",
+      "tools/tra-opi/relay.test.mjs": "9802b61f43eaf99df9a74f95dd2b5c7395183e95",
+      ".github/workflows/tra-opi-candidate.yml": "290746fd52999c67579df802928b36e0c9d6737d",
+      "tools/tra-opi/README.md": "8f4dbc6df58ab60f97d8549b2236ced2ee0de469"
+    },
+    "scope_all_changes": 32,
+    "inventory_unchanged": "73/73",
+    "extension_manifest_version": "0.10.53"
+  },
+  "correction": {
+    "model": "whisper-large-v3",
+    "logical_window_ms": 6500,
+    "hop_ms": 6000,
+    "provider_lead_ms": 350,
+    "provider_lead_frames": 5600,
+    "provider_lead_bytes": 11200,
+    "provider_window_ms": 6850,
+    "provider_wav_bytes": 219244,
+    "wire_wav_bytes": 208044,
+    "preserve_all_pcm": true,
+    "no_additional_capture_wait": true,
+    "normalize_timestamps": "subtract prefix and clip to original interval; reject nonempty segment wholly in padding or beyond extended WAV",
+    "provider_request_count_unchanged": true,
+    "scope": "provider adapter only; no browser runtime, mic, caller, storage, permission or infrastructure changes",
+    "latency_actual": "NOT_ATTESTED_FOR_NEW_SHA",
+    "historic_diagnostic": "Preserved at immutable parent; temporary diagnostic mode replaced by EN/ES acceptance"
+  },
+  "ci": {
+    "ordinary_workflows": {
+      "TRA OPI isolated candidate": {
+        "run": 47885241463,
+        "conclusion": "success"
+      },
+      "Signal Interpreter extension package": {
+        "run": 47885256277,
+        "conclusion": "success"
+      },
+      "native-caption-host-build": {
+        "run": 47885256433,
+        "conclusion": "success"
+      },
+      "signal-observability-audit": {
+        "run": 47885256398,
+        "conclusion": "success"
+      },
+      "Package integrity": {
+        "run": 47885256526,
+        "conclusion": "success"
+      }
+    },
+    "tests": {
+      "job": 146860466509,
+      "count": 61,
+      "pass": 61,
+      "fail": 0,
+      "skipped": 0,
+      "regressions": "Provider PCM conservation, header length, binding/time mapping, pure padding rejection; PASS",
+      "chromium": "PASS actual worklet/three synthetic roles/overlay/clear; no live provider",
+      "microphone_and_longitudinal": "PASS"
+    },
+    "scope_internal": {
+      "job": 146860521496,
+      "conclusion": "PASS",
+      "policy_tests": "12/12",
+      "changed_files": 32
+    },
+    "version_internal": {
+      "job": 146860521949,
+      "conclusion": "PASS",
+      "policy_tests": "7/7",
+      "inventory": "73/73"
+    },
+    "independent_gates": {
+      "scope": {
+        "run": 47885249370,
+        "conclusion": "startup_failure"
+      },
+      "version": {
+        "run": 47885251939,
+        "conclusion": "startup_failure"
+      },
+      "cause": "UNATTESTED; preserve controls; manual dispatch not available through GitHub connector; no waiver"
+    }
+  },
+  "provider": {
+    "job": 146860467031,
+    "credential": "PRESENT",
+    "model": "PASS",
+    "real_acceptance": "SKIPPED_EXACT_SHA_APPROVAL_REQUIRED",
+    "new_audio_requests": 0,
+    "clinical_audio_sent": 0,
+    "variable": "MSI_TRA_GROQ_APPROVED_SHA",
+    "variable_write_by_assistant": false,
+    "approval_for_new_sha": "NOT_ATTESTED",
+    "next": "Operator sets exact R31 SHA; then run existing provider job once, read both EN/ES without text logging, do not request another confirmation for same exact test; no automatic repetition."
+  },
+  "capacity": {
+    "continuous_sources": [
+      2,
+      3
+    ],
+    "rpm": [
+      20,
+      30
+    ],
+    "raw_audio_seconds_per_hour": [
+      8220,
+      12330
+    ],
+    "raw_audio_seconds_per_hour_old": [
+      7800,
+      11700
+    ],
+    "before_retries": true,
+    "account_quota": "UNATTESTED",
+    "ZDR": "UNATTESTED",
+    "processing_authority": "UNATTESTED",
+    "note": "No billing inference; provider may account differently. Raw volume is +5.38%, no new requests."
+  },
+  "endpoint": {
+    "configuration": null,
+    "source_tree": "No dedicated deployed ASR route in product tree; only existing observability relay (distinct trust/purpose). Do not reuse by inference.",
+    "runtime_topology": "NOT_ATTESTED; current read-only source resolution requires outgoing and remote track references; role verification independent.",
+    "no_deployment": true
+  },
+  "decisions": [
+    "Implement only measured onset correction, without truncation; preserve original capture/hop/model and bounded authority.",
+    "Historical R30 diagnostic complete, but new actual EN/ES acceptance pending. Keep exact SHA approval controlled by Interprete.",
+    "Ordinary CI complete; do not treat internal checks as independent gates.",
+    "Parallelize product, authority/quota and independent gate paths when inputs exist; no CI-LAB, Codex, clinical audio, unapproved spend, scope or NI change."
+  ],
+  "pending_P0": [
+    "Acreditar corrección de negación EN en el nuevo candidato (implementada, CI sintética PASS, Groq real pendiente).",
+    "Certificar fidelidad bilingüe completa.",
+    "Resolver Scope Lock independiente.",
+    "Resolver Version Consistency independiente.",
+    "Acreditar cuota efectiva Groq.",
+    "Acreditar ZDR y autoridad de tratamiento.",
+    "Habilitar endpoint propio de MSI.",
+    "Acreditar fuentes reales de audio.",
+    "Validar atribución de los tres roles OPI.",
+    "Certificar latencia y aislamiento productivos.",
+    "Integrar en main y liberar."
+  ],
+  "pending_P1": [
+    "Reconciliar IPZ y vínculo conversacional con Integridad.",
+    "Sincronizar FILA4."
+  ],
+  "next": "Exact R31 SHA approval; existing bilingual test once. In parallel obtain dedicated MSI HTTPS endpoint/authority, account quota and ZDR/processing authorization, independent checks. Preserve F/R4, no main/release without all required evidence."
+}

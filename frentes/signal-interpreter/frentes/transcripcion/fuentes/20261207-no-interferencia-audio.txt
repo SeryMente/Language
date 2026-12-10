@@ -1,0 +1,5 @@
+# Literales de Interprete · 2026-12-07 · TRA
+
+Es importante porque aquí es donde hemos fallado antes. La transcripción no puede estar afectando la calidad de audio que yo recibo como intérprete y la calidad de audio que el cliente recibe como entregable, porque pues es mi trabajo. Ya antes cuando intento implementar transcripción, lo que hacemos es interferir de manera invasiva con el funcionamiento de la plataforma, terminando en una reducción de la calidad del audio, lo cual es una falla tremenda porque de hecho hasta me pueden correr. Te recuerdo que para esta extensión la política es no hacer actualizaciones invasivas que pudiesen constituir una especie como de hackeo de la plataforma, simplemente porque no lo quiero hacer, o sea, no hay necesidad de hacerlo y es problemático. Entonces ten cuidado con eso, no se debe de afectar la calidad de audio en ninguna de las dos instancias para poder llevar a cabo todo el procedimiento de transcripción.
+
+Correcto, necesito que en tu OCP registres un conjunto de requerimientos, considérate previamente autorizados para incluirlos en tu CDC, para que tengamos criterios de cierre para esta actualización.

@@ -1,0 +1,57 @@
+{
+    "sprint":  "SI-SPRINT-20261209-0.10.65",
+    "revision":  "R04",
+    "cut":  "TRA-C04",
+    "base":  "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
+    "parent":  "cb81e571011ef0858511b301fcdf487f9715dfea",
+    "head":  "f6e2e07dd5dff362394066456df19b4574f08bfe",
+    "branch":  "ocp/tra/si-0.10.65-r04-c01",
+    "scope":  [
+                  {
+                      "path":  "extension/tra-opi/call-document.js",
+                      "sha256":  "647ddc89269586c55d24fc7808e85d64a306f066cb2eb6afbe0b49a704bb228c",
+                      "gitBlob":  "85940f94f622a3ad456f64fa244074c0d4b11246"
+                  },
+                  {
+                      "path":  "extension/tra-opi/live-controller.mjs",
+                      "sha256":  "49b39f8729fe90ec471c28a4c200534eddce626926cfac5fe361ebf21262287b",
+                      "gitBlob":  "d8fc1a188f68b997c4f42bdb3cababa0419bd735"
+                  },
+                  {
+                      "path":  "extension/tra-opi/semantic-renderer.mjs",
+                      "sha256":  "8d5c10363e9163869e0faddf05f5613e1d4b70bc484a128967ce3a57933d16d8",
+                      "gitBlob":  "9accc4e1d99946b74f97741a42a34505719cc28d"
+                  },
+                  {
+                      "path":  "extension/tra-opi/session-view-owner.mjs",
+                      "sha256":  "90e65d72edf179b1b8c25d086e2f3ffe4ba54db1853a8033b606f3a1ac97d51e",
+                      "gitBlob":  "f400dc90be47df01c6c6432352c81c19e06eb3e7"
+                  },
+                  {
+                      "path":  "extension/tra-opi/view-wire.mjs",
+                      "sha256":  "8faeead3a834117dc4028daf83e0b5192511a7ea6c56bf0af79335c73d42b786",
+                      "gitBlob":  "9e111b778f3d9b1fe051ea47a3d87bf4cd66d7a9"
+                  },
+                  {
+                      "path":  "tools/tra-opi/live-controller.test.mjs",
+                      "sha256":  "1b22e5d5de7c15b6569fea35ae09c1cba6b40cadf32013539fdfaa13b3c615d6",
+                      "gitBlob":  "720abc4be4fb4c4fc7581c2b2477e136744e9aa8"
+                  },
+                  {
+                      "path":  "tools/tra-opi/session-view-owner.test.mjs",
+                      "sha256":  "0ca9fd0539e0ea615a6ebd62619fca9968eb893de8dbdcd6d007d7f3d7f4bb1c",
+                      "gitBlob":  "9aa0334c350612d99f0534b4284e4f003dc83dcc"
+                  }
+              ],
+    "readback":  "7/7 exact; one changed path vs C03; four children of .64",
+    "tests":  {
+                  "wire":  "7/7",
+                  "erasure":  "11/11",
+                  "ownerController":  "31/31",
+                  "officialProductCI":  "PENDING_CHECK",
+                  "firstHostTest":  "6/7, substring latest vs late false positive; corrected assertion only",
+                  "hostOBS":  "7/7"
+              },
+    "install":  "NO",
+    "utc":  "2026-12-09T22:01:59.6231736+00:00"
+}

@@ -1,0 +1,3 @@
+Bien, vamos numerando los ciclos de trabajo y si ya tienes el OCP con un modelo de desarrollo, con un plan de desarrollo coherente, resuélvelo de extremo a extremo bajo PAO, , Protocolo de Alcance Operativo, y no te detengas hasta agotar todos los requerimientos posibles antes de entregarle el control al usuario.
+
+Bien, continúa resolviendo de extremo a extremo.

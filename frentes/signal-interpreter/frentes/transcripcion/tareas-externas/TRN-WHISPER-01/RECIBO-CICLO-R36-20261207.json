@@ -1,0 +1,68 @@
+{
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "task": "TRN-WHISPER-01",
+  "revision": 36,
+  "date": "2026-12-07",
+  "document_base": "a20a9599147d9be7860d6c4be5b5ddc725416900",
+  "source": {
+    "path": "fuentes/20261207-autonomia-operativa.txt",
+    "sha256": "41ecd39f0c386dd32c73ce6b8c2b6fe8a082499a8a50d53de6090acf06f7f92d"
+  },
+  "authority": {
+    "F": "PRESERVED",
+    "R4": true,
+    "contract": "0.1.0",
+    "rule": "TRN-06 adenda, no ampliación de autoridad"
+  },
+  "product": {
+    "pr": 115,
+    "version": "0.10.63",
+    "head": "5928889f3085dcd51149eb16b8e4c04e71c9d070",
+    "draft": true,
+    "base": "54bf1d35edf61686ff4fb7c7295cae1695fb12e4",
+    "first": "527a7115b6def8c6b457d51d2f74d3a9037272a1",
+    "paths": [
+      "extension/tra-opi/capture.mjs",
+      "tools/tra-opi/engine.test.mjs",
+      "payload-sha256.json",
+      "tools/tra-opi/relay.test.mjs"
+    ],
+    "readback": "3/3 blobs + exact relay fixture",
+    "initial_ci": {
+      "run": 47938878570,
+      "pass": 61,
+      "fail": 2,
+      "cause": "two old relay fixtures missing sinkId"
+    },
+    "final_ci": {
+      "run": 47938979596,
+      "pass": 63,
+      "fail": 0,
+      "inventory": 70,
+      "artifact": 16113107105,
+      "artifact_zip_sha256": "f54c90a80899a09a95d8917b2281abd1f907180257f0f990cb5d2742d46a5d72",
+      "internal_integrity_run": 47938979609,
+      "internal_jobs": "3/3 success",
+      "audit_run": 47938979642,
+      "audit": "failure",
+      "independent_scope": 47938972756,
+      "independent_version": 47938974625,
+      "independent": "startup_failure"
+    },
+    "guard": "explicit silent sink readback before connection and stop only ASR on loss",
+    "reference": "https://developer.mozilla.org/en-US/docs/Web/API/AudioContext/sinkId",
+    "real_audio": false,
+    "provider_requests": 0,
+    "activation": false,
+    "release": false
+  },
+  "pending": {
+    "P0_before": 11,
+    "P0_after": 11,
+    "P1_before": 2,
+    "P1_after": 2,
+    "NI_open": 8
+  },
+  "handoff": "OCP-44/INT-35 a propietario Signal Interpreter e Integridad: PR #115 draft HEAD 5928889f3085dcd51149eb16b8e4c04e71c9d070; reconciliar .github/workflows/observability-audit.yml (fuera de allowedPaths vigentes; referencia Live Caption retirada) con arquitectura actual sin suprimir controles. Restaurar Scope Lock y Version Consistency independientes sin exenciones. TRA conserva TRN-11, portabilidad, proveedor y evidencia bilateral. Reconciliar IPZ, vínculo y FILA4; devolver evidencia exacta sin transferir titularidad.",
+  "next": "Avanzar tareas independientes de captura no invasiva, pruebas bilaterales controladas y precondiciones del proveedor; no activar hasta acreditar NI-01–08 y controles."
+}

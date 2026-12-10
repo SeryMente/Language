@@ -1,0 +1,156 @@
+{
+    "revision":  "R67",
+    "utc":  "2026-12-09T21:42:12.0574041+00:00",
+    "ocp_id":  "local:signal-interpreter/transcripcion",
+    "url":  "https://chatgpt.com/c/6b19c32f-204c-83e8-bb11-9b240515b883",
+    "binding":  "R66 verified actual UIA PID33968; same conversation, registry and revision rechecked; no new UIA claim",
+    "authority":  "F vigente; continuacion expresa PAO",
+    "literal":  "Sigue resolviendo de extremo a extremo bajo estricto PAO.",
+    "baseOCP":  "c8ee8a640f9880d989e976d7f3769046f5971d2a8632e63c91d1b13ec634394d",
+    "baseSAM":  "d25a49ab3e68700e07e1dfd8e43ab76d37a453535253fd8fbf16ed5d19fd8535",
+    "cdd":  "178e2722c8fadb7a527d59195771a7cb8fce5c9e7bc0533d4c1247720d82e26d",
+    "propagacion_1n":  [
+                           "INT-67-R01:435ce1f8a46140e47cd05fd7ccce18d109523a9c7f1e9cdeb7300715a740db12",
+                           "INT-68-R01:a63a623a48616e271b0640a26ee047a17b371d034951402d8ff0ca336c4e299e",
+                           "INT-69-R02:e1e412bf519c694ddd4fc4f15318b065d279c8159932636feda912e621690463",
+                           "INT-70-R01:331539b659a8aed3f9a20837f0a24c987e6b896a1bafe5fe90c54d687f277460",
+                           "INT-71-R01:7b5140a40a2767dc9cfe23384da512337872a0d3f9c61835b944a26dc0e45b53",
+                           "INT-72-R01:364ef492ff4199ca43afa2d8e95339a0dd0a7c1c7abaf9720c5d19e1dec38875"
+                       ],
+    "sprint":  "SI-SPRINT-20261209-0.10.65",
+    "sprintRevision":  "R04",
+    "specBlob":  "357e7671141a6d7562d7437301c24f3aba49663c",
+    "product":  {
+                    "sprint":  "SI-SPRINT-20261209-0.10.65",
+                    "revision":  "R04",
+                    "cut":  "TRA-C02",
+                    "base":  "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
+                    "parent":  "5caf5bd449fdab69a697fef06da299a9b785fef7",
+                    "head":  "53ead5827fe8c8e56861fd4c32e9cb5b5f8bdfb6",
+                    "branch":  "ocp/tra/si-0.10.65-r04-c01",
+                    "scope":  [
+                                  {
+                                      "path":  "extension/tra-opi/call-document.js",
+                                      "sha256":  "9dfa0504afb5131171f9bd0cb3e8c1cafc58663e9ce387e246fade4ec71d66ac",
+                                      "gitBlob":  "4bfae65b6fffe840ea3bee8bb2c71f7cf1865221"
+                                  },
+                                  {
+                                      "path":  "extension/tra-opi/live-controller.mjs",
+                                      "sha256":  "49b39f8729fe90ec471c28a4c200534eddce626926cfac5fe361ebf21262287b",
+                                      "gitBlob":  "d8fc1a188f68b997c4f42bdb3cababa0419bd735"
+                                  },
+                                  {
+                                      "path":  "extension/tra-opi/semantic-renderer.mjs",
+                                      "sha256":  "8d5c10363e9163869e0faddf05f5613e1d4b70bc484a128967ce3a57933d16d8",
+                                      "gitBlob":  "9accc4e1d99946b74f97741a42a34505719cc28d"
+                                  },
+                                  {
+                                      "path":  "extension/tra-opi/session-view-owner.mjs",
+                                      "sha256":  "331986153270d3973a3460a95b509001802c2120ac1233936e66508e498fc7a9",
+                                      "gitBlob":  "1c40c725cc3d3bc73268455332dbab7a60ef27cc"
+                                  },
+                                  {
+                                      "path":  "extension/tra-opi/view-wire.mjs",
+                                      "sha256":  "b23f2243fbc4eaeecdfbc693398b6b913f21467e2c807e6a7d7ec82ac8186a8a",
+                                      "gitBlob":  "950008644363efa0386e4eadf80fa96c67c20499"
+                                  },
+                                  {
+                                      "path":  "tools/tra-opi/live-controller.test.mjs",
+                                      "sha256":  "1b22e5d5de7c15b6569fea35ae09c1cba6b40cadf32013539fdfaa13b3c615d6",
+                                      "gitBlob":  "720abc4be4fb4c4fc7581c2b2477e136744e9aa8"
+                                  },
+                                  {
+                                      "path":  "tools/tra-opi/session-view-owner.test.mjs",
+                                      "sha256":  "2db59d917415c80e0ebf2522a0a11df2966b20bce7d87800cea1deb7594d1f36",
+                                      "gitBlob":  "de4704b9b69ed15e46efc90b42bcd4f107b94619"
+                                  }
+                              ],
+                    "readback":  "7/7 exact files; 2 children of exact .64; no shared paths",
+                    "install":  "NO",
+                    "package":  "NOT_A_RELEASE; shared inventory manifest and browser adapter deferred to integrator",
+                    "utc":  "2026-12-09T21:39:42.5574425+00:00"
+                },
+    "peers":  [
+                  "OVE C02 7566329508/7566465336; view-client b627397e1cce9f5260adaff6f8fd00c8717b6f4ddcb6b7f90c6ec38ecdbff247",
+                  "OBS C02 7566483256",
+                  "AC C02 7566272071"
+              ],
+    "tests":  {
+                  "c02Wire":  "7/7 local preflight",
+                  "c02Regression":  "30/30 local preflight",
+                  "physical":  "NOT_RUN",
+                  "provider":  "NOT_RUN",
+                  "officialCI":  "PENDING exact cumulative candidate",
+                  "firstWire":  "2/7; five ACK-order failures corrected, original preserved",
+                  "baseBroker":  "4/4 within historic C01 9/9, not double counted"
+              },
+    "findings":  [
+                     "installed .64 background.js line 55 MSI_OPI_RELAY_ENDPOINT=null; exact broker denies before capture; historical audio cause unknown",
+                     "old live view tied to stop; isolated owner/wire/semantic renderer and guarded call-document host implemented"
+                 ],
+    "requirements":  [
+                         {
+                             "status":  "C",
+                             "levelProposed":  2,
+                             "id":  "SI65-R08"
+                         },
+                         {
+                             "status":  "C",
+                             "levelProposed":  2,
+                             "id":  "SI65-R15"
+                         }
+                     ],
+    "sprintProgress":  "N/D, no consolidated INT72 cut",
+    "evidence":  [
+                     {
+                         "sha256":  "0cd1f5954ce3c33dd7e64efc2f4304a7e05e11b2f0580fe570e7faf24dfac540",
+                         "path":  "C02/RECIBO-PUBLICACION-PRODUCTO.json"
+                     },
+                     {
+                         "sha256":  "89ce48b6b14ad5fa8ec6f1fda9586309719d715aa3f6b338942a63a962eed0f7",
+                         "path":  "C02/PROBAR-WIRE-C02.mjs"
+                     },
+                     {
+                         "sha256":  "d8b54065e8bcfd6ab8796b7a0ca2e7852a775d45d5092a9aded62f48383d66c2",
+                         "path":  "C02/DEBUG-WIRE-C02.mjs"
+                     },
+                     {
+                         "sha256":  "1ba82127664fb029753af475295b4a49b0ddad0bc58739dee0c98337f3cdaf3e",
+                         "path":  "C02/TEST-WIRE-C02.txt"
+                     },
+                     {
+                         "sha256":  "2dfb6055dfbb63d0eadfc9d2a6853c7de4c238a9c39fcc8f4d2d78435e4ac6b6",
+                         "path":  "C02/TEST-WIRE-C02-FINAL.txt"
+                     },
+                     {
+                         "sha256":  "ba66f995586f4379a967d30ac08b624cb067d97856db50f8f2feaaddbd617642",
+                         "path":  "C02/TEST-REGRESION-C02.txt"
+                     },
+                     {
+                         "sha256":  "c03732982e7471849adeb6ae1d69cae4810c8a2665455f8468c0c85903588b55",
+                         "path":  "C02/CONTRATO-INTEGRACION-C02.md"
+                     },
+                     {
+                         "sha256":  "20d32201dc817972bc3f920e334becbaa601e9196d284ec99969431c7eed9cd4",
+                         "path":  "C01/RECIBO-PUBLICACION-PRODUCTO.json"
+                     },
+                     {
+                         "sha256":  "9e044fcadb4b73df1044e5dceb604bb0ea9125c7454da7a3ffa90d7e6ecc49d3",
+                         "path":  "C01/PROBAR-CONTRATOS.mjs"
+                     },
+                     {
+                         "sha256":  "55ead85259ee1448d4d57a03de7b1d637ef71af31eb63bfb455aff2151b29d2d",
+                         "path":  "C01/TEST-CONTRATOS-FINAL.txt"
+                     },
+                     {
+                         "sha256":  "b05bc6da26ac468993b6af47e2e4a5893527d25fe5561c3b16c371dd7dc801a0",
+                         "path":  "C01/TEST-INTEGRACION-CONTROLLER-FINAL.txt"
+                     }
+                 ],
+    "limits":  [
+                   "No product CI, deployment, merge, install, MIC, real call, actual provider, spending or permission change",
+                   "No peer receipt/adoption inferred"
+               ],
+    "next":  "OVE authenticated Chrome integration, OBS technical stages, General provider and grants/authority, shared paths and exact cumulative CI/bilateral acceptance; see contract",
+    "handoffStatus":  "prepared, issue delivery verified separately"
+}

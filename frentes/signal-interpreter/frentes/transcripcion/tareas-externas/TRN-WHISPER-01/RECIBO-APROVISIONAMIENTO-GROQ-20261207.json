@@ -1,0 +1,74 @@
+{
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "task": "TRN-WHISPER-01",
+  "date": "2026-12-07",
+  "status": "P0_OPEN_DEDICATED_CREDENTIAL_AND_MODEL_ACCESS_VERIFIED",
+  "literal": "Listo ya quedo",
+  "operator_decision": "La nueva credencial Groq será canónica para Signal Interpreter; la anterior queda deprecada, no se acredita revocación. Fila4 diferida hasta martes 2026-12-08; GitHub nube exclusivamente.",
+  "continuity": {
+    "F": "PRESERVED",
+    "mode": "O",
+    "R4": true,
+    "contract": "0.1.0",
+    "sam_candidate_revision": 23,
+    "document_base": "0979dc2aa24071fa6bce0008f781d9c8810d37a5",
+    "central_ipz_link": "PENDING",
+    "local_sync": "DEFERRED",
+    "scope": "TRN-WHISPER-01; no new functionality"
+  },
+  "source_export": {
+    "name": "ChatGPT-TRA-20261206-1920.md",
+    "bytes": 6548,
+    "lines": 192,
+    "sha256": "04cd4e55601ff5992e1e8e72a839fa3f0dd15fac66a4591e11eb498de7652f1b"
+  },
+  "product": {
+    "repo": "SeryMente/signal-interpreter",
+    "pr": 114,
+    "head": "cf53c9ac0dd3e0361e414cd9da81a7c9fa376e8e",
+    "base": "82f2286deaa6f2f025db0da0f6273069cfdb3f26",
+    "draft": true,
+    "merged": false,
+    "synthetic_tests": 58,
+    "failed": 0,
+    "inventory": 73,
+    "ordinary_workflows": [
+      47728198846,
+      47728205658,
+      47728205796,
+      47728205672,
+      47728205719
+    ],
+    "provider_verification": {
+      "run": 47728198846,
+      "attempt": 2,
+      "job": 146754513795,
+      "conclusion": "success",
+      "MSI_DEDICATED_CREDENTIAL": "PRESENT",
+      "GENERIC_CREDENTIAL": "ABSENT_IN_ACTIONS",
+      "GROQ_MODEL_ACCESS": "PASS",
+      "model": "whisper-large-v3",
+      "secret_name": "MSI_GROQ_API_KEY",
+      "secret_value_read": false,
+      "CALL_AUDIO_SENT": 0,
+      "TRA_GROQ_SYNTHETIC_ACCEPTANCE": "NOT_RUN_EXACT_SHA_APPROVAL_REQUIRED",
+      "GROQ_ZDR_QUOTA_AND_PROCESSING_PERMISSION": "NOT_ATTESTED_BY_MODEL_ACCESS"
+    },
+    "trusted_gates": {
+      "label": "critical-path-authorized",
+      "label_observed": true,
+      "scope_run": 47728206628,
+      "version_run": 47728205387,
+      "conclusion": "startup_failure",
+      "rerun": "HTTP_403"
+    }
+  },
+  "dg": "Transcripción bilingüe simultánea OPI, máxima precisión, mínima latencia y absoluta no interferencia con Signal Interpreter.",
+  "ni": "Acreditar prueba sintética EN/ES con Groq real y resolver controles independientes, autoridad y endpoint.",
+  "decisions": [
+    "Usar únicamente el secreto dedicado. No copiar el secreto antiguo ni exponer su valor.",
+    "No confundir acceso al catálogo de modelos con reconocimiento real, ZDR o autorización de tratamiento.",
+    "Conservar SAM 23 como revisión documental previa; reconciliar proyección de estado vivo en ciclo siguiente."
+  ],
+  "next": "Con cuota/coste autorizado para dos ventanas sintéticas, configurar variable MSI_TRA_GROQ_APPROVED_SHA al SHA exacto y reejecutar solamente el job proveedor. Retirar la variable después. Acreditar endpoint, ZDR, permiso y roles reales antes de captura de terceros. Resolver controles independientes antes de liberar. Sin cambio de producto ni de titularidad."
+}

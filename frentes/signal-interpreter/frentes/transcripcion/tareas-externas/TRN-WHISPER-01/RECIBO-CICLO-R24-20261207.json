@@ -1,0 +1,73 @@
+{
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "task": "TRN-WHISPER-01",
+  "revision": 24,
+  "date": "2026-12-07",
+  "status": "OPEN_P0_PROVIDER_MODEL_ACCESS_PASS_REAL_ASR_PENDING",
+  "literal": "resuelve de extremo a extremo.",
+  "dg": "Transcripción bilingüe simultánea OPI, máxima precisión, mínima latencia y absoluta no interferencia con Signal Interpreter.",
+  "ni": "Acreditar Whisper EN/ES real con audio sintético, liberar controles independientes y resolver precondiciones productivas.",
+  "continuity": {
+    "F": "PRESERVED",
+    "R4": true,
+    "contract": "0.1.0",
+    "document_base": "2e7b1baf93420930c268d8183a3e867b1479aa84",
+    "central": {
+      "repo": "SeryMente/metodologia",
+      "path": "DIRECTORIO-WORKSPACE.json",
+      "revision": "R49-20261207",
+      "blob": "09770d8ca499a2576c266686657f408f9b389209",
+      "id": "local:signal-interpreter/transcripcion",
+      "authority": "F temporal completa; TRN-05 nube",
+      "status": "IDENTITY_AND_LOCATOR_RECOVERED_R4",
+      "current_conversation_link": "UNATTESTED",
+      "ipz_current": "UNATTESTED_404",
+      "fila4": "DEFERRED_TO_2026-12-08",
+      "writer": "Integridad; return delta, do not modify central directly"
+    }
+  },
+  "source": {
+    "path": "fuentes/20261207-groq-canonica.txt",
+    "sha256": "14359b8514f7ea968e9a0bd84f12f0ff2c1cdf8e1c04c23b9ea422c37c947874",
+    "prior_credential_receipt_sha256": "027d527b5784604a81c960dc340e685e864c45b316b62cfd7e25c154ecdd655c"
+  },
+  "product": {
+    "repo": "SeryMente/signal-interpreter",
+    "pr": 114,
+    "head": "cf53c9ac0dd3e0361e414cd9da81a7c9fa376e8e",
+    "base": "82f2286deaa6f2f025db0da0f6273069cfdb3f26",
+    "synthetic_tests": "58/58",
+    "inventory": "73/73",
+    "ordinary_workflows": "5/5",
+    "provider": {
+      "run": 47728198846,
+      "attempt": 3,
+      "job": 146761640981,
+      "conclusion": "success",
+      "dedicated_secret": "PRESENT",
+      "model_access": "PASS",
+      "model": "whisper-large-v3",
+      "real_asr": "SKIPPED_EXACT_SHA_APPROVAL_REQUIRED",
+      "call_audio_sent": 0,
+      "quota_zdr_processing": "NOT_ATTESTED",
+      "secret_read": false
+    },
+    "trusted_gates": {
+      "critical_path_label": "PRESENT",
+      "scope": 47728206628,
+      "version": 47728205387,
+      "result": "STARTUP_FAILURE",
+      "previous_rerun": "HTTP_403"
+    },
+    "runtime_endpoint": "NULL",
+    "production_roles": "UNATTESTED",
+    "merged": false
+  },
+  "decisions": [
+    "Nueva credencial canónica MSI_GROQ_API_KEY para servidor/RPC; anterior deprecada, no revocación acreditada.",
+    "Mantener opt-in por SHA exacto, cuota y costo autorizado; no editar el candado para provocar prueba.",
+    "Conector carece de escritura de variables; consulta API de variables rechazada. RDC sin CLI autenticada acreditada; no extraer tokens ni usar otra sesión.",
+    "No cambios de producto ni nuevas funciones. Conservar contrato y propósito. Actualizar OCP, CDD y SAM 24 como candidato documental en rama existente; no afirmar cobertura ancestral total."
+  ],
+  "next": "Crear MSI_TRA_GROQ_APPROVED_SHA=cf53c9ac0dd3e0361e414cd9da81a7c9fa376e8e con cuota/coste autorizado para dos ventanas sintéticas; reejecutar sólo job proveedor y retirar aprobación después. Resolver controles independientes; acreditar endpoint, autoridad, ZDR, cuota y roles reales antes de operación. Retorno a Integridad: cotejar revisión actual de IPZ y enlace real, incorporar el nuevo delta al registro R49 sin nueva F ni duplicados."
+}

@@ -1,0 +1,167 @@
+{
+  "ocp_id": "local:signal-interpreter/transcripcion",
+  "task": "TRN-WHISPER-01",
+  "status": "CANDIDATO_NO_INTEGRADO",
+  "product": {
+    "repo": "SeryMente/signal-interpreter",
+    "pr": 114,
+    "head": "d4cdaecaef27f5a94360834046b8fb44a8709268",
+    "base": "82f2286deaa6f2f025db0da0f6273069cfdb3f26",
+    "draft": true,
+    "merged": false,
+    "stable": "0.10.53",
+    "observed": {
+      "head": "349cf4ee85008767f29311e42ebda11d3c912447",
+      "run": 47697988928,
+      "tests": "23/23 PASS",
+      "browser": "PASS through actual three synthetic PCM tracks, three role labels and expected mock text; FAIL at post-clear DOM absence assertion",
+      "job": 146235301581,
+      "defect": "Hidden overlay retained transcript nodes because render returned before clearing."
+    },
+    "latest": {
+      "head": "d4cdaecaef27f5a94360834046b8fb44a8709268",
+      "run": 47698187186,
+      "jobs": [
+        {
+          "id": 146235893977,
+          "name": "synthetic",
+          "status": "in_progress",
+          "conclusion": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run node --test tools/tra-opi/engine.test.mjs tools/tra-opi/relay.test.mjs",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run node tools/tra-opi/lab-static-test.mjs",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run node tools/verify-release-package.mjs",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run node tools/microphone-preflight-test.mjs",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install pinned isolated Chromium test harness",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "name": "Verify actual Chromium lab (no live data or Groq)",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Build isolated candidate package (not release)",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "pending",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "id": 146235894317,
+          "name": "Verify MSI credential provisioning (no call audio)",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Inspect dedicated MSI key availability and model access without revealing it",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ],
+      "official": [
+        {
+          "id": 47698191864,
+          "name": "signal-observability-audit",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 47698191786,
+          "name": "Package integrity",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 47698191831,
+          "name": "native-caption-host-build",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 47698191846,
+          "name": "Signal Interpreter extension package",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  },
+  "change": "Clear laboratory OPI DOM synchronously before render visibility branch, suppress post-clear projections, static guard. No actual call data or production activation.",
+  "remaining": [
+    "Latest Chromium and official checks at exact SHA.",
+    "MSI credential, real endpoint and evidence ZDR/quota/third-party processing authorization.",
+    "Real platform track binding and verified role mapping or validated ephemeral diarization, nonclinical acceptance, release."
+  ],
+  "continuity": "F preserved; R4, INT-63 and local/central sync pending; CDD unchanged."
+}
