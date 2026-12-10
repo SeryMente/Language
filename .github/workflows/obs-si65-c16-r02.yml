@@ -1,0 +1,54 @@
+name: SI65 OBS C16 R02 continuity and native regression
+on:
+  push:
+    branches: ["ocp/obs/ci-si65-r04-c16-r02-continuity-20261210"]
+    paths: [".github/workflows/obs-si65-c16-r02.yml"]
+permissions:
+  contents: read
+jobs:
+  continuity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: SeryMente/signal-interpreter
+          ref: 6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d
+          path: product
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            extension/telemetry-db.js
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Exact C12 runtime, C16 regressions and new continuity controls
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "8dcb0c8efa3c376aa36ca8359df0048d889181b4"
+          test "$(sha256sum frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R04/OBS-C12-R02/obs-rpc-runtime-c12-r02.js | cut -d ' ' -f1)" = "d4413e5e1593b0333fc2204fa17aa2c1119636ce73b8ca579ba30e0f02132d6e"
+          node --check tools/obs-si65-c16-r02/shared-rpc-coordinator.mjs
+          node tools/obs-si65-c16-r02/test.mjs frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R04/OBS-C12-R02/obs-rpc-runtime-c12-r02.js
+      - name: Install pinned ephemeral browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/obs-c15-deps" --no-audit --no-fund --ignore-scripts playwright@1.57.0
+          "$RUNNER_TEMP/obs-c15-deps/node_modules/.bin/playwright" install chromium
+      - name: Exact native fixture regression, new coordinator
+        run: |
+          cp tools/obs-si65-c16-native/worker.js tools/obs-si65-c16-r02/worker.js
+          cp tools/obs-si65-c16-native/client.js tools/obs-si65-c16-r02/client.js
+          test "$(git hash-object tools/obs-si65-c16-r02/worker.js)" = "e378eceb562bcfefa2bb110b856b7ae7a6430b22"
+          test "$(git hash-object tools/obs-si65-c16-r02/client.js)" = "5178a1bec7731d43d8ce08f751df24cb22da9186"
+          node tools/obs-si65-c16-r02/run.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: si65-r04-c16-r02-synthetic-native-receipt
+          path: tools/obs-si65-c16-r02/RESULT-C16-R02-NATIVE.json
+          if-no-files-found: warn
+          retention-days: 1
