@@ -1,0 +1,124 @@
+{
+  "schema": "si65-obs-c09/v1",
+  "sprint": "SI-SPRINT-20261209-0.10.65",
+  "revision": "R04",
+  "cycle": "OBS-C09",
+  "status": "PARCHE_OBS_C09_PREPARADO_VERIFICADO_R4_NO_LISTA",
+  "literal": "Avanza implacablemente bajo riguroso PAO",
+  "identity": {
+    "ocp": "local:signal-interpreter/observabilidad",
+    "F": "20261204-094757",
+    "F_sha256": "f95268840d7c8c2c300264fc70374f14d40ad1cf1f0a71873b8bab6fee6ee46c",
+    "registry": "7d5ac02761dcc5939a45e4cbfaa98c34c7f4736512c6f322363dbe7c37e67c67",
+    "ocpRevision": "34fea0baa4b9008ee5065d4a83ba437c930b1060995976e74d694c09153d63bd",
+    "cddRevision": "cdf25fa38f0aebb72d160d507ff8dd89a99f21bea8f7f1cb909b5f875f7ff28a",
+    "parentCDD": "4dd114446ff1ef1e194de2beef07c84f89ec61dd8035da7160e387191813f8d3",
+    "ipz": "0530749d219294e8a674fd52e68ea5ac95f95af65289bed9a66042a85df01084",
+    "url": "https://chatgpt.com/c/6b199eec-3008-83e8-8358-055f6022a985",
+    "binding": "BINDING True; exact prior receipt and F/CDD/OCP, current URL OTHER_SELECTED, R4 preparation only",
+    "rules": [
+      [
+        "INT-67-R01",
+        "435ce1f8a46140e47cd05fd7ccce18d109523a9c7f1e9cdeb7300715a740db12",
+        "d5dc2ab232d886cec8bec3027051531a1980bddf0b542bd1d11a3b7b3b093693"
+      ],
+      [
+        "INT-68-R01",
+        "a63a623a48616e271b0640a26ee047a17b371d034951402d8ff0ca336c4e299e",
+        "b1d36bf1ed05e8c3aa288cbac7691d5e0c52084276dea1d47525826bc182c9b3"
+      ],
+      [
+        "INT-69-R03",
+        "3dc7ea672b771db8571aaf67d30555c443ef6209088ce360c2583c59a309bc2f",
+        "85aff6635cd951b681bb143a1df97f603393cca04891c8de76c1858a57543f16"
+      ],
+      [
+        "INT-70-R01",
+        "331539b659a8aed3f9a20837f0a24c987e6b896a1bafe5fe90c54d687f277460",
+        "22c87c80234db5b653807984e84475f5d999ff0c17b5b45918d1032941aa3940"
+      ],
+      [
+        "INT-71-R01",
+        "7b5140a40a2767dc9cfe23384da512337872a0d3f9c61835b944a26dc0e45b53",
+        "49f9b47a0f0990b24d1200ab50a12a303720ebee1afa3624b02b1ccf4acaf2b2"
+      ],
+      [
+        "INT-72-R01",
+        "364ef492ff4199ca43afa2d8e95339a0dd0a7c1c7abaf9720c5d19e1dec38875",
+        "d3de86c2172fd2a901ff67ffa7c9fb01773cd929f3a093245519ed08cd3568d4"
+      ]
+    ]
+  },
+  "base": {
+    "sha": "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
+    "specBlob": "357e7671141a6d7562d7437301c24f3aba49663c",
+    "C02patch": "e8bc7c6689c7a6acdff29667a61882469fcba51ec2680c1844e4a655724e7d62",
+    "C08receipt": "0caee1fa1acc9e9d9ca26c432bbf3e8b764df1fb6a2f7713bff2f350ac859d31",
+    "relayBlob": "ffc29b4e540978a1a0e37aae8797bb8eca90fe5f",
+    "oldDriveTestBlob": "c66643c65078d6f9c7b8f63f934402079534f8d0",
+    "reusedExactC08": {
+      "rpc-journal.mjs": "97a241ed8fd18df7d498da4dd567665cf919ff258c2b6cd80b7ac735b897a243",
+      "ac-c09-summary.mjs": "c546f82a704fea9b5eba475c0802cd83dd517b3b60b944a979041e7b3bb6ba40",
+      "fixture-file-worker.mjs": "e6988d7aa4df3ed02fd2f293dcf25508492060bc4e3a6b1e8d3ad7e63f333ac0",
+      "test-rpc-custody.mjs": "2fe429f55759a3c1eb0608387245638dc673e52d40f6c1ad2cebe217fc895ff5",
+      "test-ac-c09-summary.mjs": "2b8f677f9c9d87869087b9dbb1a0a98bb896f9f6c5e92cfae591e2b6cdf6b829",
+      "test-rpc-chrome-custody.mjs": "299daab135941c24b9715bc7759bcfdf7a7ba287563c4ca43ad95fbf7622cc8c"
+    }
+  },
+  "peers": {
+    "coordination": "https://github.com/SeryMente/Language/issues/13#issuecomment-7592381680",
+    "AC": {
+      "cut": "0eec55129a486c6ed9f783d288ac4a2fcd968e83",
+      "comment": "https://github.com/SeryMente/Language/issues/13#issuecomment-7591845979",
+      "status": "C09-R02 retained; authenticated transport hooks/release proof not returned in live cut"
+    },
+    "OVE": {
+      "comment": "https://github.com/SeryMente/Language/issues/13#issuecomment-7591999473",
+      "patch": "d2e45591fcb6ffdd979c275b34fa5dc2af344c092a37faeb498f43cacd92d9a5",
+      "status": "C06 locally pinned, reported 53/53, no common integration inferred"
+    },
+    "TRA": {
+      "comment": "https://github.com/SeryMente/Language/issues/13#issuecomment-7592330895",
+      "cut": "7ec4ba32fcc09f2eca10260b6bfb8891b6eb8664",
+      "hostBlob": "155e0e31f82bda059e7e88e34693b8d23535c849",
+      "status": "Exact host read, checkAvailability and prepareGrantRequest; provider endpoint null and external authority missing, no actual permission/capture inferred"
+    }
+  },
+  "artifacts": {
+    "BUILD-C09.txt": "c83d89e62988674c0bb11001491bd45fb075a0baaaf185de312af1f5cb2955a0",
+    "build-rpc-drive.mjs": "e71760c20ea24c6c72017eb6f6ba4a25704bee7f5c7933e5123859cc4667705a",
+    "MONTAJE-C09.json": "f853ca6345e321f394184a6758c61a99d4d7932d7f155f1dc0c2641b8f704d88",
+    "obs-rpc-drive-c09-test.mjs": "1f8d0aaaf79ee20e9864a1b5b5b458c9b31629ae8e43e6e6cbe5a786689df861",
+    "obs-rpc-runtime.js": "a1ce9e7933e3bfb40cb2a0df0c68fe34a0d407c9194cb143e641b63568bd6f07",
+    "OBS-SI65-R04-C09-SUPLEMENTO.patch": "c2c161738a1ccfd420712c646cc7c667ccabf8ab193ed9a07af7bfb7815376fb",
+    "rpc-chrome-custody.mjs": "7ef8ebecaa34f2301e8f2f491072c81adc704b78a4e61877ad28dc17bf6fc59c",
+    "rpc-custody.mjs": "4e24bb612ffbb25f53a4a45ad3eee4c853cc2c56486d6d7f1d94aaa830874ba4",
+    "rpc-drive-fixture-tail.mjs": "becd43908051eef9dc44b29dab139a8358fe2411489c1840cf38f85a85b9bca5",
+    "rpc-drive-region.js": "695e26966c9c4b10c4465e19ff71ba3fc1b6c334bc77dcc5068136a5f47b6de3",
+    "SELFTEST-C09-DRIVE.txt": "c106c9c4db85f822ec82c84e0cdeba4f62e355ab94fff0ef866d3c83dfe14286",
+    "SELFTEST-C09-FINAL.txt": "4c04ea236c0c8d2bb172e71ec2a94d675a64171c158403168405c59496b9565a",
+    "test-rpc-archive.mjs": "cb2837039be4c4475df342a14b79e35456936baab0cfa2da21ee410db2c28c92",
+    "CONTRATO-MONTAJE-C09.md": "9a84a5886d4984a99087327f780cd0fb1ddb3b4e1c4696c1c17efa8d196293ae"
+  },
+  "priorLocalPreserved": {
+    "PREHARDEN-MONTAJE-C09.json": "f7df68b348ee93e129f479c0d0f6e48e6b018bd31e3df7d21f36fe4164a881e8",
+    "PREHARDEN-OBS-SI65-R04-C09-SUPLEMENTO.patch": "ba8538e838a9d597b3603ea0cb7a0fb41dbb0b3990f97032bd1316aeeadf41e4",
+    "PREHARDEN-SELFTEST-C09-ARCHIVE.txt": "c93d1ac33f16d48b65f59ccf3695909456d5e70a1d916bf1a954918fd1fae643",
+    "PREHARDEN-SELFTEST-C09-DRIVE.txt": "de558d24fe8b53b6fa3afe1b38670a6b83518564378f7d4c505fb84c0b265c49"
+  },
+  "result": {
+    "final": "45/45 Node + 31/31 relay VM",
+    "new": "15 Node, 9 relay; 30+22 prior preserved. 76 distinct checks on final cut, not actual Chrome/Drive.",
+    "build": "Base git blob verified; C02 partial applied to exact relay; two-path patch and reverse apply check, exact output hashes; two isolated fixtures, no change to product.",
+    "flaws": "Initial read-only recursive search exceeded Windows path limit; narrowed query. PowerShell profile blocked by existing policy, no bypass. C08 never installed; removed legacy v1 acceptance to prevent watermark reset. 64 group cap and missing prefix remain material deployment limits. Existing Drive request in flight may finish at call onset; guard prevents further requests, no real non-interference claim.",
+    "decisions": "Private classic runtime; no new permissions/IPC/timers/endpoint. Existing private Events folder and relay writer; exact remote bytes+hash before prune, frozen intent and contiguous release, watermark in same local commit; source proof/subject/transport genuine required. No automatic deletion or cap eviction."
+  },
+  "remaining": [
+    "Authenticated AC hooks/release proof, integrated four-owner candidate and exact gates",
+    "Durable replay index beyond 64 epochs, missing-prefix/retired-epoch proof, storage quotas",
+    "Actual Chrome/Drive readback, host subsecond, clock/overhead/audio R03; TRA endpoint and authorization",
+    "R4 only (actual selected tab other); no release, no installation, no billing, no new live provider/call/MIC."
+  ],
+  "requirements": "R01,R02,R03,R04,R05,R07,R09,R10 remain C; INT72/ES N/D without common cut",
+  "next": "Acquire AC wiring exact and OVE/TRA returns, close persistent epoch index in existing custody, single candidate authorized test cloud. Do not redo unrelated isolated checks."
+}
