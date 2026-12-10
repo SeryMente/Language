@@ -1,0 +1,437 @@
+diff --git a/extension/content.js b/extension/content.js
+index 5e48cfc..107b938 100644
+--- a/extension/content.js
++++ b/extension/content.js
+@@ -2119,6 +2119,35 @@
+   }
+ 
+   // SI-CALL-OVERLAY-PLACEMENT BEGIN: presentation only; never touch native controls.
++  var oveDocumentPresentation=null,oveDocumentLoad=null,oveDocumentRetired=false;
++  function oveCandidate(){
++    var id=currentCallId();
++    return {activeCall:runtimeMarker.active===true&&window.top===window&&location.origin===AUTHORIZED_PROFILE_ORIGIN&&!!id&&!isRatingRoute()&&!labSafetyLock&&state.callId===id&&!state.pendingCallEnd&&typeof state.callStartedAt==="string",callId:id,callStartedAt:state.callStartedAt,
++      featureEnabled:config.transcriptionAvailable===true&&config.transcriptionEnabled===true,observationEnabled:config.observationEnabled===true&&config.performanceTelemetryEnabled===true,overlaysEnabled:config.overlaysGlobalEnabled!==false,
++      fullscreen:!!document.fullscreenElement,hidden:document.visibilityState!=="visible",privacy:screenshotOverlayInProgress===true};
++  }
++  function reconcileOveDocument(){
++    if(oveDocumentRetired)return;
++    if(oveDocumentPresentation){
++      var ready=oveDocumentPresentation.reconcile();
++      if(ready)oveDocumentPresentation.attachControls(overlayRoot);
++      if(oveDocumentPresentation.needsPlacement()&&!callPlacementObserver)startCallOverlayPlacement();
++      return;
++    }
++    var c=oveCandidate();
++    if(!c.activeCall||!document.documentElement||(!c.featureEnabled&&!c.observationEnabled)||oveDocumentLoad)return;
++    var tra=globalThis.SignalOpiCallDocument;if(!tra?.readContext||!tra?.getR04Host)return;
++    oveDocumentLoad=import(chrome.runtime.getURL("extension/ove-ui/document-presentation.mjs")).then(function(m){
++      if(oveDocumentRetired||!runtimeMarker.active)return;
++      oveDocumentPresentation=m.createDocumentPresentation({doc:document,runtime:chrome.runtime,readCandidate:oveCandidate,attest:tra.readContext,getHost:tra.getR04Host,
++        readProducer:function(){return globalThis.SignalObservationHealth},requestLayout:function(){startCallOverlayPlacement()},releaseLayout:function(){stopCallOverlayPlacementIfUnused()}});
++      reconcileOveDocument();
++    }).catch(function(){});
++  }
++  function retireOveDocument(){
++    oveDocumentRetired=true;try{oveDocumentPresentation?.dispose()}catch(_){}oveDocumentPresentation=null;
++  }
++  window.addEventListener("pagehide",retireOveDocument,{once:true});
+   var callPlacementFrame = null, callPlacementObserver = null, callPlacementTimer = null;
+   var callPlacementKey = null, callPlacementMotionUntil = 0, callPlacementNativeNodes = null;
+   var callPlacementGap = 8, callPlacementMaxNodes = 240;
+@@ -2129,7 +2158,7 @@
+   function overlayStyle(host, key, value) { if (host.style[key] !== value) host.style[key] = value; }
+   function ownCallOverlayNode(node) {
+     return !!(node && (node === overlayHost || node === microphoneReminderHost ||
+-      overlayHost && overlayHost.contains(node) || microphoneReminderHost && microphoneReminderHost.contains(node)));
++      overlayHost && overlayHost.contains(node) || microphoneReminderHost && microphoneReminderHost.contains(node) || oveDocumentPresentation?.ownsNode(node)===true));
+   }
+   function placementViewport() {
+     var v = window.visualViewport;
+@@ -2257,26 +2286,29 @@
+   }
+   function layoutCallOverlays(){
+     if(!runtimeMarker.active||!currentCallId()||isRatingRoute()||document.fullscreenElement||document.visibilityState==="hidden"){
+-      setCallOverlayPlacement(overlayHost,null,"suppressed");setCallOverlayPlacement(microphoneReminderHost,null,"suppressed");callPlacementKey=null;return;
++      setCallOverlayPlacement(overlayHost,null,"suppressed");setCallOverlayPlacement(microphoneReminderHost,null,"suppressed");oveDocumentPresentation?.invalidateLayout();callPlacementKey=null;return;
+     }
+     var v=placementViewport(),obstacles=collectCallPlacementObstacles(v);
+     var key=callOverlayGeometryKey(v,obstacles);
+     if(key===callPlacementKey)return;
+-    if(obstacles===null){setCallOverlayPlacement(overlayHost,null,"suppressed");setCallOverlayPlacement(microphoneReminderHost,null,"suppressed");}
++    if(obstacles===null){setCallOverlayPlacement(overlayHost,null,"suppressed");setCallOverlayPlacement(microphoneReminderHost,null,"suppressed");oveDocumentPresentation?.invalidateLayout();}
+     else {
+       // Safety reminder receives first choice of free space; native controls always have priority.
+       var r=placeCallSurface(microphoneReminderHost,microphoneReminderRoot,v,obstacles,"center",false);
+       var protectedRects=r?obstacles.concat([r]):obstacles;
++      var earningsRect=null;
+       if(screenshotOverlayInProgress)setCallOverlayPlacement(overlayHost,null,"privacy");
+-      else placeCallSurface(overlayHost,overlayRoot,v,protectedRects,"left",true);
++      else earningsRect=placeCallSurface(overlayHost,overlayRoot,v,protectedRects,"left",true);
++      if(screenshotOverlayInProgress)oveDocumentPresentation?.invalidateLayout();
++      else oveDocumentPresentation?.publishLayout({viewport:v,nativeRects:obstacles,micRect:r,earningsRect:earningsRect});
+     }
+     callPlacementKey=callOverlayGeometryKey(v,obstacles);
+   }
+   function requestCallOverlayPlacement(){
+-    if(callPlacementFrame!==null||(!overlayHost&&!microphoneReminderHost))return;
++    if(callPlacementFrame!==null||(!overlayHost&&!microphoneReminderHost&&!oveDocumentPresentation?.needsPlacement()))return;
+     callPlacementFrame=requestAnimationFrame(function(){
+       callPlacementFrame=null;
+-      try{layoutCallOverlays();}catch(_){setCallOverlayPlacement(overlayHost,null,"suppressed");setCallOverlayPlacement(microphoneReminderHost,null,"suppressed");callPlacementKey=null;}
++      try{layoutCallOverlays();}catch(_){setCallOverlayPlacement(overlayHost,null,"suppressed");setCallOverlayPlacement(microphoneReminderHost,null,"suppressed");oveDocumentPresentation?.invalidateLayout();callPlacementKey=null;}
+       if(performance.now()<callPlacementMotionUntil)requestCallOverlayPlacement();
+     });
+   }
+@@ -2318,7 +2350,7 @@
+     requestCallOverlayPlacement();
+   }
+   function stopCallOverlayPlacementIfUnused(){
+-    if(overlayHost||microphoneReminderHost){callPlacementKey=null;requestCallOverlayPlacement();return;}
++    if(overlayHost||microphoneReminderHost||oveDocumentPresentation?.needsPlacement()){callPlacementKey=null;requestCallOverlayPlacement();return;}
+     if(callPlacementFrame!==null)cancelAnimationFrame(callPlacementFrame);
+     if(callPlacementObserver)callPlacementObserver.disconnect();
+     if(callPlacementTimer!==null)clearInterval(callPlacementTimer);
+@@ -2443,6 +2475,7 @@
+   }
+   function syncCallMicrophoneReminder() {
+     if (!runtimeMarker.active) return;
++    try{reconcileOveDocument()}catch(_){}
+     var callId = currentCallId();
+     if (!callId || isRatingRoute() || config.overlaysGlobalEnabled === false) {
+       if (microphoneReminderHost) removeCallMicrophoneReminder(!callId ? "call-route-ended" : isRatingRoute() ? "rating-route" : "global-overlays-hidden");
+@@ -2914,6 +2947,7 @@
+   }
+   function deactivateForHotload(reason) {
+     var stopReason = reason || "hotload-replace";
++    retireOveDocument();
+     stopOverlayActivationWatchdog("hotload:" + stopReason);
+     try { if (window[SIGNAL_RUNTIME_MARKER] === runtimeMarker) { runtimeMarker.active = false; runtimeMarker.stoppedAt = iso(); runtimeMarker.reason = stopReason; } } catch (_) {}
+     if (answerWatchdog) { clearTimeout(answerWatchdog); answerWatchdog = null; }
+@@ -2998,7 +3032,7 @@
+       return false;
+     }
+      if (message && message.type === "EFFECTIF_SCREENSHOT_PREPARE") {
+-       screenshotOverlayInProgress=true;
++       screenshotOverlayInProgress=true;oveDocumentPresentation?.invalidateLayout();
+        if (overlayHost && overlayHost.isConnected) {
+          screenshotOverlayPreviousVisibility=overlayHost.style.visibility;
+          setCallOverlayPlacement(overlayHost,null,"privacy");
+diff --git a/extension/ove-ui/document-presentation.mjs b/extension/ove-ui/document-presentation.mjs
+new file mode 100644
+index 0000000..7095281
+--- /dev/null
++++ b/extension/ove-ui/document-presentation.mjs
+@@ -0,0 +1,104 @@
++// OVE document wiring. The caller is the existing ISOLATED content runtime.
++// Positive source attestation belongs to TRA. No provider calls or autonomous capture.
++// Geometry comes exclusively from the existing .64 placement pass.
++import {createPlacementContext} from "./placement-context.mjs";
++import {createSourceBridge} from "./source-view-bridge.mjs";
++import {createCallPresentation} from "./call-presentation-entry.mjs";
++import {createMenuSource,waitForPlacement} from "./menu-channel.mjs";
++import {mountTraEmbedded,mountBoundObservation} from "./local-presentation.mjs";
++import {createPresentationSignals} from "./presentation-signals.mjs";
++export function createDocumentPresentation({doc=document,runtime,readCandidate,attest,getHost,readProducer,requestLayout,releaseLayout,clock=()=>performance.now(),mountEmbedded=mountTraEmbedded,mountIndicator=mountBoundObservation}={}){
++ if(!runtime?.connect||[readCandidate,attest,getHost,readProducer,requestLayout,releaseLayout].some(f=>typeof f!=="function"))throw Error("document-presentation-contract");
++ let proof=null,epoch=null,host=null,indicator=null,controls=null,disposed=false,pending=null,lastAttempt=null,attempts=0,attemptAt=-Infinity,scopeSerial=0,refreshing=false,actionBusy=false,visualKey=null,menuConnects=0,lastMenuConnectAt=-Infinity;
++ const candidate=()=>{try{const c=readCandidate();return !disposed&&c?.activeCall===true&&typeof c.callId==="string"&&c.callId&&typeof c.callStartedAt==="string"&&Number.isFinite(Date.parse(c.callStartedAt))?c:null}catch{return null}};
++ const matches=(c,p)=>!!c&&!!p&&c.callId===p.callId&&c.callStartedAt===p.callStartedAt;
++ const scope=()=>{const c=candidate();return matches(c,proof)&&epoch?{authorized:true,epoch,activeCall:true,featureEnabled:c.featureEnabled===true,fullscreen:c.fullscreen!==false,hidden:c.hidden!==false,privacy:c.privacy!==false||c.overlaysEnabled!==true,observationEnabled:c.observationEnabled===true,overlaysEnabled:c.overlaysEnabled===true}:null};
++ const placement=createPlacementContext({readScope:scope});
++ const signals=createPresentationSignals({readContext:()=>{const s=scope();return s?{authorized:true,epoch:s.epoch}:null},clock});
++ const readyLayout=()=>waitForPlacement({placement,isVisible:()=>doc.visibilityState==="visible",timeoutMs:1500});
++ const indicatorContext=()=>placement.snapshot({extraRect:source.readVisibleRect()});
++ const menu=createMenuSource({runtime,readScope:scope,getBinding:()=>host?.getBinding?.()??null,readMenu:()=>entry.readMenu(),apply:(op,p)=>entry.menu(op,p),prepareRestore:readyLayout,clock});
++ const source=createSourceBridge({runtime,getHost:async i=>{if(!host)host=await getHost(i);return host},
++  mountEmbedded:x=>mountEmbedded({...x,doc,readContext:()=>scope()?.featureEnabled===true?placement.snapshot():{verified:false,viewport:null,obstacles:[]},onGeometry:()=>indicator?.update()}),
++  preparePlacement:readyLayout,authorizeMenuCommand:menu.authorizeMenuCommand,bindObservation:signals.bindObservation,onCleanup:signals.onCleanup,onState:()=>{refresh();paint()}});
++ const entry=createCallPresentation({source,readScope:scope,getHost:source.prepareHost,clock});
++ function needsPlacement(){const s=scope();return !!s&&s.overlaysEnabled&&(s.observationEnabled||s.featureEnabled)}
++ function refresh(){
++  if(refreshing||disposed)return;refreshing=true;
++  try{source.revalidatePlacement();indicator?.update()}finally{refreshing=false}
++ }
++ const unsubscribe=placement.subscribe(refresh);
++ function removeControls(){if(!controls)return;controls.root.remove();controls=null}
++ function paint(){
++  if(!controls)return;const m=entry.readMenu(),s=scope(),b=source.state();let live=false;try{live=!!host?.getBinding?.()}catch{}const on=!!s&&s.featureEnabled&&s.overlaysEnabled&&!s.privacy&&!s.hidden&&!s.fullscreen;
++  if(controls.status.textContent!==m.title)controls.status.textContent=m.title;
++  const bits=[!on||actionBusy||live,!on||actionBusy||live||m.state!=="PREFLIGHT_REQUIRED",!on||actionBusy||!live||b.local||b.remote,!on||actionBusy||!live];
++  controls.buttons.forEach((el,i)=>{if(el.disabled!==bits[i])el.disabled=bits[i]});
++ }
++ function attachControls(root){
++  if(disposed||!scope()?.featureEnabled||!scope()?.overlaysEnabled||!root?.querySelector){removeControls();return}
++  const card=root.querySelector(".card");if(!card){removeControls();return}
++  if(controls?.card===card&&controls.root.isConnected){paint();return}
++  removeControls();
++  const row=doc.createElement("div"),status=doc.createElement("small");row.className="si-r04-transcript-actions";row.style.cssText="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;align-items:center";
++  status.setAttribute("role","status");status.style.cssText="flex:1 0 100%;font-size:11px";row.append(status);
++  const ops=["check","start","show","stop"],labels=["Comprobar","Iniciar","Mostrar vista","Detener"],buttons=[];
++  for(let i=0;i<ops.length;i++){
++   const b=doc.createElement("button");b.type="button";b.textContent=labels[i];b.disabled=true;b.addEventListener("click",e=>void gesture(ops[i],e));row.append(b);buttons.push(b)
++  }
++  card.append(row);controls={root:row,card,status,buttons};paint();requestLayout()
++ }
++ function actionable(expected){const s=scope();return !!s&&s.epoch===expected&&s.featureEnabled&&s.overlaysEnabled&&!s.hidden&&!s.fullscreen&&!s.privacy}
++ async function gesture(op,e){
++  const s=scope();if(!(e instanceof Event)||!e.isTrusted||actionBusy||!s?.featureEnabled||!s.overlaysEnabled||s.hidden||s.fullscreen||s.privacy)return false;
++  actionBusy=true;paint();
++  try{
++   if(op==="check")return await entry.checkAvailability(e);
++   if(op==="start"&&entry.readMenu().state==="PREFLIGHT_REQUIRED"&&!host?.getBinding?.()&&source.retireInactiveBinding()&&await readyLayout()&&actionable(s.epoch))return await entry.start(e);
++   if(op==="show"&&host?.getBinding?.()&&await readyLayout()&&actionable(s.epoch)){const b=source.state();return b.registered?source.restoreEmbedded(e):await source.bindExisting(e)}
++   if(op==="stop"&&host?.getBinding?.()){const ok=entry.stop(e);if(ok)source.retireInactiveBinding();return ok}
++   return false
++  }finally{actionBusy=false;paint();refresh()}
++ }
++ function syncIndicator(){
++  const s=scope(),wanted=!!s&&s.observationEnabled&&s.overlaysEnabled;
++  if(!wanted){indicator?.destroy();indicator=null;return}
++  if(indicator)return;
++  try{indicator=mountIndicator({doc,readProducer,authorized:()=>scope()?.authorized===true,readContext:indicatorContext,clock})}catch{}
++ }
++ function ensureMenu(){const t=clock();if(scope()&&!menu.state().ready&&menuConnects<3&&Number.isFinite(t)&&t-lastMenuConnectAt>=1000){lastMenuConnectAt=t;if(menu.connect())menuConnects++}}
++ function syncVisual(){const s=scope();if(!s)return;const k=[s.featureEnabled,s.observationEnabled,s.overlaysEnabled,s.hidden,s.fullscreen,s.privacy].join("|");if(k!==visualKey){visualKey=k;placement.invalidate();refresh();if(needsPlacement())requestLayout();else releaseLayout()}}
++ function clear(){
++  scopeSerial++;proof=null;epoch=null;pending=null;visualKey=null;menuConnects=0;lastMenuConnectAt=-Infinity;
++  placement.invalidate();menu.invalidate();removeControls();indicator?.destroy();indicator=null;
++  source.retireInactiveBinding();signals.reset();releaseLayout()
++ }
++ function reconcile(){
++  if(disposed)return false;
++  const c=candidate();
++  if(proof&&!matches(c,proof)){clear();lastAttempt=null;attempts=0}
++  if(!c){if(pending){scopeSerial++;pending=null}lastAttempt=null;attempts=0;source.retireInactiveBinding();return false}
++  if(proof){
++   if(!scope()?.overlaysEnabled||!scope()?.featureEnabled)removeControls();
++   syncVisual();syncIndicator();ensureMenu();if(!host?.getBinding?.())source.retireInactiveBinding();paint();return true
++  }
++  const key=c.callId+"\0"+c.callStartedAt,t=clock();
++  if(key!==lastAttempt){lastAttempt=key;attempts=0;attemptAt=-Infinity}
++  if(pending||attempts>=3||!Number.isFinite(t)||t-attemptAt<1000||!source.retireInactiveBinding())return false;
++  attempts++;attemptAt=t;const serial=++scopeSerial,expected={callId:c.callId,callStartedAt:c.callStartedAt};pending=serial;
++  void (async()=>{
++   try{
++    const p=await attest();if(disposed||scopeSerial!==serial||pending!==serial||!matches(candidate(),expected)||p?.ok!==true||!matches(expected,p)||!Number.isSafeInteger(p.tabId)||p.tabId<0||typeof p.documentId!=="string"||!p.documentId)return;
++    proof=Object.freeze({callId:p.callId,callStartedAt:p.callStartedAt,tabId:p.tabId,documentId:p.documentId});epoch=Object.freeze({});ensureMenu();syncVisual();syncIndicator();if(needsPlacement())requestLayout()
++   }catch{}finally{if(pending===serial)pending=null}
++  })();return false
++ }
++ function publishLayout({viewport,nativeRects,micRect=null,earningsRect=null}={}){
++  const s=scope();
++  if(!s||!s.overlaysEnabled||s.hidden||s.fullscreen||s.privacy||!Array.isArray(nativeRects)){placement.invalidate();return false}
++  return placement.publish({epoch:s.epoch,viewport,nativeRects,micRect,earningsRect,coverage:"COMPLETE_OWNER_SELECTOR"})
++ }
++ function dispose(){if(disposed)return;clear();disposed=true;unsubscribe();placement.retire();menu.dispose();entry.dispose()}
++ return Object.freeze({reconcile,attachControls,publishLayout,invalidateLayout:()=>placement.invalidate(),needsPlacement,ownsNode:n=>source.ownsNode(n)||indicator?.ownsNode?.(n)===true,dispose,
++  getStatus:()=>({attested:!!scope(),needsPlacement:needsPlacement(),menu:entry.readMenu(),source:source.state()}),readObservation:()=>signals.snapshot(source)})
++}
+diff --git a/extension/ove-ui/local-presentation.mjs b/extension/ove-ui/local-presentation.mjs
+index 63989ec..03026c2 100644
+--- a/extension/ove-ui/local-presentation.mjs
++++ b/extension/ove-ui/local-presentation.mjs
+@@ -44,7 +44,7 @@ export function mountTraEmbedded({doc=document,host,binding,viewToken,identity,p
+    return Object.freeze({
+       commit:p=>perform("commit",p),rollback:p=>perform("rollback",p),close:p=>perform("confirmedClose",p),requestErasure:p=>perform("requestErasure",p),erasureVerified:()=>wire?.erasureVerified?.()===true,
+       ready:()=>!purged&&client.state().ready&&!!readyReceipt,
+-      revalidate:shell.revalidate,getGeometry:shell.getGeometry,getVisibleRect:shell.getVisibleRect,getObservation:shell.getObservation,
++      dispose:()=>{const ok=purge();try{wire?.disconnect()}catch{}return ok},ownsNode:shell.ownsNode,revalidate:shell.revalidate,getGeometry:shell.getGeometry,getVisibleRect:shell.getVisibleRect,getObservation:shell.getObservation,
+       state:()=>({purged,committed,ready:!purged&&client.state().ready})
+    });
+  }catch{purge();try{wire?.disconnect()}catch{}return null}
+@@ -54,7 +54,7 @@ export function mountBoundObservation({doc=document,readProducer,authorized,read
+  let producer=null;try{producer=readProducer?.()}catch{}
+  let indicator=null;
+  const mount=evaluateHealth=>{indicator=mountObservationIndicator({doc,readContext,evaluateHealth});return indicator};
+- if(!producer||typeof authorized!=="function"){mount(unknown);return Object.freeze({update:()=>indicator.update(null),destroy:()=>indicator.destroy()})}
+- try{return bindObservationIndicator({producer,readProducer,authorized,clock,mount})}
+- catch{indicator?.destroy();mount(unknown);return Object.freeze({update:()=>indicator.update(null),destroy:()=>indicator.destroy()})}
++ if(!producer||typeof authorized!=="function"){mount(unknown);return Object.freeze({ownsNode:n=>indicator.ownsNode(n),update:()=>indicator.update(null),destroy:()=>indicator.destroy()})}
++ try{const b=bindObservationIndicator({producer,readProducer,authorized,clock,mount});return Object.freeze({...b,ownsNode:n=>indicator.ownsNode(n)})}
++ catch{indicator?.destroy();mount(unknown);return Object.freeze({ownsNode:n=>indicator.ownsNode(n),update:()=>indicator.update(null),destroy:()=>indicator.destroy()})}
+ }
+diff --git a/extension/ove-ui/shell.mjs b/extension/ove-ui/shell.mjs
+index aba54a7..51b54de 100644
+--- a/extension/ove-ui/shell.mjs
++++ b/extension/ove-ui/shell.mjs
+@@ -71,7 +71,7 @@ export function mountEmbedded({doc=document,readContext,onAction,onGeometry,init
+  function restore(){if(disposed)return false;if(!active){active=true;try{release=bindRenderer(body)}catch{hide();return false}listen()}return placeNow()}
+  function destroy(){if(disposed)return;hide();disposed=true;host.remove()}
+  try{doc.documentElement.append(host);release=bindRenderer(body);listen();placeNow()}catch(e){destroy();throw e}
+- return Object.freeze({hide,restore,destroy,revalidate:placeNow,getGeometry:()=>({...wanted}),getVisibleRect:()=>current&&active?{...current}:null,getObservation:()=>obsRow?{...obsRow,rect:obsRow.rect?{...obsRow.rect}:null}:null});
++ return Object.freeze({ownsNode:n=>!!n&&(n===host||host.contains(n)),hide,restore,destroy,revalidate:placeNow,getGeometry:()=>({...wanted}),getVisibleRect:()=>current&&active?{...current}:null,getObservation:()=>obsRow?{...obsRow,rect:obsRow.rect?{...obsRow.rect}:null}:null});
+ }
+ export function mountObservationIndicator({doc=document,readContext,signalOptions,evaluateHealth}){
+  const id="signal-interpreter-observation-indicator";
+@@ -101,5 +101,5 @@ export function mountObservationIndicator({doc=document,readContext,signalOption
+  }
+  function update(s){signal=s;return revalidate()}
+  function destroy(){disposed=true;if(timer!==null)win.clearTimeout(timer);host.remove();signal=null}
+- revalidate();return Object.freeze({update,revalidate,destroy,visible:()=>visible});
++ revalidate();return Object.freeze({ownsNode:n=>!!n&&(n===host||host.contains(n)),update,revalidate,destroy,visible:()=>visible});
+ }
+diff --git a/extension/ove-ui/source-view-bridge.mjs b/extension/ove-ui/source-view-bridge.mjs
+index 9998c9a..3c78863 100644
+--- a/extension/ove-ui/source-view-bridge.mjs
++++ b/extension/ove-ui/source-view-bridge.mjs
+@@ -58,6 +58,7 @@ export function createSourceBridge({runtime,getHost,mountEmbedded,onState=()=>{}
+  }
+  function disconnect(){
+   registered=false;port=null;finishPending();remote?.focus?.finish(false);
++  if(local){try{if(local.view?.dispose?.()===true)local=null}catch{}}
+   if(remote&&!remote.removed){try{remote.wire?.disconnect()}catch{}remote.resolveErase?.(false);remote.resolveErase=null}
+   emit("DISCONNECTED","identity-unavailable");
+   if(remote&&!remote.removed&&!disposed)watchCleanup(remote);
+@@ -161,8 +162,8 @@ export function createSourceBridge({runtime,getHost,mountEmbedded,onState=()=>{}
+   try{
+    host=await prepareHost();binding=host?.getBinding?.();
+    if(!validBinding(binding)||!live(binding))return false;
+-   binding=Object.freeze({...binding});port=runtime.connect({name:SOURCE_PORT});
+-   port.onMessage.addListener(receive);port.onDisconnect.addListener(disconnect);
++   binding=Object.freeze({...binding});port=runtime.connect({name:SOURCE_PORT});const connected=port;
++   connected.onMessage.addListener(m=>{if(port===connected)receive(m)});connected.onDisconnect.addListener(()=>{if(port===connected)disconnect()});
+    const ok=await new Promise(resolve=>{const p={type:"registered",resolve,timer:setTimeout(()=>{pending.delete("register");resolve(null)},requestTimeoutMs)};pending.set("register",p);if(!post({type:"register",binding})){clearTimeout(p.timer);pending.delete("register");resolve(null)}});
+    if(!ok||!registered||!live(binding))return false;
+    const r=makeLocal();if(!r)return false;
+@@ -202,6 +203,15 @@ export function createSourceBridge({runtime,getHost,mountEmbedded,onState=()=>{}
+   let ok=false;try{ok=authorizeMenuCommand({op,binding,proof})===true}catch{}
+   return ok&&(op==="RESTORE"?restoreEmbeddedCore():closeEmbeddedCore())
+  }
+- function dispose(){if(disposed)return;disposed=true;const p=port,c=cleanupPort;cleanupPort=null;disconnect();try{p?.disconnect()}catch{}try{c?.disconnect()}catch{}}
+- return Object.freeze({prepareHost,bindExisting,maximize,closeEmbedded,restoreEmbedded,applyMenuCommand,dispose,reconcileCleanup:e=>trusted(e)&&!busy&&watchCleanup(remote),readGeometry:()=>local?.view?.getObservation?.()??null,readHealth:()=>host?.getHealth?.()??null,readCleanup:()=>host?.getCleanup?.()??null,state:()=>({registered,busy,local:!!local?.view?.ready(),remote:!!remote,remoteCommitted:!!remote?.committed,erasureVerified:!!remote?.verified,removed:!!remote?.removed,cleanupWatch:!!cleanupPort,geometry:local?.view?.getGeometry?.()??savedGeometry})});
++ function retireInactiveBinding(){
++  if(busy||disposed)return false;
++  if(!binding&&!local&&!remote&&!port)return true;
++  if(host?.getBinding?.())return false;
++  if(local){if(local.view?.dispose?.()!==true)return false;local=null}
++  const q=host?.getCleanup?.();
++  if(remote&&!remote.removed||cleanupPort||q?.stage!=="VIEW_ERASURE_CLEAR"||q.pending!==0)return false;
++  const p=port;port=null;registered=false;binding=null;remote=null;savedGeometry=null;finishPending();try{p?.disconnect()}catch{}return true
++ }
++ function dispose(){if(disposed)return;disposed=true;try{local?.view?.dispose?.()}catch{}local=null;const p=port,c=cleanupPort;cleanupPort=null;disconnect();try{p?.disconnect()}catch{}try{c?.disconnect()}catch{}}
++ return Object.freeze({prepareHost,bindExisting,maximize,closeEmbedded,restoreEmbedded,applyMenuCommand,retireInactiveBinding,revalidatePlacement:()=>local?.view?.revalidate?.()??false,readVisibleRect:()=>local?.view?.getVisibleRect?.()??null,ownsNode:n=>local?.view?.ownsNode?.(n)===true,dispose,reconcileCleanup:e=>trusted(e)&&!busy&&watchCleanup(remote),readGeometry:()=>local?.view?.getObservation?.()??null,readHealth:()=>host?.getHealth?.()??null,readCleanup:()=>host?.getCleanup?.()??null,state:()=>({registered,busy,local:!!local?.view?.ready(),remote:!!remote,remoteCommitted:!!remote?.committed,erasureVerified:!!remote?.verified,removed:!!remote?.removed,cleanupWatch:!!cleanupPort,geometry:local?.view?.getGeometry?.()??savedGeometry})});
+ }
+diff --git a/extension/ove-ui/transcript-entry.mjs b/extension/ove-ui/transcript-entry.mjs
+index 1a24a5d..958b929 100644
+--- a/extension/ove-ui/transcript-entry.mjs
++++ b/extension/ove-ui/transcript-entry.mjs
+@@ -1,4 +1,3 @@
+-// Fail-closed entry until the TRA owner supplies the authenticated view bootstrap.
+-// Do not use globals, URL parameters or untrusted page messages as authority.
+-document.getElementById("status").textContent="Vista pendiente de vinculación autorizada";
+-document.getElementById("minimize").disabled=true;
++// Entry remains fail-closed unless the exact worker-owned view port authenticates.
++import {bootstrapOwnedTab} from "./tab-bootstrap.mjs";
++bootstrapOwnedTab();
+diff --git a/extension/ui/dashboard-navigation.js b/extension/ui/dashboard-navigation.js
+index a7b6fbb..28c7ba3 100644
+--- a/extension/ui/dashboard-navigation.js
++++ b/extension/ui/dashboard-navigation.js
+@@ -63,7 +63,7 @@
+     { key: "home", label: "Inicio", meta: "Resumen", title: "Resumen", description: "Lectura rápida de la jornada y los tiempos de sesión.", icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5.5 9v11h13V9M9.5 20v-6h5v6"/></svg>' },
+     { key: "audio", label: "Audio", meta: "Micrófono y salida", title: "Audio y micrófono", description: "Controles de mute y pruebas locales de entrada y salida.", icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3M8 22h8"/></svg>' },
+     { key: "availability", label: "Disponibilidad", meta: "Presencia", title: "Disponibilidad", description: "Estado, inactividad y observación de plataforma.", icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16.5 9"/></svg>' },
+-    { key: "transcription", label: "Transcripción", meta: "Estado del servicio", title: "Transcripción", description: "La función está desactivada temporalmente. No se captura ni se transmite audio para transcripción.", icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>' },
++    { key: "transcription", label: "Transcripción", meta: "Estado del servicio", title: "Transcripción", description: "Consulta la sesión acreditada y sus vistas en Overlays; no habilita captura.", icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>' },
+     { key: "overlays", label: "Overlays", meta: "Visibilidad", title: "Overlays", description: "Configura los overlays de inicio y llamada; consulta los avisos automáticos de seguridad.", icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="12" height="10" rx="2"/><rect x="9" y="10" width="12" height="10" rx="2"/></svg>' },
+     { key: "activity", label: "Actividad", meta: "Datos e historial", title: "Actividad y registros", description: "Historial, datos oficiales, sincronización y observabilidad.", icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M7 15l4-4 3 2 5-6"/></svg>' },
+     { key: "settings", label: "Ajustes", meta: "Preferencias y sistema", title: "Ajustes", description: "Cuenta, sesión, retención, telemetría y sincronización remota.", icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.1 1.9-1.8 1.8-1.9-1.1-.1-.1a8 8 0 0 1-1.4.6l-.5 2.1h-2.5l-.5-2.1a8 8 0 0 1-1.4-.6l-.1.1-1.9 1.1-1.8-1.8 1.1-1.9.1-.1a8 8 0 0 1-.6-1.4L5 13v-2.5l2.1-.5a8 8 0 0 1 .6-1.4l-.1-.1-1.1-1.9 1.8-1.8 1.9 1.1.1.1a8 8 0 0 1 1.4-.6L13 3h2.5l.5 2.1a8 8 0 0 1 1.4.6l.1-.1 1.9-1.1 1.8 1.8-1.1 1.9.1.1a8 8 0 0 1 .6 1.4l2.1.5v2.5l-2.1.5a8 8 0 0 1-.6 1.4Z"/></svg>' }
+@@ -140,7 +140,7 @@
+   [
+     { key: "audio", title: "Audio", detail: "Micrófono y pruebas locales", icon: "01" },
+     { key: "availability", title: "Disponibilidad", detail: "Presencia y observación de plataforma", icon: "02" },
+-    { key: "transcription", title: "Transcripción", detail: "Servicio desactivado temporalmente", icon: "03" },
++    { key: "transcription", title: "Transcripción", detail: "Estado de sesión y disponibilidad", icon: "03" },
+     { key: "overlays", title: "Overlays", detail: "Panel flotante y resumen de ingresos", icon: "04" }
+   ].forEach(function (item) {
+     var shortcut = node("button", "home-shortcut");
+diff --git a/extension/ui/ove-dashboard-entry.mjs b/extension/ui/ove-dashboard-entry.mjs
+new file mode 100644
+index 0000000..65f8e18
+--- /dev/null
++++ b/extension/ui/ove-dashboard-entry.mjs
+@@ -0,0 +1,15 @@
++// Loaded only by the extension-owned Control Center. No START/STOP or grants.
++import {createMenuDashboard} from "../ove-ui/menu-channel.mjs";
++import {mountMenu} from "../ove-ui/presentation-status.mjs";
++const card=document.getElementById("automaticOverlaysCard"),nav=document.querySelector('[data-view="overlays"]');
++if(card&&nav&&chrome?.runtime?.connect){
++ const panel=document.createElement("section");panel.className="sub-card overlay-preferences";panel.setAttribute("aria-label","Vista de transcripcion");
++ card.after(panel);const heading=document.createElement("strong");heading.textContent="Vista de transcripción";panel.append(heading);
++ const refresh=document.createElement("button");refresh.type="button";refresh.className="button secondary";refresh.textContent="Actualizar estado";panel.append(refresh);
++ let menu=null;const client=createMenuDashboard({runtime:chrome.runtime,onInvalidate:()=>menu?.invalidate()});
++ menu=mountMenu({doc:document,card:panel,read:client.read,command:client.command});
++ const read=e=>{if(e.isTrusted&&document.visibilityState==="visible")void menu.refresh()};
++ refresh.addEventListener("click",read);nav.addEventListener("click",read);
++ document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")menu.invalidate()});
++ window.addEventListener("pagehide",()=>{menu.destroy();client.dispose()},{once:true});
++}
+diff --git a/extension/ui/popup.html b/extension/ui/popup.html
+index 730b2e5..d4bfc3e 100644
+--- a/extension/ui/popup.html
++++ b/extension/ui/popup.html
+@@ -102,9 +102,9 @@
+ 
+       <section class="sub-card transcription-card" aria-labelledby="transcription-title">
+         <div class="sub-head">
+-          <div><strong id="transcription-title">Transcripción</strong><small id="transcriptionStatus">Desactivada temporalmente</small></div>
++          <div><strong id="transcription-title">Transcripción</strong><small id="transcriptionStatus">Estado de sesión en Overlays</small></div>
+         </div>
+-        <p class="transcription-disabled-note">La función de transcripción está desactivada en esta versión. No se captura ni se transmite audio para transcribir.</p>
++        <p class="transcription-disabled-note">Consulta el estado acreditado de la sesión y sus vistas en Overlays. La presentación no concede autorización de captura.</p>
+       </section>
+ 
+       <section class="today-card">
+@@ -214,5 +214,6 @@
+     <script src="dashboard-navigation.js"></script>
+     <script src="popup.js"></script>
+     <script src="drive-developer-ui.js"></script>
++    <script type="module" src="ove-dashboard-entry.mjs"></script>
+   </body>
+ </html>
+diff --git a/extension/ui/popup.js b/extension/ui/popup.js
+index 04d0a7b..0ff3bdb 100644
+--- a/extension/ui/popup.js
++++ b/extension/ui/popup.js
+@@ -173,7 +173,7 @@
+     overlayText(globalState, !globalOn ? "Pausa global · preferencias individuales conservadas" : quickOn && earningsOn ? "Ambos habilitados según su contexto" : !quickOn && !earningsOn ? "Ambos ocultos individualmente" : "Visibilidad parcial · activa aquí para restaurar ambos");
+     overlayText(quickState, !quickOn ? "Oculto por preferencia" : !globalOn ? "Habilitado · suspendido por pausa global" : "Habilitado · pantalla de inicio, fuera de llamada");
+     overlayText(earningsState, !earningsOn ? "Oculto por preferencia" : !globalOn ? "Habilitado · suspendido por pausa global" : "Habilitado · durante la llamada, posición adaptativa");
+-    if ($("transcriptionStatus")) $("transcriptionStatus").textContent = "Desactivada temporalmente";
++    if ($("transcriptionStatus")) $("transcriptionStatus").textContent = "Estado de sesión en Overlays";
+     $("volume").value = String(config.volume);
+     $("volumeValue").textContent = Math.round(config.volume * 100) + "%";
+     var loginUsernameInput = $("cloudInterpreterUsername");
+diff --git a/manifest.json b/manifest.json
+index 9331c09..8bb13e0 100644
+--- a/manifest.json
++++ b/manifest.json
+@@ -121,7 +121,27 @@
+         "extension/tra-opi/engine.mjs",
+         "extension/tra-opi/relay-client.mjs",
+         "extension/tra-opi/protocol.js",
+-        "extension/tra-opi/pcm-worklet.js"
++        "extension/tra-opi/pcm-worklet.js",
++        "extension/obs-attempt-evidence.mjs",
++        "extension/ove-ui/call-presentation-entry.mjs",
++        "extension/ove-ui/coordinator.mjs",
++        "extension/ove-ui/document-presentation.mjs",
++        "extension/ove-ui/geometry.mjs",
++        "extension/ove-ui/local-presentation.mjs",
++        "extension/ove-ui/menu-channel.mjs",
++        "extension/ove-ui/obs-bridge.mjs",
++        "extension/ove-ui/placement-context.mjs",
++        "extension/ove-ui/presentation-signals.mjs",
++        "extension/ove-ui/presentation-status.mjs",
++        "extension/ove-ui/shell.mjs",
++        "extension/ove-ui/source-view-bridge.mjs",
++        "extension/ove-ui/tab-owner.mjs",
++        "extension/ove-ui/view-broker.mjs",
++        "extension/ove-ui/view-client.mjs",
++        "extension/owner-signals.mjs",
++        "extension/tra-opi/semantic-renderer.mjs",
++        "extension/tra-opi/session-view-owner.mjs",
++        "extension/tra-opi/view-wire.mjs"
+       ],
+       "matches": [
+         "https://app.cloudinterpreter.com/*"

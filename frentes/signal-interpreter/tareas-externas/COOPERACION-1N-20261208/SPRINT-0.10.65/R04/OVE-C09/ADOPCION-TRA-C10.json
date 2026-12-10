@@ -1,0 +1,29 @@
+{
+  "status": "EXACT_ADDITIVE_ONLY",
+  "sha": "52693d5a7be64934047ccdbcecf0bff05f2c957a",
+  "previous": "91ee44f10b4ddf1e3593e976e02d4486cc16c6bb",
+  "files": [
+    {
+      "path": "extension/tra-opi/popup-grant.mjs",
+      "blob": "82ed95757a1d08c72a053cf14936211d4d4b73cc",
+      "sha256": "b4265263891f826c9bc3a1d4808b7a95d9d3639a138bc1fa8f498456e4b70ad8"
+    },
+    {
+      "path": "tools/tra-opi/fixture-admission-store.mjs",
+      "blob": "128784485cd21e3eff159b18ee3115077f0260b0",
+      "sha256": "3e8740628b7bb3532bd439b59719e3b05e3f5f17c00141f8f7cd5608f8d5d197"
+    },
+    {
+      "path": "tools/tra-opi/grant-request.test.mjs",
+      "blob": "f689285dbccfde2c3cedc026b607219e4a007a7d",
+      "sha256": "6c0927ed90b2ec7cf76019fd659a16d1c3466055f2cc68ecc83e5c778c3eb456"
+    },
+    {
+      "path": "tools/tra-opi/popup-grant-handoff.test.mjs",
+      "blob": "33578cab0a680469ed8ee30b0461414fc17763ff",
+      "sha256": "36ec913926cffaf133f5931a210b5dc9a6834afe567c1002e379bfd005c688d7"
+    }
+  ],
+  "prior14Unchanged": true,
+  "mountGrant": false
+}

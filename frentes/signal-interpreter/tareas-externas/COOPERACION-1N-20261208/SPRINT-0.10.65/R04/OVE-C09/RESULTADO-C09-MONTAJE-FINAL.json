@@ -1,0 +1,80 @@
+{
+  "status": "DOCUMENT_MOUNT_HARDENED_NO_INSTALL",
+  "composition": "ba84b90a51b3cc824761938688accfa4577ec905c8c6fde4b610e3e35bc2f81d",
+  "paths": 11,
+  "changed": {
+    "extension/ove-ui/shell.mjs": {
+      "before": "a91d7acd1a7f905e8bd273374acd12723042a93d2cbdb00659676d971aa158d3",
+      "after": "4ed53c17f58a600c0b86ca9978aeed35adec28689f357c5d63515d2483135355"
+    },
+    "extension/ove-ui/local-presentation.mjs": {
+      "before": "2eefde034231be9795372f3dd0484544ee5d960ed44d1094b18a24ae780c2d6b",
+      "after": "1b562f3d56086a459579995e2247123cd32420edf37cb4ee527b462edeacd069"
+    },
+    "extension/ove-ui/source-view-bridge.mjs": {
+      "before": "f6702b87888c2d9abf12f84bcce4f3819f116333e0e6e2778b42429bf06a8283",
+      "after": "342f9c6f1a9f92a8198a8407035b55eb89004c9e770d1c8e543d61853f607931"
+    },
+    "extension/ove-ui/transcript-entry.mjs": {
+      "before": "6621c66f4fd70387785c318b610a79dd2dcc08f75a07f52e97553deedc9e4122",
+      "after": "95f36759662bfa70ce1e1d424da644c9a7fbaf6d471c6911f367f3eb105176fd"
+    },
+    "extension/ove-ui/document-presentation.mjs": {
+      "before": null,
+      "after": "84d7c8df0a4bcb918cde02761c41036cf80fce57602f2c1510b45aa5e581fcc4"
+    },
+    "extension/ui/ove-dashboard-entry.mjs": {
+      "before": null,
+      "after": "666daa0078902055de53d7c87c8a7814e1b6911d7e97d24f53b854f15a222cf6"
+    },
+    "extension/ui/popup.html": {
+      "before": "4479f5a88a959eec806b82faf159e59c1495bc0d8ff59a7a7ee34de72cd9eff2",
+      "after": "63069c2d6b950c0ee913db1d218276982fe20e18318d4d4491bb9b02ae4ed1d7"
+    },
+    "extension/ui/popup.js": {
+      "before": "f91868ad2a12a4efa06bb364ad32afd6725b17817b16e61e5246bb5460451221",
+      "after": "97e3e40ed62ce572a4c763df4a958b957e9daffce0345332bb81f18b1902bc8f"
+    },
+    "extension/ui/dashboard-navigation.js": {
+      "before": "63c1351f37c54b08916f449990cf07f711051a91fbb94aeb3c63f0e63711cef5",
+      "after": "904905e32723dc07f93e623eac31572142bff2e48e2681eaf2d9ce48a70f9866"
+    },
+    "extension/content.js": {
+      "before": "4b25649827e999000c9b1b348b34dae9bd59f2185a43c6f7b45d7705e80020c5",
+      "after": "8bbaae17b7c4ae49bda0b44dee63229978b585cf6e89fe4a3dd5c13f3d1cf9e0"
+    },
+    "manifest.json": {
+      "before": "87012518815636a346f5d466b111011d790370136632f6ae1c88c655cbd6f250",
+      "after": "4d4055e9413f8f6ffc67bf7a2aa1c3ba4536bbd90d1f1feaa50cbc48a00a0345"
+    }
+  },
+  "warAdded": [
+    "extension/obs-attempt-evidence.mjs",
+    "extension/ove-ui/call-presentation-entry.mjs",
+    "extension/ove-ui/coordinator.mjs",
+    "extension/ove-ui/document-presentation.mjs",
+    "extension/ove-ui/geometry.mjs",
+    "extension/ove-ui/local-presentation.mjs",
+    "extension/ove-ui/menu-channel.mjs",
+    "extension/ove-ui/obs-bridge.mjs",
+    "extension/ove-ui/placement-context.mjs",
+    "extension/ove-ui/presentation-signals.mjs",
+    "extension/ove-ui/presentation-status.mjs",
+    "extension/ove-ui/shell.mjs",
+    "extension/ove-ui/source-view-bridge.mjs",
+    "extension/ove-ui/tab-owner.mjs",
+    "extension/ove-ui/view-broker.mjs",
+    "extension/ove-ui/view-client.mjs",
+    "extension/owner-signals.mjs",
+    "extension/tra-opi/semantic-renderer.mjs",
+    "extension/tra-opi/session-view-owner.mjs",
+    "extension/tra-opi/view-wire.mjs"
+  ],
+  "patch": "07ab5434890bb1f0f2fd74bb858b9e755ece0f4a1786b01fef7d2602264e9f66",
+  "qualification": "Exact isolated source wiring only, not installed or product-certified.",
+  "previous": "1348ccf12032dcdfb799e5fea237fa1487a915e2869bdbd4b0fb2befacfd2774",
+  "previousPatch": "36db988c2ec90a12f93f56f97d3a151492f272c6a9108f2c88b1001592943746",
+  "changes": [
+    "Immediate visual epoch invalidation and feature visibility guard, bounded menu port reconnection on existing lifecycle, safe inactive binding retirement, explicit restart requires cleanup clear, local purge on unexpected broker disconnect."
+  ]
+}

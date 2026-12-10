@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "exit": 0,
+  "stdout": "(node:19384) ExperimentalWarning: vm.USE_MAIN_CONTEXT_DEFAULT_LOADER is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n✔ explicit local request gives only canonical frozen non-audio binding; no start or OBS (24.3412ms)\n✔ untrusted and forged events never probe, open port or produce metadata (3.2626ms)\n✔ normal C06 availability remains metadata free; no probe (4.3462ms)\n✔ unconfigured, existing grant, session active and malformed broker cannot probe (10.9028ms)\n✔ actual source resolution refuses missing outgoing track and duplicate object identities (5.61ms)\n✔ actual source resolution refuses changed track object after async context (3.5154ms)\n✔ changed document at probe or final context never exports binding (5.1278ms)\n✔ pagehide and concurrent start while explicit probe is pending (9.638ms)\n✔ exact prepared binding -> independently verified issuer -> existing popup adapter -> real broker preflight; no capture or provider (57.1122ms)\n✔ missing independent authority fails before token issuance or secret read (6.1632ms)\n✔ no public issuance; only exact HTTPS route accepts metadata (37.0237ms)\n✔ signed grant -> popup -> actual broker -> server start preflight; no capture or provider (11.3609ms)\n✔ untrusted gesture and malformed token are denied without IPC (0.7154ms)\n✔ unconfigured provider, lab lock, wrong route or pending navigation do not install (3.4863ms)\n✔ call identity changes before install, no token passed to worker (1.2588ms)\n✔ revocation after grant storage denies start; grant consumed without provider (4.6307ms)\n✔ credential withdrawal after issuance denies preflight; not a real provider call (4.1853ms)\n✔ wrong call after install is not reported ready and signed preflight cannot authorize replacement (3.0481ms)\n✔ server requires HTTPS route and explicitly provided authority and transport (0.9475ms)\n✔ ambiguous admission through popup stays consumed; reinstall cannot release a lease (5.4284ms)\nℹ tests 20\nℹ suites 0\nℹ pass 20\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 357.9961\n",
+  "stderr": "",
+  "error": null,
+  "priorFailed": "c936dc696a1f21fec99072f94e4f5960c0162eb30fef4fa3f967428e22a67e64",
+  "acquired": [
+    {
+      "path": "tools/tra-opi/grant-authority.mjs",
+      "blob": "2a12f9b5f2196d3c9a297da048601bb7af052a43",
+      "sha256": "61dd7e544ae1bc7d57a2b92422166c5e1539b2b0e9755d9c28a780ee1ecb5574",
+      "unchangedFromBase": true
+    },
+    {
+      "path": "tools/tra-opi/groq-transport.mjs",
+      "blob": "232dceab82a5cc9d5a1470f2c6563a6bf1df07cb",
+      "sha256": "897989cb5c7d99dcc006e63a3ade54357be8df2932a61b129102908b588efa73",
+      "unchangedFromBase": true
+    }
+  ],
+  "qualification": "Exact tests on synthetic local fixture; no provider or real capture."
+}

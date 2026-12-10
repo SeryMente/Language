@@ -1,0 +1,110 @@
+{
+  "schema": "ove-c09-private-handoff/v1",
+  "files": [
+    {
+      "name": "RECIBO-C09-OVE-R04.json",
+      "sha256": "627a0d49b7147990450f1b3bea46ddeb09b5a24661abd434863b05ab8c8cb9d9",
+      "blob": "febdd3b578963b672a666b938e0adc3cad5d210b"
+    },
+    {
+      "name": "RECIBO-C09-CIERRE-DEPENDENCIAS.json",
+      "sha256": "5ebd8a2788fad3ab2b74b62daecaafc9a49c9ac4f9b84f789055e707e3c4cdf8",
+      "blob": "410ce35e5c622bbe0e338cd856ec2e0f2a4fe8c2"
+    },
+    {
+      "name": "RECIBO-C09-COMPOSICION.json",
+      "sha256": "ba84b90a51b3cc824761938688accfa4577ec905c8c6fde4b610e3e35bc2f81d",
+      "blob": "a539bee83f8fba737e15913c041906494cef4090"
+    },
+    {
+      "name": "RESULTADO-C09-MONTAJE-FINAL.json",
+      "sha256": "72464d45085755f176372e7a199e2819bea4362df46e52dc1ee04ffb9caefabf",
+      "blob": "8a5b64d0becb8a0b3cf26dde926da1c282905b5c"
+    },
+    {
+      "name": "OVE-SI65-R04-C09-MONTAJE-DOCUMENTO-FINAL.patch",
+      "sha256": "07ab5434890bb1f0f2fd74bb858b9e755ece0f4a1786b01fef7d2602264e9f66",
+      "blob": "527ba56311c32af5997134d041c8301f0a540557"
+    },
+    {
+      "name": "CONTRATO-C09.md",
+      "sha256": "ba33f92dcfa0f01814528853fbdd5a8827b298ad562879db3171ad78bddd7646",
+      "blob": "fd8a18ee762940703a9a798d6076b747ee45005c"
+    },
+    {
+      "name": "RESULTADO-CHROMIUM-C09.json",
+      "sha256": "cbb650744a5842ade682466e195b8f529318e35838ef62b7e9792da71064899b",
+      "blob": "d8f408eddddebb7db881f25bfc2863adbafdf62a"
+    },
+    {
+      "name": "RESULTADO-SUITES-C09.json",
+      "sha256": "78eddc4021bd58b68ae7230168b5f94820bf11d195761c7b74c793fde370d721",
+      "blob": "c3a95b1d180b042cf46c70adbb01ae3421c70272"
+    },
+    {
+      "name": "ADOPCION-TRA-C10.json",
+      "sha256": "b4b8997f0a6d5c2d0b88c7e9537939e34a0c39e70ded491c6bb93f11d222be40",
+      "blob": "cc3949570b5bab0354e3bfd0d0f3865251d37368"
+    },
+    {
+      "name": "RESULTADO-TRA-C10-LOCAL.json",
+      "sha256": "c936dc696a1f21fec99072f94e4f5960c0162eb30fef4fa3f967428e22a67e64",
+      "blob": "1c1b3ca1cff8f210e71baccbf9d0f1700411fe56"
+    },
+    {
+      "name": "RESULTADO-TRA-C10-LOCAL-RECONCILIADO.json",
+      "sha256": "e08782497766934f7e1d1a88eee52011b381a36df5220a5ca663061e75368244",
+      "blob": "e374a2a116b7f6b2986a107693e8fefbf5bc3af6"
+    },
+    {
+      "name": "INVENTARIO-ENSAMBLAJE-C09-C10-RECONCILIADO.json",
+      "sha256": "1e0d9ccbb05500126561ca7b70761fb0d91b5007578d24bb78a9dc4222aab90b",
+      "blob": "a2ba1a4a042784463b6763064cc8f0231d0badd0"
+    },
+    {
+      "name": "PROBAR-CHROMIUM-C09.mjs",
+      "sha256": "0cb660d0a6e6424bec7d866d3ccd85dd09d4b942664293490582e610ecca585b",
+      "blob": "9bbf6229a693b99046ef2553ad60a012ca1bae77"
+    },
+    {
+      "name": "FIXTURE-SOURCE.mjs",
+      "sha256": "ad0d13250d1ac8f6ae0c0a72134db88600eb4b020954483202e25dcd8f4bfbf2",
+      "blob": "fbcd895333a22bf4e2be836d557e563083bac6a9"
+    },
+    {
+      "name": "FIXTURE-WORKER.js",
+      "sha256": "7c6895da3d7cc23a4b0b989b4a746e6dca728d625c233195ec40099772f6c4ba",
+      "blob": "9d641f5086375aca3019d4f6a647a1dca0d25785"
+    },
+    {
+      "name": "PREPARAR-CHROMIUM-C09.cjs",
+      "sha256": "8e01be34053cb8a5ff4c71d18000ec4552bac08bd52e2baeb03ef8e1cfa941fc",
+      "blob": "54f090cef777831b6e2ca8a7f2b2a1c5b74f434d"
+    },
+    {
+      "name": "ENDURECER-C09.cjs",
+      "sha256": "e21bb386021944549bbf935a44b2d543962babb1a92661ae313ce96d0c67d878",
+      "blob": "b2323a68b242966f9bdf543b02a9abad146e3bdd"
+    },
+    {
+      "name": "MONTAR-C09.cjs",
+      "sha256": "f7a5484dd2ad305f77a890b914a65ee74c239bb836c67ca54d55c568b07c779c",
+      "blob": "b7258d7c714c9cb5ec3e2d31a76efce1185e37d9"
+    },
+    {
+      "name": "COMPONER-C09.cjs",
+      "sha256": "8f61a1760dcea5ca31495db50693018771ef42b435cae4c42f327f980b07eb62",
+      "blob": "0e92d56a9ceffd9d90700bd7c92d6a57fdd4e2f9"
+    },
+    {
+      "name": "RECIBO-C09-FINAL-CONCILIADO.json",
+      "sha256": "9f16744a3cc39db583bf1f3783d931ffca9c33ff48cab131769716e25c606207",
+      "blob": "487b656d87fbc118f002c5de0c291906cb8d7970"
+    },
+    {
+      "name": "TRASPASO-C09.md",
+      "sha256": "7358e260ff3268fd4c20692f5984dc36e246fb5c0fa4ea662b43cab09b1ef47e",
+      "blob": "1fdfb2c3e3b39c9b2628ee201d2b62baf3713650"
+    }
+  ]
+}

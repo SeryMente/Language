@@ -1,0 +1,104 @@
+{
+  "status": "PASS",
+  "tests": 21,
+  "results": [
+    {
+      "name": "attested-observation-no-autostart",
+      "pass": true
+    },
+    {
+      "name": "indicator-avoids-native-earnings",
+      "pass": true
+    },
+    {
+      "name": "false-active-coverage-fails-closed",
+      "pass": true
+    },
+    {
+      "name": "actual-dashboard-mount-disabled-without-feature",
+      "pass": true
+    },
+    {
+      "name": "untrusted-gesture-no-host",
+      "pass": true
+    },
+    {
+      "name": "explicit-availability-no-capture",
+      "pass": true
+    },
+    {
+      "name": "one-explicit-synthetic-start-and-real-view",
+      "pass": true
+    },
+    {
+      "name": "real-view-protects-native-earnings-indicator",
+      "pass": true
+    },
+    {
+      "name": "privacy-suppresses-synchronously",
+      "pass": true
+    },
+    {
+      "name": "privacy-restore-fresh-layout",
+      "pass": true
+    },
+    {
+      "name": "disabled-feature-hides-view-without-stop",
+      "pass": true
+    },
+    {
+      "name": "feature-reenable-no-new-start",
+      "pass": true
+    },
+    {
+      "name": "actual-dashboard-active-state",
+      "pass": true
+    },
+    {
+      "name": "menu-close-preserves-synthetic-session",
+      "pass": true
+    },
+    {
+      "name": "menu-restore-same-geometry-session",
+      "pass": true
+    },
+    {
+      "name": "actual-production-tab-entry-authenticated",
+      "pass": true
+    },
+    {
+      "name": "actual-tab-minimize-erasure-and-close",
+      "pass": true
+    },
+    {
+      "name": "explicit-stop-purges-local",
+      "pass": true
+    },
+    {
+      "name": "next-call-retired-binding-no-automatic-start",
+      "pass": true
+    },
+    {
+      "name": "explicit-second-call-reuses-host-not-binding",
+      "pass": true
+    },
+    {
+      "name": "end-retires-geometry-and-indicator",
+      "pass": true
+    }
+  ],
+  "workerResults": [
+    {
+      "actualClassicWorker": true,
+      "actualDashboardNavigation": true,
+      "actualTabEntry": true,
+      "syntheticController": true,
+      "starts": 2,
+      "stops": 2,
+      "hostBuilds": 1,
+      "attests": 2
+    }
+  ],
+  "error": null,
+  "qualification": "Actual isolated Chromium classic worker, exact C09 document presentation/OVE dashboard/TRA owner-wire-renderer and production tab entry; synthetic call, authority, controller and OBS health, no live portal, media or capture."
+}

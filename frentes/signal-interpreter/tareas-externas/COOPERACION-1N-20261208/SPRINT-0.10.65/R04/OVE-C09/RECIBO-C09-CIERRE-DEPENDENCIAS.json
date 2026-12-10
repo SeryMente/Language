@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "priorReceipt": "627a0d49b7147990450f1b3bea46ddeb09b5a24661abd434863b05ab8c8cb9d9",
+  "priorFailure": "c936dc696a1f21fec99072f94e4f5960c0162eb30fef4fa3f967428e22a67e64",
+  "cause": "Local .64 payload assembly omitted unchanged base tooling dependency; not a runtime regression.",
+  "acquired": [
+    {
+      "path": "tools/tra-opi/grant-authority.mjs",
+      "blob": "2a12f9b5f2196d3c9a297da048601bb7af052a43",
+      "sha256": "61dd7e544ae1bc7d57a2b92422166c5e1539b2b0e9755d9c28a780ee1ecb5574",
+      "unchangedFromBase": true
+    },
+    {
+      "path": "tools/tra-opi/groq-transport.mjs",
+      "blob": "232dceab82a5cc9d5a1470f2c6563a6bf1df07cb",
+      "sha256": "897989cb5c7d99dcc006e63a3ade54357be8df2932a61b129102908b588efa73",
+      "unchangedFromBase": true
+    }
+  ],
+  "tests": "e08782497766934f7e1d1a88eee52011b381a36df5220a5ca663061e75368244",
+  "inventory": "1e0d9ccbb05500126561ca7b70761fb0d91b5007578d24bb78a9dc4222aab90b",
+  "paths": 116,
+  "patchUnchanged": "07ab5434890bb1f0f2fd74bb858b9e755ece0f4a1786b01fef7d2602264e9f66",
+  "qualification": "Original negative evidence retained, only exact base tooling recovered; no modification of OVE product source or TRA owner tests."
+}

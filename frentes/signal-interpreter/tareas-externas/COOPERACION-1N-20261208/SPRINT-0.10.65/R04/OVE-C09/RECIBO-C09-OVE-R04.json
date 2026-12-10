@@ -1,0 +1,157 @@
+{
+  "schema": "ove-si65-r04-c09-document/v1",
+  "status": "MONTAJE_AISLADO_CON_REGRESION_TRA_NO_LISTA",
+  "literal": "Avanza implacablemente bajo riguroso PAO\n\n####\nhttps://chatgpt.com/c/6b186bd7-3f58-83e8-a13c-10e34f9cb7dc",
+  "ocp": "local:signal-interpreter/overlays",
+  "deliveryId": "SI-20261209-0.10.65-01",
+  "revision": "R04",
+  "base": "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
+  "int63": {
+    "status": "PASS_BINDING_ONLY",
+    "receipt": "2a3065180fa16c771e6102927e130a9946b83e1f3e3d45bc14989bdc802c0918",
+    "source": "Operator supplied exact current-conversation URL in direct response to request for confirmation; no automatic positive browser observation in this cycle. INT-63 D11 precedent.",
+    "priorEvidence": "c59dc01bc59763346b22a3f5f667a3bd6b10bf0f7f5303e9cc37d8271c2c0ca3"
+  },
+  "ipz": {
+    "propagation": "1n-r03",
+    "sufficiencyReceiptHash": "d6ad864ce7a3c5bd3a5a183a56c192a241ba1fec553f8bea59d00f2ee0df19ae",
+    "status": "INSTALACION_Y_SUFICIENCIA_ACREDITADAS",
+    "norms": [
+      "INT-67-R01",
+      "INT-68-R01",
+      "INT-70-R01",
+      "INT-71-R01",
+      "INT-72-R01",
+      "INT-69-R03"
+    ]
+  },
+  "ocpRevision": "1517b53ef6c57c8eb280dff3ea000fd2b49344534a4504628d9d086a2a634414",
+  "cddRevision": "0d9cf16e5aa8425606f17715b6d072384be95a15b3aba157904c2ff4492ced4d",
+  "priorHandoff": {
+    "status": "PASS",
+    "commit": "9ccd63fe780c4f540ec7be1c1dd02558ffa5bfa4",
+    "parent": "33c28fe2a91aa1fd279ad2afbd24b065db852c16",
+    "currentRef": "9ccd63fe780c4f540ec7be1c1dd02558ffa5bfa4",
+    "stateBlob": "775fdd39aa8dcfe5843fef829b7852f300984955",
+    "folder": "frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R04/OVE-C07-C08",
+    "artifacts": 23,
+    "readback": 24,
+    "confirmedByOperator": "2a3065180fa16c771e6102927e130a9946b83e1f3e3d45bc14989bdc802c0918",
+    "priorStateBlob": "3e85b0b08c64e9b85062191136b8700b16951511",
+    "utc": "2026-12-10T16:47:52.725Z"
+  },
+  "composition": "ba84b90a51b3cc824761938688accfa4577ec905c8c6fde4b610e3e35bc2f81d",
+  "mount": "72464d45085755f176372e7a199e2819bea4362df46e52dc1ee04ffb9caefabf",
+  "patch": {
+    "name": "OVE-SI65-R04-C09-MONTAJE-DOCUMENTO-FINAL.patch",
+    "sha256": "07ab5434890bb1f0f2fd74bb858b9e755ece0f4a1786b01fef7d2602264e9f66",
+    "paths": 11,
+    "after": "C07/C08 + current exact AC/OBS/TRA composition",
+    "reverseCheck": "PASS",
+    "warAdded": [
+      "extension/obs-attempt-evidence.mjs",
+      "extension/ove-ui/call-presentation-entry.mjs",
+      "extension/ove-ui/coordinator.mjs",
+      "extension/ove-ui/document-presentation.mjs",
+      "extension/ove-ui/geometry.mjs",
+      "extension/ove-ui/local-presentation.mjs",
+      "extension/ove-ui/menu-channel.mjs",
+      "extension/ove-ui/obs-bridge.mjs",
+      "extension/ove-ui/placement-context.mjs",
+      "extension/ove-ui/presentation-signals.mjs",
+      "extension/ove-ui/presentation-status.mjs",
+      "extension/ove-ui/shell.mjs",
+      "extension/ove-ui/source-view-bridge.mjs",
+      "extension/ove-ui/tab-owner.mjs",
+      "extension/ove-ui/view-broker.mjs",
+      "extension/ove-ui/view-client.mjs",
+      "extension/owner-signals.mjs",
+      "extension/tra-opi/semantic-renderer.mjs",
+      "extension/tra-opi/session-view-owner.mjs",
+      "extension/tra-opi/view-wire.mjs"
+    ]
+  },
+  "tra": {
+    "sha": "52693d5a7be64934047ccdbcecf0bff05f2c957a",
+    "adoption": "b4b8997f0a6d5c2d0b88c7e9537939e34a0c39e70ded491c6bb93f11d222be40",
+    "localTest": "c936dc696a1f21fec99072f94e4f5960c0162eb30fef4fa3f967428e22a67e64",
+    "localTestStatus": "FAIL",
+    "ownerCloudReturn": 7593416386
+  },
+  "obs": {
+    "replaced": "C09",
+    "patch": "562351be44a2b07ed0a37631c8495f46f8a3aa4d8d44caf0c09b5ad48165cf67",
+    "receipt": "ad440dc7ded2056dcab995441fba111c50174501ddc26aee4e51e1c586e37974",
+    "paths": [
+      {
+        "path": "extension/obs-rpc-runtime.js",
+        "before": "a1ce9e7933e3bfb40cb2a0df0c68fe34a0d407c9194cb143e641b63568bd6f07",
+        "after": "047ef9483ecd5b2cc653d9c83c5ebf6b5c5e364e090ff4938f7a92831e963c1a"
+      },
+      {
+        "path": "extension/observability-relay.js",
+        "before": "3a244501255e439faaab57d064cebf5cacc3c44c5ae53497183424792d1e07c8",
+        "after": "0da7c33f7aeafce81c53af796db2f501a3554fa245881edb55a432c7979d8a56"
+      }
+    ]
+  },
+  "ac": {
+    "latestRemote": "C09-R02",
+    "ack": 7593310997,
+    "localC12NotAdopted": true
+  },
+  "browser": {
+    "path": "RESULTADO-CHROMIUM-C09.json",
+    "sha256": "cbb650744a5842ade682466e195b8f529318e35838ef62b7e9792da71064899b",
+    "tests": 21,
+    "passed": 21,
+    "qualification": "Actual isolated Chromium classic worker, exact C09 document presentation/OVE dashboard/TRA owner-wire-renderer and production tab entry; synthetic call, authority, controller and OBS health, no live portal, media or capture.",
+    "worker": {
+      "actualClassicWorker": true,
+      "actualDashboardNavigation": true,
+      "actualTabEntry": true,
+      "syntheticController": true,
+      "starts": 2,
+      "stops": 2,
+      "hostBuilds": 1,
+      "attests": 2
+    }
+  },
+  "suites": {
+    "path": "RESULTADO-SUITES-C09.json",
+    "sha256": "78eddc4021bd58b68ae7230168b5f94820bf11d195761c7b74c793fde370d721",
+    "passed": 8,
+    "total": 8
+  },
+  "driverSources": {
+    "PROBAR-CHROMIUM-C09.mjs": "0cb660d0a6e6424bec7d866d3ccd85dd09d4b942664293490582e610ecca585b",
+    "FIXTURE-SOURCE.mjs": "ad0d13250d1ac8f6ae0c0a72134db88600eb4b020954483202e25dcd8f4bfbf2",
+    "FIXTURE-WORKER.js": "7c6895da3d7cc23a4b0b989b4a746e6dca728d625c233195ec40099772f6c4ba",
+    "PREPARAR-CHROMIUM-C09.cjs": "8e01be34053cb8a5ff4c71d18000ec4552bac08bd52e2baeb03ef8e1cfa941fc",
+    "ENDURECER-C09.cjs": "e21bb386021944549bbf935a44b2d543962babb1a92661ae313ce96d0c67d878",
+    "MONTAR-C09.cjs": "f7a5484dd2ad305f77a890b914a65ee74c239bb836c67ca54d55c568b07c779c",
+    "COMPONER-C09.cjs": "8f61a1760dcea5ca31495db50693018771ef42b435cae4c42f327f980b07eb62"
+  },
+  "inventory": "d6be5d9c130162a2a2ddfb3eca02814678d152a9a8e067ef78e5cd91de15a4f5",
+  "assemblyPaths": 114,
+  "contract": "ba33f92dcfa0f01814528853fbdd5a8827b298ad562879db3171ad78bddd7646",
+  "decisions": [
+    "Operator confirmation accepted under INT63 D11 precedent, not independent browser observation.",
+    "Use existing geometry/layout lifecycle; three bounded attestation/menu reconnection attempts, not new periodic timer.",
+    "Local capture controls in existing earnings card only; independent placement/stop access pending.",
+    "TRA C10 grant adapter acquired but not mounted, no authorization inferred."
+  ],
+  "limitations": [
+    "Actual live portal/content-script WAR loading and full popup scripts not exercised by isolated fixture.",
+    "Controller, authority and OBS health are synthetic, not real Whisper/media or custody verification.",
+    "Current flags/endpoint not enabled, no real provider grant, bilateral/no-inferiority or final common CI/package.",
+    "If earnings overlay is absent or unsafe, independent local controls are not yet available.",
+    "Shared OBS runtime/custody and AC hook admission require owner reconciliation."
+  ],
+  "live": {
+    "version": "0.10.64",
+    "filesUnchanged": 70
+  },
+  "progress": "INT72/ES N/D",
+  "next": "Exact common integration, independent start/stop access, OBS/AC custody/ACK, TRA authority/endpoint, cloud CI/package; preserve single delivery and no install."
+}

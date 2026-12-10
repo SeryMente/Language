@@ -1,0 +1,54 @@
+{
+  "passed": 8,
+  "total": 8,
+  "suites": [
+    {
+      "suite": "autoanswer-latency-regression-test.mjs",
+      "status": "PASS",
+      "sha256": "d4144c716214124ae55d1fe9fc37ebf90cde5e3bc723f3c08d61417cf4d3b989",
+      "tail": "},{\"mode\":\"rearm\",\"clicks\":0,\"auths\":1,\"validates\":1,\"releases\":1,\"mono\":262,\"late\":0},{\"mode\":\"late-release\",\"clicks\":0,\"auths\":1,\"validates\":1,\"releases\":1,\"mono\":383,\"late\":0},{\"mode\":\"duplicate\",\"clicks\":1,\"auths\":2,\"validates\":2,\"releases\":1,\"mono\":302,\"late\":0},{\"mode\":\"repeat\",\"clicks\":0,\"auths\":2,\"validates\":2,\"releases\":2,\"mono\":403,\"late\":0},{\"mode\":\"scheduler-delayed\",\"clicks\":0,\"auths\":1,\"validates\":1,\"releases\":1,\"mono\":692,\"late\":1}],\"synthetic\":true}\nAC_R11_C09_TRACE={\"status\":\"PASS\",\"count\":4,\"rows\":[{\"mode\":\"success\",\"terminalRows\":2,\"success\":true},{\"mode\":\"failed-proof\",\"terminalRows\":2,\"success\":false},{\"mode\":\"cold\",\"terminalRows\":2,\"success\":true},{\"mode\":\"quarantine\",\"terminalRows\":4,\"success\":true}],\"synthetic\":true}"
+    },
+    {
+      "suite": "presence-guard-test.mjs",
+      "status": "PASS",
+      "sha256": "0bc84421c242defdeb2d4378918918b41de3af91490485b50e406073bb55a588",
+      "tail": "{\"suite\":\"presence-guard\",\"environment\":\"Node VM / synthetic Chrome APIs\",\"checks\":81,\"result\":\"PASS\",\"windowsAccepted\":false}\nAC_C05_CI={\"status\":\"PASS\",\"checks\":72,\"synthetic\":true}"
+    },
+    {
+      "suite": "presence-connect-test.mjs",
+      "status": "PASS",
+      "sha256": "700fcfd026045cd782a962fb1bbadfd2480826e95f8bbfbfda81f36066b4af87",
+      "tail": "{\"suite\":\"presence-connect\",\"environment\":\"Node VM / actual content function with synthetic DOM\",\"checks\":33,\"result\":\"PASS\",\"windowsAccepted\":false}"
+    },
+    {
+      "suite": "autoanswer-runtime-guard-test.mjs",
+      "status": "PASS",
+      "sha256": "68728e36653ed7982f9792bb01fa77a070d139c3d84b934571499d66ab6eb56b",
+      "tail": "{\"suite\":\"autoanswer-runtime-guard\",\"checks\":15,\"result\":\"PASS\",\"environment\":\"Node VM / synthetic Chrome APIs\"}\n{\"suite\":\"autoanswer-proactive-preparation\",\"checks\":15,\"result\":\"PASS\",\"synthetic\":true,\"scope\":\"profile runtime only; not platform acceptance\"}"
+    },
+    {
+      "suite": "overlay-activation-regression-test.mjs",
+      "status": "PASS",
+      "sha256": "0aef907eceb8b31991f7bbfbb5aefd573b41ad3a41fe62a76bdd2e59210ad1cf",
+      "tail": "OVERLAY_ACTIVATION_REGRESSION=PASS\nAuto-Answer is profile-only/outside call; earnings panel remains call-only; both retain hotload cleanup=PASS"
+    },
+    {
+      "suite": "transcription-disabled-regression-test.mjs",
+      "status": "PASS",
+      "sha256": "73cac7e19651158b90411c19a56b82021106190a631d8f288711565cbc665d57",
+      "tail": "TRANSCRIPTION_DISABLED_REGRESSION=PASS\nNative Live Caption/Native Messaging removed; historical/manual sessions preserved; no new capture path=PASS"
+    },
+    {
+      "suite": "ove-r04-unit.mjs",
+      "status": "PASS",
+      "sha256": "9427d277d005a0456b93f72e8c504f643ddcc4fa711289705ff33ae711dfc659",
+      "tail": "-tab-removal-during-minimize\",\"pass\":true},{\"id\":\"unready-tab-rollback\",\"pass\":true},{\"id\":\"restore-needs-shown-confirmation\",\"pass\":true},{\"id\":\"close-needs-owned-tab-confirmation\",\"pass\":true},{\"id\":\"unready-cleanup-failure-preserves-prior-and-blocks-duplicate\",\"pass\":true},{\"id\":\"obs-fresh\",\"pass\":true},{\"id\":\"obs-no-adapter\",\"pass\":true},{\"id\":\"obs-stale\",\"pass\":true},{\"id\":\"obs-future\",\"pass\":true},{\"id\":\"obs-no-persistence\",\"pass\":true},{\"id\":\"obs-no-coverage\",\"pass\":true},{\"id\":\"obs-wrong-call\",\"pass\":true},{\"id\":\"obs-runtime-only\",\"pass\":true},{\"id\":\"obs-validator-denies\",\"pass\":true}],\"qualification\":\"Exact isolated OVE geometry/coordinator modules; synthetic authenticated adapter mocks, not a live Chrome tab or TRA/OBS contract.\"}"
+    },
+    {
+      "suite": "ove-r04-view-unit.mjs",
+      "status": "PASS",
+      "sha256": "6f2c5703bf227e43d1f340efe63c76ed5fdf6086fda2754bc1241dfca7403dc1",
+      "tail": "isconnect-purge\",\"pass\":true},{\"id\":\"actual-owner-model-ready-activation\",\"pass\":true},{\"id\":\"single-flight\",\"pass\":true},{\"id\":\"untrusted-and-unauthorized\",\"pass\":true},{\"id\":\"foreign-claim\",\"pass\":true},{\"id\":\"unverified-ready-rolls-back\",\"pass\":true},{\"id\":\"wrong-token-close-preserves\",\"pass\":true},{\"id\":\"wrong-generation-close-preserves\",\"pass\":true},{\"id\":\"activation-failure-rolls-back\",\"pass\":true},{\"id\":\"navigation-never-close-foreign-page\",\"pass\":true},{\"id\":\"manual-close-clears-owner\",\"pass\":true},{\"id\":\"cleanup-failure-blocks-duplicate\",\"pass\":true},{\"id\":\"revoke-owned-only\",\"pass\":true}],\"qualification\":\"Exact view client and tab-owner; unit tests use synthetic transport and tabs API mock; no capture, real platform or provider.\"}"
+    }
+  ]
+}
