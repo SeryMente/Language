@@ -1,0 +1,94 @@
+{
+  "schema": "si65-obs-c07/v1",
+  "sprint": "SI-SPRINT-20261209-0.10.65",
+  "revision": "R04",
+  "cycle": "OBS-C07",
+  "status": "TESTIGO_RPC_VERIFICADO_AISLADO_R4",
+  "literal": "Bueno, este, alienta la comunicación intra OCPs para rumbo a la 0.65 y mientras tanto tú ponte a trabajar bajo protocolo alcance operativo. lo mismo le diré a los demás.",
+  "identity": {
+    "ocp": "local:signal-interpreter/observabilidad",
+    "F": "20261204-094757",
+    "F_sha256": "f95268840d7c8c2c300264fc70374f14d40ad1cf1f0a71873b8bab6fee6ee46c",
+    "ocpRevision": "34fea0baa4b9008ee5065d4a83ba437c930b1060995976e74d694c09153d63bd",
+    "cddRevision": "cdf25fa38f0aebb72d160d507ff8dd89a99f21bea8f7f1cb909b5f875f7ff28a",
+    "registry": "e27019af3bbd3a7a6b225f45e83f9bbd6d3fd3f8cff621933dd5bd1e15013038",
+    "url": "https://chatgpt.com/c/6b199eec-3008-83e8-8358-055f6022a985",
+    "binding": "Unique registered record, OCP/CDD and prior receipt verified; current nonfocus read OTHER_SELECTED; R4 preparation only.",
+    "rules": [
+      [
+        "INT-67-R01",
+        "435ce1f8a46140e47cd05fd7ccce18d109523a9c7f1e9cdeb7300715a740db12"
+      ],
+      [
+        "INT-68-R01",
+        "a63a623a48616e271b0640a26ee047a17b371d034951402d8ff0ca336c4e299e"
+      ],
+      [
+        "INT-69-R03",
+        "3dc7ea672b771db8571aaf67d30555c443ef6209088ce360c2583c59a309bc2f"
+      ],
+      [
+        "INT-70-R01",
+        "331539b659a8aed3f9a20837f0a24c987e6b896a1bafe5fe90c54d687f277460"
+      ],
+      [
+        "INT-71-R01",
+        "7b5140a40a2767dc9cfe23384da512337872a0d3f9c61835b944a26dc0e45b53"
+      ],
+      [
+        "INT-72-R01",
+        "364ef492ff4199ca43afa2d8e95339a0dd0a7c1c7abaf9720c5d19e1dec38875"
+      ]
+    ]
+  },
+  "base": {
+    "sha": "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
+    "contentBlob": "225495771d5d52bd875517b130b58b4f57a400cd",
+    "guardBlob": "672ad2b6af107799abac2d8d7d185939ae462914",
+    "specBlob": "357e7671141a6d7562d7437301c24f3aba49663c",
+    "incidentReceipt": "84b883da3c09e3be9b79abb7c08d9d4e7c9519bb4a9264830acb68d79bf70c27",
+    "incidentEvidence": "28262cc6e669d68f450a9525346725a836befebd71d5f1e13031d0d8a40e83e4",
+    "C06": "f38ed9d745902a5d852ba61e1c75ab6f02dba9b87c4056e5fb8d9be78f5b5c2a"
+  },
+  "coordination": {
+    "incident": "https://github.com/SeryMente/Language/issues/13#issuecomment-7591362465",
+    "mandate": "https://github.com/SeryMente/Language/issues/13#issuecomment-7591511974",
+    "fourOwners": "https://github.com/SeryMente/Language/issues/13#issuecomment-7591523844",
+    "cooperation": "https://github.com/SeryMente/Language/issues/13#issuecomment-7591623916",
+    "ac": "https://github.com/SeryMente/Language/issues/13#issuecomment-7567565507",
+    "tra": "https://github.com/SeryMente/Language/issues/13#issuecomment-7567411851",
+    "scope": "Same NI R04; no owner transfer, no acuses inferred. AC critical path, OBS diagnostic, TRA Whisper real and OVE presentation."
+  },
+  "artifacts": {
+    "rpc-journal.mjs": "97a241ed8fd18df7d498da4dd567665cf919ff258c2b6cd80b7ac735b897a243",
+    "SELFTEST-C07-R1-FAIL.txt": "611a2c34c0ceec6f23a53f3aaa139794f81900da8fd65d2a335292530dc85fc9",
+    "SELFTEST-C07.txt": "470813b0b0c24104cb13c891fa7a8149d19e12fc667a0ff7cca008d4ee5f4de8",
+    "test-rpc-journal-R1.mjs": "f2207a3ffc5bc07bdbe6b034455c07fd2a2fd2500abfe1f8290dfb49027dec9e",
+    "test-rpc-journal.mjs": "4c25453724493482883f4293733ab17b24a5ca82482912012a1ada63458b6a5d",
+    "CONTRATO-AC-OBS-C07.md": "3956a023b61cdd63c0801755d950ea69fae6d5882927f844bbfb3b8f17bd042e"
+  },
+  "results": {
+    "tests": "22/22",
+    "pid": 12144,
+    "initial": "21/22: strict IEEE754 comparison 551.4000000000001 vs 551.4; corrected only assertion tolerance 1e-9. Preserved original.",
+    "scope": "Pure Node selftests. Source review exact .64 client/worker; injected local clock fixtures, no actual runtime hooks or production measurements. Explicit deadline budget vs timer scheduled/fired, late raw callback, independent worker terminal, startup/checks/route/response, bounded loss, fixed projection. Cross-source estimates conditional on independently verified clock bounds; root cause never inferred.",
+    "engineeringDecisions": "128 ring default, 16..256 permitted, 256 admitted hop identities per epoch; rotation and custody high-water mandatory before integration; no automatic eviction of admitted identity or fabricated no-loss. Ephemeral nonce not actual request/call IDs. No extra timers, network, storage, capture or IPC in module."
+  },
+  "requirements": {
+    "R01": "C: root of 09:31 remains indeterminate; immediate second validation timeout proven",
+    "R02": "C native concurrent subsecond sources pending",
+    "R03": "C C07 journal and exact hook mapping; integration/independent custody pending",
+    "R04": "C media witness pending",
+    "R05": "C OVE actual hookup pending",
+    "R07": "C actual causal experiment pending",
+    "R09": "C overhead and ring/rotation/durable flush pending",
+    "R10": "C source separation and minimized projection, actual Drive readback pending"
+  },
+  "progress": "N/D INT72/ES; 4 holders, no joint cut or final receipts",
+  "limits": [
+    "Installed .64 reread, unchanged. No functional edits to other owners, microphone, live call, billing, device stress or production install.",
+    "No CI-LAB local dependency: GitHub Actions cloud for common exact candidate; earlier private CI billing issue not proof product CI is blocked. No new product run.",
+    "Actual active URL not newly observed; only independent R4 preparation. No automatic cause classification from synthetic fixtures. Need actual hooks, rotation, asynchronous independent custody, clock/native evidence, integrated test and audio."
+  ],
+  "next": "AC acquire C07 exact module/hook mapping and confirm own delta. General coordinate TRA/OVE/OBS actual wiring and candidate; CONTI return subsecond native evidence plan. Implement persistence/rotation and test combined IPC faults on exact common revision, then media and no-inferiority. No readiness claim until accepted."
+}
