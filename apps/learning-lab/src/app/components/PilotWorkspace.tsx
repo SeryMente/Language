@@ -11,7 +11,7 @@ import {PilotContactPanel} from "./PilotContactPanel";
 import {PilotProfilePanel} from "./PilotProfilePanel";
 import {PilotStudentPreview} from "./PilotStudentPreview";
 import {PilotJourney} from "./PilotJourney";
-import {INITIAL_TASK,QUESTION_TASK,isFreeCaptureTask,practiceTaskLabel} from "@/lib/pilot-practice-task";
+import {INITIAL_TASK,QUESTION_TASK,isFreeCaptureTask,practiceTaskLabel,studentJourneyState} from "@/lib/pilot-practice-task";
 import {CheckCircle2,LogOut,Square,Upload,RefreshCw,ArrowLeft,ShieldCheck} from "lucide-react";
 type Role="owner"|"student";
 type Me={username:string;role:Role;studentId?:string;forcePasswordChange:boolean};
@@ -249,7 +249,7 @@ export function PilotWorkspace({role}:{role:Role}){
   {error?<p className="notice error">{error}</p>:null}
   {!isStudent&&previewOpen?<PilotStudentPreview onExit={()=>setPreviewOpen(false)}/>:<>
   <h1 className="pilot-workspace-title">{isStudent?"Tu laboratorio personal":"Expediente de aprendizaje"}</h1>
-  <PilotJourney role={role}/>
+  <PilotJourney role={role} studentState={isStudent?studentJourneyState({studentId:me.studentId,samples,samplesChecking:loading,samplesFailed:!!sampleError,reportView:studentReport.view,reportChecking:studentReport.checking,reportFailed:studentReport.failed}):undefined}/>
   <PilotGoalsPanel key={"goals:"+role+":"+me.username} role={role} expectedActor={expectedActor} coverage={isStudent?null:coverage}/>
   <div id="practice-evidence">{isStudent?<Capture key={me.studentId??me.username} studentId={me.studentId} onSaved={()=>load(me)} reportView={studentReport.view} reportChecking={studentReport.checking} reportFailed={studentReport.failed}/>:<section className="pilot-panel"><div className="eyebrow">Docente · Expediente</div><h2>Grabaciones y evidencia</h2><button className="button-secondary" onClick={()=>setPreviewOpen(true)}>Ver como estudiante</button><p>La evidencia oral compartida por el alumno asignado. Las muestras se pueden escuchar sin fabricar puntuaciones o comparaciones.</p><div className="pilot-consent"><span aria-hidden="true" className="abdf-icon" data-glyph="expediente"/><div><strong>Evidencia de aprendizaje</strong><p>El expediente recibe las tomas compartidas. El laboratorio D02 permite revisar evidencia, rúbricas y resultados privados; no se generan diagnósticos sin revisión.</p></div></div></section>}
   <SampleList samples={samples} loading={loading} error={sampleError} onRefresh={()=>void load(me)}/></div>
