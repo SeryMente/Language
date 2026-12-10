@@ -1,0 +1,148 @@
+{
+  "schema": "OBS-C12-R02-ADENDA-COSTE-CI",
+  "sprint": "SI-SPRINT-20261209-0.10.65",
+  "revision": "R04",
+  "status": "EVIDENCIA_PARCIAL_CUSTODIA_LOCAL_COSTE_CLOUD",
+  "receipt": "7e81b8fa9665d608697fc407152e555f00fe2848",
+  "cost": {
+    "commit": "d814571eb593be43713787b6cf6600aa96dce9ba",
+    "run": 48656306228,
+    "job": 149544933990,
+    "artifact": 16460985937,
+    "pre": {
+      "pairs": 6,
+      "order": [
+        "AB",
+        "BA",
+        "AB",
+        "BA",
+        "AB",
+        "BA"
+      ],
+      "workload": {
+        "epochs": 64,
+        "drains": 8,
+        "archive": 64,
+        "queue": 8,
+        "maxRetained": 16
+      },
+      "primary": "median of drain batches 2..8 and archive operations 9..64; per-pair delta B-A; cold retained separately",
+      "limits": "descriptive only; no preapproved acceptance margin, no non-inferiority/audio/real Drive claim; timings measured inside worker; one runner; no deployment"
+    },
+    "pairs": [
+      {
+        "pair": 1,
+        "order": "AB",
+        "A": {
+          "drain": 5.100000000005821,
+          "archive": 5.94999999999709
+        },
+        "B": {
+          "drain": 7.400000000008731,
+          "archive": 8.80000000000291
+        },
+        "deltaDrainMs": 2.3000000000029104,
+        "deltaArchiveMs": 2.8500000000058208
+      },
+      {
+        "pair": 2,
+        "order": "BA",
+        "A": {
+          "drain": 5,
+          "archive": 6.69999999999709
+        },
+        "B": {
+          "drain": 8.69999999999709,
+          "archive": 9.44999999999709
+        },
+        "deltaDrainMs": 3.6999999999970896,
+        "deltaArchiveMs": 2.75
+      },
+      {
+        "pair": 3,
+        "order": "AB",
+        "A": {
+          "drain": 5.099999999991269,
+          "archive": 6.69999999999709
+        },
+        "B": {
+          "drain": 8,
+          "archive": 8.39999999999418
+        },
+        "deltaDrainMs": 2.900000000008731,
+        "deltaArchiveMs": 1.6999999999970896
+      },
+      {
+        "pair": 4,
+        "order": "BA",
+        "A": {
+          "drain": 5.100000000005821,
+          "archive": 7
+        },
+        "B": {
+          "drain": 7.599999999991269,
+          "archive": 10.05000000000291
+        },
+        "deltaDrainMs": 2.499999999985448,
+        "deltaArchiveMs": 3.0500000000029104
+      },
+      {
+        "pair": 5,
+        "order": "AB",
+        "A": {
+          "drain": 5.099999999991269,
+          "archive": 6.75
+        },
+        "B": {
+          "drain": 7.30000000000291,
+          "archive": 8.549999999995634
+        },
+        "deltaDrainMs": 2.2000000000116415,
+        "deltaArchiveMs": 1.7999999999956344
+      },
+      {
+        "pair": 6,
+        "order": "BA",
+        "A": {
+          "drain": 5.30000000000291,
+          "archive": 6.80000000000291
+        },
+        "B": {
+          "drain": 7.600000000005821,
+          "archive": 8.650000000001455
+        },
+        "deltaDrainMs": 2.3000000000029104,
+        "deltaArchiveMs": 1.8499999999985448
+      }
+    ],
+    "summary": {
+      "pairs": 6,
+      "medianPairedDrainDeltaMs": 2.3999999999941792,
+      "medianPairedArchiveDeltaMs": 2.2999999999992724,
+      "archiveOperations": 768,
+      "drainOperations": 96
+    },
+    "interpretation": "median paired +2.4 ms per 8-cut drain and +2.3 ms per archive in controlled isolated worker; no actual audio or Drive, no approved margin, no release acceptance"
+  },
+  "privateCI": {
+    "commit": "0a5fc153261c2c6f2b3e6b4536f400f3d789f077",
+    "run": 48656042046,
+    "job": 149543991523,
+    "steps": 0,
+    "runner": "",
+    "conclusion": "failure",
+    "annotation": "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings",
+    "scope": "no git apply/relay suite executed; no local CI, no public transfer of private patches"
+  },
+  "coordination": {
+    "return": "https://github.com/SeryMente/Language/issues/13#issuecomment-7601666644",
+    "integridad": "https://github.com/SeryMente/metodologia/pull/69#issuecomment-7601724456",
+    "integridadReadback": "confirmed"
+  },
+  "pending": [
+    "AC/General exact shared mount and authenticated source/ACK/retirement/genesis; coordinate build ID",
+    "Real authorized Drive subject/byte readback and common private GitHub Actions restored; no private payload publication",
+    "R09/R07 host and bilateral accepted margins, no inference from synthetic paired cost; SI65-R10 remains C; common INT72 N/D"
+  ],
+  "termination": "Corte de turno: no se declara agotamiento global ni cierre. Trabajo independiente ejecutado y guardado; integración y aceptación dependientes permanecen abiertas. No reclamar evidencia de producción."
+}
