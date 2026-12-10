@@ -1,0 +1,15 @@
+{
+  "base": "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
+  "c10RuntimeSha256": "047ef9483ecd5b2cc653d9c83c5ebf6b5c5e364e090ff4938f7a92831e963c1a",
+  "c10RelaySha256": "0da7c33f7aeafce81c53af796db2f501a3554fa245881edb55a432c7979d8a56",
+  "buildId": "275931e31470fefb84743b57af2fc8d89a9f8e2f1ff08641947d9b8278ddf939",
+  "runtimeSha256": "e25a3481bb47eb56780b43d008fe23040e96d91d961deeac49016b9e0627ddce",
+  "relaySha256": "1d24c8f5fc36470b00483ccbaca302747ce72c16762f525d4c39086ef26c363a",
+  "patchSha256": "4fd85e5b393930d375bbf709f46f603c26f2b390eff4b79989556008e3be8fc2",
+  "selectorSha256": "ad6084b822f273ae37f39ff0307d13727b4d28550a569bcec8f6232e4fb2b309",
+  "paths": [
+    "extension/obs-rpc-runtime.js",
+    "extension/observability-relay.js"
+  ],
+  "reverseApplyCheck": "PASS"
+}

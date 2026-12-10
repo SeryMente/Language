@@ -1,0 +1,81 @@
+diff --git a/extension/obs-rpc-runtime.js b/extension/obs-rpc-runtime.js
+index f8bdcd4..437d9a2 100644
+--- a/extension/obs-rpc-runtime.js
++++ b/extension/obs-rpc-runtime.js
+@@ -1,5 +1,9 @@
+-// Generated from pinned OBS C07/C10 modules; classic isolated extension context only.
++// Generated from pinned OBS C07/C11 modules; classic isolated extension context only.
+ (function(global){"use strict";
++try {
++// OBS C11: existing private context is never overwritten. The consumer must
++// verify its own pinned build ID. Duplicate or incompatible loads do not throw.
++if(Object.getOwnPropertyDescriptor(global,"SignalObsRpcRuntime")!==undefined)return;
+ const j=(function(){// OBS C07: bounded, passive latency witness. No timer, message, storage,
+ // media, DOM, authority or external dependency. Private hooks only.
+ const SCHEMA="si-obs-rpc-journal/v1";
+@@ -438,7 +442,7 @@ function createRpcIndexedAdapter({open,storage,keyRange,freshInstallId}={}){
+   const data=await storage.get([ANCHOR,LEGACY]);
+   if(!data||typeof data!=="object"||Array.isArray(data)||Object.hasOwn(data,LEGACY))throw Error("legacy-or-invalid-anchor");
+   if(!Object.hasOwn(data,ANCHOR))return null;
+-  const a=data[ANCHOR];if(!a||a.schema!==1||!hex(a.instance)||Object.keys(a).length!==2)throw Error("invalid-anchor");return a;
++  const a=data[ANCHOR];if(!a||typeof a!=="object"||Array.isArray(a)||!Object.hasOwn(a,"schema")||!Object.hasOwn(a,"instance")||a.schema!==1||!hex(a.instance)||Object.keys(a).length!==2)throw Error("invalid-anchor");return {schema:1,instance:a.instance};
+  }
+  async function readRoot(){
+   return transaction("readonly",async s=>({root:value(await request(s.get(ROOT)),ROOT),count:await request(s.count(range))}));
+@@ -543,6 +547,6 @@ const INDEX_KEYS=Object.freeze({ROOT,PREFIX,ANCHOR,LEGACY});
+ 
+ return Object.freeze({createIndexedRpcCustodian,INDEX_KEYS});
+ })();
+-if(Object.hasOwn(global,"SignalObsRpcRuntime"))throw Error("duplicate OBS RPC runtime");
+-Object.defineProperty(global,"SignalObsRpcRuntime",{value:Object.freeze({...j,...s,...c,...a}),writable:false,configurable:false});
++Object.defineProperty(global,"SignalObsRpcRuntime",{value:Object.freeze({buildId:"275931e31470fefb84743b57af2fc8d89a9f8e2f1ff08641947d9b8278ddf939",...j,...s,...c,...a}),writable:false,configurable:false});
++}catch(_){/* Optional diagnostics unavailable; never change AC authorization. */}
+ })(typeof self!=="undefined"?self:globalThis);
+diff --git a/extension/observability-relay.js b/extension/observability-relay.js
+index 5eb9cea..aee168c 100644
+--- a/extension/observability-relay.js
++++ b/extension/observability-relay.js
+@@ -1011,8 +1011,14 @@ async function uploadIncident(input){
+ // No listener, new permission, endpoint, auth prompt or automatic trigger.
+ const RPC_ARCHIVE_KIND="rpc-journal-v1",RPC_ARCHIVE_BIND="siDriveRpcArchiveBindingV1",RPC_ARCHIVE_RECORD="siDriveRpcArchiveRecordV1";
+ let rpcCustodyInstance=null;
++function rpcReadbackMatches(a,b,keys){return !!a&&typeof a==="object"&&!Array.isArray(a)&&Object.keys(a).length===keys.length&&keys.every(k=>Object.hasOwn(a,k)&&a[k]===b[k]);}
++function selectRpcRuntime(){
++  const d=Object.getOwnPropertyDescriptor(global,"SignalObsRpcRuntime"),r=d?.value;
++  if(!d||d.writable!==false||d.configurable!==false||!r||!Object.isFrozen(r)||r.buildId!=="275931e31470fefb84743b57af2fc8d89a9f8e2f1ff08641947d9b8278ddf939"||typeof r.createIndexedRpcCustodian!=="function"||typeof r.projectRpcCut!=="function")return null;
++  return r;
++}
+ async function archiveRpcCut(cut,expected){
+-  const runtime=global.SignalObsRpcRuntime;
++  const runtime=selectRpcRuntime();
+   const x=runtime?.projectRpcCut(cut);
+   if(!x?.closed||JSON.stringify(x)!==JSON.stringify(cut))fail("rpc-archive-invalid-cut");
+   const body=JSON.stringify(x),logicalId="rpc-"+await hash(x.source+":"+x.processEpoch+":"+x.segment),digest=await hash(body);
+@@ -1025,7 +1031,7 @@ async function archiveRpcCut(cut,expected){
+   if(!pinned){
+     pinned={schema:1,subject:b.subject};
+     await set(RPC_ARCHIVE_BIND,pinned);
+-    if(!same(await get(RPC_ARCHIVE_BIND),pinned))fail("rpc-archive-binding-readback");
++    if(!rpcReadbackMatches(await get(RPC_ARCHIVE_BIND),pinned,["schema","subject"]))fail("rpc-archive-binding-readback");
+   }
+   if(pinned.schema!==1)fail("rpc-archive-binding-invalid");
+   await historyGuard({subject:b.subject});
+@@ -1057,13 +1063,15 @@ async function archiveRpcCut(cut,expected){
+   await historyGuard(s);
+   const verified={subject:s.subject,logicalId,sha256:digest,parent,id,verified:true,verifiedAt:ISO()};
+   await set(RPC_ARCHIVE_RECORD,verified);
+-  if(!same(await get(RPC_ARCHIVE_RECORD),verified))fail("rpc-archive-receipt-readback");
++  if(!rpcReadbackMatches(await get(RPC_ARCHIVE_RECORD),verified,["subject","logicalId","sha256","parent","id","verified","verifiedAt"]))fail("rpc-archive-receipt-readback");
+   return {verified:true,fileId:id,sha256:digest,logicalId};
+ }
+ function createRpcCustody({admit,releaseProof,freshInstallId}={}){
+   if(rpcCustodyInstance)fail("rpc-custody-single-writer");
+-  if(typeof admit!=="function"||typeof releaseProof!=="function"||!global.SignalObsRpcRuntime?.createIndexedRpcCustodian||typeof global.KhoraTelemetryDB?.open!=="function")fail("rpc-custody-integration-required");
+-  rpcCustodyInstance=global.SignalObsRpcRuntime.createIndexedRpcCustodian({open:()=>global.KhoraTelemetryDB.open(),storage:chrome.storage.local,keyRange:global.IDBKeyRange,freshInstallId,admit,releaseProof,archive:archiveRpcCut});
++  const runtime=selectRpcRuntime();
++  if(!runtime)fail("rpc-custody-runtime-unavailable");
++  if(typeof admit!=="function"||typeof releaseProof!=="function"||typeof global.KhoraTelemetryDB?.open!=="function")fail("rpc-custody-integration-required");
++  rpcCustodyInstance=runtime.createIndexedRpcCustodian({open:()=>global.KhoraTelemetryDB.open(),storage:chrome.storage.local,keyRange:global.IDBKeyRange,freshInstallId,admit,releaseProof,archive:archiveRpcCut});
+   return rpcCustodyInstance;
+ }
+ 
