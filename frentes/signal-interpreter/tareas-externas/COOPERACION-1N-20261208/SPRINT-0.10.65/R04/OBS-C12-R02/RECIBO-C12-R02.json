@@ -1,0 +1,80 @@
+{
+  "schema": "OBS-C12-R02",
+  "sprint": "SI-SPRINT-20261209-0.10.65",
+  "revision": "R04",
+  "cycle": "C12-R02",
+  "status": "CANDIDATO_OBS_CORREGIDO_VALIDADO_AISLADO_NO_LISTA",
+  "literal": "PAO",
+  "authority": {
+    "F": "20261204-094757",
+    "ocp": "local:signal-interpreter/observabilidad",
+    "OCP_sha256": "2ae8e2c7f9c071f09f4915d0af02ef49ea7cae46013e41687d8f6fdc9a3757fb",
+    "CDD_sha256": "cdf25fa38f0aebb72d160d507ff8dd89a99f21bea8f7f1cb909b5f875f7ff28a",
+    "binding": "operator-confirmed, registered; previous independent re-read; no browser manipulation",
+    "IPZ": "sufficient",
+    "propagation": [
+      "INT-67-R01",
+      "INT-68-R01",
+      "INT-69-R03",
+      "INT-70-R01",
+      "INT-71-R01",
+      "INT-72-R01",
+      "INT-74-R03"
+    ]
+  },
+  "base": "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
+  "previous": {
+    "C11": "125fe5b9b67ede47bfe8250b8bb645a884d9d844",
+    "runtimeSha256": "e25a3481bb47eb56780b43d008fe23040e96d91d961deeac49016b9e0627ddce",
+    "relaySha256": "1d24c8f5fc36470b00483ccbaca302747ce72c16762f525d4c39086ef26c363a"
+  },
+  "defect": {
+    "run": 48654981784,
+    "job": 149540184779,
+    "commit": "b183da40ce0b83bbe101064f1bd2dc567341d840",
+    "assertions": 22,
+    "conclusion": "FAIL_CUSTODY_DEFECT_REPRODUCED",
+    "artifact": 16459159596,
+    "observed": "READBACK_VERIFIED / 1 ACK after same-cardinality floor substitution; synthetic corruption, not observed production data loss"
+  },
+  "correction": {
+    "run": 48655416539,
+    "job": 149541763452,
+    "commit": "d080c33d1d9760e7fae3cb4e499e15e608ba6e4e",
+    "artifact": 16460810080,
+    "checks": {
+      "nativePrefixAdverse": "28/28 PASS",
+      "nativeRegression": "16/16 PASS"
+    },
+    "observed": "PERSISTENCE_UNVERIFIED / 0 ACK; same-cardinality, stale floor, mismatch, missing marker, restoration and atomicity controls pass",
+    "scope": "isolated Chromium real IndexedDB and chrome.storage.local; remote archive mock; no actual audio, Drive or platform; no product deployment",
+    "mechanism": "paired per-epoch membership and receipt witness in the same IDB transaction; count and touched-pair validation; old root schema denied; no implicit genesis; adds a bounded read per touched group and a count/atomic write; no absolute protection against coherent rewrite of both records/root",
+    "buildId": "567a2dcf8c82f2def3aafbe9a77d7b21cf6fd4abe55c7c0f2f1763826f86858e",
+    "runtimeSha256": "d4413e5e1593b0333fc2204fa17aa2c1119636ce73b8ca579ba30e0f02132d6e",
+    "relaySha256": "b9c6176c10f6be1855f6251568f7d5d0e4640740a22719c3ec7a16af2e8588b7",
+    "selectorSha256": "80474b5b9edf535d8c7c3b42c99be0cb46e28de700ef65c38638255979134b1b",
+    "patchSha256": "026691afc617abb907aafa7ca1f3eb58e06599a4a3cdf045ed240afcb6e0d857",
+    "patchVerification": "exact preimage reconstructed C02+C10+C11; deterministic line-by-line forward and reverse equality; git apply --check on exact common checkout not run"
+  },
+  "ownerRequirements": {
+    "SI65_R10": "C; independently validated partial local custody and correction, real Drive and dossier dependencies pending",
+    "SI65_R09": "C; overhead/no-inferiority not certified",
+    "INT72": "N/D common cut",
+    "ES": "N/D common receipt, no LISTA"
+  },
+  "mount": [
+    "Apply OBS C02+C10+C11-R02 then this supplement once; no C09/C11-R01; preserve C04/C06.",
+    "AC/General: use exact new buildId in all client/worker selectors; reject old runtime; single load order and authenticated source/ACK/releaseProof; one-time explicit genesis; no critical-path wait.",
+    "Existing schema v1 roots deny; no silent migration; no C11 installed according to common register; verify real target before genesis.",
+    "Real Drive subject/readback, quota/overhead, exact common CI, host/clock and bilateral acceptance still pending; no .64 change."
+  ],
+  "coordination": {
+    "sharedBase": "f995b8e652c8dabdb9bd3d13dd88a123b03bea3f",
+    "sharedBlob": "94e62ba22cdec0f6816e578056476317cc09a6f8",
+    "peers": "AC C09-R02 / OVE C09 / TRA R77 C11, not adopted by inference"
+  },
+  "termination": {
+    "status": "open",
+    "reason": "No assertion of exhaustion; independent CI executed, correction candidate prepared; continuation requires exact product composition/authorized real integration and validation."
+  }
+}

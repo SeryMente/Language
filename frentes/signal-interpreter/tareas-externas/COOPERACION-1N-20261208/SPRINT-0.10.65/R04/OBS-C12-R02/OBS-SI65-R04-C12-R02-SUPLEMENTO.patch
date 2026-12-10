@@ -1,0 +1,119 @@
+diff --git a/extension/obs-rpc-runtime.js b/extension/obs-rpc-runtime.js
+--- a/extension/obs-rpc-runtime.js
++++ b/extension/obs-rpc-runtime.js
+@@ -411,8 +411,8 @@
+ const a=(function(){const {createRpcCustodian,projectRpcCut}=c;// OBS C10: cold, per-epoch archive index in existing telemetry metadata.
+ // No DB upgrade, listener, timer, network, permission, or platform operation.
+ // One authenticated worker writer. All changes share one IDB transaction.
+-const ROOT="obs-rpc-index/v1/root",PREFIX="obs-rpc-index/v1/epoch/",ANCHOR="signalObsRpcIndexAnchorV1",LEGACY="signalObsRpcCustodyV1";
+-const SCHEMA="si-obs-rpc-index-root/v1",LEDGER="si-obs-rpc-custody/v2",MAX=Number.MAX_SAFE_INTEGER;
++const ROOT="obs-rpc-index/v1/root",PREFIX="obs-rpc-index/v1/epoch/",MEMBER_PREFIX="obs-rpc-index/v2/member/",ANCHOR="signalObsRpcIndexAnchorV1",LEGACY="signalObsRpcCustodyV1";
++const SCHEMA="si-obs-rpc-index-root/v2",LEDGER="si-obs-rpc-custody/v2",MAX=Number.MAX_SAFE_INTEGER;
+ const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ const hex=x=>typeof x==="string"&&/^[a-f0-9]{32}$/.test(x);
+ const hash=x=>typeof x==="string"&&/^[a-f0-9]{64}$/.test(x);
+@@ -431,7 +431,7 @@
+ function value(row,key){if(row===undefined)return undefined;if(!row||row.key!==key||!Object.hasOwn(row,"value"))throw Error("invalid-metadata-record");return row.value}
+ function createRpcIndexedAdapter({open,storage,keyRange,freshInstallId}={}){
+  if(typeof open!=="function"||!storage||typeof storage.get!=="function"||typeof storage.set!=="function"||typeof keyRange?.bound!=="function"||(freshInstallId!==undefined&&!hex(freshInstallId)))throw Error("missing-index-context");
+- const range=keyRange.bound(PREFIX,PREFIX+"\uffff");
++ const range=keyRange.bound(PREFIX,PREFIX+"\uffff"),memberRange=keyRange.bound(MEMBER_PREFIX,MEMBER_PREFIX+"\uffff");
+  let instance=null,initializing=null,scope=[],snapshot=null,poisoned=false;
+  async function transaction(mode,fn){
+   const db=await open(),tx=db.transaction("metadata",mode),finished=done(tx);finished.catch(()=>{});
+@@ -445,40 +445,47 @@
+   const a=data[ANCHOR];if(!a||typeof a!=="object"||Array.isArray(a)||!Object.hasOwn(a,"schema")||!Object.hasOwn(a,"instance")||a.schema!==1||!hex(a.instance)||Object.keys(a).length!==2)throw Error("invalid-anchor");return {schema:1,instance:a.instance};
+  }
+  async function readRoot(){
+-  return transaction("readonly",async s=>({root:value(await request(s.get(ROOT)),ROOT),count:await request(s.count(range))}));
++  return transaction("readonly",async s=>({root:value(await request(s.get(ROOT)),ROOT),count:await request(s.count(range)),members:await request(s.count(memberRange))}));
+  }
+  async function init(){
+   if(poisoned)throw Error("index-context-poisoned");
+   if(instance)return instance;
+   if(initializing)return initializing;
+   initializing=(async()=>{
+-   const a=await readAnchor(),{root,count}=await readRoot();
+-   if(a===null&&root===undefined&&count===0){
++   const a=await readAnchor(),{root,count,members}=await readRoot();
++   if(a===null&&root===undefined&&count===0&&members===0){
+     // Fresh install is an explicit external authority, not inferred from absence.
+     // Anchor first: interruption before root creation denies future initialization.
+     if(!freshInstallId)throw Error("fresh-install-not-authorized");
+     const anchor={schema:1,instance:freshInstallId};await storage.set({[ANCHOR]:anchor});
+     if(!eq(await readAnchor(),anchor))throw Error("anchor-readback");
+     await transaction("readwrite",async s=>{
+-     if(await request(s.get(ROOT))!==undefined||await request(s.count(range))!==0)throw Error("genesis-conflict");
++     if(await request(s.get(ROOT))!==undefined||await request(s.count(range))!==0||await request(s.count(memberRange))!==0)throw Error("genesis-conflict");
+      await request(s.add({key:ROOT,value:{schema:SCHEMA,instance:anchor.instance,revision:0,floorCount:0,entries:[],pendingArchive:null}}));
+     });
+-    const b=await readRoot();if(!rootValid(b.root,anchor.instance)||b.count!==0||b.root.revision!==0)throw Error("genesis-readback");
++    const b=await readRoot();if(!rootValid(b.root,anchor.instance)||b.count!==0||b.members!==0||b.root.revision!==0)throw Error("genesis-readback");
+     instance=anchor.instance;return instance;
+    }
+-   if(!a||!rootValid(root,a.instance)||count!==root.floorCount)throw Error("index-anchor-or-count-mismatch");
++   if(!a||!rootValid(root,a.instance)||count!==root.floorCount||members!==root.floorCount)throw Error("index-anchor-or-count-mismatch");
+    instance=a.instance;return instance;
+   })();
+   try{return await initializing}catch(e){poisoned=true;throw e}finally{initializing=null}
+  }
+  async function checkRoot(s){
+-  const r=value(await request(s.get(ROOT)),ROOT),count=await request(s.count(range));
+-  if(!rootValid(r,instance)||count!==r.floorCount)throw Error("index-root-or-count-mismatch");return r;
++  const r=value(await request(s.get(ROOT)),ROOT),count=await request(s.count(range)),members=await request(s.count(memberRange));
++  if(!rootValid(r,instance)||count!==r.floorCount||members!==r.floorCount)throw Error("index-root-or-count-mismatch");return r;
+  }
+  async function readFloor(s,k){
+-  const row=value(await request(s.get(PREFIX+k)),PREFIX+k);
+-  if(row!==undefined&&!floorValid(row,k))throw Error("invalid-epoch-floor");
+-  return row??null;
++  const row=value(await request(s.get(PREFIX+k)),PREFIX+k),member=value(await request(s.get(MEMBER_PREFIX+k)),MEMBER_PREFIX+k);
++  // Paired membership witness: distinguish a new epoch from an isolated missing
++  // floor even when a different record preserves the global cardinality.
++  // Both are atomic in the same transaction; this is not protection against
++  // a coordinated rewrite of both records and the root.
++  if(row===undefined&&member===undefined)return null;
++  if(!floorValid(row,k)||!floorValid(member,k)||row.through!==member.through||
++     row.receipt.verified!==member.receipt.verified||row.receipt.fileId!==member.receipt.fileId||
++     row.receipt.sha256!==member.receipt.sha256||row.receipt.logicalId!==member.receipt.logicalId)throw Error("epoch-membership-mismatch");
++  return row;
+  }
+  async function load(requested){
+   await init();
+@@ -530,9 +537,9 @@
+   await transaction("readwrite",async s=>{
+    const r=await checkRoot(s);if(!eq(r,before.root))throw Error("root-compare-and-swap");
+    for(const [k,w] of prior)if(!eq(await readFloor(s,k),w))throw Error("floor-compare-and-swap");
+-   for(const [k,w] of changed)await request(s.put({key:PREFIX+k,value:w}));
++   for(const [k,w] of changed){await request(s.put({key:PREFIX+k,value:w}));await request(s.put({key:MEMBER_PREFIX+k,value:w}));}
+    await request(s.put({key:ROOT,value:nextRoot}));
+-   if(await request(s.count(range))!==nextRoot.floorCount)throw Error("floor-count-after-write");
++   if(await request(s.count(range))!==nextRoot.floorCount||await request(s.count(memberRange))!==nextRoot.floorCount)throw Error("floor-count-after-write");
+   });
+   // Read-back includes the just archived group even if it has no hot cut.
+   scope=[...after.keys(),...scope.filter(k=>!after.has(k))];snapshot=null;
+@@ -543,10 +550,10 @@
+  const adapter=createRpcIndexedAdapter({open,storage,keyRange,freshInstallId});
+  return createRpcCustodian({...adapter,admit,releaseProof,archive});
+ }
+-const INDEX_KEYS=Object.freeze({ROOT,PREFIX,ANCHOR,LEGACY});
++const INDEX_KEYS=Object.freeze({ROOT,PREFIX,MEMBER_PREFIX,ANCHOR,LEGACY});
+ 
+ return Object.freeze({createIndexedRpcCustodian,INDEX_KEYS});
+ })();
+-Object.defineProperty(global,"SignalObsRpcRuntime",{value:Object.freeze({buildId:"275931e31470fefb84743b57af2fc8d89a9f8e2f1ff08641947d9b8278ddf939",...j,...s,...c,...a}),writable:false,configurable:false});
++Object.defineProperty(global,"SignalObsRpcRuntime",{value:Object.freeze({buildId:"567a2dcf8c82f2def3aafbe9a77d7b21cf6fd4abe55c7c0f2f1763826f86858e",...j,...s,...c,...a}),writable:false,configurable:false});
+ }catch(_){/* Optional diagnostics unavailable; never change AC authorization. */}
+ })(typeof self!=="undefined"?self:globalThis);
+diff --git a/extension/observability-relay.js b/extension/observability-relay.js
+--- a/extension/observability-relay.js
++++ b/extension/observability-relay.js
+@@ -1014,7 +1014,7 @@
+ function rpcReadbackMatches(a,b,keys){return !!a&&typeof a==="object"&&!Array.isArray(a)&&Object.keys(a).length===keys.length&&keys.every(k=>Object.hasOwn(a,k)&&a[k]===b[k]);}
+ function selectRpcRuntime(){
+   const d=Object.getOwnPropertyDescriptor(global,"SignalObsRpcRuntime"),r=d?.value;
+-  if(!d||d.writable!==false||d.configurable!==false||!r||!Object.isFrozen(r)||r.buildId!=="275931e31470fefb84743b57af2fc8d89a9f8e2f1ff08641947d9b8278ddf939"||typeof r.createIndexedRpcCustodian!=="function"||typeof r.projectRpcCut!=="function")return null;
++  if(!d||d.writable!==false||d.configurable!==false||!r||!Object.isFrozen(r)||r.buildId!=="567a2dcf8c82f2def3aafbe9a77d7b21cf6fd4abe55c7c0f2f1763826f86858e"||typeof r.createIndexedRpcCustodian!=="function"||typeof r.projectRpcCut!=="function")return null;
+   return r;
+ }
+ async function archiveRpcCut(cut,expected){
