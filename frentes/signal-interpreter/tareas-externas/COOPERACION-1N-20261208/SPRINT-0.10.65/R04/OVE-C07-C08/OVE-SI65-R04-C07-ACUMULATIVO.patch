@@ -1,0 +1,1674 @@
+diff --git a/extension/ove-ui/call-presentation-entry.mjs b/extension/ove-ui/call-presentation-entry.mjs
+new file mode 100644
+index 0000000..75bd1a4
+--- /dev/null
++++ b/extension/ove-ui/call-presentation-entry.mjs
+@@ -0,0 +1,58 @@
++// Private call-document entry adapter. Does not auto-start. Only the operator's
++// genuine in-document gesture may invoke TRA's authoritative start/stop.
++import {projectMenu,sanitizeAvailability} from "./presentation-status.mjs";
++export function createCallPresentation({source,readScope,getHost,clock=()=>performance.now()}={}){
++ if(!source||typeof readScope!=="function"||typeof getHost!=="function")throw Error("presentation-contract");
++ let host=null,busy=false,disposed=false,lastReason=null,lastAvailability=null,availabilityEpoch=null,availabilityAt=null,diagnosticEpoch=null,observedEpoch=null;
++ function clearDiagnostics(){lastReason=null;lastAvailability=null;availabilityEpoch=null;availabilityAt=null;diagnosticEpoch=null}
++ function scope(){
++  let c=null;try{c=readScope()}catch{}
++  if(disposed||c?.authorized!==true||c.activeCall!==true||!c.epoch){clearDiagnostics();observedEpoch=null;return null}
++  if(observedEpoch!==c.epoch){clearDiagnostics();observedEpoch=c.epoch}
++  return c
++ }
++ function availabilityFor(s){
++  let t;try{t=clock()}catch{return null}
++  if(availabilityEpoch!==s.epoch||!Number.isFinite(t)||!Number.isFinite(availabilityAt)||t<availabilityAt||t-availabilityAt>30000){lastAvailability=null;availabilityEpoch=null;availabilityAt=null;return null}
++  return lastAvailability
++ }
++ function trusted(e){return typeof Event==="function"&&e instanceof Event&&e.isTrusted===true}
++ async function prepare(){
++  const s=scope();if(!s)return null;
++  if(!host)host=await getHost();
++  return scope()?.epoch===s.epoch?host:null;
++ }
++ function readMenu(){
++  const s=scope();if(!s)return projectMenu({});
++  const b=source.state();let h=null,c=null,current=false;
++  try{current=!!host?.getBinding();if(current)diagnosticEpoch=s.epoch;h=diagnosticEpoch===s.epoch?host?.getHealth():null;c=host?.getCleanup()}catch{}
++  return projectMenu({authorized:true,featureEnabled:s.featureEnabled===true,current,health:h,cleanup:c,bridge:{...b,busy:b.busy||busy},terminalReason:lastReason,availability:availabilityFor(s)});
++ }
++ async function checkAvailability(e){
++  const s=scope();if(!trusted(e)||busy||s?.featureEnabled!==true)return false;
++  busy=true;lastAvailability=null;availabilityEpoch=null;availabilityAt=null;
++  try{const h=await prepare();if(!h||scope()?.epoch!==s.epoch||typeof h.checkAvailability!=="function")return false;
++   const a=sanitizeAvailability(await h.checkAvailability(e));if(!a||scope()?.epoch!==s.epoch)return false;
++   const t=clock();if(!Number.isFinite(t))return false;lastAvailability=a;availabilityEpoch=s.epoch;availabilityAt=t;return true
++  }catch{return false}finally{busy=false}
++ }
++ async function start(e){
++  const s=scope();if(!trusted(e)||busy||s?.featureEnabled!==true)return false;
++  busy=true;clearDiagnostics();try{
++   const h=await prepare();if(!h||scope()?.epoch!==s.epoch||scope()?.featureEnabled!==true||h.getBinding())return false;
++   const r=await h.start(e);if(scope()?.epoch!==s.epoch)return false;diagnosticEpoch=s.epoch;lastReason=r?.ok===true?null:r?.reasonCode??null;
++   if(r?.ok!==true||scope()?.epoch!==s.epoch||!h.getBinding())return false;
++   // Presentation may be suppressed or fail to bind. Never reissue start.
++   // An existing authorized session can later be attached by a fresh view gesture.
++   return await source.bindExisting(e)===true;
++  }catch{if(scope()?.epoch===s.epoch){diagnosticEpoch=s.epoch;lastReason="view-unavailable"}return false}finally{busy=false}
++ }
++ function stop(e){if(!trusted(e)||busy||!scope()||!host?.getBinding())return false;return host.stop(e)===true}
++ function menu(op,proof){
++  if(disposed||busy||!scope()||!["RESTORE","CLOSE"].includes(op))return false;
++  const m=readMenu();if(!(op==="RESTORE"?m.restore:m.close))return false;
++  // No forged Event: a private source-bound capability consumed by the source.
++  return source.applyMenuCommand?.(op,proof)===true;
++ }
++ return Object.freeze({prepare,checkAvailability,start,stop,readMenu,menu,dispose(){disposed=true;clearDiagnostics();source.dispose()}});
++}
+diff --git a/extension/ove-ui/coordinator.mjs b/extension/ove-ui/coordinator.mjs
+new file mode 100644
+index 0000000..e22e93f
+--- /dev/null
++++ b/extension/ove-ui/coordinator.mjs
+@@ -0,0 +1,84 @@
++// OVE R04 presentation-only coordinator. All adapter methods are proposed contracts,
++// NOT production authorizations. Adapter must authenticate sender, gesture, call and document.
++import {validBinding,equalBinding as same} from "./view-client.mjs";
++export const MODE=Object.freeze({CLOSED:"CERRADO",EMBEDDED:"EMBEBIDO",TAB:"PESTANA"});
++export function createCoordinator(adapter,binding){
++ if(!validBinding(binding))throw Error("invalid-binding");
++ const b=Object.freeze({...binding});let mode=MODE.CLOSED,owned=null,busy=false,revoked=false,epoch=0,error=null,geometry=null,closing=null,closingPromise=null;
++ const state=()=>({mode,busy,revoked,error,geometry:geometry?{...geometry}:null,hasOwnedTab:!!owned});
++ const validAck=a=>a?.ok===true&&same(a.binding,b);
++ const validTab=a=>validAck(a)&&Number.isSafeInteger(a.tabId)&&a.tabId>=0&&typeof a.viewToken==="string"&&a.viewToken.length>0;
++ async function safe(fn){try{return await fn()}catch{return null}}
++ function clearView(){try{adapter.clearEmbedded(b)}catch{}}
++ async function closeOwn(t){
++  if(!validTab(t))return false;
++  if(closing){return closing.tabId===t.tabId&&closing.viewToken===t.viewToken?closingPromise:false}
++  closing=t;
++  const task=(async()=>{const a=await safe(()=>adapter.closeOwnedTab(b,t));return validAck(a)&&a.closed===true&&a.tabId===t.tabId&&a.viewToken===t.viewToken})();
++  closingPromise=task;
++  try{return await task}finally{if(closing===t){closing=null;closingPromise=null}}
++ }
++ async function perform(command,proof,rect){
++  if(revoked||busy||proof?.isTrusted!==true||!["restore","maximize","minimize","close"].includes(command))return {ok:false,state:state()};
++  if(command==="maximize"&&(mode!==MODE.EMBEDDED||owned)||command==="minimize"&&mode!==MODE.TAB||command==="restore"&&(mode!==MODE.CLOSED||owned)||command==="close"&&mode===MODE.CLOSED)return {ok:false,state:state()};
++  busy=true;error=null;const e=epoch,old=mode,live=()=>!revoked&&epoch===e;
++  if(rect&&["x","y","w","h"].every(k=>Number.isFinite(rect[k]))&&rect.w>0&&rect.h>0)geometry={...rect};
++  try{
++    if(!validAck(await safe(()=>adapter.authorizeView(b,command,proof)))||!live()){error="identity-or-authorization";return {ok:false,state:state()}}
++    if(command==="restore"){
++      const a=await safe(()=>adapter.showEmbedded(b,geometry,e));if(!live()){clearView();return {ok:false,state:state()}}
++      if(validAck(a)&&a.shown===true)mode=MODE.EMBEDDED;else{clearView();error="restore-failed"}
++    }else if(command==="maximize"){
++      const a=await safe(()=>adapter.openOwnedTab(b,e,proof));
++      if(!validTab(a)){error="open-failed";return {ok:false,state:state()}}
++      if(a.ready!==true){if(!await closeOwn(a)){owned=a;error="unready-tab-cleanup-pending"}else error="open-not-ready";if(!live()){clearView();mode=MODE.CLOSED}return {ok:false,state:state()}}
++      if(!live()){if(!await closeOwn(a)){owned=a;error="revoked-owned-tab-cleanup-pending"}return {ok:false,state:state()}}
++      owned=a;
++      const h=await safe(()=>adapter.hideEmbedded(b,e));
++      if(!live()){clearView();if(owned===a&&await closeOwn(a))owned=null;return {ok:false,state:state()}}
++      if(validAck(h)&&h.hidden===true)mode=MODE.TAB;
++      else{const closed=await closeOwn(a);if(closed)owned=null;else{clearView();mode=MODE.TAB}error=closed?"hide-failed":"rollback-close-failed"}
++    }else if(command==="minimize"){
++      const t=owned;if(!validTab(t)){error="no-owned-tab";return {ok:false,state:state()}}
++      const a=await safe(()=>adapter.showEmbedded(b,geometry,e));
++      if(!live()){clearView();return {ok:false,state:state()}}
++      if(!validAck(a)||a.shown!==true){clearView();error="restore-failed";return {ok:false,state:state()}}
++      const closed=await closeOwn(t);
++      if(!live()){clearView();return {ok:false,state:state()}}
++      if(closed){owned=null;mode=MODE.EMBEDDED}
++      else{clearView();mode=MODE.TAB;error="close-tab-failed"}
++    }else if(old===MODE.EMBEDDED){
++      if(owned){const t=owned;if(!await closeOwn(t)){error="unready-tab-cleanup-pending";return {ok:false,state:state()}}if(owned===t)owned=null;if(!live())return {ok:false,state:state()}}
++      const h=await safe(()=>adapter.hideEmbedded(b,e));if(live()&&validAck(h)&&h.hidden===true){clearView();mode=MODE.CLOSED}else if(live())error="close-view-failed";
++    }else{
++      const closed=await closeOwn(owned);if(live()&&closed){owned=null;mode=MODE.CLOSED}else if(live())error="close-tab-failed";
++    }
++    return {ok:live()&&!error,state:state()};
++  }finally{busy=false}
++ }
++ async function action(command,proof,rect){const result=await perform(command,proof,rect);return {ok:result.ok,state:state()}}
++ // The adapter reports only authenticated removal of this exact owned tab.
++ function manualTabClosed(receipt){
++  if(!validTab(receipt)||receipt.closed!==true||!owned||owned.tabId!==receipt.tabId||owned.viewToken!==receipt.viewToken)return false;
++  if(closing===owned)return true; // expected removal; the close acknowledgment decides transition
++  epoch++;owned=null;if(mode!==MODE.EMBEDDED||revoked){clearView();mode=MODE.CLOSED}return true
++ }
++ async function revoke(){
++  revoked=true;epoch++;clearView();const t=owned;mode=MODE.CLOSED;
++  const closed=!t||await closeOwn(t);if(closed&&owned===t)owned=null;
++  if(!closed)error="revoked-owned-tab-cleanup-pending";else if(!owned)error=null;
++  return {ok:closed,state:state()}
++ }
++ return Object.freeze({getState:state,action,manualTabClosed,revoke});
++}
++// No positive signal can be inferred from runtime existence. The exact OBS adapter
++// supplies an attested freshness limit and schema; without it, UNAVAILABLE.
++export function observationStatus(signal,{binding,now,maxAgeMs,validate}={}){
++ if(typeof validate!=="function"||!validBinding(binding)||!Number.isFinite(now)||!Number.isFinite(maxAgeMs)||maxAgeMs<=0||maxAgeMs>60000)return "UNAVAILABLE";
++ try{
++  if(!signal||!same(signal.binding,binding)||validate(signal)!==true||!Number.isFinite(signal.observedAt)||signal.observedAt>now||now-signal.observedAt>maxAgeMs)return "UNAVAILABLE";
++  if(signal.state==="UNAVAILABLE")return "UNAVAILABLE";
++  if(signal.state==="ACTIVE"&&signal.requiredCoverage===true&&signal.durable===true)return "ACTIVE";
++  return "DEGRADED";
++ }catch{return "UNAVAILABLE"}
++}
+diff --git a/extension/ove-ui/geometry.mjs b/extension/ove-ui/geometry.mjs
+new file mode 100644
+index 0000000..8f3796f
+--- /dev/null
++++ b/extension/ove-ui/geometry.mjs
+@@ -0,0 +1,54 @@
++// OVE R04 isolated geometry. No DOM or media access.
++export const EDGES=Object.freeze(["n","s","e","w","ne","nw","se","sw"]);
++export const MARGIN=8;
++const finite=(...x)=>x.every(Number.isFinite);
++export function valid(r){return !!r&&finite(r.x,r.y,r.w,r.h)&&r.w>0&&r.h>0}
++export function overlap(a,b,g=MARGIN){return a.x<b.x+b.w+g&&a.x+a.w>b.x-g&&a.y<b.y+b.h+g&&a.y+a.h>b.y-g}
++export function fits(r,v,obstacles){return valid(r)&&valid(v)&&Array.isArray(obstacles)&&obstacles.every(valid)&&r.x>=v.x+MARGIN&&r.y>=v.y+MARGIN&&r.x+r.w<=v.x+v.w-MARGIN&&r.y+r.h<=v.y+v.h-MARGIN&&!obstacles.some(o=>overlap(r,o))}
++const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
++export function constrain(r,v,min={w:240,h:140}){
++ if(!valid(r)||!valid(v)||!finite(min.w,min.h)||min.w<=0||min.h<=0||v.w<min.w+2*MARGIN||v.h<min.h+2*MARGIN)return null;
++ const w=clamp(r.w,min.w,v.w-2*MARGIN),h=clamp(r.h,min.h,v.h-2*MARGIN);
++ return {x:clamp(r.x,v.x+MARGIN,v.x+v.w-MARGIN-w),y:clamp(r.y,v.y+MARGIN,v.y+v.h-MARGIN-h),w,h};
++}
++// All candidate origin edges, bounded to <= 241 obstacles by caller; interval sweep on y.
++export function place(wanted,v,obstacles,min={w:240,h:140}){
++ const r=constrain(wanted,v,min);
++ if(!r||!Array.isArray(obstacles)||obstacles.length>240||!obstacles.every(valid))return null;
++ if(fits(r,v,obstacles))return r;
++ const x0=v.x+MARGIN,x1=v.x+v.w-MARGIN-r.w,y0=v.y+MARGIN,y1=v.y+v.h-MARGIN-r.h;
++ const xs=[x0,x1,r.x];
++ for(const o of obstacles)xs.push(o.x-MARGIN-r.w,o.x+o.w+MARGIN);
++ let best=null,score=Infinity;
++ for(const x of new Set(xs.filter(x=>x>=x0&&x<=x1))){
++   const blocked=obstacles.filter(o=>x<o.x+o.w+MARGIN&&x+r.w>o.x-MARGIN).map(o=>[o.y-MARGIN-r.h,o.y+o.h+MARGIN]).sort((a,b)=>a[0]-b[0]);
++   // Merge strictly overlapping open intervals; touching endpoints remain legal.
++   const merged=[];
++   for(const [a,b] of blocked){const last=merged.at(-1);if(last&&a<last[1])last[1]=Math.max(last[1],b);else merged.push([a,b])}
++   const ys=[y0,y1,r.y];for(const [a,b] of merged)ys.push(a,b);
++   ys.sort((a,b)=>a-b);
++   let k=0;
++   for(const y of ys){
++     if(y<y0||y>y1)continue;
++     const cost=Math.abs(x-r.x)+Math.abs(y-r.y);if(cost>=score)continue;
++     while(k<merged.length&&merged[k][1]<=y)k++;
++     if(k<merged.length&&merged[k][0]<y&&y<merged[k][1])continue;
++     const q={x,y,w:r.w,h:r.h};if(fits(q,v,obstacles)){best=q;score=cost}
++   }
++ }
++ return best;
++}
++export function gesture(start,edge,dx,dy,v,obstacles,min={w:240,h:140}){
++ if(!valid(start)||!finite(dx,dy)||!valid(v)||(!EDGES.includes(edge)&&edge!=="move"))return null;
++ let x=start.x,y=start.y,w=start.w,h=start.h;
++ if(edge==="move"){x+=dx;y+=dy}
++ else{
++  if(edge.includes("w")){const e=Math.min(dx,w-min.w);x+=e;w-=e}
++  if(edge.includes("e"))w=Math.max(min.w,w+dx);
++  if(edge.includes("n")){const n=Math.min(dy,h-min.h);y+=n;h-=n}
++  if(edge.includes("s"))h=Math.max(min.h,h+dy);
++ }
++ const r=constrain({x,y,w,h},v,min);
++ // Never relocate a drag/resize to an unexpected different anchor.
++ return r&&fits(r,v,obstacles)?r:fits(start,v,obstacles)?{...start}:null;
++}
+diff --git a/extension/ove-ui/local-presentation.mjs b/extension/ove-ui/local-presentation.mjs
+new file mode 100644
+index 0000000..63989ec
+--- /dev/null
++++ b/extension/ove-ui/local-presentation.mjs
+@@ -0,0 +1,60 @@
++// R04 C03 local presentation adapter; TRA host is the sole authority.
++// No Chrome APIs, capture, media, role inference or persistent text.
++import {mountEmbedded,mountObservationIndicator} from "./shell.mjs";
++import {createViewClient,validBinding,equalBinding} from "./view-client.mjs";
++import {createOpiSemanticRenderer} from "../tra-opi/semantic-renderer.mjs";
++import {bindObservationIndicator} from "./obs-bridge.mjs";
++
++export function mountTraEmbedded({doc=document,host,binding,viewToken,identity,proof,readContext,initial,onAction,onGeometry,onReady}={}){
++ if(!host||typeof host.connectView!=="function"||typeof host.action!=="function"||!validBinding(binding)||typeof readContext!=="function"||typeof onAction!=="function")throw Error("authorized-adapter-required");
++ let shell=null,renderer=null,body=null,client=null,wire=null,receive=null,purged=false,committed=false,readyReceipt=null;
++ const current=()=>equalBinding(host.getBinding?.(),binding);
++ function purge(){
++   if(purged)return true;
++   // Synchronous local DOM erasure. A sent message is never a purge receipt.
++   try{
++     const cleared=renderer?renderer.clear()===true:true;
++     shell?.destroy();
++     const absent=!doc.getElementById("signal-interpreter-transcript-view");
++     if(!cleared||!absent||(body&&body.childNodes.length!==0))return false;
++     purged=true;committed=false;readyReceipt=null;
++     if(client&&!client.state().closed)client.close("local-purge",false);
++     renderer=null;body=null;return true;
++   }catch{return false}
++ }
++ try{
++   if(!current())throw Error("identity-lost");
++   shell=mountEmbedded({doc,readContext,initial,onAction,onGeometry,bindRenderer(n){body=n;renderer=createOpiSemanticRenderer(n);return()=>renderer?.clear()}});
++   if(!shell.getVisibleRect()){purge();return null}
++   wire=host.connectView({binding,viewToken,kind:"EMBEDDED",identity,proof,send(m){if(!receive)return false;receive(m);return true},purge});
++   if(!wire){purge();return null}
++   client=createViewClient({binding,viewToken,kind:"EMBEDDED",transport:{
++     send:m=>wire.receive(m),
++     subscribe:f=>{receive=f;return()=>{receive=null}},
++     close:()=>wire.disconnect()
++   },renderer:{render:s=>!purged&&current()&&renderer?.render(s)===true,clear:()=>renderer?.clear()},isPresented:()=>!purged&&!!body?.isConnected&&(committed||!!shell.getVisibleRect()),onReady(r){readyReceipt=r;onReady?.(r)},onClosed(){purge()}});
++   if(!client.attach()||!client.state().ready||!wire.ready()||!current()){purge();return null}
++   function perform(op,actionProof){
++     if(!current()||(purged&&!(op==="confirmedClose"&&wire?.erasureVerified?.()===true)))return false;
++     if(op==="commit"&&(!client.state().ready||!wire.ready()||!shell.getVisibleRect()))return false;
++     const ok=host.action(binding,viewToken,op,actionProof)===true;
++     if(op==="commit"&&ok)committed=true;
++     return ok;
++   }
++   return Object.freeze({
++      commit:p=>perform("commit",p),rollback:p=>perform("rollback",p),close:p=>perform("confirmedClose",p),requestErasure:p=>perform("requestErasure",p),erasureVerified:()=>wire?.erasureVerified?.()===true,
++      ready:()=>!purged&&client.state().ready&&!!readyReceipt,
++      revalidate:shell.revalidate,getGeometry:shell.getGeometry,getVisibleRect:shell.getVisibleRect,getObservation:shell.getObservation,
++      state:()=>({purged,committed,ready:!purged&&client.state().ready})
++   });
++ }catch{purge();try{wire?.disconnect()}catch{}return null}
++}
++export function mountBoundObservation({doc=document,readProducer,authorized,readContext,clock=()=>performance.now()}={}){
++ const unknown=()=>({state:"UNAVAILABLE",capture:"UNKNOWN",nextRecheckMs:null});
++ let producer=null;try{producer=readProducer?.()}catch{}
++ let indicator=null;
++ const mount=evaluateHealth=>{indicator=mountObservationIndicator({doc,readContext,evaluateHealth});return indicator};
++ if(!producer||typeof authorized!=="function"){mount(unknown);return Object.freeze({update:()=>indicator.update(null),destroy:()=>indicator.destroy()})}
++ try{return bindObservationIndicator({producer,readProducer,authorized,clock,mount})}
++ catch{indicator?.destroy();mount(unknown);return Object.freeze({update:()=>indicator.update(null),destroy:()=>indicator.destroy()})}
++}
+diff --git a/extension/ove-ui/menu-channel.mjs b/extension/ove-ui/menu-channel.mjs
+new file mode 100644
+index 0000000..2babac6
+--- /dev/null
++++ b/extension/ove-ui/menu-channel.mjs
+@@ -0,0 +1,196 @@
++// Private extension runtime ports: authenticated presentation-only commands.
++// The dashboard is an extension tab, not the source call tab. No caller can
++// choose a target tab or supply a session binding. No START/STOP/grants/media.
++import {validBinding,equalBinding} from "./view-client.mjs";
++import {encodeMenuWire,decodeMenuWire,projectMenu} from "./presentation-status.mjs";
++export const MENU_SOURCE_PORT="signal-ove-menu-source/v1",MENU_DASHBOARD_PORT="signal-ove-menu-dashboard/v1";
++const OPS=new Set(["RESTORE","CLOSE"]);
++const idOk=x=>Number.isSafeInteger(x)&&x>=0;
++const tokenOk=x=>typeof x==="string"&&/^[a-zA-Z0-9_-]{16,128}$/.test(x);
++const random=()=>crypto.randomUUID().replace(/-/g,"");
++const route=url=>{try{const u=new URL(url),m=/^\/call\/([A-Za-z0-9._~-]{1,160})\/?$/.exec(u.pathname);return u.origin==="https://app.cloudinterpreter.com"&&m?m[1]:null}catch{return null}};
++const post=(p,m)=>{try{p.postMessage(m);return true}catch{return false}};
++const disconnect=p=>{try{p?.disconnect()}catch{}};
++const trusted=e=>typeof Event==="function"&&e instanceof Event&&e.isTrusted===true;
++const empty=()=>projectMenu({});
++const allowed=(m,op)=>op==="RESTORE"?m?.restore===true:op==="CLOSE"&&m?.close===true;
++const ownDoc=(s,id)=>s?.id===id&&s.frameId===0&&idOk(s.tab?.id)&&typeof s.documentId==="string"&&s.documentId.length>0&&(!s.documentLifecycle||s.documentLifecycle==="active");
++export function createMenuBroker({runtime,tabs,authorizeSource,sourceRoute=route,timeoutMs=5000,clock=()=>performance.now()}={}){
++ if(!runtime?.onConnect||!tabs?.onUpdated||!tabs?.onRemoved||typeof authorizeSource!=="function")throw Error("menu-broker-contract");
++ const dashboard=runtime.getURL("extension/ui/popup.html"),sources=new Map(),menus=new Map();
++ let disposed=false;
++ const result=(m,n,ok,wire=null)=>post(m.port,{type:"result",n,ok:ok===true,wire});
++ const active=r=>!disposed&&!r.dead&&(r.kind==="source"?sources:menus).get(r.tabId)===r;
++ function cancel(m,notify=true){
++  m.ticket=null;const q=m.pending;m.pending=null;
++  if(q){clearTimeout(q.timer);if(q.source?.pending===q){q.source.pending=null;post(q.source.port,{type:"cancel",id:q.token})}if(notify&&active(m))result(m,q.n,false)}
++ }
++ function invalidate(s){
++  s.ready=false;
++  for(const m of menus.values())if(m.ticket?.source===s||m.pending?.source===s){cancel(m);post(m.port,{type:"invalidated"})}
++ }
++ function drop(r){if(!r||r.dead)return;r.dead=true;
++  if(r.kind==="source"){invalidate(r);if(sources.get(r.tabId)===r)sources.delete(r.tabId)}
++  else{cancel(r,false);if(menus.get(r.tabId)===r)menus.delete(r.tabId)}
++  disconnect(r.port)
++ }
++ async function tab(r,requireActive=false){
++  if(!active(r))return null;
++  try{const t=await tabs.get(r.tabId);if(!active(r)||t.id!==r.tabId||t.windowId!==r.windowId||t.url!==r.url||t.pendingUrl&&t.pendingUrl!==r.url||t.discarded===true||requireActive&&t.active!==true)return null;return t}catch{return null}
++ }
++ async function sourceFresh(s){
++  const t=await tab(s);if(!t)return false;
++  try{const c=await authorizeSource(s.sender);if(!active(s)||c?.ok!==true||c.tabId!==s.tabId||c.documentId!==s.documentId||c.callId!==sourceRoute(s.url)||typeof c.callStartedAt!=="string"||!Number.isFinite(Date.parse(c.callStartedAt))||s.attestedStart!==null&&s.attestedStart!==c.callStartedAt||!await tab(s))return false;if(s.attestedStart===null)s.attestedStart=c.callStartedAt;return true}catch{return false}
++ }
++ const uniqueSource=m=>{const a=[...sources.values()].filter(s=>s.ready&&s.windowId===m.windowId&&active(s));return a.length===1?a[0]:null};
++ async function focus(s,q){
++  const m=q.menu,current=()=>active(m)&&active(s)&&m.pending===q&&s.pending===q&&q.phase==="FOCUSING"&&uniqueSource(m)===s;
++  if(!current())return;
++  const fail=()=>{if(m.pending===q)cancel(m)};
++  try{
++   if(!await tab(m,true)||!current()||!await sourceFresh(s)||!current()||!await tab(m,true)||!current())return fail();
++   await tabs.update(s.tabId,{active:true});
++   if(!current()||!await tab(s,true)||!current()||!await sourceFresh(s)||!current())return fail();
++   q.phase="EXECUTE";
++   if(!post(s.port,{type:"continue",id:q.token}))fail()
++  }catch{fail()}
++ }
++ function complete(s,q,m){
++  if(!active(s)||s.pending!==q||!active(q.menu)||q.menu.pending!==q)return;
++  s.pending=null;q.menu.pending=null;clearTimeout(q.timer);
++  const wire=decodeMenuWire(m.wire),ok=m.ok===true&&!!wire&&(q.op!=="RESTORE"||q.phase==="EXECUTE");
++  const grant=ok&&q.op==="READ"&&(wire.restore||wire.close)&&tokenOk(m.ticket);
++  if(grant)q.menu.ticket={source:s,token:m.ticket,op:wire.restore?"RESTORE":"CLOSE",at:clock()};
++  else q.menu.ticket=null;
++  result(q.menu,q.n,ok,ok?encodeMenuWire(wire):null)
++ }
++ async function request(m,x){
++  if(!active(m)||!idOk(x?.n)||x.n<=m.lastN||m.pending)return;
++  m.lastN=x.n;
++  if(x.type!=="read"&&!(x.type==="command"&&OPS.has(x.op))){m.ticket=null;result(m,x.n,false);return}
++  const op=x.type==="read"?"READ":x.op,grant=m.ticket;m.ticket=null;
++  const q={menu:m,n:x.n,op,source:null,token:random(),timer:null};m.pending=q;
++  q.timer=setTimeout(()=>{if(m.pending===q){cancel(m);post(m.port,{type:"invalidated"})}},timeoutMs);
++  const current=()=>active(m)&&m.pending===q;
++  const fail=()=>{if(current())cancel(m)};
++  try{
++   if(!await tab(m,true)||!current())return fail();
++   const s=uniqueSource(m);if(!s)return fail();q.source=s;
++   if(s.pending||!await sourceFresh(s)||!current()||s.pending)return fail();
++   if(op!=="READ"){
++    const now=clock();if(!grant||grant.source!==s||grant.op!==op||!Number.isFinite(now)||!Number.isFinite(grant.at)||now<grant.at||now-grant.at>15000)return fail();
++    // Only an explicit authenticated restore command may focus the exact
++    // existing source. No tab creation or physical closure in this channel.
++    if(!await tab(m,true)||!current())return fail();
++    // The source must affirm the exact ticket and live binding first.
++   }
++   if(!current()||!active(s)||s.pending||uniqueSource(m)!==s)return fail();
++   s.pending=q;q.phase=op==="RESTORE"?"PREPARE":"EXECUTE";
++   if(!post(s.port,{type:"request",id:q.token,op,...op==="READ"?{}:{ticket:grant.token}}))return fail()
++  }catch{return fail()}
++ }
++ function updated(tabId,change){const r=sources.get(tabId)||menus.get(tabId);if(r&&(change.status==="loading"||change.discarded===true||typeof change.url==="string"&&change.url!==r.url))drop(r)}
++ function removed(tabId){drop(sources.get(tabId));drop(menus.get(tabId))}
++ function connected(port){
++  if(disposed||!ownDoc(port.sender,runtime.id))return;
++  const s=port.sender,isSource=port.name===MENU_SOURCE_PORT&&!!sourceRoute(s.url),isMenu=port.name===MENU_DASHBOARD_PORT&&s.url===dashboard;
++  if(!isSource&&!isMenu){if(port.name===MENU_SOURCE_PORT||port.name===MENU_DASHBOARD_PORT)disconnect(port);return}
++  const map=isSource?sources:menus;
++  if(map.has(s.tab.id)||map.size>=4||!idOk(s.tab.windowId)){disconnect(port);return}
++  const r={kind:isSource?"source":"menu",port,sender:s,tabId:s.tab.id,windowId:s.tab.windowId,documentId:s.documentId,url:s.url,dead:false,ready:false,registered:false,attestedStart:null,pending:null,ticket:null,lastN:-1};map.set(r.tabId,r);
++  port.onDisconnect.addListener(()=>drop(r));
++  port.onMessage.addListener(x=>{
++   if(!active(r)||!x||typeof x!=="object")return;
++   if(isSource){
++    if(x.type==="register"&&!r.registered){r.registered=true;void (async()=>{const ok=await sourceFresh(r);if(!active(r))return;if(!ok){drop(r);return}r.ready=true;post(port,{type:"ready"})})();return}
++    if(x.type==="invalidate"){invalidate(r);drop(r);return}
++    const q=r.pending;if(!q||x.id!==q.token)return;
++    if(x.type==="focus-ready"&&q.op==="RESTORE"&&q.phase==="PREPARE"){q.phase="FOCUSING";void focus(r,q);return}
++    if(x.type==="reply")complete(r,q,x);
++   }else void request(r,x)
++  });
++ }
++ runtime.onConnect.addListener(connected);tabs.onUpdated.addListener(updated);tabs.onRemoved.addListener(removed);
++ return Object.freeze({dispose(){disposed=true;runtime.onConnect.removeListener(connected);tabs.onUpdated.removeListener(updated);tabs.onRemoved.removeListener(removed);for(const s of [...sources.values()])drop(s);for(const m of [...menus.values()])drop(m)},state:()=>({sources:sources.size,menus:menus.size,pending:[...menus.values()].filter(x=>x.pending).length})})
++}
++export function createMenuSource({runtime,readScope,getBinding,readMenu,apply,prepareRestore=()=>false,clock=()=>performance.now()}={}){
++ if(!runtime?.connect||[readScope,getBinding,readMenu,apply,prepareRestore].some(x=>typeof x!=="function"))throw Error("menu-source-contract");
++ let port=null,ready=false,epoch=null,ticket=null,disposed=false,busy=false,activeProof=null,inflight=null,continuation=null;
++ function scope(){try{const s=readScope();return !disposed&&s?.authorized===true&&s.activeCall===true&&s.epoch?s:null}catch{return null}}
++ function live(){const s=scope();return !!s&&s.epoch===epoch}
++ function binding(){try{const b=getBinding();return validBinding(b)?b:null}catch{return null}}
++ function revoke(){const p=port;port=null;ready=false;epoch=null;ticket=null;activeProof=null;busy=false;inflight=null;continuation?.(false);continuation=null;disconnect(p)}
++ function authorizeMenuCommand({op,binding:b,proof}={}){
++  const p=activeProof;activeProof=null;
++  return !!p&&proof===p.proof&&op===p.op&&live()&&equalBinding(b,p.binding)&&equalBinding(binding(),p.binding)
++ }
++ async function receive(p,m){
++  if(p!==port||disposed||!m)return;
++  if(m.type==="ready"){ready=true;return}
++  if(m.type==="cancel"&&tokenOk(m.id)){if(inflight===m.id){inflight=null;ticket=null;activeProof=null;continuation?.(false);continuation=null}return}
++  if(m.type==="continue"&&inflight===m.id&&continuation){continuation(true);return}
++  if(m.type!=="request"||!tokenOk(m.id)||!ready||!live()||busy)return;
++  busy=true;inflight=m.id;
++  const reply=(ok,wire=null,t=null)=>p===port&&inflight===m.id&&post(p,{type:"reply",id:m.id,ok,wire,ticket:t});
++  try{
++   if(m.op==="READ"){
++    ticket=null;const state=readMenu(),wire=encodeMenuWire(state),b=binding();
++    if(!wire||!live()){reply(false);return}
++    if(b&&(state.restore||state.close)){const now=clock();if(Number.isFinite(now))ticket={token:random(),op:state.restore?"RESTORE":"CLOSE",binding:Object.freeze({...b}),epoch,at:now}}
++    reply(true,wire,ticket?.token??null);return
++   }
++   const q=ticket;ticket=null;
++   const valid=()=>{const t=clock();return p===port&&inflight===m.id&&ready&&live()&&q&&q.epoch===epoch&&q.token===m.ticket&&q.op===m.op&&equalBinding(binding(),q.binding)&&Number.isFinite(t)&&t>=q.at&&t-q.at<=15000};
++   if(!OPS.has(m.op)||!valid()||!allowed(readMenu(),m.op)){reply(false);return}
++   if(m.op==="RESTORE"){
++    const focusOk=await new Promise(resolve=>{
++      const timer=setTimeout(()=>finish(false),5000);
++      function finish(v){clearTimeout(timer);if(continuation===finish)continuation=null;resolve(v)}
++      continuation=finish;if(!post(p,{type:"focus-ready",id:m.id}))finish(false)
++    });
++    if(!focusOk||!valid()||await prepareRestore()!==true){reply(false);return}
++   }
++   if(!valid()||!allowed(readMenu(),m.op)){reply(false);return}
++   const proof=Object.freeze({});activeProof={proof,op:m.op,binding:q.binding};
++   let ok=false;try{ok=apply(m.op,proof)===true}finally{activeProof=null}
++   reply(ok,ok?encodeMenuWire(readMenu()):null)
++  }catch{reply(false)}finally{if(p===port){busy=false;if(inflight===m.id)inflight=null}}
++ }
++ function connect(){
++  const s=scope();if(disposed||!s||port)return false;epoch=s.epoch;
++  let p;try{p=runtime.connect({name:MENU_SOURCE_PORT});port=p;p.onMessage.addListener(m=>void receive(p,m));p.onDisconnect.addListener(()=>{if(port===p)revoke()});if(!post(p,{type:"register"})){revoke();return false}return true}catch{revoke();return false}
++ }
++ return Object.freeze({connect,authorizeMenuCommand,invalidate(){const p=port;if(p)post(p,{type:"invalidate"});revoke()},dispose(){disposed=true;revoke()},state:()=>({ready:ready&&live(),busy})})
++}
++// Subscriber to the existing geometry publisher. One bounded deadline per
++// explicit restore; no polling, no fabricated geometry and no additional scan.
++export function waitForPlacement({placement,isVisible,timeoutMs=1500}={}){
++ return new Promise(resolve=>{
++  let done=false,unsubscribe=null,timer=null;
++  const finish=x=>{if(done)return;done=true;clearTimeout(timer);unsubscribe?.();resolve(x)};
++  const check=()=>{try{if(isVisible()===true&&placement.snapshot().verified===true)finish(true)}catch{}};
++  try{unsubscribe=placement.subscribe(check);timer=setTimeout(()=>finish(false),timeoutMs);check()}catch{finish(false)}
++ })
++}
++export function createMenuDashboard({runtime,onInvalidate=()=>{},timeoutMs=5500}={}){
++ let port=null,disposed=false,pending=null,n=0,last=empty();
++ function reset(){const q=pending;pending=null;if(q){clearTimeout(q.timer);q.resolve(null)}last=empty();try{onInvalidate()}catch{}}
++ function open(){
++  if(disposed)return false;if(port)return true;
++  try{const p=runtime.connect({name:MENU_DASHBOARD_PORT});port=p;
++   p.onDisconnect.addListener(()=>{if(port===p){port=null;reset()}});
++   p.onMessage.addListener(m=>{if(port!==p)return;if(m?.type==="invalidated"){reset();return}const q=pending;if(m?.type!=="result"||!q||m.n!==q.n)return;pending=null;clearTimeout(q.timer);q.resolve(m.ok===true?decodeMenuWire(m.wire):null)});
++   return true
++  }catch{return false}
++ }
++ function request(type,op){if(!open()||pending)return Promise.resolve(null);
++  const q={n:++n,resolve:null,timer:null};
++  return new Promise(resolve=>{q.resolve=resolve;q.timer=setTimeout(()=>{if(pending===q)reset()},timeoutMs);pending=q;if(!post(port,{type,n:q.n,...op?{op}:{}}))reset()})
++ }
++ async function read(){last=await request("read")||empty();return last}
++ async function command(op,e){
++  if(!trusted(e)||!OPS.has(op)||!allowed(last,op)||pending)return false;
++  last=empty();const m=await request("command",op);last=m||empty();return !!m
++ }
++ return Object.freeze({read,command,dispose(){disposed=true;const p=port;port=null;reset();disconnect(p)}})
++}
+diff --git a/extension/ove-ui/obs-bridge.mjs b/extension/ove-ui/obs-bridge.mjs
+new file mode 100644
+index 0000000..84f1c44
+--- /dev/null
++++ b/extension/ove-ui/obs-bridge.mjs
+@@ -0,0 +1,20 @@
++// Joint OBS/OVE adapter proposal for same isolated content-script world.
++// OVE owns mount/authorized scope and expiry timer; OBS owns producer.
++export function bindObservationIndicator({producer,readProducer,authorized,clock,mount}={}){
++  if(!producer||typeof producer.getSnapshot!=="function"||typeof producer.subscribe!=="function"||typeof mount!=="function")throw Error("producer-required");
++  let indicator=null,disposed=false;
++  const unknown=()=>({state:"UNAVAILABLE",capture:"UNKNOWN",localCustody:"UNKNOWN",remoteCustody:"UNKNOWN",sampleCommit:"UNKNOWN",nextRecheckMs:null});
++  const evaluateHealth=()=>{
++    try{
++      if(disposed||typeof readProducer!=="function"||readProducer()!==producer||typeof authorized!=="function"||authorized()!==true||typeof clock!=="function")return unknown();
++      const h=producer.getSnapshot(),now=clock();
++      if(h?.schema!=="si-call-observation-health/v1"||!["ACTIVE","DEGRADED","UNAVAILABLE"].includes(h.state)||!Number.isFinite(now)||now<0||h.state==="UNAVAILABLE"||!Number.isFinite(h.expiresMonoMs)||h.expiresMonoMs<=now||h.expiresMonoMs-now>120000)return unknown();
++      if(h.state==="ACTIVE"&&(h.capture!=="LIVE"||h.localCustody!=="VERIFIED"||!["browser","host","media","geometry","components","custody"].every(k=>h.coverage?.[k]==="DIRECT")))return unknown();
++      return {state:h.state,capture:h.capture==="LIVE"?"LIVE":"UNKNOWN",sampleCommit:["VERIFIED","DEGRADED"].includes(h.sampleCommit)?h.sampleCommit:"UNKNOWN",localCustody:["VERIFIED","DEGRADED"].includes(h.localCustody)?h.localCustody:"UNKNOWN",remoteCustody:["VERIFIED","DEGRADED"].includes(h.remoteCustody)?h.remoteCustody:"UNKNOWN",nextRecheckMs:Math.max(1,h.expiresMonoMs-now+1)};
++    }catch{return unknown()}
++  };
++  indicator=mount(evaluateHealth);
++  // Ignore any supplied snapshot: always ask the exact authenticated producer.
++  const off=producer.subscribe(()=>{if(!disposed)indicator.update(null)});
++  return Object.freeze({evaluateHealth,update:()=>indicator.update(null),destroy(){if(disposed)return;disposed=true;try{off()}finally{indicator.destroy()}}});
++}
+diff --git a/extension/ove-ui/obs-health-adapter.mjs b/extension/ove-ui/obs-health-adapter.mjs
+new file mode 100644
+index 0000000..9ce77c1
+--- /dev/null
++++ b/extension/ove-ui/obs-health-adapter.mjs
+@@ -0,0 +1,22 @@
++// Proposed OVE consumer of the exact OBS C01 pure contract.
++// The production adapter must authenticate the scope-to-call mapping; no authority inferred.
++const SCHEMA="si-call-observation-health/v1";
++const unknown=()=>({state:"UNAVAILABLE",localCustody:"UNKNOWN",remoteCustody:"UNKNOWN",nextRecheckMs:null});
++const eq=(a,b)=>a&&b&&a.sessionRef===b.sessionRef&&a.documentEpoch===b.documentEpoch&&a.version===b.version;
++export function createObsEvaluator({projectHealth,readScope,authenticate,clock}={}){
++ return function evaluate(raw){
++  try{
++   if(typeof projectHealth!=="function"||typeof readScope!=="function"||typeof authenticate!=="function"||typeof clock!=="function")return unknown();
++   const scope=readScope(),now=clock(),ttl=raw?.ttlMs;
++   if(!scope||!eq(scope,raw?.scope)||authenticate(raw,scope)!==true||!Number.isFinite(now)||!Number.isFinite(ttl)||ttl<1000||ttl>120000)return unknown();
++   const input={scope,nowMonoMs:now,ttlMs:ttl,heartbeat:raw.heartbeat,sources:raw.sources,local:raw.local,remote:raw.remote};
++   const h=projectHealth(input);
++   if(h?.schema!==SCHEMA||!["ACTIVE","DEGRADED","UNAVAILABLE"].includes(h.state))return unknown();
++   if(h.state==="ACTIVE"&&(h.localCustody!=="VERIFIED"||!["browser","host","media","geometry","components","custody"].every(k=>h.coverage?.[k]==="DIRECT")))return unknown();
++   // Only re-evaluate at the earliest expiry of a currently fresh input. No polling.
++   const stamps=[raw.heartbeat,...["browser","host","media","geometry","components","custody"].map(k=>raw.sources?.[k]),raw.local,raw.remote];
++   const deadlines=stamps.filter(x=>eq(x,scope)&&Number.isFinite(x.receivedMonoMs)&&x.receivedMonoMs>=0&&x.receivedMonoMs<=now&&now-x.receivedMonoMs<=ttl).map(x=>x.receivedMonoMs+ttl+1-now);
++   return {state:h.state,localCustody:h.localCustody,remoteCustody:h.remoteCustody,nextRecheckMs:h.state==="UNAVAILABLE"||!deadlines.length?null:Math.max(1,Math.min(...deadlines))};
++  }catch{return unknown()}
++ }
++}
+diff --git a/extension/ove-ui/placement-context.mjs b/extension/ove-ui/placement-context.mjs
+new file mode 100644
+index 0000000..28f68bd
+--- /dev/null
++++ b/extension/ove-ui/placement-context.mjs
+@@ -0,0 +1,37 @@
++// Reuse exact native-control placements computed by content.js. Never query DOM,
++// enumerate native controls twice, read their labels, start timers or poll.
++// Only an isolated document adapter may publish; consumers get copied rectangles.
++const number=x=>typeof x==="number"&&Number.isFinite(x);
++const rect=x=>{
++ if(!x||![x.left,x.top,x.right,x.bottom].every(number)||x.right<=x.left||x.bottom<=x.top)return null;
++ return Object.freeze({x:x.left,y:x.top,w:x.right-x.left,h:x.bottom-x.top});
++};
++const sameRect=(a,b)=>a.x===b.x&&a.y===b.y&&a.w===b.w&&a.h===b.h;
++const sameFrame=(a,b)=>sameRect(a.viewport,b.viewport)&&a.obstacles.length===b.obstacles.length&&a.obstacles.every((r,i)=>sameRect(r,b.obstacles[i]));
++const invalid=()=>Object.freeze({verified:false,viewport:null,obstacles:[]});
++export function createPlacementContext({readScope}={}){
++ if(typeof readScope!=="function")throw Error("scope-required");
++ let frame=null,retired=false,revision=0;
++ const callbacks=new Set();
++ function notify(){for(const f of [...callbacks]){try{f()}catch{}}}
++ function current(){try{const s=readScope();return s?.authorized===true&&s.epoch&&s.activeCall===true&&s.fullscreen===false&&s.hidden===false&&s.privacy===false?s:null}catch{return null}}
++ function invalidate(){if(!frame)return;frame=null;revision++;notify()}
++ function publish({epoch,viewport,nativeRects,micRect=null,earningsRect=null,coverage}={}){
++  const scope=current(),v=rect(viewport);
++  if(retired||!scope||scope.epoch!==epoch||coverage!=="COMPLETE_OWNER_SELECTOR"||!v||!Array.isArray(nativeRects)||nativeRects.length>241){invalidate();return false}
++  // All rects must be valid. Never silently omit an invalid obstacle.
++  const raw=[...nativeRects];if(micRect!==null)raw.push(micRect);if(earningsRect!==null)raw.push(earningsRect);
++  const obstacles=raw.map(rect);if(obstacles.some(x=>!x)){invalidate();return false}
++  const payload=Object.freeze({verified:true,viewport:v,obstacles:Object.freeze(obstacles),coverage:"CACHED_OWNER_SELECTOR_NOT_COMPLETE_PLATFORM_AUDIT"});
++  if(frame?.epoch===epoch&&sameFrame(frame.payload,payload))return true;
++  frame=Object.freeze({epoch,revision:++revision,payload});notify();return true
++ }
++ function snapshot({extraRect=null}={}){
++  const scope=current();if(retired||!scope||!frame||scope.epoch!==frame.epoch){invalidate();return invalid()}
++  const p=frame.payload;
++  if(extraRect===null)return p;
++  if(!extraRect||![extraRect.x,extraRect.y,extraRect.w,extraRect.h].every(number)||extraRect.w<=0||extraRect.h<=0)return invalid();
++  return Object.freeze({...p,obstacles:Object.freeze([...p.obstacles,Object.freeze({x:extraRect.x,y:extraRect.y,w:extraRect.w,h:extraRect.h})])});
++ }
++ return Object.freeze({publish,invalidate,snapshot,subscribe(fn){if(retired||typeof fn!=="function")return()=>{};callbacks.add(fn);return()=>callbacks.delete(fn)},retire(){retired=true;frame=null;revision++;notify();callbacks.clear()},revision:()=>revision})
++}
+diff --git a/extension/ove-ui/presentation-signals.mjs b/extension/ove-ui/presentation-signals.mjs
+new file mode 100644
+index 0000000..ba7b412
+--- /dev/null
++++ b/extension/ove-ui/presentation-signals.mjs
+@@ -0,0 +1,9 @@
++// C06 exact OBS owner bridge; read once from the existing heartbeat, no new loop.
++import {createObservationBridge,projectAttemptEvidence} from "../obs-attempt-evidence.mjs";
++export function createPresentationSignals({readContext,clock}={}){
++ const bridge=createObservationBridge({readContext,clock});
++ return Object.freeze({bind:bridge.bindObservation,bindObservation:bridge.bindObservation,onCleanup:bridge.onCleanup,
++  snapshot:source=>projectAttemptEvidence(bridge.snapshot({
++   readHealth:()=>source?.readHealth?.(),readGeometry:()=>source?.readGeometry?.(),readCleanup:()=>source?.readCleanup?.()
++  })),reset:bridge.reset});
++}
+diff --git a/extension/ove-ui/presentation-status.mjs b/extension/ove-ui/presentation-status.mjs
+new file mode 100644
+index 0000000..989bcb0
+--- /dev/null
++++ b/extension/ove-ui/presentation-status.mjs
+@@ -0,0 +1,132 @@
++// R04 C06: render only verified, bounded technical state. No capture or IPC.
++const REASONS=Object.freeze({
++ "call-not-attested":"Llamada no acreditada por el sistema.",
++ "source-sender":"Documento de origen no acreditado.",
++ "provider-unconfigured":"Proveedor de transcripcion no configurado.",
++ "grant-missing":"No existe una autorizacion de captura vigente.",
++ "provider-unavailable":"Proveedor de transcripcion no disponible.",
++ "provider-rejected":"El proveedor rechazo la solicitud.",
++ "provider-rate-limit":"Limite temporal del proveedor.",
++ "provider-response":"Respuesta del proveedor no verificable.",
++ "source-route":"No hay una llamada compatible acreditada.",
++ "source-unavailable":"Fuentes de audio no disponibles.",
++ "source-topology-unresolved":"Topologia de fuentes no acreditada.",
++ "source-adapter-unavailable":"Adaptador de fuentes no disponible.",
++ "source-track-changed":"Las fuentes de la llamada cambiaron.",
++ "source-track-collision":"Separacion de fuentes no acreditada.",
++ "outgoing-track-reference-unavailable":"Fuente de salida no acreditada.",
++ "remote-track-reference-unavailable":"Fuente remota no acreditada.",
++ "identity-lost":"Identidad de la llamada o sesion perdida.",
++ "capture-permission":"Permiso de captura no acreditado.",
++ "session-active":"Existe una sesion en curso.",
++ "view-unavailable":"Vista no disponible o limpieza pendiente.",
++ "operator-stop":"Transcripcion detenida por el operador.",
++ "cancelled":"Operacion cancelada.",
++ "invalid-window":"Ventana de audio no valida.",
++ "timeout":"Plazo de respuesta agotado.",
++ "backlog":"Cola de transcripcion saturada.",
++ "sequence-gap":"Continuidad de segmentos no acreditada.",
++ "lab-active":"Prueba de laboratorio activa."
++});
++const ACTIVE=new Set(["ACTIVE","ACTIVE_NO_TEXT"]);
++const TERMINAL=new Set(["PROVIDER_UNCONFIGURED","GRANT_MISSING","SOURCE_UNAVAILABLE","REVOKED","STOPPED","VIEW_CLEANUP_UNVERIFIED","FAILED","VIEW_FAILURE"]);
++const STAGES=new Set(["IDLE","STARTING",...ACTIVE,...TERMINAL]);
++const VIEWS=new Set(["CERRADO","EMBEBIDO","PESTANA"]);
++const issued=new WeakSet();
++const seal=m=>{const out=Object.freeze(m);issued.add(out);return out};
++const AVAIL=new Set(["UNKNOWN","UNCONFIGURED","NO_GRANT","AVAILABLE"]);
++const availabilityStates=new Set(["UNAVAILABLE","PREFLIGHT_REQUIRED","SESSION_PRESENT","BUSY","DENIED"]);
++export function sanitizeAvailability(v){if(!v||!availabilityStates.has(v.state)||v.captureVerified!==false||v.providerVerified!==false)return null;return Object.freeze({state:v.state,reasonCode:reasonText(v.reasonCode)?v.reasonCode:null,captureVerified:false,providerVerified:false})}
++const noProof=()=>seal({schema:"si-ove-menu/v1",state:"UNKNOWN",title:"Transcripcion no acreditada",detail:"No hay evidencia vigente de una sesion autorizada.",capture:"UNKNOWN",view:"UNKNOWN",restore:false,close:false});
++function reasonText(code){return typeof code==="string"&&Object.hasOwn(REASONS,code)?REASONS[code]:null}
++function validHealth(h){return !!h&&h.schema==="si-tra-health/v1"&&STAGES.has(h.stage)&&VIEWS.has(h.view)&&AVAIL.has(h.availability)&&(h.reasonCode===null||typeof h.reasonCode==="string")}
++export function projectMenu({authorized=false,featureEnabled=false,current=false,health,cleanup,bridge,terminalReason=null,availability=null}={}){
++ if(authorized!==true)return noProof();
++ if(featureEnabled!==true)return seal({...noProof(),state:"DISABLED",title:"Transcripcion no disponible",detail:"Integracion de transcripcion deshabilitada o no acreditada."});
++ const safe=validHealth(health);
++ const pending=cleanup&&Number.isSafeInteger(cleanup.pending)&&cleanup.pending>=0&&cleanup.pending<=2&&cleanup.stage===(cleanup.pending?"VIEW_ERASURE_UNVERIFIED":"VIEW_ERASURE_CLEAR");
++ const terminal=reasonText(terminalReason);
++ const live=safe&&current===true&&ACTIVE.has(health.stage)&&health.availability==="AVAILABLE";
++ const closed=safe&&health.view==="CERRADO"&&bridge?.local===false&&bridge?.remote===false;
++ const embedded=safe&&health.view==="EMBEBIDO"&&bridge?.local===true&&bridge?.remote===false;
++ const tab=safe&&health.view==="PESTANA"&&bridge?.remoteCommitted===true&&bridge?.local===false;
++ const stable=bridge?.registered===true&&bridge.busy===false&&bridge.cleanupWatch!==true&&pending&&cleanup.pending===0;
++ const make=(state,title,detail,capture="UNKNOWN",view="UNKNOWN",restore=false,close=false)=>seal({schema:"si-ove-menu/v1",state,title,detail,capture,view,restore,close});
++ if(pending&&cleanup.pending>0)return make("CLEANUP_PENDING","Limpieza de vista pendiente","La eliminacion del contenido anterior no esta confirmada. No se abrira otra vista.");
++ if(live){
++  if(!closed&&!embedded&&!tab)return make("VIEW_UNCERTAIN","Sesion vigente; vista no acreditada","No se puede confirmar la correspondencia de la vista.","SESSION_ACTIVE");
++  return make("ACTIVE",health.stage==="ACTIVE_NO_TEXT"?"Sesion activa; aun sin texto":"Transcripcion activa",
++   closed?"Vista cerrada. Restaurar solo cambia la presentacion.":embedded?"Ventana dentro de la llamada.": "Transcripcion en su pestana propia.",
++   "SESSION_ACTIVE",health.view,!!(stable&&closed),!!(stable&&embedded));
++ }
++ if(safe&&health.stage==="VIEW_CLEANUP_UNVERIFIED")return make("CLEANUP_RECONCILED","Sesion no acreditada",pending&&cleanup.pending===0?"Ausencia de la vista anterior verificada; el diagnostico historico no demuestra una sesion activa.":"Limpieza anterior no acreditada.");
++ if(safe&&health.stage==="STARTING")return make("STARTING","Verificando transcripcion","Comprobando proveedor, fuentes y autorizacion.");
++ const avail=sanitizeAvailability(availability);
++ if(avail&&!current){
++  if(avail.state==="PREFLIGHT_REQUIRED")return make("PREFLIGHT_REQUIRED","Prevalidacion necesaria","Configuracion y presencia de grant no acreditan proveedor ni captura. El inicio sigue siendo explicito.");
++  if(avail.state==="SESSION_PRESENT")return make("SESSION_PRESENT","Sesion existente","No se acredita una sesion local activa ni captura.");
++  if(avail.state==="BUSY")return make("BUSY","Comprobacion ocupada","Hay otra operacion en curso.");
++  if(avail.state==="DENIED")return make("UNAVAILABLE","Comprobacion no autorizada",reasonText(avail.reasonCode)||"No se acredita el gesto de comprobacion.");
++  if(avail.state==="UNAVAILABLE")return make("UNAVAILABLE","Transcripcion no disponible",reasonText(avail.reasonCode)||"Disponibilidad no acreditada.");
++ }
++ if(terminal&&(!safe||health.stage==="IDLE"))return make("UNAVAILABLE","Transcripcion no disponible",terminal);
++ if(safe&&TERMINAL.has(health.stage))return make("UNAVAILABLE","Transcripcion no disponible","Ultimo intento: "+(reasonText(health.reasonCode)||"Estado tecnico sin motivo acreditado."));
++ return make("UNKNOWN","Transcripcion no acreditada","No hay una sesion activa verificada. El menu no inicia captura.");
++}
++// Authenticated input is supplied by an extension-owned caller, never by page DOM.
++export function mountMenu({doc=document,read,command,card}={}){
++ if(typeof read!=="function"||typeof command!=="function"||!card)throw Error("menu-contract");
++ if(card.querySelector("#si-ove-transcript-controls"))throw Error("duplicate-menu");
++ const wrap=doc.createElement("section");wrap.id="si-ove-transcript-controls";wrap.className="sub-card overlay-preferences";
++ const title=doc.createElement("strong"),detail=doc.createElement("small"),restore=doc.createElement("button"),close=doc.createElement("button");
++ title.setAttribute("role","status");detail.setAttribute("aria-live","polite");restore.type=close.type="button";
++ restore.textContent="Restaurar ventana";close.textContent="Cerrar ventana";restore.className=close.className="button secondary";
++ wrap.append(title,detail,restore,close);card.append(wrap);
++ let busy=false,disposed=false,epoch=0,last=noProof();
++ function paint(m){title.textContent=m.title;detail.textContent=m.detail;restore.disabled=busy||!m.restore;close.disabled=busy||!m.close}
++ function safeView(m){
++  // Only locally projected state crosses into DOM. Arbitrary strings do not.
++  if(!m||!issued.has(m))return noProof();
++  return m;
++ }
++ async function refresh(){const e=++epoch;try{const m=safeView(await read());if(!disposed&&epoch===e){last=m;paint(last)}}catch{if(!disposed&&epoch===e){last=noProof();paint(last)}}}
++ async function invoke(op,e){
++  if(disposed||busy||typeof Event!=="function"||!(e instanceof Event)||e.isTrusted!==true||!(op==="RESTORE"?last.restore:last.close))return;
++  busy=true;paint(last);try{await command(op,e)}catch{}finally{busy=false;if(!disposed)await refresh()}
++ }
++ const a=e=>void invoke("RESTORE",e),b=e=>void invoke("CLOSE",e);
++ restore.addEventListener("click",a);close.addEventListener("click",b);
++ paint(last);return Object.freeze({refresh,invalidate(){if(disposed)return;epoch++;last=noProof();paint(last)},destroy(){disposed=true;epoch++;restore.removeEventListener("click",a);close.removeEventListener("click",b);wrap.remove()}});
++}
++
++// Wire vocabulary is fixed. No DOM text, IDs, URLs, tokens, bindings or health
++// object may cross the dashboard boundary. A receiving context reissues its
++// own branded projection; structuredClone cannot convey the local WeakSet.
++const menuCatalog=Object.freeze({
++ UNKNOWN:[["Transcripcion no acreditada"],["No hay evidencia vigente de una sesion autorizada.","No hay una sesion activa verificada. El menu no inicia captura."]],
++ DISABLED:[["Transcripcion no disponible"],["Integracion de transcripcion deshabilitada o no acreditada."]],
++ CLEANUP_PENDING:[["Limpieza de vista pendiente"],["La eliminacion del contenido anterior no esta confirmada. No se abrira otra vista."]],
++ CLEANUP_RECONCILED:[["Sesion no acreditada"],["Ausencia de la vista anterior verificada; el diagnostico historico no demuestra una sesion activa.","Limpieza anterior no acreditada."]],
++ VIEW_UNCERTAIN:[["Sesion vigente; vista no acreditada"],["No se puede confirmar la correspondencia de la vista."]],
++ ACTIVE:[["Sesion activa; aun sin texto","Transcripcion activa"],["Vista cerrada. Restaurar solo cambia la presentacion.","Ventana dentro de la llamada.","Transcripcion en su pestana propia."]],
++ STARTING:[["Verificando transcripcion"],["Comprobando proveedor, fuentes y autorizacion."]],
++ PREFLIGHT_REQUIRED:[["Prevalidacion necesaria"],["Configuracion y presencia de grant no acreditan proveedor ni captura. El inicio sigue siendo explicito."]],
++ SESSION_PRESENT:[["Sesion existente"],["No se acredita una sesion local activa ni captura."]],
++ BUSY:[["Comprobacion ocupada"],["Hay otra operacion en curso."]],
++ UNAVAILABLE:[["Transcripcion no disponible","Comprobacion no autorizada"],["Disponibilidad no acreditada.","No se acredita el gesto de comprobacion.",...Object.values(REASONS),...Object.values(REASONS).map(x=>"Ultimo intento: "+x),"Ultimo intento: Estado tecnico sin motivo acreditado."]]
++});
++const menuKeys=["v","s","t","d","view","restore","close"];
++export function decodeMenuWire(x){
++ if(!x||Object.keys(x).length!==menuKeys.length||!menuKeys.every(k=>Object.hasOwn(x,k))||x.v!==1||!Object.hasOwn(menuCatalog,x.s)||!Number.isSafeInteger(x.t)||!Number.isSafeInteger(x.d)||typeof x.restore!=="boolean"||typeof x.close!=="boolean")return null;
++ const [titles,details]=menuCatalog[x.s],title=titles[x.t],detail=details[x.d];
++ if(!title||!detail)return null;
++ const active=x.s==="ACTIVE",view=active?["CERRADO","EMBEBIDO","PESTANA"][x.view]:"UNKNOWN";
++ if(!Number.isSafeInteger(x.view)||!view||!active&&x.view!==-1||active&&x.view!==x.d||x.restore&&(!active||view!=="CERRADO")||x.close&&(!active||view!=="EMBEBIDO")||x.restore&&x.close)return null;
++ return seal({schema:"si-ove-menu/v1",state:x.s,title,detail,capture:active||x.s==="VIEW_UNCERTAIN"?"SESSION_ACTIVE":"UNKNOWN",view,restore:x.restore,close:x.close});
++}
++export function encodeMenuWire(m){
++ if(!issued.has(m)||!Object.hasOwn(menuCatalog,m.state))return null;
++ const [titles,details]=menuCatalog[m.state];
++ const x={v:1,s:m.state,t:titles.indexOf(m.title),d:details.indexOf(m.detail),view:["CERRADO","EMBEBIDO","PESTANA"].indexOf(m.view),restore:m.restore===true,close:m.close===true};
++ return decodeMenuWire(x)?Object.freeze(x):null
++}
+diff --git a/extension/ove-ui/shell.mjs b/extension/ove-ui/shell.mjs
+new file mode 100644
+index 0000000..aba54a7
+--- /dev/null
++++ b/extension/ove-ui/shell.mjs
+@@ -0,0 +1,105 @@
++// Isolated OVE display shell; adapter owns authorized session and semantic renderer.
++// No chrome APIs, capture, audio, text extraction, persistence, or focus activation.
++import {EDGES,place,gesture,fits,valid} from "./geometry.mjs";
++import {observationStatus} from "./coordinator.mjs";
++const min={w:240,h:140};
++const css=":host{all:initial;position:fixed;z-index:2147483645;display:block;box-sizing:border-box;isolation:isolate}section{height:100%;box-sizing:border-box;display:flex;flex-direction:column;background:#111827;color:#f4f6fb;border:1px solid #64748b;border-radius:9px;font:14px/1.45 system-ui,sans-serif;overflow:hidden;box-shadow:0 3px 10px #0005}header{height:40px;flex:none;display:flex;align-items:center;gap:8px;padding:0 10px;box-sizing:border-box;background:#1f2937;cursor:move;touch-action:none;user-select:none}strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}button{font:inherit;color:inherit;background:#334155;border:1px solid #64748b;border-radius:5px;min-width:32px;min-height:30px;cursor:pointer}button:focus-visible{outline:2px solid white}main{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:10px;box-sizing:border-box;user-select:text}i[data-edge]{position:absolute;display:block;touch-action:none;z-index:2}i[data-edge=n],i[data-edge=s]{left:12px;right:12px;height:7px;cursor:ns-resize}i[data-edge=n]{top:0}i[data-edge=s]{bottom:0}i[data-edge=e],i[data-edge=w]{top:12px;bottom:12px;width:7px;cursor:ew-resize}i[data-edge=e]{right:0}i[data-edge=w]{left:0}i[data-edge=ne],i[data-edge=nw],i[data-edge=se],i[data-edge=sw]{width:12px;height:12px}i[data-edge=ne]{top:0;right:0;cursor:nesw-resize}i[data-edge=nw]{top:0;left:0;cursor:nwse-resize}i[data-edge=se]{bottom:0;right:0;cursor:nwse-resize}i[data-edge=sw]{bottom:0;left:0;cursor:nesw-resize}";
++function set(el,k,v){if(el[k]!==v)el[k]=v}
++function prop(el,k,v){if(el.style[k]!==v)el.style[k]=v}
++function element(doc,name,text){const n=doc.createElement(name);if(text)n.textContent=text;return n}
++function context(read){
++ try{const x=read();return x?.verified===true&&valid(x.viewport)&&Array.isArray(x.obstacles)&&x.obstacles.length<=240&&x.obstacles.every(valid)?x:null}catch{return null}
++}
++function showRect(host,r){
++ const visible=!!r;
++ if(r)for(const [k,v] of [["left",r.x],["top",r.y],["width",r.w],["height",r.h]])prop(host,k,v+"px");
++ prop(host,"visibility",visible?"visible":"hidden");prop(host,"pointerEvents",visible?"auto":"none");set(host,"inert",!visible);
++ if(visible){if(host.hasAttribute("aria-hidden"))host.removeAttribute("aria-hidden")}else if(host.getAttribute("aria-hidden")!=="true")host.setAttribute("aria-hidden","true");
++}
++export function mountEmbedded({doc=document,readContext,onAction,onGeometry,initial={x:24,y:64,w:360,h:280},bindRenderer}){
++ if(typeof readContext!=="function"||typeof onAction!=="function"||typeof bindRenderer!=="function")throw Error("adapter-required");
++ const win=doc.defaultView;
++ if(doc.getElementById("signal-interpreter-transcript-view"))throw Error("duplicate-view");
++ const host=element(doc,"div");host.id="signal-interpreter-transcript-view";
++ // Hidden before attachment; closed shadow to prevent accidental platform access.
++ host.style.cssText="position:fixed;z-index:2147483645;visibility:hidden;pointer-events:none";host.inert=true;
++ const root=host.attachShadow({mode:"closed"}),style=element(doc,"style",css),panel=element(doc,"section"),header=element(doc,"header"),title=element(doc,"strong","Transcripción"),body=element(doc,"main");
++ panel.setAttribute("role","region");panel.setAttribute("aria-label","Transcripción de la llamada");
++ const max=element(doc,"button","□"),close=element(doc,"button","×");
++ max.type=close.type="button";max.title="Maximizar a pestaña";max.setAttribute("aria-label","Maximizar a pestaña");
++ close.title="Cerrar únicamente la vista";close.setAttribute("aria-label","Cerrar vista");
++ header.append(title,max,close);panel.append(header,body);root.append(style,panel);
++ let wanted=valid(initial)?{...initial}:{x:24,y:64,w:360,h:280},current=null,active=true,disposed=false,frame=null,drag=null,release=null,obsRow=null,renderCount=0;
++ function report(){if(current&&typeof onGeometry==="function")onGeometry({...current})}
++ function record(r,c,reason,start){
++  const box=r&&c?{x:r.x-c.viewport.x,y:r.y-c.viewport.y,w:r.w,h:r.h}:null;
++  const mode=active&&!disposed?"EMBEDDED":"CLOSED",visible=!!r&&active&&!disposed;
++  if(obsRow&&obsRow.mode===mode&&obsRow.visible===visible&&JSON.stringify(obsRow.rect)===JSON.stringify(box))return;
++  renderCount=Math.min(100000,renderCount+1);
++  const cost=win.performance.now()-start;
++  obsRow={id:"TRANSCRIPT_OVERLAY",mode,visible,rect:box,reason:visible?reason:mode==="CLOSED"?"CLOSED":"SUPPRESSED",renderCount,...Number.isFinite(cost)&&cost>=0&&cost<=60000?{renderCostMs:cost}:{}};
++ }
++ function placeNow(){
++  const start=win.performance.now(),c=active&&!disposed?context(readContext):null;
++  current=c?place(wanted,c.viewport,c.obstacles,min):null;showRect(host,current);record(current,c,"PLACED",start);return !!current;
++ }
++ function schedule(){if(disposed||frame!==null)return;frame=win.requestAnimationFrame(()=>{frame=null;placeNow()})}
++ function start(e,edge){
++  if(!e.isTrusted||e.button!==0||!active||!current||drag)return;
++  if(edge==="move"&&e.composedPath().some(n=>n?.tagName==="BUTTON"))return;
++  e.preventDefault();const target=e.currentTarget;
++  try{target.setPointerCapture(e.pointerId)}catch{return}
++  drag={id:e.pointerId,edge,x:e.clientX,y:e.clientY,rect:{...current},target};
++ }
++ function move(e){
++  if(!e.isTrusted||!drag||drag.id!==e.pointerId)return;
++  const start=win.performance.now(),c=context(readContext);if(!c){current=null;showRect(host,null);record(null,null,"SUPPRESSED",start);return}
++  const r=gesture(drag.rect,drag.edge,e.clientX-drag.x,e.clientY-drag.y,c.viewport,c.obstacles,min);
++  current=r;showRect(host,r);record(r,c,drag.edge==="move"?"MOVED":"RESIZED",start);if(r){wanted={...r};report()}
++ }
++ function end(e){if(!drag||drag.id!==e.pointerId)return;const d=drag;drag=null;try{if(d.target.hasPointerCapture(d.id))d.target.releasePointerCapture(d.id)}catch{}schedule()}
++ function wire(n,edge){n.addEventListener("pointerdown",e=>start(e,edge));n.addEventListener("pointermove",move);for(const a of ["pointerup","pointercancel","lostpointercapture"])n.addEventListener(a,end)}
++ wire(header,"move");
++ for(const edge of EDGES){const h=element(doc,"i");h.dataset.edge=edge;h.setAttribute("aria-hidden","true");wire(h,edge);panel.append(h)}
++ max.addEventListener("click",e=>{if(e.isTrusted&&active)onAction("maximize",e,wanted)});
++ close.addEventListener("click",e=>{if(e.isTrusted&&active)onAction("close",e,wanted)});
++ const obs=new win.MutationObserver(records=>{if(records.some(r=>r.target!==host&&!host.contains(r.target)&&!(r.type==="childList"&&[...r.addedNodes,...r.removedNodes].every(n=>n===host))))schedule()});
++ function listen(){obs.observe(doc.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["class","style","hidden","aria-expanded","open","aria-hidden","data-testid"]});win.addEventListener("resize",schedule);win.addEventListener("scroll",schedule,true);win.visualViewport?.addEventListener("resize",schedule);win.visualViewport?.addEventListener("scroll",schedule)}
++ function unlisten(){obs.disconnect();win.removeEventListener("resize",schedule);win.removeEventListener("scroll",schedule,true);win.visualViewport?.removeEventListener("resize",schedule);win.visualViewport?.removeEventListener("scroll",schedule);if(frame!==null)win.cancelAnimationFrame(frame);frame=null}
++ function detachRenderer(){try{if(typeof release==="function")release()}catch{}finally{release=null;body.replaceChildren()}}
++ function hide(){active=false;showRect(host,null);record(null,null,"CLOSED",win.performance.now());unlisten();if(drag){const d=drag;drag=null;try{d.target.releasePointerCapture(d.id)}catch{}}detachRenderer()}
++ function restore(){if(disposed)return false;if(!active){active=true;try{release=bindRenderer(body)}catch{hide();return false}listen()}return placeNow()}
++ function destroy(){if(disposed)return;hide();disposed=true;host.remove()}
++ try{doc.documentElement.append(host);release=bindRenderer(body);listen();placeNow()}catch(e){destroy();throw e}
++ return Object.freeze({hide,restore,destroy,revalidate:placeNow,getGeometry:()=>({...wanted}),getVisibleRect:()=>current&&active?{...current}:null,getObservation:()=>obsRow?{...obsRow,rect:obsRow.rect?{...obsRow.rect}:null}:null});
++}
++export function mountObservationIndicator({doc=document,readContext,signalOptions,evaluateHealth}){
++ const id="signal-interpreter-observation-indicator";
++ if(doc.getElementById(id))throw Error("duplicate-indicator");
++ const host=element(doc,"div");host.id=id;host.setAttribute("role","status");
++ host.style.cssText="position:fixed;width:16px;height:16px;z-index:2147483644;visibility:hidden;pointer-events:none";
++ const root=host.attachShadow({mode:"closed"}),icon=element(doc,"span","×");
++ icon.style.cssText="display:grid;place-items:center;width:16px;height:16px;border:1px solid #94a3b8;border-radius:50%;box-sizing:border-box;background:#111827;color:#f4f6fb;font:bold 12px/1 system-ui";
++ root.append(icon);doc.documentElement.append(host);
++ let signal=null,last=null,timer=null,visible=false,disposed=false;const win=doc.defaultView;
++ function revalidate(){
++  if(disposed)return "UNAVAILABLE";const c=context(readContext);let opts={};try{opts=signalOptions?.()||{}}catch{}
++  let evaluation=null;
++  if(typeof evaluateHealth==="function")try{evaluation=evaluateHealth(signal)}catch{}
++  const state=typeof evaluateHealth==="function"?(["ACTIVE","DEGRADED","UNAVAILABLE"].includes(evaluation?.state)?evaluation.state:"UNAVAILABLE"):observationStatus(signal,opts),label=({ACTIVE:"Observabilidad activa y persistencia local acreditada",DEGRADED:evaluation?.capture==="LIVE"?"Captura activa; cobertura de observabilidad incompleta":"Observabilidad degradada",UNAVAILABLE:"Observabilidad no disponible"})[state];
++  if(label!==last){set(icon,"textContent",({ACTIVE:"✓",DEGRADED:"!",UNAVAILABLE:"×"})[state]);host.setAttribute("aria-label",label);host.title=label;last=label}
++  const r=c?place({x:c.viewport.x+12,y:c.viewport.y+12,w:16,h:16},c.viewport,c.obstacles,{w:16,h:16}):null;
++  if(r){prop(host,"left",r.x+"px");prop(host,"top",r.y+"px")}
++  visible=!!r;prop(host,"visibility",visible?"visible":"hidden");prop(host,"pointerEvents","none");
++  if(timer!==null)win.clearTimeout(timer);timer=null;
++  // Refresh once at expiration; never poll or infer a fresh signal.
++  const expires=Number(signal?.observedAt)+Number(opts.maxAgeMs);
++  if(typeof evaluateHealth==="function"){
++   if(Number.isFinite(evaluation?.nextRecheckMs)&&evaluation.nextRecheckMs>0&&evaluation.nextRecheckMs<=120001&&state!=="UNAVAILABLE")timer=win.setTimeout(revalidate,evaluation.nextRecheckMs);
++  }else if(Number.isFinite(expires)&&Number.isFinite(opts.now)&&expires>=opts.now&&state!=="UNAVAILABLE")timer=win.setTimeout(revalidate,Math.max(1,expires-opts.now+1));
++  return state;
++ }
++ function update(s){signal=s;return revalidate()}
++ function destroy(){disposed=true;if(timer!==null)win.clearTimeout(timer);host.remove();signal=null}
++ revalidate();return Object.freeze({update,revalidate,destroy,visible:()=>visible});
++}
+diff --git a/extension/ove-ui/source-view-bridge.mjs b/extension/ove-ui/source-view-bridge.mjs
+new file mode 100644
+index 0000000..9998c9a
+--- /dev/null
++++ b/extension/ove-ui/source-view-bridge.mjs
+@@ -0,0 +1,207 @@
++// Source-side endpoint. The isolated TRA call document provides session authority.
++// No START, STOP, provider, capture, storage, role inference or page message API.
++import {SOURCE_PORT,CLEANUP_PORT} from "./view-broker.mjs";
++import {validBinding,equalBinding} from "./view-client.mjs";
++const tokenOk=t=>typeof t==="string"&&/^[A-Za-z0-9_-]{16,128}$/.test(t);
++const eqIdentity=(a,b)=>!!a&&!!b&&a.tabId===b.tabId&&a.documentId===b.documentId&&a.frameId===b.frameId&&a.url===b.url;
++const same=(m,r)=>!!m&&!!r&&equalBinding(m.binding,r.binding)&&m.viewToken===r.viewToken&&m.generation===r.binding.generation;
++const trusted=e=>typeof Event==="function"&&e instanceof Event&&e.isTrusted===true;
++export function createSourceBridge({runtime,getHost,mountEmbedded,onState=()=>{},bindObservation,onCleanup,authorizeMenuCommand=()=>false,preparePlacement=()=>false,requestTimeoutMs=10000}={}){
++ if(!runtime?.connect||typeof getHost!=="function"||typeof mountEmbedded!=="function")throw Error("source-bridge-contract");
++ let host=null,port=null,binding=null,registered=false,disposed=false,remote=null,local=null,busy=false,sequence=0,receiving=null,cleanupPort=null,savedGeometry=null;
++ const pending=new Map(),claims=new WeakSet(),actions=new WeakMap();
++ const emit=(stage,reasonCode=null)=>{try{onState({stage,reasonCode})}catch{}};
++ const live=b=>!!host&&equalBinding(host.getBinding(),b);
++ const post=m=>{if(!port)return false;try{port.postMessage(m);return true}catch{return false}};
++ const env=(r,type,more={})=>({type,binding:r.binding,viewToken:r.viewToken,generation:r.binding.generation,...more});
++ function action(r,op,invoke,details){
++  const proof=Object.freeze({});actions.set(proof,{r,op});
++  try{return invoke(proof,details)===true}finally{actions.delete(proof)}
++ }
++ const remoteAction=(r,op,details)=>action(r,op,(proof,d)=>host.action(r.binding,r.viewToken,op,proof,d),details);
++ const localAction=(r,op,method)=>action(r,op,p=>r.view[method](p));
++ const integration=Object.freeze({
++  authorizeClaim:x=>claims.has(x?.proof)&&live(x.binding)&&((remote&&x.kind==="TAB"&&same({...x,generation:x.binding.generation},remote)&&x.identity===remote.identity)||(local&&x.kind==="EMBEDDED"&&same({...x,generation:x.binding.generation},local)&&x.identity===local.identity)),
++  authorizeAction:(b,op,p)=>{
++   const a=actions.get(p);if(!a||a.op!==op||!equalBinding(a.r.binding,b))return false;
++   if(op==="verifyRemoval")return a.r===remote&&a.r.removed===true;
++   return live(b)&&(a.r===remote||a.r===local)
++  },
++  verifyErasure:(m,i)=>!!receiving&&receiving.r===remote&&receiving.packet===m&&i.identity===remote.identity&&same(m,remote)&&m.op==="purged"&&m.nonce===remote.nonce,
++  bindObservation,onCleanup
++ });
++ function waitRequest(type,body){
++  const requestId=String(++sequence),r={type,resolve:null,timer:null};
++  return new Promise(resolve=>{r.resolve=resolve;r.timer=setTimeout(()=>{pending.delete(requestId);resolve({ok:false,reasonCode:"request-timeout"})},requestTimeoutMs);pending.set(requestId,r);if(!post({...body,requestId})){clearTimeout(r.timer);pending.delete(requestId);resolve({ok:false,reasonCode:"disconnected"})}})
++ }
++ function settle(m){const p=pending.get(m.requestId);if(p&&p.type===m.type){clearTimeout(p.timer);pending.delete(m.requestId);p.resolve(m)}}
++ function finishPending(){for(const p of pending.values()){clearTimeout(p.timer);p.resolve({ok:false,reasonCode:"disconnected"})}pending.clear()}
++ function watchCleanup(r){
++  if(disposed||cleanupPort||!r||r.removed)return false;
++  // A single event-driven, read-only rebind after a dead worker. No retry
++  // loop, no new capture and no automatic physical closure. If another worker
++  // dies, an explicit local gesture can retry the check.
++  let p;try{p=runtime.connect({name:CLEANUP_PORT})}catch{return false}
++  cleanupPort=p;
++  p.onDisconnect.addListener(()=>{if(cleanupPort===p)cleanupPort=null});
++  p.onMessage.addListener(m=>{
++   if(cleanupPort!==p||remote!==r||!same(m,r)||!eqIdentity(m.identity,r.identity))return;
++   if(m.type==="cleanup-pending"){emit("CLEANUP_PENDING","physical-removal-unverified");return}
++   if(m.type!=="cleanup-removed"||m.closed!==true)return;
++   r.removed=true;
++   const verified=remoteAction(r,"verifyRemoval");
++   if(verified){remote=null;emit("CLEANUP_VERIFIED")}
++   else emit("CLEANUP_PENDING","producer-receipt-unverified");
++   if(cleanupPort===p)cleanupPort=null;try{p.disconnect()}catch{}
++  });
++  try{p.postMessage(env(r,"cleanup-register",{identity:r.identity}));return true}catch{cleanupPort=null;try{p.disconnect()}catch{}return false}
++ }
++ function disconnect(){
++  registered=false;port=null;finishPending();remote?.focus?.finish(false);
++  if(remote&&!remote.removed){try{remote.wire?.disconnect()}catch{}remote.resolveErase?.(false);remote.resolveErase=null}
++  emit("DISCONNECTED","identity-unavailable");
++  if(remote&&!remote.removed&&!disposed)watchCleanup(remote);
++ }
++ function claim(m){
++  if(remote||!registered||!live(m.binding)||!equalBinding(binding,m.binding)||!tokenOk(m.viewToken)||!m.identity||m.identity.frameId!==0||typeof m.identity.documentId!=="string"||!Number.isSafeInteger(m.identity.tabId)||m.identity.tabId===binding.tabId){post(env(m,"claim-denied"));return}
++  const r={binding:Object.freeze({...m.binding}),viewToken:m.viewToken,identity:Object.freeze({...m.identity}),wire:null,nonce:null,verified:false,removed:false,resolveErase:null,committed:false};remote=r;
++  const proof=Object.freeze({});claims.add(proof);
++  try{
++   r.wire=host.connectView({binding:r.binding,viewToken:r.viewToken,kind:"TAB",identity:r.identity,proof,
++    send(packet){
++      if(!same(packet,r))return false;
++      if(packet.type==="purge"){if(!tokenOk(packet.nonce)||r.nonce&&r.nonce!==packet.nonce)return false;r.nonce=packet.nonce}
++      return post(env(r,"wire",{packet}))
++    },
++    purge:()=>r.removed===true||r.verified===true
++   });
++  }catch{}finally{claims.delete(proof)}
++  if(!r.wire){remote=null;post(env(r,"claim-denied"));return}
++  post(env(r,"claim-accepted",{identity:r.identity}))
++ }
++ function saveGeometry(r){
++  try{const g=r?.view?.getGeometry?.();if(g&&["x","y","w","h"].every(k=>Number.isFinite(g[k]))&&g.w>0&&g.h>0)savedGeometry=Object.freeze({x:g.x,y:g.y,w:g.w,h:g.h})}catch{}
++ }
++ function makeLocal(){
++  if(!live(binding)||local)return null;
++  const r={binding,viewToken:crypto.randomUUID().replace(/-/g,""),identity:Object.freeze({local:true}),view:null};
++  local=r;const proof=Object.freeze({});claims.add(proof);
++  try{r.view=mountEmbedded({host,binding:r.binding,viewToken:r.viewToken,identity:r.identity,proof,initial:savedGeometry??undefined,onAction:handleEmbeddedAction})}catch{}
++  finally{claims.delete(proof)}
++  if(!r.view||!r.view.ready()){local=null;return null}
++  return r
++ }
++ function handleEmbeddedAction(actionName,e){
++  if(actionName==="maximize")void maximize(e);
++  if(actionName==="close")void closeEmbedded(e)
++ }
++ async function waitErase(r){
++  if(!remoteAction(r,"requestErasure"))return false;
++  if(r.wire.erasureVerified()&&r.verified)return true;
++  return await new Promise(resolve=>{
++   let done=false;const timer=setTimeout(()=>finish(false),8000);
++   function finish(v){if(done)return;done=true;clearTimeout(timer);if(r.resolveErase===finish)r.resolveErase=null;resolve(v)}
++   r.resolveErase=finish;if(r.wire.erasureVerified()&&r.verified)finish(true);
++  })
++ }
++ async function minimize(r,requestId){
++  const done=ok=>post(env(r,"minimize-result",{requestId,ok:ok===true}));
++  if(!tokenOk(requestId)||busy||remote!==r||!r.committed||!live(r.binding)||local){done(false);return false}
++  busy=true;let restored=false,success=false;
++  const current=()=>registered&&!disposed&&remote===r&&!r.removed&&r.committed&&live(r.binding)&&!local;
++  try{
++   const focused=await new Promise(resolve=>{
++    const timer=setTimeout(()=>finish(false),4000);
++    function finish(ok){clearTimeout(timer);if(r.focus?.finish===finish)r.focus=null;resolve(ok===true)}
++    r.focus={requestId,finish};
++    if(!post(env(r,"minimize-focus-ready",{requestId})))finish(false)
++   });
++   if(!focused||!current()||await preparePlacement()!==true||!current()){emit("TAB_RETAINED","no-fresh-placement");return false}
++   const l=makeLocal();if(!l){emit("TAB_RETAINED","no-safe-geometry");return false}
++   if(!await waitErase(r)){localAction(l,"rollback","rollback");local=null;emit("ERASURE_PENDING","remote-unverified");return false}
++   if(!registered||disposed||remote!==r||r.removed||!live(r.binding)||l.view.revalidate?.()!==true||!localAction(l,"commit","commit")){localAction(l,"rollback","rollback");local=null;emit("HANDOFF_FAILED","commit-denied");return false}
++   restored=true;r.committed=false;
++   // Erasure receipt and local presentation confirmed before physical removal.
++   const q=await waitRequest("close-result",env(r,"close-owned",{nonce:r.nonce}));
++   if(!q.ok||q.closed!==true){emit("CLOSE_PENDING","physical-removal-unverified");return false}
++   if(remote===r)remote=null;emit("EMBEDDED");success=true;return true
++  }finally{r.focus?.finish(false);busy=false;if(!restored&&local?.view?.state?.().purged)local=null;done(success)}
++ }
++ function receive(m){
++  if(disposed||!m||typeof m!=="object")return;
++  if(m.type==="registered"){if(equalBinding(m.binding,binding)){registered=true;emit("REGISTERED");settle({...m,type:"registered",requestId:"register"})}return}
++  if(m.type==="open-result"||m.type==="close-result"){if(equalBinding(m.binding,binding))settle(m);return}
++  if(m.type==="claim"){claim(m);return}
++  const r=remote;if(!r||!same(m,r)||!eqIdentity(m.identity,r.identity))return;
++  if(m.type==="wire"){
++   if(!same(m.packet,r))return;
++   receiving={r,packet:m.packet};let ok=false;
++   try{ok=r.wire.receive(m.packet)===true}finally{receiving=null}
++   if(m.packet.op==="purged"&&ok&&r.wire.erasureVerified()&&m.packet.nonce===r.nonce){r.verified=true;post(env(r,"erasure-verified",{nonce:r.nonce}));r.resolveErase?.(true)}
++   return
++  }
++  if(m.type==="minimize"){void minimize(r,m.requestId);return}
++  if(m.type==="minimize-focus-result"&&r.focus?.requestId===m.requestId){r.focus.finish(m.ok===true);return}
++  if(m.type==="view-disconnect"||m.type==="tab-invalidated"){r.focus?.finish(false);r.wire.disconnect();r.resolveErase?.(false);emit("VIEW_DISCONNECTED",m.type);if(!r.verified&&!r.removed)watchCleanup(r);return}
++  if(m.type==="tab-removed"&&m.closed===true){
++   r.removed=true;r.focus?.finish(false);
++   // Actual browser removal (not a URL change or timeout) allows cleanup-only
++   // verification; no implicit authority to restart capture.
++   remoteAction(r,"verifyRemoval");
++   if(r.committed&&live(r.binding))remoteAction(r,"confirmedClose");
++   r.wire.disconnect();r.resolveErase?.(false);
++   if(!busy)remote=null;
++   emit("TAB_REMOVED");return
++  }
++ }
++ async function prepareHost(){if(disposed)throw Error("bridge-disposed");if(!host)host=await getHost(integration);return host}
++ async function bindExisting(e){
++  if(disposed||busy||port||remote||cleanupPort||!trusted(e))return false;
++  busy=true;
++  try{
++   host=await prepareHost();binding=host?.getBinding?.();
++   if(!validBinding(binding)||!live(binding))return false;
++   binding=Object.freeze({...binding});port=runtime.connect({name:SOURCE_PORT});
++   port.onMessage.addListener(receive);port.onDisconnect.addListener(disconnect);
++   const ok=await new Promise(resolve=>{const p={type:"registered",resolve,timer:setTimeout(()=>{pending.delete("register");resolve(null)},requestTimeoutMs)};pending.set("register",p);if(!post({type:"register",binding})){clearTimeout(p.timer);pending.delete("register");resolve(null)}});
++   if(!ok||!registered||!live(binding))return false;
++   const r=makeLocal();if(!r)return false;
++   if(!localAction(r,"commit","commit")){localAction(r,"rollback","rollback");local=null;return false}
++   emit("EMBEDDED");return true
++  }finally{busy=false}
++ }
++ async function maximize(e){
++  if(!trusted(e)||busy||!registered||!local?.view?.ready()||remote||!live(binding))return false;
++  busy=true;const old=local;saveGeometry(old);
++  try{
++   const q=await waitRequest("open-result",{type:"open",binding});
++   const r=remote;if(!q.ok||!q.ready||!r||!same({...q,generation:binding.generation},r)||!r.wire.ready()){
++    if(r&&!r.committed&&live(r.binding))remoteAction(r,"rollback");
++    emit("EMBEDDED","tab-not-ready");return false
++   }
++   if(!localAction(old,"requestErasure","requestErasure")||!old.view.erasureVerified()||!remoteAction(r,"commit")){
++    remoteAction(r,"rollback");emit("HANDOFF_FAILED","erasure-or-commit");return false
++   }
++   local=null;r.committed=true;emit("TAB");return true
++  }finally{busy=false}
++ }
++ function closeEmbedded(e){return trusted(e)&&closeEmbeddedCore()}
++ function closeEmbeddedCore(){
++  if(disposed||busy||!local||remote||!live(binding))return false;
++  const r=local;saveGeometry(r);if(!localAction(r,"confirmedClose","close"))return false;local=null;emit("CLOSED");return true
++ }
++ function restoreEmbedded(e){return trusted(e)&&restoreEmbeddedCore()}
++ function restoreEmbeddedCore(){
++  if(disposed||busy||!registered||remote||local||!live(binding))return false;
++  const r=makeLocal();if(!r)return false;
++  if(!localAction(r,"commit","commit")){localAction(r,"rollback","rollback");local=null;return false}
++  emit("EMBEDDED");return true
++ }
++ function applyMenuCommand(op,proof){
++  if(disposed||busy||!registered||!live(binding)||!["RESTORE","CLOSE"].includes(op))return false;
++  let ok=false;try{ok=authorizeMenuCommand({op,binding,proof})===true}catch{}
++  return ok&&(op==="RESTORE"?restoreEmbeddedCore():closeEmbeddedCore())
++ }
++ function dispose(){if(disposed)return;disposed=true;const p=port,c=cleanupPort;cleanupPort=null;disconnect();try{p?.disconnect()}catch{}try{c?.disconnect()}catch{}}
++ return Object.freeze({prepareHost,bindExisting,maximize,closeEmbedded,restoreEmbedded,applyMenuCommand,dispose,reconcileCleanup:e=>trusted(e)&&!busy&&watchCleanup(remote),readGeometry:()=>local?.view?.getObservation?.()??null,readHealth:()=>host?.getHealth?.()??null,readCleanup:()=>host?.getCleanup?.()??null,state:()=>({registered,busy,local:!!local?.view?.ready(),remote:!!remote,remoteCommitted:!!remote?.committed,erasureVerified:!!remote?.verified,removed:!!remote?.removed,cleanupWatch:!!cleanupPort,geometry:local?.view?.getGeometry?.()??savedGeometry})});
++}
+diff --git a/extension/ove-ui/tab-bootstrap.mjs b/extension/ove-ui/tab-bootstrap.mjs
+new file mode 100644
+index 0000000..8e7631b
+--- /dev/null
++++ b/extension/ove-ui/tab-bootstrap.mjs
+@@ -0,0 +1,39 @@
++// Dedicated extension page. Runtime sender and owner must authenticate the claim.
++// The URL token is only a lookup, never authorization. Never starts capture.
++import {VIEW_PORT} from "./view-broker.mjs";
++import {validBinding,equalBinding} from "./view-client.mjs";
++import {mountTabView} from "./transcript-tab.mjs";
++import {createOpiSemanticRenderer} from "../tra-opi/semantic-renderer.mjs";
++export function bootstrapOwnedTab({runtime=chrome.runtime,doc=document,loc=location}={}){
++ const body=doc.getElementById("transcript"),status=doc.getElementById("status"),button=doc.getElementById("minimize");
++ const unavailable=()=>{body?.replaceChildren();if(button)button.disabled=true;if(status)status.textContent="Vista no disponible; cierre esta pestaña"};
++ const token=loc.hash.slice(1),page=runtime.getURL("extension/ove-ui/transcript-tab.html");
++ if(loc.href!==page+"#"+token||!(/^[A-Za-z0-9_-]{16,128}$/.test(token))){unavailable();return null}
++ let p=null,mounted=null,listener=null,disconnected=null,b=null,closed=false,minimizeRequest=null;
++ function shutdown(){if(closed)return;closed=true;minimizeRequest?.finish(false);try{mounted?.dispose()}catch{}unavailable();try{p?.disconnect()}catch{}}
++ try{p=runtime.connect({name:VIEW_PORT})}catch{unavailable();return null}
++ const timer=setTimeout(()=>{if(!mounted)shutdown()},8000);
++ const send=m=>{if(closed)return false;try{p.postMessage(m);return true}catch{return false}};
++ p.onDisconnect.addListener(()=>{clearTimeout(timer);try{disconnected?.()}finally{shutdown()}});
++ p.onMessage.addListener(m=>{
++  if(closed)return;
++  if(m?.type==="claimed"&&!mounted&&validBinding(m.binding)&&m.viewToken===token&&m.generation===m.binding.generation){
++   clearTimeout(timer);b=Object.freeze({...m.binding});const envelope=(type,more={})=>({type,binding:b,viewToken:token,generation:b.generation,...more});
++   const transport={send:q=>send(envelope("wire",{packet:q})),subscribe:f=>{listener=f;return()=>{listener=null}},onDisconnect:f=>{disconnected=f;return()=>{disconnected=null}},close(){try{p.disconnect()}catch{}}};
++   try{mounted=mountTabView({doc,binding:b,viewToken:token,transport,createRenderer:createOpiSemanticRenderer,onMinimize:e=>{
++      if(!(e instanceof Event)||!e.isTrusted)return Promise.resolve(false);
++      // Source owns the handoff and closes this exact tab only after ACK.
++      if(minimizeRequest)return Promise.resolve(false);
++      const requestId=crypto.randomUUID();
++      return new Promise(resolve=>{const timer=setTimeout(()=>finish(false),21000);
++       function finish(ok){clearTimeout(timer);if(minimizeRequest?.requestId===requestId)minimizeRequest=null;resolve(ok===true)}
++       minimizeRequest={requestId,finish};if(!send(envelope("minimize",{requestId})))finish(false)
++      });
++   }})}catch{shutdown()}return
++  }
++  if(m?.type==="minimize-result"&&mounted&&equalBinding(m.binding,b)&&m.viewToken===token&&m.generation===b.generation&&minimizeRequest?.requestId===m.requestId){minimizeRequest.finish(m.ok===true);return}
++  if(m?.type==="wire"&&mounted&&equalBinding(m.packet?.binding,b)&&m.packet.viewToken===token&&m.packet.generation===b.generation)listener?.(m.packet);
++ });
++ send({type:"claim",viewToken:token});
++ return Object.freeze({dispose:shutdown,state:()=>({mounted:!!mounted,closed,ready:mounted?.state().ready===true})});
++}
+diff --git a/extension/ove-ui/tab-owner.mjs b/extension/ove-ui/tab-owner.mjs
+new file mode 100644
+index 0000000..9c44e37
+--- /dev/null
++++ b/extension/ove-ui/tab-owner.mjs
+@@ -0,0 +1,96 @@
++// OVE R04 C02: one session, one owned presentation tab. Injected Chrome API.
++// No audio, capture, transcript storage, or background polling. Not installed.
++// Production integration must bind authorize/verifyReady to TRA's real authority.
++import {validBinding,equalBinding} from "./view-client.mjs";
++export function createTabOwner({tabs,runtimeId,pageUrl,authorize,verifyReady,notifyRemoved=()=>{},tokenFactory=()=>crypto.randomUUID().replace(/-/g,""),timeoutMs=8000}){
++ if(!tabs||typeof runtimeId!=="string"||pageUrl!=="chrome-extension://"+runtimeId+"/extension/ove-ui/transcript-tab.html"||typeof authorize!=="function"||typeof verifyReady!=="function"||!Number.isFinite(timeoutMs)||timeoutMs<100||timeoutMs>15000)throw Error("tab-owner-contract");
++ let rec=null,disposed=false;
++ const validToken=t=>typeof t==="string"&&/^[A-Za-z0-9_-]{16,128}$/.test(t);
++ const urlFor=t=>pageUrl+"#"+t;
++ const fail=reasonCode=>({ok:false,reasonCode});
++ const response=r=>({ok:true,binding:r.binding,tabId:r.tabId,viewToken:r.token});
++ const safe=async f=>{try{return await f()}catch{return null}};
++ const isCurrent=r=>rec===r&&!disposed&&!r.removed&&!r.invalid;
++ function wake(r,value){if(!r.settled){r.settled=true;r.resolveReady(value)}}
++ function matches(r,b,t){return !!r&&equalBinding(r.binding,b)&&t?.tabId===r.tabId&&t?.viewToken===r.token}
++ function senderMatches(r,s){
++  return !!s&&s.id===runtimeId&&s.frameId===0&&s.tab?.id===r.tabId&&s.url===urlFor(r.token)&&typeof s.documentId==="string"&&s.documentId.length>0&&(!s.documentLifecycle||s.documentLifecycle==="active");
++ }
++ async function currentTab(r){const t=await safe(()=>tabs.get(r.tabId));return t?.id===r.tabId&&t.url===urlFor(r.token)?t:null}
++ function removed(id){
++  const r=rec;if(!r||r.tabId!==id)return;r.removed=true;wake(r,false);rec=null;
++  try{notifyRemoved({...response(r),closed:true})}catch{}
++ }
++ function updated(id,change){
++  const r=rec;if(!r||r.tabId!==id)return;
++  if((typeof change?.url==="string"&&change.url!==urlFor(r.token))||(r.documentId&&change?.status==="loading")){
++   r.invalid=true;wake(r,false);
++   // A navigated/replaced page is not ours to remove. Signal view teardown.
++   try{notifyRemoved({...response(r),closed:false,reasonCode:"document-changed"})}catch{}
++  }
++ }
++ tabs.onRemoved?.addListener(removed);tabs.onUpdated?.addListener(updated);
++ async function closeRecord(r){
++  if(r.removed)return true;
++  if(r.invalid||!Number.isSafeInteger(r.tabId))return false;
++  if(r.closing)return r.closing;
++  const op=(async()=>{
++   const t=await currentTab(r);
++   if(!t||r.invalid||r.removed)return r.removed;
++   try{await tabs.remove(r.tabId)}catch{return r.removed}
++   // Chrome resolves remove only after the exact tab is removed; verify absence or event.
++   if(r.removed)return true;
++   try{const again=await tabs.get(r.tabId);return !again}catch(e){return r.removed||/No tab with id:/i.test(String(e?.message||e))}
++  })();
++  r.closing=op;try{return await op}finally{if(r.closing===op)r.closing=null}
++ }
++ async function open(binding,proof){
++  if(disposed||rec||!validBinding(binding)||proof?.isTrusted!==true)return fail("open-not-authorized");
++  const token=tokenFactory();if(!validToken(token))return fail("token-invalid");
++  let resolveReady;const ready=new Promise(r=>resolveReady=r);
++  const r={binding:Object.freeze({...binding}),token,tabId:null,documentId:null,resolveReady,settled:false,removed:false,invalid:false,closing:null,created:null};
++  rec=r;let timer;
++  try{
++   if(await safe(()=>authorize(r.binding,"maximize",proof))!==true||!isCurrent(r))return fail("identity-or-authorization");
++   r.created=safe(()=>tabs.create({url:urlFor(token),active:false})).then(t=>{if(!Number.isSafeInteger(t?.id)||t.id<0)return false;r.tabId=t.id;return true});
++   if(!await r.created||!isCurrent(r))return fail("create-failed");
++   timer=setTimeout(()=>wake(r,false),timeoutMs);
++   if(!await ready||!isCurrent(r))return fail("view-not-ready");
++   if(await safe(()=>authorize(r.binding,"activate",proof))!==true||!isCurrent(r)||!await currentTab(r)||!isCurrent(r))return fail("identity-or-authorization");
++   const t=await safe(()=>tabs.update(r.tabId,{active:true}));
++   if(!isCurrent(r)||t?.id!==r.tabId||t.active!==true||t.url!==urlFor(token))return fail("activate-failed");
++   r.opened=true;return {...response(r),ready:true};
++  }finally{
++   clearTimeout(timer);
++   if(!r.opened){
++    if(r.created)await r.created;
++    const clean=r.removed||r.tabId===null||await closeRecord(r);
++    if(rec===r&&clean)rec=null;
++    if(!clean)r.cleanupPending=true;
++   }
++  }
++ }
++ async function claim(sender,token){
++  const r=rec;if(!r||r.token!==token||!r.created)return fail("view-not-owned");
++  if(!await r.created||!isCurrent(r)||!senderMatches(r,sender)||r.documentId&&r.documentId!==sender.documentId||!await currentTab(r))return fail("view-not-owned");
++  if(await safe(()=>authorize(r.binding,"attach",null))!==true||!isCurrent(r)||!senderMatches(r,sender))return fail("identity-or-authorization");
++  r.documentId=sender.documentId;return {...response(r),generation:r.binding.generation};
++ }
++ async function ready(sender,m){
++  const r=rec;if(!matches(r,m?.binding,{tabId:sender?.tab?.id,viewToken:m?.viewToken})||!isCurrent(r)||!senderMatches(r,sender)||r.documentId!==sender.documentId||m.generation!==r.binding.generation||!Number.isSafeInteger(m.sequence)||m.sequence<1)return false;
++  if(await safe(()=>verifyReady(r.binding,r.token,m.sequence,sender))!==true||!isCurrent(r)||!senderMatches(r,sender)||!await currentTab(r)||!isCurrent(r))return false;
++  wake(r,true);return true;
++ }
++ async function close(binding,t){
++  const r=rec;if(!matches(r,binding,t))return fail("close-not-owned");
++  // Only owned tab identity; closing does not stop or modify capture.
++  if(await closeRecord(r)){if(rec===r)rec=null;return {...response(r),closed:true}}
++  return fail("close-unconfirmed");
++ }
++ async function revoke(binding){
++  const r=rec;if(!r||!equalBinding(r.binding,binding))return false;wake(r,false);
++  const result=await closeRecord(r);if(result&&rec===r)rec=null;return result;
++ }
++ function dispose(){disposed=true;const r=rec;if(r)wake(r,false);tabs.onRemoved?.removeListener(removed);tabs.onUpdated?.removeListener(updated)}
++ return Object.freeze({open,claim,ready,close,revoke,dispose,state:()=>({owned:!!rec,tabId:rec?.tabId??null,invalid:!!rec?.invalid,cleanupPending:!!rec?.cleanupPending})});
++}
+diff --git a/extension/ove-ui/transcript-entry.mjs b/extension/ove-ui/transcript-entry.mjs
+new file mode 100644
+index 0000000..1a24a5d
+--- /dev/null
++++ b/extension/ove-ui/transcript-entry.mjs
+@@ -0,0 +1,4 @@
++// Fail-closed entry until the TRA owner supplies the authenticated view bootstrap.
++// Do not use globals, URL parameters or untrusted page messages as authority.
++document.getElementById("status").textContent="Vista pendiente de vinculación autorizada";
++document.getElementById("minimize").disabled=true;
+diff --git a/extension/ove-ui/transcript-tab.css b/extension/ove-ui/transcript-tab.css
+new file mode 100644
+index 0000000..cbf8031
+--- /dev/null
++++ b/extension/ove-ui/transcript-tab.css
+@@ -0,0 +1 @@
++:root{color-scheme:dark;font:16px/1.55 system-ui,sans-serif;background:#101722;color:#f3f5f9}*{box-sizing:border-box}body{margin:0;height:100dvh;display:flex;flex-direction:column}header{flex:none;background:#1e293b;border-bottom:1px solid #475569;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 20px}header div{display:grid;gap:3px}header span{color:#cbd5e1;font-size:.85rem}button{font:inherit;padding:9px 15px;border:1px solid #64748b;border-radius:6px;color:inherit;background:#334155;cursor:pointer}button:disabled{opacity:.5;cursor:default}button:focus-visible{outline:2px solid #fff;outline-offset:2px}main{padding:24px max(16px,calc((100% - 1000px)/2));flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+\ No newline at end of file
+diff --git a/extension/ove-ui/transcript-tab.html b/extension/ove-ui/transcript-tab.html
+new file mode 100644
+index 0000000..ac65ce4
+--- /dev/null
++++ b/extension/ove-ui/transcript-tab.html
+@@ -0,0 +1,4 @@
++<!doctype html>
++<html lang="es">
++<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Signal Interpreter · Transcripción</title><link rel="stylesheet" href="transcript-tab.css"></head>
++<body><header><div><strong>Transcripción</strong><span id="status" role="status">Sin vista autorizada</span></div><button id="minimize" type="button" disabled aria-label="Restaurar ventana dentro de la llamada">Restaurar ventana</button></header><main id="transcript" aria-label="Transcripción de la llamada"></main><script type="module" src="transcript-entry.mjs"></script></body></html>
+\ No newline at end of file
+diff --git a/extension/ove-ui/transcript-tab.mjs b/extension/ove-ui/transcript-tab.mjs
+new file mode 100644
+index 0000000..fab258d
+--- /dev/null
++++ b/extension/ove-ui/transcript-tab.mjs
+@@ -0,0 +1,24 @@
++// View-only tab bootstrap. TRA supplies authenticated transport and semantic renderer.
++// This module intentionally does not install a runtime listener or request capture.
++import {createViewClient} from "./view-client.mjs";
++import {createErasureAwareTransport} from "../tra-opi/view-wire.mjs";
++export function mountTabView({doc=document,binding,viewToken,transport,createRenderer,onMinimize,onReady,onClosed}){
++ const body=doc.getElementById("transcript"),button=doc.getElementById("minimize"),status=doc.getElementById("status");
++ if(!body||!button||!status||typeof createRenderer!=="function"||typeof onMinimize!=="function")throw Error("tab-adapter-required");
++ button.disabled=true;status.textContent="Verificando vista autorizada";
++ let disposed=false;
++ const semantic=createRenderer(body);
++ const renderer={render:s=>semantic.render(s)===true,clear(){const ok=semantic.clear()===true;button.disabled=true;status.textContent="Vista sin contenido";return ok&&body.childNodes.length===0}};
++ const eraseAware=createErasureAwareTransport({binding,viewToken,transport,renderer});
++ const client=createViewClient({binding,viewToken,kind:"TAB",transport:eraseAware,renderer,isPresented:()=>!disposed&&body.isConnected&&!body.hidden&&doc.defaultView?.closed!==true,onReady:r=>{if(disposed)return;status.textContent="Vista conectada";button.disabled=false;onReady?.(r)},onClosed:reason=>{body.replaceChildren();button.disabled=true;status.textContent="Vista no disponible";onClosed?.(reason)}});
++ const pagehide=()=>dispose();
++ function dispose(){if(disposed)return;disposed=true;button.disabled=true;client.close();body.replaceChildren();doc.defaultView.removeEventListener("pagehide",pagehide);button.removeEventListener("click",minimize)}
++ async function minimize(e){
++  if(!e.isTrusted||disposed||eraseAware.isErased()||!client.state().ready||button.disabled)return;
++  button.disabled=true;
++  try{const ok=await onMinimize(e);if(!disposed&&ok!==true){status.textContent="No se pudo restaurar la ventana";button.disabled=eraseAware.isErased()||!client.state().ready}}
++  catch{if(!disposed){status.textContent="No se pudo restaurar la ventana";button.disabled=eraseAware.isErased()||!client.state().ready}}
++ }
++ button.addEventListener("click",minimize);doc.defaultView.addEventListener("pagehide",pagehide,{once:true});
++ client.attach();return Object.freeze({dispose,state:client.state});
++}
+diff --git a/extension/ove-ui/view-broker.mjs b/extension/ove-ui/view-broker.mjs
+new file mode 100644
+index 0000000..a9c6130
+--- /dev/null
++++ b/extension/ove-ui/view-broker.mjs
+@@ -0,0 +1,222 @@
++// R04 C05 preparation. Only isolated extension-owned ports. No media, storage,
++// provider calls, new permissions, or authorization based on URL token alone.
++import {createTabOwner} from "./tab-owner.mjs";
++import {validBinding,equalBinding} from "./view-client.mjs";
++export const SOURCE_PORT="signal-ove-source/v1",VIEW_PORT="signal-ove-tab/v1",CLEANUP_PORT="signal-ove-cleanup/v1";
++const tokenOk=t=>typeof t==="string"&&/^[a-zA-Z0-9_-]{16,128}$/.test(t);
++const validDoc=s=>!!s&&s.frameId===0&&Number.isSafeInteger(s.tab?.id)&&typeof s.documentId==="string"&&s.documentId.length>0&&(!s.documentLifecycle||s.documentLifecycle==="active");
++const route=url=>{try{const u=new URL(url);const m=/^\/call\/([A-Za-z0-9._~-]{1,160})\/?$/.exec(u.pathname);return u.origin==="https://app.cloudinterpreter.com"&&m?m[1]:null}catch{return null}};
++const sameEnvelope=(m,r)=>!!m&&!!r&&equalBinding(m.binding,r.binding)&&m.viewToken===r.viewToken&&m.generation===r.binding.generation;
++const wireOps=new Set(["attach","ack","detach","purged"]),wireTypes=new Set(["snapshot","view-ready","purge","detached","revoked","stopped"]);
++export function createViewBroker({runtime,tabs,sourceRoute=route,timeoutMs=8000}={}){
++ if(!runtime?.onConnect||!tabs?.onRemoved||!tabs?.onUpdated||typeof sourceRoute!=="function")throw Error("broker-contract");
++ const page=runtime.getURL("extension/ove-ui/transcript-tab.html"),id=runtime.id;
++ let source=null,view=null,opening=false,disposed=false,closing=false,cleanup=null;
++ const post=(p,m)=>{try{p.postMessage(m);return true}catch{return false}};
++ const disconnect=p=>{try{p.disconnect()}catch{}};
++ const privateIdentity=s=>Object.freeze({tabId:s.tab.id,documentId:s.documentId,frameId:s.frameId,url:s.url});
++ const sameSource=(r,b)=>!!r&&!r.dead&&equalBinding(r.binding,b);
++ async function freshSource(r,b){
++  if(!sameSource(r,b)||source!==r||disposed)return false;
++  try{const t=await tabs.get(r.binding.tabId);return source===r&&!r.dead&&t.id===b.tabId&&sourceRoute(t.url)===b.callId&&t.url===r.identity.url&&!t.discarded}catch{return false}
++ }
++ async function noOrphan(){
++  try{const all=await tabs.query({});return !all.some(t=>[t.url,t.pendingUrl].some(u=>typeof u==="string"&&(u===page||u.startsWith(page+"#"))))}catch{return false}
++ }
++ const owner=createTabOwner({tabs,runtimeId:id,pageUrl:page,timeoutMs,authorize:async(b,op)=>freshSource(source,b),
++   verifyReady:async(b,t,n,s)=>!!view&&!view.dead&&sameEnvelope({binding:b,viewToken:t,generation:b.generation},view)&&view.readySeq===n&&view.identity.documentId===s.documentId&&view.identity.tabId===s.tab.id&&await freshSource(source,b),
++   notifyRemoved:r=>{
++     const v=view;
++     if(v&&sameEnvelope({...r,generation:r.binding.generation},v)){
++       if(source&&!source.dead)post(source.port,{type:r.closed?"tab-removed":"tab-invalidated",binding:r.binding,viewToken:r.viewToken,generation:r.binding.generation,identity:v.identity,closed:r.closed===true});
++       // A real tab removal is separate from a DOM erasure receipt.
++       v.dead=true;if(v.minimize){clearTimeout(v.minimize.timer);v.minimize=null}disconnect(v.port);view=null;
++     }
++   }
++ });
++ function finishMinimize(v,q,ok){
++  if(!v||v.minimize!==q)return;
++  v.minimize=null;clearTimeout(q.timer);
++  if(!v.dead)post(v.port,{type:"minimize-result",binding:v.binding,viewToken:v.viewToken,generation:v.binding.generation,requestId:q.id,ok:ok===true});
++ }
++ async function exactPair(r,v,active){
++  if(source!==r||view!==v||r.dead||v.dead||disposed||!v.claimed||!await freshSource(r,v.binding))return false;
++  try{const [s,t]=await Promise.all([tabs.get(r.binding.tabId),tabs.get(v.identity.tabId)]);return source===r&&view===v&&!r.dead&&!v.dead&&s.id===r.binding.tabId&&s.url===r.identity.url&&t.id===v.identity.tabId&&t.url===v.identity.url&&!s.discarded&&!t.discarded&&s.windowId===t.windowId&&(active==="VIEW"?t.active===true:s.active===true)}catch{return false}
++ }
++ async function focusForMinimize(r,v,q){
++  const current=()=>view===v&&source===r&&!v.dead&&!r.dead&&v.minimize===q&&q.phase==="FOCUSING";
++  const answer=ok=>{if(!current())return;q.phase=ok?"EXECUTE":"DENIED";post(r.port,{type:"minimize-focus-result",binding:v.binding,viewToken:v.viewToken,generation:v.binding.generation,identity:v.identity,requestId:q.id,ok});if(!ok)finishMinimize(v,q,false)};
++  try{if(!await exactPair(r,v,"VIEW")||!current())return answer(false);
++   await tabs.update(r.binding.tabId,{active:true});
++   if(!current()||!await exactPair(r,v,"SOURCE"))return answer(false);
++   answer(true)
++  }catch{answer(false)}
++ }
++ async function returnViewFocus(r,v,q){
++  if(v.dead||v.eraseNonce||!q||q.phase!=="EXECUTE")return;
++  try{if(await exactPair(r,v,"SOURCE")&&view===v&&source===r&&!v.dead&&!v.eraseNonce)await tabs.update(v.identity.tabId,{active:true})}catch{}
++ }
++ function dropView(v,notify=true){
++  if(!v||v.dead)return;
++  v.dead=true;if(v.minimize){clearTimeout(v.minimize.timer);v.minimize=null}
++  if(notify&&source&&!source.dead)post(source.port,{type:"view-disconnect",binding:v.binding,viewToken:v.viewToken,generation:v.binding.generation,identity:v.identity});
++  disconnect(v.port);
++  // Keep ownership record until a physical removal or reconciliation is proven.
++ }
++ function dropSource(r){
++  if(!r||r.dead)return;
++  r.dead=true;if(source===r)source=null;
++  if(view)dropView(view,false);
++  // No automatic tabs.remove on disconnect: AC coordination and identity may be
++  // absent. Client disconnect clears the renderer. New open checks orphan tabs.
++  disconnect(r.port);
++ }
++ function cancelCleanup(r){if(!r||r.dead)return;r.dead=true;if(cleanup===r)cleanup=null;disconnect(r.port)}
++ async function checkCleanup(r){
++  if(cleanup!==r||r.dead||disposed||!r.binding)return;
++  // Recheck the real caller document's route and source tab, not its claim.
++  try{const t=await tabs.get(r.binding.tabId);if(cleanup!==r||r.dead||t.id!==r.binding.tabId||t.url!==r.sender.url||sourceRoute(t.url)!==r.binding.callId){cancelCleanup(r);return}}catch{cancelCleanup(r);return}
++  try{await tabs.get(r.identity.tabId);if(cleanup===r&&!r.dead)post(r.port,{type:"cleanup-pending",binding:r.binding,viewToken:r.viewToken,generation:r.binding.generation,identity:r.identity})}
++  catch(e){
++   if(cleanup!==r||r.dead)return;
++   // Only absence of the exact tab in this live browser is positive proof.
++   // An arbitrary query failure, navigation or a timeout is not proof.
++   if(/No tab with id:/i.test(String(e?.message||e))){
++    post(r.port,{type:"cleanup-removed",binding:r.binding,viewToken:r.viewToken,generation:r.binding.generation,identity:r.identity,closed:true});cleanup=null;r.dead=true;
++   }else post(r.port,{type:"cleanup-pending",binding:r.binding,viewToken:r.viewToken,generation:r.binding.generation,identity:r.identity})
++  }
++ }
++ function updated(tabId,change){
++  const r=source;if(r&&r.binding?.tabId===tabId&&(change.status==="loading"||typeof change.url==="string"&&change.url!==r.identity.url))dropSource(r);
++  const c=cleanup;if(c?.binding?.tabId===tabId&&(change.status==="loading"||typeof change.url==="string"&&change.url!==c.sender.url))cancelCleanup(c);
++ }
++ function removed(tabId){const r=source;if(r&&r.binding?.tabId===tabId)dropSource(r);const c=cleanup;if(c?.binding?.tabId===tabId)cancelCleanup(c);else if(c?.identity?.tabId===tabId)void checkCleanup(c)}
++ tabs.onUpdated.addListener(updated);tabs.onRemoved.addListener(removed);
++ function onConnect(port){
++  if(disposed||port.sender?.id!==id||!validDoc(port.sender))return;
++  const s=port.sender,identity=privateIdentity(s);
++  if(port.name===CLEANUP_PORT){
++   if(cleanup||!sourceRoute(s.url)){disconnect(port);return}
++   const r={port,sender:identity,binding:null,identity:null,viewToken:null,dead:false};cleanup=r;
++   port.onDisconnect.addListener(()=>cancelCleanup(r));
++   port.onMessage.addListener(m=>{
++    if(cleanup!==r||r.dead||r.binding)return;
++    const i=m?.identity,b=m?.binding,t=m?.viewToken;
++    if(m?.type!=="cleanup-register"||!validBinding(b)||b.tabId!==identity.tabId||b.documentId!==identity.documentId||b.callId!==sourceRoute(identity.url)||!tokenOk(t)||m.generation!==b.generation||!i||!Number.isSafeInteger(i.tabId)||i.tabId===b.tabId||i.frameId!==0||typeof i.documentId!=="string"||!i.documentId||i.url!==page+"#"+t){cancelCleanup(r);return}
++    r.binding=Object.freeze({...b});r.identity=Object.freeze({...i});r.viewToken=t;
++    // This channel is read-only. It never claims a view, forwards text,
++    // opens/closes a tab, authorizes a session or calls the tab owner.
++    void checkCleanup(r)
++   });return;
++  }
++  if(port.name===SOURCE_PORT){
++   if(source||!sourceRoute(s.url)){disconnect(port);return}
++   const r={port,identity,binding:null,dead:false};source=r;
++   port.onDisconnect.addListener(()=>dropSource(r));
++   port.onMessage.addListener(m=>{
++    if(source!==r||r.dead||!m||typeof m!=="object")return;
++    if(m.type==="register"){
++     if(r.binding||!validBinding(m.binding)||m.binding.tabId!==identity.tabId||m.binding.documentId!==identity.documentId||m.binding.callId!==sourceRoute(identity.url)){dropSource(r);return}
++     r.binding=Object.freeze({...m.binding});
++     void freshSource(r,r.binding).then(ok=>{if(!ok)dropSource(r);else post(port,{type:"registered",binding:r.binding})});return
++    }
++    if(!r.binding||!equalBinding(m.binding,r.binding))return;
++    if(m.type==="open"){
++     if(opening||closing||owner.state().owned||view){post(port,{type:"open-result",ok:false,reasonCode:"view-busy",binding:r.binding,requestId:m.requestId});return}
++     opening=true;
++     // This request comes only from the isolated document adapter; that adapter
++     // checks a real trusted Event and the live TRA host. No client-supplied
++     // isTrusted flag is consumed here. Independently check current sender/tab.
++     void (async()=>{
++      let result={ok:false,reasonCode:"identity-or-orphan"};
++      try{if(await freshSource(r,r.binding)&&await noOrphan())result=await owner.open(r.binding,{isTrusted:true})}catch{}
++      finally{opening=false;if(source===r&&!r.dead)post(port,{type:"open-result",binding:r.binding,requestId:m.requestId,...result});if(!result.ok&&view?.dead&&!owner.state().owned)view=null}
++     })();return;
++    }
++    const v=view;if(!v||!sameEnvelope(m,v)||(v.dead&&m.type!=="close-owned"))return;
++    if(m.type==="claim-accepted"){
++     if(v.claimed||v.identity.documentId!==m.identity?.documentId||v.identity.tabId!==m.identity?.tabId)return;
++     v.claimed=true;post(v.port,{type:"claimed",binding:v.binding,viewToken:v.viewToken,generation:v.binding.generation});return
++    }
++    if(m.type==="claim-denied"){dropView(v,false);return}
++    if(!v.claimed)return;
++    if(m.type==="wire"&&wireTypes.has(m.packet?.type)&&sameEnvelope(m.packet,v)){
++     const q=m.packet;
++     if(q.type==="purge"){if(!tokenOk(q.nonce)||v.eraseNonce&&v.eraseNonce!==q.nonce)return;v.eraseNonce=q.nonce}
++     if(q.type==="view-ready"){
++      if(!Number.isSafeInteger(q.sequence)||q.sequence<1)return;v.readySeq=q.sequence;
++      void owner.ready(v.port.sender,q).then(ok=>{if(ok&&view===v&&!v.dead)post(v.port,{type:"wire",packet:q});else dropView(v)});return;
++     }
++     post(v.port,{type:"wire",packet:q});return
++    }
++    if(m.type==="minimize-focus-ready"){
++     const q=v.minimize;if(!q||q.id!==m.requestId||q.phase!=="PREPARE")return;
++     q.phase="FOCUSING";void focusForMinimize(r,v,q);return
++    }
++    if(m.type==="minimize-result"){
++     const q=v.minimize;if(!q||q.id!==m.requestId)return;
++     if(m.ok!==true)void returnViewFocus(r,v,q);
++     finishMinimize(v,q,m.ok===true);return
++    }
++    if(m.type==="close-owned"){
++     // Source adapter may request this only after verified erasure and
++     // expectClose/commit, or under explicit cleanup authority. No bare bool.
++     // Exact receipt must have passed TRA on this same actual view port.
++     if(closing||!v.eraseNonce||v.verifiedNonce!==v.eraseNonce||m.nonce!==v.eraseNonce){post(port,{type:"close-result",ok:false,binding:r.binding,viewToken:v.viewToken,generation:r.binding.generation,requestId:m.requestId,reasonCode:"erasure-unverified"});return}
++     closing=true;void (async()=>{let q={ok:false};try{q=await owner.close(v.binding,{tabId:v.identity.tabId,viewToken:v.viewToken})}finally{closing=false;if(source===r&&!r.dead)post(port,{type:"close-result",binding:r.binding,viewToken:v.viewToken,generation:r.binding.generation,requestId:m.requestId,...q})}})();return
++    }
++    if(m.type==="erasure-verified"){
++     if(v.eraseNonce&&m.nonce===v.eraseNonce&&v.receiptNonce===m.nonce)v.verifiedNonce=m.nonce;return
++    }
++   });
++   return;
++  }
++  if(port.name!==VIEW_PORT)return;
++  // A tab may only claim the exact tab already created by this worker. An
++  // orphan after worker restart cannot gain authority using a token in URL.
++  if(!s.url?.startsWith(page+"#")){disconnect(port);return}
++  let current=null,claiming=false,portClosed=false;
++  port.onDisconnect.addListener(()=>{
++   portClosed=true;const v=current;if(!v||v.dead)return;
++   v.dead=true;if(v.minimize){clearTimeout(v.minimize.timer);v.minimize=null}
++   // Chrome may disconnect the document port before delivering tabs.onRemoved.
++   // No traffic can pass from a dead port. Reconcile the actual removal event
++   // before declaring unknown disconnection; never treat a timeout as absence.
++   setTimeout(()=>{if(view!==v||!v.dead||disposed)return;
++     if(source&&!source.dead)post(source.port,{type:"view-disconnect",binding:v.binding,viewToken:v.viewToken,generation:v.binding.generation,identity:v.identity});
++   },180);
++  });
++  port.onMessage.addListener(m=>{
++   if(!m||typeof m!=="object")return;
++   if(m.type==="claim"){
++    if(claiming||current||view||!source||!opening||!tokenOk(m.viewToken)||s.url!==page+"#"+m.viewToken){disconnect(port);return}
++    claiming=true;const r=source;
++    void owner.claim(s,m.viewToken).then(q=>{
++     if(!q.ok||portClosed||source!==r||r.dead||view||!opening){disconnect(port);return}
++     current={port,identity,binding:q.binding,viewToken:q.viewToken,claimed:false,dead:false,readySeq:0,eraseNonce:null,receiptNonce:null,verifiedNonce:null};view=current;
++     if(!post(r.port,{type:"claim",binding:q.binding,viewToken:q.viewToken,generation:q.generation,identity}))dropView(current,false);
++    }).catch(()=>disconnect(port));return
++   }
++   const v=current,r=source;
++   if(!v||v!==view||v.dead||!v.claimed||!r||r.dead||!sameEnvelope(m,v))return;
++   if(m.type==="wire"&&wireOps.has(m.packet?.op)&&sameEnvelope(m.packet,v)){
++    if(m.packet.op==="purged"){
++     if(!v.eraseNonce||m.packet.nonce!==v.eraseNonce)return;v.receiptNonce=m.packet.nonce;
++    }
++    post(r.port,{type:"wire",binding:v.binding,viewToken:v.viewToken,generation:v.binding.generation,identity:v.identity,packet:m.packet});return
++   }
++   if(m.type==="minimize"&&v.readySeq>0&&!v.eraseNonce&&!v.minimize&&tokenOk(m.requestId)){
++    const q={id:m.requestId,phase:"PREPARE",timer:null};v.minimize=q;
++    q.timer=setTimeout(()=>{if(v.minimize===q){
++      post(r.port,{type:"minimize-focus-result",binding:v.binding,viewToken:v.viewToken,generation:v.binding.generation,identity:v.identity,requestId:q.id,ok:false});
++      finishMinimize(v,q,false)
++    }},20000);
++    void (async()=>{if(!await exactPair(r,v,"VIEW")||v.minimize!==q){finishMinimize(v,q,false);return}
++     if(!post(r.port,{type:"minimize",binding:v.binding,viewToken:v.viewToken,generation:v.binding.generation,identity:v.identity,requestId:q.id}))finishMinimize(v,q,false)
++    })();return
++   }
++  });
++ }
++ runtime.onConnect.addListener(onConnect);
++ return Object.freeze({dispose(){disposed=true;runtime.onConnect.removeListener(onConnect);tabs.onUpdated.removeListener(updated);tabs.onRemoved.removeListener(removed);owner.dispose();dropSource(source);if(view)dropView(view,false);cancelCleanup(cleanup)},state:()=>({source:!!source?.binding,view:!!view&&!view.dead,owned:owner.state().owned,opening,closing,cleanupPending:owner.state().cleanupPending||!!cleanup})});
++}
+diff --git a/extension/ove-ui/view-client.mjs b/extension/ove-ui/view-client.mjs
+new file mode 100644
+index 0000000..e0374b1
+--- /dev/null
++++ b/extension/ove-ui/view-client.mjs
+@@ -0,0 +1,52 @@
++// OVE read-only view, R04 C02 proposed TRA wire contract.
++// No storage, capture, audio, roles inference, timers, or Chrome API.
++const keys=["callId","tabId","documentId","callStartedAt","sessionId","generation"];
++export function validBinding(b){
++ return !!b&&["callId","documentId","callStartedAt","sessionId"].every(k=>typeof b[k]==="string"&&b[k].length>0&&b[k].length<=200)&&Number.isSafeInteger(b.tabId)&&b.tabId>=0&&Number.isSafeInteger(b.generation)&&b.generation>=1&&Number.isFinite(Date.parse(b.callStartedAt));
++}
++export function equalBinding(a,b){return validBinding(a)&&validBinding(b)&&keys.every(k=>a[k]===b[k])}
++export function createViewClient({binding,viewToken,kind,transport,renderer,isPresented,onReady=()=>{},onClosed=()=>{}}){
++ if(!validBinding(binding)||typeof viewToken!=="string"||!(/^[A-Za-z0-9_-]{16,128}$/.test(viewToken))||!["EMBEDDED","TAB"].includes(kind)||typeof transport?.send!=="function"||typeof transport?.subscribe!=="function"||typeof renderer?.render!=="function"||typeof renderer?.clear!=="function"||typeof isPresented!=="function")throw Error("view-contract-invalid");
++ const b=Object.freeze(Object.fromEntries(keys.map(k=>[k,binding[k]]))),g=b.generation;
++ let attached=false,closed=false,ready=false,sequence=0,unsubscribe=null,disconnect=null;
++ function envelope(op,more={}){return {op,binding:b,viewToken,generation:g,...more}}
++ function send(op,more){try{return transport.send(envelope(op,more))!==false}catch{return false}}
++ function close(reason="view-closed",notify=true){
++  if(closed)return;closed=true;ready=false;sequence=0;
++  try{renderer.clear()}catch{}
++  if(notify&&attached)send("detach");
++  try{unsubscribe?.()}catch{}try{disconnect?.()}catch{}try{transport.close?.()}catch{}
++  try{onClosed(reason)}catch{}
++ }
++ function same(m){return m&&equalBinding(m.binding,b)&&m.viewToken===viewToken&&m.generation===g}
++ function receive(m){
++  if(closed||!attached||!m||typeof m!=="object")return;
++  if(!same(m)){close("identity-lost");return}
++  if(m.type==="revoked"||m.type==="stopped"||m.type==="detached"){close(m.type,false);return}
++  if(m.type==="view-ready"){
++    try{if(!ready&&sequence>0&&Number.isSafeInteger(m.sequence)&&m.sequence>0&&m.sequence<=sequence&&isPresented()===true){ready=true;onReady({binding:b,viewToken,generation:g,sequence:m.sequence})}}catch{close("ready-handler-failed")}
++    return;
++  }
++  if(m.type!=="snapshot"||!Number.isSafeInteger(m.sequence)||m.sequence<=sequence)return;
++  const snapshot=m.snapshot;
++  if(!snapshot||typeof snapshot.state!=="string"||!Array.isArray(snapshot.rows)||!Array.isArray(snapshot.gaps)||typeof snapshot.microphonePaused!=="boolean"){close("invalid-snapshot");return}
++  // A synchronous TRA renderer must attest presentation; no asynchronous stale DOM work.
++  try{
++    if(renderer.render(snapshot)!==true||closed||isPresented()!==true){close("presentation-unconfirmed");return}
++  }catch{close("render-failed");return}
++  sequence=m.sequence;
++  if(!send("ack",{sequence})){close("ack-failed");return}
++ }
++ function attach(){
++  if(closed||attached)return false;attached=true;
++  try{
++   const release=transport.subscribe(receive);
++   if(closed){release?.();return false}
++   unsubscribe=release;
++   if(typeof transport.onDisconnect==="function"){const r=transport.onDisconnect(()=>close("transport-disconnected",false));if(closed){r?.();return false}disconnect=r}
++   if(!send("attach",{kind})){close("attach-failed");return false}
++   return !closed;
++  }catch{close("attach-failed");return false}
++ }
++ return Object.freeze({attach,close,state:()=>({attached:attached&&!closed,closed,ready,sequence})});
++}
+diff --git a/tools/ove-r04-unit.mjs b/tools/ove-r04-unit.mjs
+new file mode 100644
+index 0000000..99a4431
+--- /dev/null
++++ b/tools/ove-r04-unit.mjs
+@@ -0,0 +1,57 @@
++import assert from "node:assert/strict";
++import fs from "node:fs";
++import path from "node:path";
++import {fileURLToPath} from "node:url";
++import {EDGES,place,gesture,fits} from "../extension/ove-ui/geometry.mjs";
++import {createCoordinator,observationStatus,MODE} from "../extension/ove-ui/coordinator.mjs";
++const results=[];async function test(id,fn){try{await fn();results.push({id,pass:true})}catch(e){results.push({id,pass:false,error:String(e.stack||e)})}}
++const v={x:0,y:0,w:1200,h:800},r={x:100,y:100,w:360,h:280},p={isTrusted:true};
++const expected={n:[100,120,360,260],s:[100,100,360,300],e:[100,100,380,280],w:[120,100,340,280],ne:[100,120,380,260],nw:[120,120,340,260],se:[100,100,380,300],sw:[120,100,340,300],move:[120,120,360,280]};
++for(const edge of [...EDGES,"move"])await test("geometry-"+edge,()=>assert.deepEqual(Object.values(gesture(r,edge,20,20,v,[])),expected[edge]));
++await test("minimum",()=>assert.equal(gesture(r,"se",-1000,-1000,v,[]).w,240));
++await test("unsafe-gesture",()=>assert.deepEqual(gesture(r,"move",600,0,v,[{x:690,y:90,w:450,h:400}]),r));
++await test("unknown-suppresses",()=>assert.equal(place(r,v,null),null));
++await test("full-obstacle",()=>assert.equal(place(r,v,[{x:0,y:0,w:1200,h:800}]),null));
++await test("tiny-viewport",()=>assert.equal(place(r,{x:0,y:0,w:200,h:120},[]),null));
++await test("zoom-viewport",()=>{const z={x:40,y:20,w:600,h:450},q=place({x:900,y:900,w:360,h:280},z,[]);assert(fits(q,z,[]))});
++await test("dense-geometry-complete",()=>{
++ let seed=65;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
++ for(const n of [8,20,80,160,240])for(let k=0;k<40;k++){
++  const obs=Array.from({length:n},()=>({x:Math.floor(rand()*v.w),y:Math.floor(rand()*v.h),w:20+Math.floor(rand()*160),h:20+Math.floor(rand()*90)}));
++  const q=place(r,v,obs);
++  if(q){assert(fits(q,v,obs));continue}
++  const xs=[8,v.w-8-r.w],ys=[8,v.h-8-r.h];for(const o of obs){xs.push(o.x-8-r.w,o.x+o.w+8);ys.push(o.y-8-r.h,o.y+o.h+8)}
++  const X=[...new Set(xs.filter(x=>x>=8&&x+r.w<=v.w-8))],Y=[...new Set(ys.filter(y=>y>=8&&y+r.h<=v.h-8))]; const free=X.some(x=>Y.some(y=>!obs.some(o=>x<o.x+o.w+8&&x+r.w>o.x-8&&y<o.y+o.h+8&&y+r.h>o.y-8))); assert(!free,"avoidable suppression");
++ }
++});
++const b={sessionId:"synthetic",callId:"fixture",documentId:"doc",tabId:7,callStartedAt:"2026-12-09T00:00:00.000Z",generation:1},ack={ok:true,binding:b};
++function mock(){let embedded=false,tab=null,created=0,closed=0,clears=0,deny=false,failOpen=false,failHide=false,failShow=false,failClose=false;let api;
++ const ad={authorizeView:async()=>deny?null:ack,showEmbedded:async()=>{if(failShow)return null;embedded=true;return {...ack,shown:true}},hideEmbedded:async()=>{if(failHide)return null;embedded=false;return {...ack,hidden:true}},clearEmbedded:()=>{embedded=false;clears++},openOwnedTab:async()=>{if(failOpen)return null;tab={...ack,ready:true,tabId:88,viewToken:"fixture-"+(++created)};return tab},closeOwnedTab:async(_,t)=>{if(failClose||t?.viewToken!==tab?.viewToken)return null;closed++;tab=null;return {...ack,closed:true,tabId:t.tabId,viewToken:t.viewToken}}};
++ api=createCoordinator(ad,b);
++ return {ad,api,set:x=>{if("deny"in x)deny=x.deny;if("failOpen"in x)failOpen=x.failOpen;if("failHide"in x)failHide=x.failHide;if("failShow"in x)failShow=x.failShow;if("failClose"in x)failClose=x.failClose},view:()=>({embedded,tab,created,closed,clears})}
++}
++async function opened(m){assert((await m.api.action("restore",p,r)).ok)}
++async function maximized(m){await opened(m);assert((await m.api.action("maximize",p,r)).ok)}
++await test("untrusted-no-operation",async()=>{const m=mock();assert(!(await m.api.action("restore",{isTrusted:false})).ok);assert.equal(m.api.getState().mode,MODE.CLOSED)});
++await test("unauthorized",async()=>{const m=mock();m.set({deny:true});assert(!(await m.api.action("restore",p)).ok);assert(!m.view().embedded)});
++await test("restore-close-geometry",async()=>{const m=mock();await opened(m);assert((await m.api.action("close",p)).ok);assert.equal(m.api.getState().mode,MODE.CLOSED);assert((await m.api.action("restore",p)).ok);assert.deepEqual(m.api.getState().geometry,r)});
++await test("roundtrip-five",async()=>{const m=mock();await opened(m);for(let i=0;i<5;i++){assert((await m.api.action("maximize",p)).ok);assert(!m.view().embedded&&m.view().tab);const q=await m.api.action("minimize",p);assert(q.ok&&!q.state.busy);assert(m.view().embedded&&!m.view().tab);assert.deepEqual(q.state.geometry,r)}assert.equal(m.view().created,5);assert.equal(m.view().closed,5)});
++await test("double-click-single-flight",async()=>{const m=mock();await opened(m);const z=await Promise.all([m.api.action("maximize",p),m.api.action("maximize",p)]);assert.equal(z.filter(x=>x.ok).length,1);assert.equal(m.view().created,1)});
++await test("open-failure-retains-view",async()=>{const m=mock();await opened(m);m.set({failOpen:true});assert(!(await m.api.action("maximize",p)).ok);assert(m.view().embedded&&!m.view().tab)});
++await test("hide-failure-rolls-back-tab",async()=>{const m=mock();await opened(m);m.set({failHide:true});assert(!(await m.api.action("maximize",p)).ok);assert(m.view().embedded&&!m.view().tab)});
++await test("minimize-restore-failure-retains-tab",async()=>{const m=mock();await maximized(m);m.set({failShow:true});assert(!(await m.api.action("minimize",p)).ok);assert(!m.view().embedded&&m.view().tab)});
++await test("minimize-close-failure-retains-tab",async()=>{const m=mock();await maximized(m);m.set({failClose:true});assert(!(await m.api.action("minimize",p)).ok);assert(!m.view().embedded&&m.view().tab)});
++await test("manual-close-exact-token",async()=>{const m=mock();await maximized(m);const t=m.view().tab;assert(!m.api.manualTabClosed({...t,viewToken:"foreign"}));assert(m.api.manualTabClosed({...t,closed:true}));assert.equal(m.api.getState().mode,MODE.CLOSED);assert((await m.api.action("restore",p)).ok)});
++await test("foreign-binding-rejected",async()=>{const m=mock();await opened(m);m.ad.openOwnedTab=async()=>({...ack,binding:{...b,documentId:"foreign"},tabId:99,viewToken:"foreign"});assert(!(await m.api.action("maximize",p)).ok);assert(m.view().embedded)});
++await test("revocation",async()=>{const m=mock();await maximized(m);assert((await m.api.revoke()).ok);assert(!m.view().embedded&&!m.view().tab);assert(!(await m.api.action("restore",p)).ok)});
++await test("late-open-revocation",async()=>{const m=mock();await opened(m);const original=m.ad.openOwnedTab;let resolve;m.ad.openOwnedTab=()=>new Promise(r=>resolve=r);const x=m.api.action("maximize",p);while(!resolve)await Promise.resolve();await m.api.revoke();resolve(await original());assert(!(await x).ok);assert(!m.view().embedded&&!m.view().tab)});
++await test("expected-tab-removal-during-minimize",async()=>{const m=mock();await maximized(m);const c=m.ad.closeOwnedTab;m.ad.closeOwnedTab=async(b,t)=>{assert(m.api.manualTabClosed({...t,closed:true}));return c(b,t)};assert((await m.api.action("minimize",p)).ok);assert(m.view().embedded)});
++await test("unready-tab-rollback",async()=>{const m=mock();await opened(m);const open=m.ad.openOwnedTab;m.ad.openOwnedTab=async()=>({...await open(),ready:false});assert(!(await m.api.action("maximize",p)).ok);assert(m.view().embedded&&!m.view().tab)});
++await test("restore-needs-shown-confirmation",async()=>{const m=mock();m.ad.showEmbedded=async()=>ack;assert(!(await m.api.action("restore",p)).ok);assert.equal(m.api.getState().mode,MODE.CLOSED)});
++await test("close-needs-owned-tab-confirmation",async()=>{const m=mock();await maximized(m);m.ad.closeOwnedTab=async()=>({...ack,closed:true,tabId:99,viewToken:"other"});assert(!(await m.api.action("minimize",p)).ok);assert(m.api.getState().mode===MODE.TAB&&!m.view().embedded)});
++await test("unready-cleanup-failure-preserves-prior-and-blocks-duplicate",async()=>{const m=mock();await opened(m);const open=m.ad.openOwnedTab;m.ad.openOwnedTab=async()=>({...await open(),ready:false});m.set({failClose:true});assert(!(await m.api.action("maximize",p)).ok);assert(m.api.getState().mode===MODE.EMBEDDED&&m.view().embedded);assert(!(await m.api.action("maximize",p)).ok);assert.equal(m.view().created,1);m.set({failClose:false});assert((await m.api.action("close",p)).ok);assert(!m.view().tab&&!m.view().embedded)});
++const o={binding:b,now:1000,maxAgeMs:500,validate:()=>true},signal={binding:b,observedAt:900,state:"ACTIVE",requiredCoverage:true,durable:true};
++for(const [id,s,opt,expected] of [
++ ["fresh",signal,o,"ACTIVE"],["no-adapter",signal,{...o,validate:null},"UNAVAILABLE"],["stale",signal,{...o,now:2000},"UNAVAILABLE"],["future",{...signal,observedAt:1100},o,"UNAVAILABLE"],["no-persistence",{...signal,durable:false},o,"DEGRADED"],["no-coverage",{...signal,requiredCoverage:false},o,"DEGRADED"],["wrong-call",{...signal,binding:{...b,callId:"wrong"}},o,"UNAVAILABLE"],["runtime-only",{},o,"UNAVAILABLE"],["validator-denies",signal,{...o,validate:()=>false},"UNAVAILABLE"]])await test("obs-"+id,()=>assert.equal(observationStatus(s,opt),expected));
++const report={status:results.every(x=>x.pass)?"PASS":"FAIL",tests:results.length,failures:results.filter(x=>!x.pass),results,qualification:"Exact isolated OVE geometry/coordinator modules; synthetic authenticated adapter mocks, not a live Chrome tab or TRA/OBS contract."};
++const out=process.argv[2];if(out)fs.writeFileSync(path.resolve(out),JSON.stringify(report,null,2));console.log(JSON.stringify(report));if(report.status!=="PASS")process.exitCode=1;
+diff --git a/tools/ove-r04-view-unit.mjs b/tools/ove-r04-view-unit.mjs
+new file mode 100644
+index 0000000..4c42d45
+--- /dev/null
++++ b/tools/ove-r04-view-unit.mjs
+@@ -0,0 +1,57 @@
++import assert from "node:assert/strict";
++import fs from "node:fs";
++import {createViewClient,validBinding,equalBinding} from "../extension/ove-ui/view-client.mjs";
++import {createTabOwner} from "../extension/ove-ui/tab-owner.mjs";
++const b={sessionId:"fixture-session",callId:"fixture",documentId:"doc",tabId:7,callStartedAt:"2026-12-09T00:00:00.000Z",generation:1},token="a".repeat(32),page="chrome-extension://fixture/extension/ove-ui/transcript-tab.html";
++const envelope={binding:b,viewToken:token,generation:1};
++const snapshot={state:"active",rows:[{id:"fixture-1",role:"LEP",text:"synthetic only"}],gaps:[],microphonePaused:false};
++const results=[];
++async function test(id,fn){try{await fn();results.push({id,pass:true})}catch(e){results.push({id,pass:false,error:String(e.stack||e)})}}
++function mockView(opts={}){
++ let recv,disconnect,rendered=null,clears=0,ready=0,closed=0;const sent=[];
++ const transport={send:m=>{sent.push(m);return opts.failAck&&m.op==="ack"?false:true},subscribe:f=>{recv=f;return()=>{recv=null}},onDisconnect:f=>{disconnect=f;return()=>{disconnect=null}},close(){}};
++ const v=createViewClient({binding:b,viewToken:token,kind:"TAB",transport,renderer:{render:s=>{rendered=s;return opts.failRender?false:true},clear:()=>{rendered=null;clears++}},isPresented:()=>!opts.notPresented,onReady:()=>ready++,onClosed:()=>closed++});
++ return {v,sent,receive:m=>recv?.(m),disconnect:()=>disconnect?.(),get:()=>({rendered,clears,ready,closed})}
++}
++await test("binding-full-generation",()=>{assert(validBinding(b));assert(!equalBinding(b,{...b,generation:2}));assert(!equalBinding(b,{...b,tabId:8}));assert(!validBinding({...b,callStartedAt:"bad"}))});
++await test("attach-never-start",()=>{const m=mockView();assert(m.v.attach());assert(!m.v.attach());assert.deepEqual(m.sent.map(x=>x.op),["attach"]);assert.equal(m.sent[0].kind,"TAB")});
++await test("ack-after-render-ready-only-confirmed",()=>{const m=mockView();m.v.attach();m.receive({...envelope,type:"snapshot",sequence:1,snapshot});assert(m.get().rendered===snapshot);assert.equal(m.sent.at(-1).op,"ack");assert(!m.v.state().ready);m.receive({...envelope,type:"view-ready",sequence:1});assert(m.v.state().ready);assert.equal(m.get().ready,1)});
++await test("ready-behind-newer-full-snapshot",()=>{const m=mockView();m.v.attach();m.receive({...envelope,type:"snapshot",sequence:2,snapshot});m.receive({...envelope,type:"snapshot",sequence:4,snapshot});m.receive({...envelope,type:"view-ready",sequence:2});assert(m.v.state().ready&&m.v.state().sequence===4)});
++await test("duplicate-and-stale-sequence",()=>{const m=mockView();m.v.attach();m.receive({...envelope,type:"snapshot",sequence:3,snapshot});const n=m.sent.length;m.receive({...envelope,type:"snapshot",sequence:3,snapshot});m.receive({...envelope,type:"snapshot",sequence:2,snapshot});assert.equal(m.sent.length,n)});
++await test("wrong-generation-purges",()=>{const m=mockView();m.v.attach();m.receive({...envelope,type:"snapshot",sequence:1,snapshot});m.receive({...envelope,binding:{...b,generation:2},generation:2,type:"snapshot",sequence:2,snapshot});assert(m.v.state().closed&&!m.get().rendered);assert.deepEqual(m.sent.map(x=>x.op),["attach","ack","detach"])});
++await test("wrong-token-purges",()=>{const m=mockView();m.v.attach();m.receive({...envelope,viewToken:"b".repeat(32),type:"snapshot",sequence:1,snapshot});assert(m.v.state().closed&&!m.get().rendered)});
++await test("wrong-document-purges",()=>{const m=mockView();m.v.attach();m.receive({...envelope,binding:{...b,documentId:"foreign"},type:"snapshot",sequence:1,snapshot});assert(m.v.state().closed&&!m.get().rendered)});
++await test("renderer-failure-no-ack",()=>{const m=mockView({failRender:true});m.v.attach();m.receive({...envelope,type:"snapshot",sequence:1,snapshot});assert(m.v.state().closed&&!m.get().rendered);assert(!m.sent.some(x=>x.op==="ack"))});
++await test("hidden-not-ack",()=>{const m=mockView({notPresented:true});m.v.attach();m.receive({...envelope,type:"snapshot",sequence:1,snapshot});assert(m.v.state().closed&&!m.sent.some(x=>x.op==="ack"))});
++await test("ack-failure-purges",()=>{const m=mockView({failAck:true});m.v.attach();m.receive({...envelope,type:"snapshot",sequence:1,snapshot});assert(m.v.state().closed&&!m.get().rendered)});
++await test("revocation-no-stop",()=>{const m=mockView();m.v.attach();m.receive({...envelope,type:"snapshot",sequence:1,snapshot});m.receive({...envelope,type:"revoked"});assert(m.v.state().closed&&!m.get().rendered);assert.deepEqual(m.sent.map(x=>x.op),["attach","ack"])});
++await test("explicit-close-detach-only",()=>{const m=mockView();m.v.attach();m.v.close();m.v.close();assert.deepEqual(m.sent.map(x=>x.op),["attach","detach"]);assert.equal(m.get().clears,1)});
++await test("disconnect-purge",()=>{const m=mockView();m.v.attach();m.receive({...envelope,type:"snapshot",sequence:1,snapshot});m.disconnect();assert(m.v.state().closed&&!m.get().rendered)});
++function evt(){let a=new Set();return{addListener:f=>a.add(f),removeListener:f=>a.delete(f),emit:(...p)=>{for(const f of a)f(...p)}}}
++function mockTabs(options={}){
++ const map=new Map([[7,{id:7,url:"https://fixture.invalid/call",active:true}],[8,{id:8,url:"https://fixture.invalid/other",active:false}]]);let id=20,created=0,removed=[],owner;
++ const tabs={onRemoved:evt(),onUpdated:evt(),create:async o=>{created++;const t={...o,id:++id};map.set(id,t);return {...t}},get:async i=>{if(!map.has(i))throw Error("No tab with id: "+i);return {...map.get(i)}},update:async(i,patch)=>{const t=map.get(i);if(!t)throw Error("missing");if(options.failActivate)return {...t};Object.assign(t,patch);return {...t}},remove:async i=>{if(options.failRemove)throw Error("remove-failed");if(!map.has(i))throw Error("missing");map.delete(i);removed.push(i);tabs.onRemoved.emit(i)}};
++ owner=createTabOwner({tabs,runtimeId:"fixture",pageUrl:page,authorize:async(_,op)=>!(options.deny===op),verifyReady:async()=>!options.badReady,tokenFactory:()=>token,timeoutMs:120});
++ const pause=()=>new Promise(r=>setTimeout(r,0));
++ async function claimAndReady(change={}){
++  for(let n=0;n<40&&!owner.state().tabId;n++)await pause();
++  const s={id:"fixture",frameId:0,tab:{id:owner.state().tabId},url:page+"#"+token,documentId:"view-doc",documentLifecycle:"active",...change};
++  const c=await owner.claim(s,token);
++  const r=c.ok?await owner.ready(s,{...envelope,sequence:1}):false;return{c,r,s}
++ }
++ return{tabs,owner,map,claimAndReady,stats:()=>({created,removed:[...removed]})}
++}
++const proof={isTrusted:true};
++await test("actual-owner-model-ready-activation",async()=>{const m=mockTabs();const x=m.owner.open(b,proof);const z=await m.claimAndReady();assert(z.c.ok&&z.r);const r=await x;assert(r.ok&&r.ready&&m.map.get(r.tabId).active);assert.equal(m.stats().created,1);assert((await m.owner.close(b,r)).closed);assert(m.map.has(7)&&m.map.has(8))});
++await test("single-flight",async()=>{const m=mockTabs();const x=m.owner.open(b,proof);assert(!(await m.owner.open(b,proof)).ok);await m.claimAndReady();const r=await x;assert(r.ok&&m.stats().created===1);await m.owner.close(b,r)});
++await test("untrusted-and-unauthorized",async()=>{const m=mockTabs({deny:"maximize"});assert(!(await m.owner.open(b,{isTrusted:false})).ok);assert(!(await m.owner.open(b,proof)).ok);assert.equal(m.stats().created,0)});
++await test("foreign-claim",async()=>{const m=mockTabs();const x=m.owner.open(b,proof);assert(!(await m.claimAndReady({id:"foreign"})).c.ok);assert(!(await x).ok);assert.equal(m.stats().removed.length,1)});
++await test("unverified-ready-rolls-back",async()=>{const m=mockTabs({badReady:true});const x=m.owner.open(b,proof);assert(!(await m.claimAndReady()).r);assert(!(await x).ok);assert.equal(m.stats().removed.length,1)});
++await test("wrong-token-close-preserves",async()=>{const m=mockTabs();const x=m.owner.open(b,proof);await m.claimAndReady();const r=await x;assert(!(await m.owner.close(b,{...r,viewToken:"b".repeat(32)})).ok);assert(m.map.has(r.tabId));await m.owner.close(b,r)});
++await test("wrong-generation-close-preserves",async()=>{const m=mockTabs();const x=m.owner.open(b,proof);await m.claimAndReady();const r=await x;assert(!(await m.owner.close({...b,generation:2},r)).ok);assert(m.map.has(r.tabId));await m.owner.close(b,r)});
++await test("activation-failure-rolls-back",async()=>{const m=mockTabs({failActivate:true});const x=m.owner.open(b,proof);await m.claimAndReady();assert(!(await x).ok);assert.equal(m.stats().removed.length,1)});
++await test("navigation-never-close-foreign-page",async()=>{const m=mockTabs();const x=m.owner.open(b,proof);await m.claimAndReady();const r=await x;m.map.get(r.tabId).url="https://fixture.invalid/other";m.tabs.onUpdated.emit(r.tabId,{url:"https://fixture.invalid/other"});assert(!(await m.owner.close(b,r)).ok);assert(m.map.has(r.tabId)&&m.stats().removed.length===0);assert(m.owner.state().invalid)});
++await test("manual-close-clears-owner",async()=>{const m=mockTabs();const x=m.owner.open(b,proof);await m.claimAndReady();const r=await x;await m.tabs.remove(r.tabId);assert(!m.owner.state().owned)});
++await test("cleanup-failure-blocks-duplicate",async()=>{const m=mockTabs({badReady:true,failRemove:true});const x=m.owner.open(b,proof);await m.claimAndReady();assert(!(await x).ok);assert(m.owner.state().cleanupPending);assert(!(await m.owner.open(b,proof)).ok);assert.equal(m.stats().created,1)});
++await test("revoke-owned-only",async()=>{const m=mockTabs();const x=m.owner.open(b,proof);await m.claimAndReady();const r=await x;assert(await m.owner.revoke(b));assert(!m.map.has(r.tabId)&&m.map.has(7)&&m.map.has(8))});
++const report={status:results.every(x=>x.pass)?"PASS":"FAIL",tests:results.length,results,qualification:"Exact view client and tab-owner; unit tests use synthetic transport and tabs API mock; no capture, real platform or provider."};if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify(report,null,2));console.log(JSON.stringify(report));if(report.status!=="PASS")process.exitCode=1;

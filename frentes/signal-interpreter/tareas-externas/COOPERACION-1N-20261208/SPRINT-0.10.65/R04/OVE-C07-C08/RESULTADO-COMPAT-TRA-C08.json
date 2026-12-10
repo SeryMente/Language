@@ -1,0 +1,220 @@
+{
+  "status": "PASS",
+  "tests": 53,
+  "passed": 53,
+  "results": [
+    {
+      "id": "unknown-no-authority",
+      "pass": true
+    },
+    {
+      "id": "disabled-never-active",
+      "pass": true
+    },
+    {
+      "id": "health-without-binding-never-active",
+      "pass": true
+    },
+    {
+      "id": "active-closed-only-restore",
+      "pass": true
+    },
+    {
+      "id": "active-no-text-distinct",
+      "pass": true
+    },
+    {
+      "id": "embedded-only-close",
+      "pass": true
+    },
+    {
+      "id": "tab-never-menu-close",
+      "pass": true
+    },
+    {
+      "id": "view-mismatch-fails-closed",
+      "pass": true
+    },
+    {
+      "id": "cleanup-pending-priority",
+      "pass": true
+    },
+    {
+      "id": "missing-cleanup-no-action",
+      "pass": true
+    },
+    {
+      "id": "busy-no-action",
+      "pass": true
+    },
+    {
+      "id": "historical-cleanup-not-active",
+      "pass": true
+    },
+    {
+      "id": "raw-reason-not-rendered",
+      "pass": true
+    },
+    {
+      "id": "availability-does-not-prove-media",
+      "pass": true
+    },
+    {
+      "id": "cached-owner-placement-protects-full-keypad",
+      "pass": true
+    },
+    {
+      "id": "no-snapshot-before-owner-publish",
+      "pass": true
+    },
+    {
+      "id": "partial-geometry-fails-closed",
+      "pass": true
+    },
+    {
+      "id": "invalid-obstacle-not-omitted",
+      "pass": true
+    },
+    {
+      "id": "native-node-cap",
+      "pass": true
+    },
+    {
+      "id": "identical-measurement-no-new-revision",
+      "pass": true
+    },
+    {
+      "id": "privacy-invalidates-no-stale-resurrection",
+      "pass": true
+    },
+    {
+      "id": "unknown-visibility-fails-closed",
+      "pass": true
+    },
+    {
+      "id": "document-epoch-retires-geometry",
+      "pass": true
+    },
+    {
+      "id": "obs-avoids-transcript-rect",
+      "pass": true
+    },
+    {
+      "id": "retired-cache-cannot-publish",
+      "pass": true
+    },
+    {
+      "id": "exact-obs-c06-retains-terminal-reason",
+      "pass": true
+    },
+    {
+      "id": "exact-obs-c06-expiry",
+      "pass": true
+    },
+    {
+      "id": "exact-obs-c06-epoch-reset",
+      "pass": true
+    },
+    {
+      "id": "actual-host-no-automatic-availability",
+      "pass": true
+    },
+    {
+      "id": "actual-host-untrusted-denied-no-ipc",
+      "pass": true
+    },
+    {
+      "id": "actual-host-provider-unconfigured",
+      "pass": true
+    },
+    {
+      "id": "actual-host-missing-grant",
+      "pass": true
+    },
+    {
+      "id": "actual-host-preflight-not-active",
+      "pass": true
+    },
+    {
+      "id": "actual-host-session-present-not-proof",
+      "pass": true
+    },
+    {
+      "id": "menu-refresh-no-extra-ipc",
+      "pass": true
+    },
+    {
+      "id": "actual-host-context-change-rejected",
+      "pass": true
+    },
+    {
+      "id": "availability-expiry-no-polling",
+      "pass": true
+    },
+    {
+      "id": "revoke-and-return-needs-new-check",
+      "pass": true
+    },
+    {
+      "id": "fresh-preflight-overrides-old-failure-without-green",
+      "pass": true
+    },
+    {
+      "id": "cached-availability-never-crosses-epoch",
+      "pass": true
+    },
+    {
+      "id": "availability-no-capture-no-view",
+      "pass": true
+    },
+    {
+      "id": "source-bridge-explicit-bind",
+      "pass": true
+    },
+    {
+      "id": "source-bridge-rejects-untrusted-menu-proof",
+      "pass": true
+    },
+    {
+      "id": "source-bridge-only-close-or-restore",
+      "pass": true
+    },
+    {
+      "id": "source-bridge-authenticated-close",
+      "pass": true
+    },
+    {
+      "id": "source-bridge-op-bound-proof",
+      "pass": true
+    },
+    {
+      "id": "source-bridge-authenticated-restore-keeps-geometry",
+      "pass": true
+    },
+    {
+      "id": "source-bridge-stale-binding-no-action",
+      "pass": true
+    },
+    {
+      "id": "menu-visible-control-state",
+      "pass": true
+    },
+    {
+      "id": "menu-rejects-unprojected-remote-strings",
+      "pass": true
+    },
+    {
+      "id": "menu-duplicate-rejected",
+      "pass": true
+    },
+    {
+      "id": "menu-untrusted-click-does-not-command",
+      "pass": true
+    },
+    {
+      "id": "menu-destroy-clears-controls",
+      "pass": true
+    }
+  ],
+  "qualification": "Node isolated. Exact TRA C06 classic host, controller/owner/wire; synthetic Chrome context and availability broker; no capture, media, provider, real browser or user text. Exact OBS C06 module and OVE C05 solver, source bridge delegated authority fixture. No production menu route wired."
+}

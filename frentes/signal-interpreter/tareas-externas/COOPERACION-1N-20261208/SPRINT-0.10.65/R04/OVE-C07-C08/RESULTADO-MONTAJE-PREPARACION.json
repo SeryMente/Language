@@ -1,0 +1,84 @@
+{
+  "status": "ISOLATED_CLASSIC_WORKER_MOUNT_PREPARED",
+  "base": "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
+  "peers": [
+    {
+      "owner": "AC",
+      "id": "C09-R02",
+      "patch": "4d343e240e703a6e9f7a71b150e062bfa449086cf7ec6df7ad4492ee1da740a0",
+      "paths": [
+        "extension/content.js",
+        "extension/presence-guard.js",
+        "payload-sha256.json",
+        "tools/autoanswer-latency-regression-test.mjs"
+      ],
+      "status": "APPLIED",
+      "post": {
+        "extension/content.js": "f451148423fa8d54a112bb6cb6db510ea553113ee51c25a61e2d34b6441c48ad",
+        "extension/presence-guard.js": "59fe6abd3c9160f45263020651d2d732df10472317a6b272b1abd097a0548e59",
+        "payload-sha256.json": "4d710333c78f0a511d036aa232767284bec47c1354316babd2785b241dd661f0",
+        "tools/autoanswer-latency-regression-test.mjs": "bad18c01c1ae13444ac1d76fdf261f5a151d36c2cf05232aee1998a17a73a23a"
+      }
+    },
+    {
+      "owner": "OBS",
+      "id": "C02",
+      "patch": "e8bc7c6689c7a6acdff29667a61882469fcba51ec2680c1844e4a655724e7d62",
+      "paths": [
+        "extension/content.js",
+        "extension/background.js",
+        "extension/observability-relay.js"
+      ],
+      "status": "APPLIED",
+      "post": {
+        "extension/content.js": "4b25649827e999000c9b1b348b34dae9bd59f2185a43c6f7b45d7705e80020c5",
+        "extension/background.js": "1b8f015ccf7bb21a2732f4934d229f5745ee31393a4b3941f48229b814f5684d",
+        "extension/observability-relay.js": "7008d9027956d10f696ec297957bb855c2f804c94b161ada7761bef3fec60ef7"
+      }
+    },
+    {
+      "owner": "OBS",
+      "id": "C09",
+      "patch": "c2c161738a1ccfd420712c646cc7c667ccabf8ab193ed9a07af7bfb7815376fb",
+      "paths": [
+        "extension/obs-rpc-runtime.js",
+        "extension/observability-relay.js"
+      ],
+      "status": "APPLIED",
+      "post": {
+        "extension/obs-rpc-runtime.js": "a1ce9e7933e3bfb40cb2a0df0c68fe34a0d407c9194cb143e641b63568bd6f07",
+        "extension/observability-relay.js": "3a244501255e439faaab57d064cebf5cacc3c44c5ae53497183424792d1e07c8"
+      }
+    }
+  ],
+  "tra": "7ec4ba32fcc09f2eca10260b6bfb8891b6eb8664",
+  "oveC07": "cbf07584f93271e3b0d7d0696cb5829a8866b3b4fb961d271fd214f6dede2a15",
+  "prePaths": 101,
+  "untouched": 99,
+  "overlapExact": [],
+  "changed": {
+    "extension/ove-ui/view-broker.mjs": {
+      "before": "dc521eb4d9aefc074539e0c51305050e6551cf28eb56b100acccdea8e357a04f",
+      "after": "9f98abb771c217ff8f7d80deb6c082dd236cba49ae4ab4baec7411dbdbf73ea7"
+    },
+    "tools/build-ove-worker-runtime.mjs": {
+      "before": null,
+      "after": "0ebfe43dafda3f4f27f739e88981cb8e2a6d1075d9aca125845759a73f289fbe"
+    },
+    "extension/ove-worker-runtime.js": {
+      "before": null,
+      "after": "d2d3fc67de451ba2dc7178627d305a515b8495b73266a6eb16eec85463622125"
+    },
+    "extension/background.js": {
+      "before": "1b8f015ccf7bb21a2732f4934d229f5745ee31393a4b3941f48229b814f5684d",
+      "after": "0ed81dd83d771f5730a7bea835faade5940106155596d2fe307a52e5b786140f"
+    }
+  },
+  "bundle": {
+    "modules": 5,
+    "sha256": "d2d3fc67de451ba2dc7178627d305a515b8495b73266a6eb16eec85463622125",
+    "check": false
+  },
+  "patch": "2e435c5b8c2ce76e7f351e6112403ee4b6a5fd7d1f0569c6b696caa9463b515c",
+  "qualification": "No CI, no package, no source/dashboard/geometry mounting in product, no media, no writes to original or shared branch."
+}

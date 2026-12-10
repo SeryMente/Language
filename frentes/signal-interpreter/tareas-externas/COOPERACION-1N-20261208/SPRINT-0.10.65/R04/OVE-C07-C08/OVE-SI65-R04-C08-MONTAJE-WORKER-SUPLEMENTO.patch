@@ -1,0 +1,922 @@
+diff --git a/extension/background.js b/extension/background.js
+index 70649fe..d184087 100644
+--- a/extension/background.js
++++ b/extension/background.js
+@@ -1,5 +1,7 @@
+ importScripts("presence-guard.js","transcription-disabled.js","dialogue-engine.js","telemetry-db.js","observability-relay.js","observation-sync.js","platform-screenshot.js","auth-bootstrap.js","missed-call-observation.js");
+ importScripts("tra-opi/source-context.js","tra-opi/protocol.js","tra-opi/live-broker.js");
++// OVE presentation runtime is optional; absence fails closed without blocking AC.
++try{importScripts("ove-worker-runtime.js")}catch(_){}
+ 
+   function broadcastQuickWidgetRemoval(reason) {
+     chrome.tabs.query({ url: "https://app.cloudinterpreter.com/profile/*" }).then(function (tabs) {
+@@ -39,6 +41,9 @@ importScripts("tra-opi/source-context.js","tra-opi/protocol.js","tra-opi/live-br
+     const stored=await chrome.storage.local.get(["effectifState","signalLabLock"]);
+     return SignalOpiSource.bind({sender,tab,state:stored.effectifState,extensionId:chrome.runtime.id,labLocked:stored.signalLabLock===true||SignalCaptionLab.active()});
+   }
++  // Positive source authority reused; no listener or await added to AC's critical path.
++  let ovePresentationWorker=null;
++  try{ovePresentationWorker=globalThis.SignalOvePresentationWorker?.install({runtime:chrome.runtime,tabs:chrome.tabs,authorizeSource:readOpiSourceContext})||null}catch(_){}
+   async function inspectOpiSourceTopology(sender){
+     const before=await readOpiSourceContext(sender);
+     if(!before.ok)return before;
+diff --git a/extension/ove-ui/view-broker.mjs b/extension/ove-ui/view-broker.mjs
+index a9c6130..760ccf5 100644
+--- a/extension/ove-ui/view-broker.mjs
++++ b/extension/ove-ui/view-broker.mjs
+@@ -8,8 +8,8 @@ const validDoc=s=>!!s&&s.frameId===0&&Number.isSafeInteger(s.tab?.id)&&typeof s.
+ const route=url=>{try{const u=new URL(url);const m=/^\/call\/([A-Za-z0-9._~-]{1,160})\/?$/.exec(u.pathname);return u.origin==="https://app.cloudinterpreter.com"&&m?m[1]:null}catch{return null}};
+ const sameEnvelope=(m,r)=>!!m&&!!r&&equalBinding(m.binding,r.binding)&&m.viewToken===r.viewToken&&m.generation===r.binding.generation;
+ const wireOps=new Set(["attach","ack","detach","purged"]),wireTypes=new Set(["snapshot","view-ready","purge","detached","revoked","stopped"]);
+-export function createViewBroker({runtime,tabs,sourceRoute=route,timeoutMs=8000}={}){
+- if(!runtime?.onConnect||!tabs?.onRemoved||!tabs?.onUpdated||typeof sourceRoute!=="function")throw Error("broker-contract");
++export function createViewBroker({runtime,tabs,authorizeSource,sourceRoute=route,timeoutMs=8000}={}){
++ if(!runtime?.onConnect||!tabs?.onRemoved||!tabs?.onUpdated||typeof sourceRoute!=="function"||typeof authorizeSource!=="function")throw Error("broker-contract");
+  const page=runtime.getURL("extension/ove-ui/transcript-tab.html"),id=runtime.id;
+  let source=null,view=null,opening=false,disposed=false,closing=false,cleanup=null;
+  const post=(p,m)=>{try{p.postMessage(m);return true}catch{return false}};
+@@ -18,7 +18,12 @@ export function createViewBroker({runtime,tabs,sourceRoute=route,timeoutMs=8000}
+  const sameSource=(r,b)=>!!r&&!r.dead&&equalBinding(r.binding,b);
+  async function freshSource(r,b){
+   if(!sameSource(r,b)||source!==r||disposed)return false;
+-  try{const t=await tabs.get(r.binding.tabId);return source===r&&!r.dead&&t.id===b.tabId&&sourceRoute(t.url)===b.callId&&t.url===r.identity.url&&!t.discarded}catch{return false}
++  try{
++   const exact=t=>source===r&&!r.dead&&!disposed&&t?.id===b.tabId&&sourceRoute(t.url)===b.callId&&t.url===r.identity.url&&(!t.pendingUrl||t.pendingUrl===r.identity.url)&&!t.discarded;
++   if(!exact(await tabs.get(b.tabId)))return false;
++   const a=await authorizeSource(r.sender);
++   return source===r&&!r.dead&&a?.ok===true&&a.tabId===b.tabId&&a.documentId===b.documentId&&a.callId===b.callId&&a.callStartedAt===b.callStartedAt&&exact(await tabs.get(b.tabId));
++  }catch{return false}
+  }
+  async function noOrphan(){
+   try{const all=await tabs.query({});return !all.some(t=>[t.url,t.pendingUrl].some(u=>typeof u==="string"&&(u===page||u.startsWith(page+"#"))))}catch{return false}
+@@ -111,7 +116,7 @@ export function createViewBroker({runtime,tabs,sourceRoute=route,timeoutMs=8000}
+   }
+   if(port.name===SOURCE_PORT){
+    if(source||!sourceRoute(s.url)){disconnect(port);return}
+-   const r={port,identity,binding:null,dead:false};source=r;
++   const r={port,identity,sender:s,binding:null,dead:false};source=r;
+    port.onDisconnect.addListener(()=>dropSource(r));
+    port.onMessage.addListener(m=>{
+     if(source!==r||r.dead||!m||typeof m!=="object")return;
+diff --git a/extension/ove-worker-runtime.js b/extension/ove-worker-runtime.js
+new file mode 100644
+index 0000000..7ae834a
+--- /dev/null
++++ b/extension/ove-worker-runtime.js
+@@ -0,0 +1,749 @@
++/* Signal Interpreter OVE worker, generated from pinned modules. No dynamic import. */
++(function(){"use strict";
++const modules=Object.create(null);
++
++modules["view-client.mjs"]=(function(){
++// OVE read-only view, R04 C02 proposed TRA wire contract.
++// No storage, capture, audio, roles inference, timers, or Chrome API.
++const keys=["callId","tabId","documentId","callStartedAt","sessionId","generation"];
++function validBinding(b){
++ return !!b&&["callId","documentId","callStartedAt","sessionId"].every(k=>typeof b[k]==="string"&&b[k].length>0&&b[k].length<=200)&&Number.isSafeInteger(b.tabId)&&b.tabId>=0&&Number.isSafeInteger(b.generation)&&b.generation>=1&&Number.isFinite(Date.parse(b.callStartedAt));
++}
++function equalBinding(a,b){return validBinding(a)&&validBinding(b)&&keys.every(k=>a[k]===b[k])}
++function createViewClient({binding,viewToken,kind,transport,renderer,isPresented,onReady=()=>{},onClosed=()=>{}}){
++ if(!validBinding(binding)||typeof viewToken!=="string"||!(/^[A-Za-z0-9_-]{16,128}$/.test(viewToken))||!["EMBEDDED","TAB"].includes(kind)||typeof transport?.send!=="function"||typeof transport?.subscribe!=="function"||typeof renderer?.render!=="function"||typeof renderer?.clear!=="function"||typeof isPresented!=="function")throw Error("view-contract-invalid");
++ const b=Object.freeze(Object.fromEntries(keys.map(k=>[k,binding[k]]))),g=b.generation;
++ let attached=false,closed=false,ready=false,sequence=0,unsubscribe=null,disconnect=null;
++ function envelope(op,more={}){return {op,binding:b,viewToken,generation:g,...more}}
++ function send(op,more){try{return transport.send(envelope(op,more))!==false}catch{return false}}
++ function close(reason="view-closed",notify=true){
++  if(closed)return;closed=true;ready=false;sequence=0;
++  try{renderer.clear()}catch{}
++  if(notify&&attached)send("detach");
++  try{unsubscribe?.()}catch{}try{disconnect?.()}catch{}try{transport.close?.()}catch{}
++  try{onClosed(reason)}catch{}
++ }
++ function same(m){return m&&equalBinding(m.binding,b)&&m.viewToken===viewToken&&m.generation===g}
++ function receive(m){
++  if(closed||!attached||!m||typeof m!=="object")return;
++  if(!same(m)){close("identity-lost");return}
++  if(m.type==="revoked"||m.type==="stopped"||m.type==="detached"){close(m.type,false);return}
++  if(m.type==="view-ready"){
++    try{if(!ready&&sequence>0&&Number.isSafeInteger(m.sequence)&&m.sequence>0&&m.sequence<=sequence&&isPresented()===true){ready=true;onReady({binding:b,viewToken,generation:g,sequence:m.sequence})}}catch{close("ready-handler-failed")}
++    return;
++  }
++  if(m.type!=="snapshot"||!Number.isSafeInteger(m.sequence)||m.sequence<=sequence)return;
++  const snapshot=m.snapshot;
++  if(!snapshot||typeof snapshot.state!=="string"||!Array.isArray(snapshot.rows)||!Array.isArray(snapshot.gaps)||typeof snapshot.microphonePaused!=="boolean"){close("invalid-snapshot");return}
++  // A synchronous TRA renderer must attest presentation; no asynchronous stale DOM work.
++  try{
++    if(renderer.render(snapshot)!==true||closed||isPresented()!==true){close("presentation-unconfirmed");return}
++  }catch{close("render-failed");return}
++  sequence=m.sequence;
++  if(!send("ack",{sequence})){close("ack-failed");return}
++ }
++ function attach(){
++  if(closed||attached)return false;attached=true;
++  try{
++   const release=transport.subscribe(receive);
++   if(closed){release?.();return false}
++   unsubscribe=release;
++   if(typeof transport.onDisconnect==="function"){const r=transport.onDisconnect(()=>close("transport-disconnected",false));if(closed){r?.();return false}disconnect=r}
++   if(!send("attach",{kind})){close("attach-failed");return false}
++   return !closed;
++  }catch{close("attach-failed");return false}
++ }
++ return Object.freeze({attach,close,state:()=>({attached:attached&&!closed,closed,ready,sequence})});
++}
++
++return Object.freeze({validBinding,equalBinding,createViewClient});
++})();
++
++modules["tab-owner.mjs"]=(function(){
++// OVE R04 C02: one session, one owned presentation tab. Injected Chrome API.
++// No audio, capture, transcript storage, or background polling. Not installed.
++// Production integration must bind authorize/verifyReady to TRA's real authority.
++const {validBinding,equalBinding}=modules["view-client.mjs"];
++function createTabOwner({tabs,runtimeId,pageUrl,authorize,verifyReady,notifyRemoved=()=>{},tokenFactory=()=>crypto.randomUUID().replace(/-/g,""),timeoutMs=8000}){
++ if(!tabs||typeof runtimeId!=="string"||pageUrl!=="chrome-extension://"+runtimeId+"/extension/ove-ui/transcript-tab.html"||typeof authorize!=="function"||typeof verifyReady!=="function"||!Number.isFinite(timeoutMs)||timeoutMs<100||timeoutMs>15000)throw Error("tab-owner-contract");
++ let rec=null,disposed=false;
++ const validToken=t=>typeof t==="string"&&/^[A-Za-z0-9_-]{16,128}$/.test(t);
++ const urlFor=t=>pageUrl+"#"+t;
++ const fail=reasonCode=>({ok:false,reasonCode});
++ const response=r=>({ok:true,binding:r.binding,tabId:r.tabId,viewToken:r.token});
++ const safe=async f=>{try{return await f()}catch{return null}};
++ const isCurrent=r=>rec===r&&!disposed&&!r.removed&&!r.invalid;
++ function wake(r,value){if(!r.settled){r.settled=true;r.resolveReady(value)}}
++ function matches(r,b,t){return !!r&&equalBinding(r.binding,b)&&t?.tabId===r.tabId&&t?.viewToken===r.token}
++ function senderMatches(r,s){
++  return !!s&&s.id===runtimeId&&s.frameId===0&&s.tab?.id===r.tabId&&s.url===urlFor(r.token)&&typeof s.documentId==="string"&&s.documentId.length>0&&(!s.documentLifecycle||s.documentLifecycle==="active");
++ }
++ async function currentTab(r){const t=await safe(()=>tabs.get(r.tabId));return t?.id===r.tabId&&t.url===urlFor(r.token)?t:null}
++ function removed(id){
++  const r=rec;if(!r||r.tabId!==id)return;r.removed=true;wake(r,false);rec=null;
++  try{notifyRemoved({...response(r),closed:true})}catch{}
++ }
++ function updated(id,change){
++  const r=rec;if(!r||r.tabId!==id)return;
++  if((typeof change?.url==="string"&&change.url!==urlFor(r.token))||(r.documentId&&change?.status==="loading")){
++   r.invalid=true;wake(r,false);
++   // A navigated/replaced page is not ours to remove. Signal view teardown.
++   try{notifyRemoved({...response(r),closed:false,reasonCode:"document-changed"})}catch{}
++  }
++ }
++ tabs.onRemoved?.addListener(removed);tabs.onUpdated?.addListener(updated);
++ async function closeRecord(r){
++  if(r.removed)return true;
++  if(r.invalid||!Number.isSafeInteger(r.tabId))return false;
++  if(r.closing)return r.closing;
++  const op=(async()=>{
++   const t=await currentTab(r);
++   if(!t||r.invalid||r.removed)return r.removed;
++   try{await tabs.remove(r.tabId)}catch{return r.removed}
++   // Chrome resolves remove only after the exact tab is removed; verify absence or event.
++   if(r.removed)return true;
++   try{const again=await tabs.get(r.tabId);return !again}catch(e){return r.removed||/No tab with id:/i.test(String(e?.message||e))}
++  })();
++  r.closing=op;try{return await op}finally{if(r.closing===op)r.closing=null}
++ }
++ async function open(binding,proof){
++  if(disposed||rec||!validBinding(binding)||proof?.isTrusted!==true)return fail("open-not-authorized");
++  const token=tokenFactory();if(!validToken(token))return fail("token-invalid");
++  let resolveReady;const ready=new Promise(r=>resolveReady=r);
++  const r={binding:Object.freeze({...binding}),token,tabId:null,documentId:null,resolveReady,settled:false,removed:false,invalid:false,closing:null,created:null};
++  rec=r;let timer;
++  try{
++   if(await safe(()=>authorize(r.binding,"maximize",proof))!==true||!isCurrent(r))return fail("identity-or-authorization");
++   r.created=safe(()=>tabs.create({url:urlFor(token),active:false})).then(t=>{if(!Number.isSafeInteger(t?.id)||t.id<0)return false;r.tabId=t.id;return true});
++   if(!await r.created||!isCurrent(r))return fail("create-failed");
++   timer=setTimeout(()=>wake(r,false),timeoutMs);
++   if(!await ready||!isCurrent(r))return fail("view-not-ready");
++   if(await safe(()=>authorize(r.binding,"activate",proof))!==true||!isCurrent(r)||!await currentTab(r)||!isCurrent(r))return fail("identity-or-authorization");
++   const t=await safe(()=>tabs.update(r.tabId,{active:true}));
++   if(!isCurrent(r)||t?.id!==r.tabId||t.active!==true||t.url!==urlFor(token))return fail("activate-failed");
++   r.opened=true;return {...response(r),ready:true};
++  }finally{
++   clearTimeout(timer);
++   if(!r.opened){
++    if(r.created)await r.created;
++    const clean=r.removed||r.tabId===null||await closeRecord(r);
++    if(rec===r&&clean)rec=null;
++    if(!clean)r.cleanupPending=true;
++   }
++  }
++ }
++ async function claim(sender,token){
++  const r=rec;if(!r||r.token!==token||!r.created)return fail("view-not-owned");
++  if(!await r.created||!isCurrent(r)||!senderMatches(r,sender)||r.documentId&&r.documentId!==sender.documentId||!await currentTab(r))return fail("view-not-owned");
++  if(await safe(()=>authorize(r.binding,"attach",null))!==true||!isCurrent(r)||!senderMatches(r,sender))return fail("identity-or-authorization");
++  r.documentId=sender.documentId;return {...response(r),generation:r.binding.generation};
++ }
++ async function ready(sender,m){
++  const r=rec;if(!matches(r,m?.binding,{tabId:sender?.tab?.id,viewToken:m?.viewToken})||!isCurrent(r)||!senderMatches(r,sender)||r.documentId!==sender.documentId||m.generation!==r.binding.generation||!Number.isSafeInteger(m.sequence)||m.sequence<1)return false;
++  if(await safe(()=>verifyReady(r.binding,r.token,m.sequence,sender))!==true||!isCurrent(r)||!senderMatches(r,sender)||!await currentTab(r)||!isCurrent(r))return false;
++  wake(r,true);return true;
++ }
++ async function close(binding,t){
++  const r=rec;if(!matches(r,binding,t))return fail("close-not-owned");
++  // Only owned tab identity; closing does not stop or modify capture.
++  if(await closeRecord(r)){if(rec===r)rec=null;return {...response(r),closed:true}}
++  return fail("close-unconfirmed");
++ }
++ async function revoke(binding){
++  const r=rec;if(!r||!equalBinding(r.binding,binding))return false;wake(r,false);
++  const result=await closeRecord(r);if(result&&rec===r)rec=null;return result;
++ }
++ function dispose(){disposed=true;const r=rec;if(r)wake(r,false);tabs.onRemoved?.removeListener(removed);tabs.onUpdated?.removeListener(updated)}
++ return Object.freeze({open,claim,ready,close,revoke,dispose,state:()=>({owned:!!rec,tabId:rec?.tabId??null,invalid:!!rec?.invalid,cleanupPending:!!rec?.cleanupPending})});
++}
++
++return Object.freeze({createTabOwner});
++})();
++
++modules["presentation-status.mjs"]=(function(){
++// R04 C06: render only verified, bounded technical state. No capture or IPC.
++const REASONS=Object.freeze({
++ "call-not-attested":"Llamada no acreditada por el sistema.",
++ "source-sender":"Documento de origen no acreditado.",
++ "provider-unconfigured":"Proveedor de transcripcion no configurado.",
++ "grant-missing":"No existe una autorizacion de captura vigente.",
++ "provider-unavailable":"Proveedor de transcripcion no disponible.",
++ "provider-rejected":"El proveedor rechazo la solicitud.",
++ "provider-rate-limit":"Limite temporal del proveedor.",
++ "provider-response":"Respuesta del proveedor no verificable.",
++ "source-route":"No hay una llamada compatible acreditada.",
++ "source-unavailable":"Fuentes de audio no disponibles.",
++ "source-topology-unresolved":"Topologia de fuentes no acreditada.",
++ "source-adapter-unavailable":"Adaptador de fuentes no disponible.",
++ "source-track-changed":"Las fuentes de la llamada cambiaron.",
++ "source-track-collision":"Separacion de fuentes no acreditada.",
++ "outgoing-track-reference-unavailable":"Fuente de salida no acreditada.",
++ "remote-track-reference-unavailable":"Fuente remota no acreditada.",
++ "identity-lost":"Identidad de la llamada o sesion perdida.",
++ "capture-permission":"Permiso de captura no acreditado.",
++ "session-active":"Existe una sesion en curso.",
++ "view-unavailable":"Vista no disponible o limpieza pendiente.",
++ "operator-stop":"Transcripcion detenida por el operador.",
++ "cancelled":"Operacion cancelada.",
++ "invalid-window":"Ventana de audio no valida.",
++ "timeout":"Plazo de respuesta agotado.",
++ "backlog":"Cola de transcripcion saturada.",
++ "sequence-gap":"Continuidad de segmentos no acreditada.",
++ "lab-active":"Prueba de laboratorio activa."
++});
++const ACTIVE=new Set(["ACTIVE","ACTIVE_NO_TEXT"]);
++const TERMINAL=new Set(["PROVIDER_UNCONFIGURED","GRANT_MISSING","SOURCE_UNAVAILABLE","REVOKED","STOPPED","VIEW_CLEANUP_UNVERIFIED","FAILED","VIEW_FAILURE"]);
++const STAGES=new Set(["IDLE","STARTING",...ACTIVE,...TERMINAL]);
++const VIEWS=new Set(["CERRADO","EMBEBIDO","PESTANA"]);
++const issued=new WeakSet();
++const seal=m=>{const out=Object.freeze(m);issued.add(out);return out};
++const AVAIL=new Set(["UNKNOWN","UNCONFIGURED","NO_GRANT","AVAILABLE"]);
++const availabilityStates=new Set(["UNAVAILABLE","PREFLIGHT_REQUIRED","SESSION_PRESENT","BUSY","DENIED"]);
++function sanitizeAvailability(v){if(!v||!availabilityStates.has(v.state)||v.captureVerified!==false||v.providerVerified!==false)return null;return Object.freeze({state:v.state,reasonCode:reasonText(v.reasonCode)?v.reasonCode:null,captureVerified:false,providerVerified:false})}
++const noProof=()=>seal({schema:"si-ove-menu/v1",state:"UNKNOWN",title:"Transcripcion no acreditada",detail:"No hay evidencia vigente de una sesion autorizada.",capture:"UNKNOWN",view:"UNKNOWN",restore:false,close:false});
++function reasonText(code){return typeof code==="string"&&Object.hasOwn(REASONS,code)?REASONS[code]:null}
++function validHealth(h){return !!h&&h.schema==="si-tra-health/v1"&&STAGES.has(h.stage)&&VIEWS.has(h.view)&&AVAIL.has(h.availability)&&(h.reasonCode===null||typeof h.reasonCode==="string")}
++function projectMenu({authorized=false,featureEnabled=false,current=false,health,cleanup,bridge,terminalReason=null,availability=null}={}){
++ if(authorized!==true)return noProof();
++ if(featureEnabled!==true)return seal({...noProof(),state:"DISABLED",title:"Transcripcion no disponible",detail:"Integracion de transcripcion deshabilitada o no acreditada."});
++ const safe=validHealth(health);
++ const pending=cleanup&&Number.isSafeInteger(cleanup.pending)&&cleanup.pending>=0&&cleanup.pending<=2&&cleanup.stage===(cleanup.pending?"VIEW_ERASURE_UNVERIFIED":"VIEW_ERASURE_CLEAR");
++ const terminal=reasonText(terminalReason);
++ const live=safe&&current===true&&ACTIVE.has(health.stage)&&health.availability==="AVAILABLE";
++ const closed=safe&&health.view==="CERRADO"&&bridge?.local===false&&bridge?.remote===false;
++ const embedded=safe&&health.view==="EMBEBIDO"&&bridge?.local===true&&bridge?.remote===false;
++ const tab=safe&&health.view==="PESTANA"&&bridge?.remoteCommitted===true&&bridge?.local===false;
++ const stable=bridge?.registered===true&&bridge.busy===false&&bridge.cleanupWatch!==true&&pending&&cleanup.pending===0;
++ const make=(state,title,detail,capture="UNKNOWN",view="UNKNOWN",restore=false,close=false)=>seal({schema:"si-ove-menu/v1",state,title,detail,capture,view,restore,close});
++ if(pending&&cleanup.pending>0)return make("CLEANUP_PENDING","Limpieza de vista pendiente","La eliminacion del contenido anterior no esta confirmada. No se abrira otra vista.");
++ if(live){
++  if(!closed&&!embedded&&!tab)return make("VIEW_UNCERTAIN","Sesion vigente; vista no acreditada","No se puede confirmar la correspondencia de la vista.","SESSION_ACTIVE");
++  return make("ACTIVE",health.stage==="ACTIVE_NO_TEXT"?"Sesion activa; aun sin texto":"Transcripcion activa",
++   closed?"Vista cerrada. Restaurar solo cambia la presentacion.":embedded?"Ventana dentro de la llamada.": "Transcripcion en su pestana propia.",
++   "SESSION_ACTIVE",health.view,!!(stable&&closed),!!(stable&&embedded));
++ }
++ if(safe&&health.stage==="VIEW_CLEANUP_UNVERIFIED")return make("CLEANUP_RECONCILED","Sesion no acreditada",pending&&cleanup.pending===0?"Ausencia de la vista anterior verificada; el diagnostico historico no demuestra una sesion activa.":"Limpieza anterior no acreditada.");
++ if(safe&&health.stage==="STARTING")return make("STARTING","Verificando transcripcion","Comprobando proveedor, fuentes y autorizacion.");
++ const avail=sanitizeAvailability(availability);
++ if(avail&&!current){
++  if(avail.state==="PREFLIGHT_REQUIRED")return make("PREFLIGHT_REQUIRED","Prevalidacion necesaria","Configuracion y presencia de grant no acreditan proveedor ni captura. El inicio sigue siendo explicito.");
++  if(avail.state==="SESSION_PRESENT")return make("SESSION_PRESENT","Sesion existente","No se acredita una sesion local activa ni captura.");
++  if(avail.state==="BUSY")return make("BUSY","Comprobacion ocupada","Hay otra operacion en curso.");
++  if(avail.state==="DENIED")return make("UNAVAILABLE","Comprobacion no autorizada",reasonText(avail.reasonCode)||"No se acredita el gesto de comprobacion.");
++  if(avail.state==="UNAVAILABLE")return make("UNAVAILABLE","Transcripcion no disponible",reasonText(avail.reasonCode)||"Disponibilidad no acreditada.");
++ }
++ if(terminal&&(!safe||health.stage==="IDLE"))return make("UNAVAILABLE","Transcripcion no disponible",terminal);
++ if(safe&&TERMINAL.has(health.stage))return make("UNAVAILABLE","Transcripcion no disponible","Ultimo intento: "+(reasonText(health.reasonCode)||"Estado tecnico sin motivo acreditado."));
++ return make("UNKNOWN","Transcripcion no acreditada","No hay una sesion activa verificada. El menu no inicia captura.");
++}
++// Authenticated input is supplied by an extension-owned caller, never by page DOM.
++function mountMenu({doc=document,read,command,card}={}){
++ if(typeof read!=="function"||typeof command!=="function"||!card)throw Error("menu-contract");
++ if(card.querySelector("#si-ove-transcript-controls"))throw Error("duplicate-menu");
++ const wrap=doc.createElement("section");wrap.id="si-ove-transcript-controls";wrap.className="sub-card overlay-preferences";
++ const title=doc.createElement("strong"),detail=doc.createElement("small"),restore=doc.createElement("button"),close=doc.createElement("button");
++ title.setAttribute("role","status");detail.setAttribute("aria-live","polite");restore.type=close.type="button";
++ restore.textContent="Restaurar ventana";close.textContent="Cerrar ventana";restore.className=close.className="button secondary";
++ wrap.append(title,detail,restore,close);card.append(wrap);
++ let busy=false,disposed=false,epoch=0,last=noProof();
++ function paint(m){title.textContent=m.title;detail.textContent=m.detail;restore.disabled=busy||!m.restore;close.disabled=busy||!m.close}
++ function safeView(m){
++  // Only locally projected state crosses into DOM. Arbitrary strings do not.
++  if(!m||!issued.has(m))return noProof();
++  return m;
++ }
++ async function refresh(){const e=++epoch;try{const m=safeView(await read());if(!disposed&&epoch===e){last=m;paint(last)}}catch{if(!disposed&&epoch===e){last=noProof();paint(last)}}}
++ async function invoke(op,e){
++  if(disposed||busy||typeof Event!=="function"||!(e instanceof Event)||e.isTrusted!==true||!(op==="RESTORE"?last.restore:last.close))return;
++  busy=true;paint(last);try{await command(op,e)}catch{}finally{busy=false;if(!disposed)await refresh()}
++ }
++ const a=e=>void invoke("RESTORE",e),b=e=>void invoke("CLOSE",e);
++ restore.addEventListener("click",a);close.addEventListener("click",b);
++ paint(last);return Object.freeze({refresh,invalidate(){if(disposed)return;epoch++;last=noProof();paint(last)},destroy(){disposed=true;epoch++;restore.removeEventListener("click",a);close.removeEventListener("click",b);wrap.remove()}});
++}
++
++// Wire vocabulary is fixed. No DOM text, IDs, URLs, tokens, bindings or health
++// object may cross the dashboard boundary. A receiving context reissues its
++// own branded projection; structuredClone cannot convey the local WeakSet.
++const menuCatalog=Object.freeze({
++ UNKNOWN:[["Transcripcion no acreditada"],["No hay evidencia vigente de una sesion autorizada.","No hay una sesion activa verificada. El menu no inicia captura."]],
++ DISABLED:[["Transcripcion no disponible"],["Integracion de transcripcion deshabilitada o no acreditada."]],
++ CLEANUP_PENDING:[["Limpieza de vista pendiente"],["La eliminacion del contenido anterior no esta confirmada. No se abrira otra vista."]],
++ CLEANUP_RECONCILED:[["Sesion no acreditada"],["Ausencia de la vista anterior verificada; el diagnostico historico no demuestra una sesion activa.","Limpieza anterior no acreditada."]],
++ VIEW_UNCERTAIN:[["Sesion vigente; vista no acreditada"],["No se puede confirmar la correspondencia de la vista."]],
++ ACTIVE:[["Sesion activa; aun sin texto","Transcripcion activa"],["Vista cerrada. Restaurar solo cambia la presentacion.","Ventana dentro de la llamada.","Transcripcion en su pestana propia."]],
++ STARTING:[["Verificando transcripcion"],["Comprobando proveedor, fuentes y autorizacion."]],
++ PREFLIGHT_REQUIRED:[["Prevalidacion necesaria"],["Configuracion y presencia de grant no acreditan proveedor ni captura. El inicio sigue siendo explicito."]],
++ SESSION_PRESENT:[["Sesion existente"],["No se acredita una sesion local activa ni captura."]],
++ BUSY:[["Comprobacion ocupada"],["Hay otra operacion en curso."]],
++ UNAVAILABLE:[["Transcripcion no disponible","Comprobacion no autorizada"],["Disponibilidad no acreditada.","No se acredita el gesto de comprobacion.",...Object.values(REASONS),...Object.values(REASONS).map(x=>"Ultimo intento: "+x),"Ultimo intento: Estado tecnico sin motivo acreditado."]]
++});
++const menuKeys=["v","s","t","d","view","restore","close"];
++function decodeMenuWire(x){
++ if(!x||Object.keys(x).length!==menuKeys.length||!menuKeys.every(k=>Object.hasOwn(x,k))||x.v!==1||!Object.hasOwn(menuCatalog,x.s)||!Number.isSafeInteger(x.t)||!Number.isSafeInteger(x.d)||typeof x.restore!=="boolean"||typeof x.close!=="boolean")return null;
++ const [titles,details]=menuCatalog[x.s],title=titles[x.t],detail=details[x.d];
++ if(!title||!detail)return null;
++ const active=x.s==="ACTIVE",view=active?["CERRADO","EMBEBIDO","PESTANA"][x.view]:"UNKNOWN";
++ if(!Number.isSafeInteger(x.view)||!view||!active&&x.view!==-1||active&&x.view!==x.d||x.restore&&(!active||view!=="CERRADO")||x.close&&(!active||view!=="EMBEBIDO")||x.restore&&x.close)return null;
++ return seal({schema:"si-ove-menu/v1",state:x.s,title,detail,capture:active||x.s==="VIEW_UNCERTAIN"?"SESSION_ACTIVE":"UNKNOWN",view,restore:x.restore,close:x.close});
++}
++function encodeMenuWire(m){
++ if(!issued.has(m)||!Object.hasOwn(menuCatalog,m.state))return null;
++ const [titles,details]=menuCatalog[m.state];
++ const x={v:1,s:m.state,t:titles.indexOf(m.title),d:details.indexOf(m.detail),view:["CERRADO","EMBEBIDO","PESTANA"].indexOf(m.view),restore:m.restore===true,close:m.close===true};
++ return decodeMenuWire(x)?Object.freeze(x):null
++}
++
++return Object.freeze({sanitizeAvailability,projectMenu,mountMenu,decodeMenuWire,encodeMenuWire});
++})();
++
++modules["view-broker.mjs"]=(function(){
++// R04 C05 preparation. Only isolated extension-owned ports. No media, storage,
++// provider calls, new permissions, or authorization based on URL token alone.
++const {createTabOwner}=modules["tab-owner.mjs"];
++const {validBinding,equalBinding}=modules["view-client.mjs"];
++const SOURCE_PORT="signal-ove-source/v1",VIEW_PORT="signal-ove-tab/v1",CLEANUP_PORT="signal-ove-cleanup/v1";
++const tokenOk=t=>typeof t==="string"&&/^[a-zA-Z0-9_-]{16,128}$/.test(t);
++const validDoc=s=>!!s&&s.frameId===0&&Number.isSafeInteger(s.tab?.id)&&typeof s.documentId==="string"&&s.documentId.length>0&&(!s.documentLifecycle||s.documentLifecycle==="active");
++const route=url=>{try{const u=new URL(url);const m=/^\/call\/([A-Za-z0-9._~-]{1,160})\/?$/.exec(u.pathname);return u.origin==="https://app.cloudinterpreter.com"&&m?m[1]:null}catch{return null}};
++const sameEnvelope=(m,r)=>!!m&&!!r&&equalBinding(m.binding,r.binding)&&m.viewToken===r.viewToken&&m.generation===r.binding.generation;
++const wireOps=new Set(["attach","ack","detach","purged"]),wireTypes=new Set(["snapshot","view-ready","purge","detached","revoked","stopped"]);
++function createViewBroker({runtime,tabs,authorizeSource,sourceRoute=route,timeoutMs=8000}={}){
++ if(!runtime?.onConnect||!tabs?.onRemoved||!tabs?.onUpdated||typeof sourceRoute!=="function"||typeof authorizeSource!=="function")throw Error("broker-contract");
++ const page=runtime.getURL("extension/ove-ui/transcript-tab.html"),id=runtime.id;
++ let source=null,view=null,opening=false,disposed=false,closing=false,cleanup=null;
++ const post=(p,m)=>{try{p.postMessage(m);return true}catch{return false}};
++ const disconnect=p=>{try{p.disconnect()}catch{}};
++ const privateIdentity=s=>Object.freeze({tabId:s.tab.id,documentId:s.documentId,frameId:s.frameId,url:s.url});
++ const sameSource=(r,b)=>!!r&&!r.dead&&equalBinding(r.binding,b);
++ async function freshSource(r,b){
++  if(!sameSource(r,b)||source!==r||disposed)return false;
++  try{
++   const exact=t=>source===r&&!r.dead&&!disposed&&t?.id===b.tabId&&sourceRoute(t.url)===b.callId&&t.url===r.identity.url&&(!t.pendingUrl||t.pendingUrl===r.identity.url)&&!t.discarded;
++   if(!exact(await tabs.get(b.tabId)))return false;
++   const a=await authorizeSource(r.sender);
++   return source===r&&!r.dead&&a?.ok===true&&a.tabId===b.tabId&&a.documentId===b.documentId&&a.callId===b.callId&&a.callStartedAt===b.callStartedAt&&exact(await tabs.get(b.tabId));
++  }catch{return false}
++ }
++ async function noOrphan(){
++  try{const all=await tabs.query({});return !all.some(t=>[t.url,t.pendingUrl].some(u=>typeof u==="string"&&(u===page||u.startsWith(page+"#"))))}catch{return false}
++ }
++ const owner=createTabOwner({tabs,runtimeId:id,pageUrl:page,timeoutMs,authorize:async(b,op)=>freshSource(source,b),
++   verifyReady:async(b,t,n,s)=>!!view&&!view.dead&&sameEnvelope({binding:b,viewToken:t,generation:b.generation},view)&&view.readySeq===n&&view.identity.documentId===s.documentId&&view.identity.tabId===s.tab.id&&await freshSource(source,b),
++   notifyRemoved:r=>{
++     const v=view;
++     if(v&&sameEnvelope({...r,generation:r.binding.generation},v)){
++       if(source&&!source.dead)post(source.port,{type:r.closed?"tab-removed":"tab-invalidated",binding:r.binding,viewToken:r.viewToken,generation:r.binding.generation,identity:v.identity,closed:r.closed===true});
++       // A real tab removal is separate from a DOM erasure receipt.
++       v.dead=true;if(v.minimize){clearTimeout(v.minimize.timer);v.minimize=null}disconnect(v.port);view=null;
++     }
++   }
++ });
++ function finishMinimize(v,q,ok){
++  if(!v||v.minimize!==q)return;
++  v.minimize=null;clearTimeout(q.timer);
++  if(!v.dead)post(v.port,{type:"minimize-result",binding:v.binding,viewToken:v.viewToken,generation:v.binding.generation,requestId:q.id,ok:ok===true});
++ }
++ async function exactPair(r,v,active){
++  if(source!==r||view!==v||r.dead||v.dead||disposed||!v.claimed||!await freshSource(r,v.binding))return false;
++  try{const [s,t]=await Promise.all([tabs.get(r.binding.tabId),tabs.get(v.identity.tabId)]);return source===r&&view===v&&!r.dead&&!v.dead&&s.id===r.binding.tabId&&s.url===r.identity.url&&t.id===v.identity.tabId&&t.url===v.identity.url&&!s.discarded&&!t.discarded&&s.windowId===t.windowId&&(active==="VIEW"?t.active===true:s.active===true)}catch{return false}
++ }
++ async function focusForMinimize(r,v,q){
++  const current=()=>view===v&&source===r&&!v.dead&&!r.dead&&v.minimize===q&&q.phase==="FOCUSING";
++  const answer=ok=>{if(!current())return;q.phase=ok?"EXECUTE":"DENIED";post(r.port,{type:"minimize-focus-result",binding:v.binding,viewToken:v.viewToken,generation:v.binding.generation,identity:v.identity,requestId:q.id,ok});if(!ok)finishMinimize(v,q,false)};
++  try{if(!await exactPair(r,v,"VIEW")||!current())return answer(false);
++   await tabs.update(r.binding.tabId,{active:true});
++   if(!current()||!await exactPair(r,v,"SOURCE"))return answer(false);
++   answer(true)
++  }catch{answer(false)}
++ }
++ async function returnViewFocus(r,v,q){
++  if(v.dead||v.eraseNonce||!q||q.phase!=="EXECUTE")return;
++  try{if(await exactPair(r,v,"SOURCE")&&view===v&&source===r&&!v.dead&&!v.eraseNonce)await tabs.update(v.identity.tabId,{active:true})}catch{}
++ }
++ function dropView(v,notify=true){
++  if(!v||v.dead)return;
++  v.dead=true;if(v.minimize){clearTimeout(v.minimize.timer);v.minimize=null}
++  if(notify&&source&&!source.dead)post(source.port,{type:"view-disconnect",binding:v.binding,viewToken:v.viewToken,generation:v.binding.generation,identity:v.identity});
++  disconnect(v.port);
++  // Keep ownership record until a physical removal or reconciliation is proven.
++ }
++ function dropSource(r){
++  if(!r||r.dead)return;
++  r.dead=true;if(source===r)source=null;
++  if(view)dropView(view,false);
++  // No automatic tabs.remove on disconnect: AC coordination and identity may be
++  // absent. Client disconnect clears the renderer. New open checks orphan tabs.
++  disconnect(r.port);
++ }
++ function cancelCleanup(r){if(!r||r.dead)return;r.dead=true;if(cleanup===r)cleanup=null;disconnect(r.port)}
++ async function checkCleanup(r){
++  if(cleanup!==r||r.dead||disposed||!r.binding)return;
++  // Recheck the real caller document's route and source tab, not its claim.
++  try{const t=await tabs.get(r.binding.tabId);if(cleanup!==r||r.dead||t.id!==r.binding.tabId||t.url!==r.sender.url||sourceRoute(t.url)!==r.binding.callId){cancelCleanup(r);return}}catch{cancelCleanup(r);return}
++  try{await tabs.get(r.identity.tabId);if(cleanup===r&&!r.dead)post(r.port,{type:"cleanup-pending",binding:r.binding,viewToken:r.viewToken,generation:r.binding.generation,identity:r.identity})}
++  catch(e){
++   if(cleanup!==r||r.dead)return;
++   // Only absence of the exact tab in this live browser is positive proof.
++   // An arbitrary query failure, navigation or a timeout is not proof.
++   if(/No tab with id:/i.test(String(e?.message||e))){
++    post(r.port,{type:"cleanup-removed",binding:r.binding,viewToken:r.viewToken,generation:r.binding.generation,identity:r.identity,closed:true});cleanup=null;r.dead=true;
++   }else post(r.port,{type:"cleanup-pending",binding:r.binding,viewToken:r.viewToken,generation:r.binding.generation,identity:r.identity})
++  }
++ }
++ function updated(tabId,change){
++  const r=source;if(r&&r.binding?.tabId===tabId&&(change.status==="loading"||typeof change.url==="string"&&change.url!==r.identity.url))dropSource(r);
++  const c=cleanup;if(c?.binding?.tabId===tabId&&(change.status==="loading"||typeof change.url==="string"&&change.url!==c.sender.url))cancelCleanup(c);
++ }
++ function removed(tabId){const r=source;if(r&&r.binding?.tabId===tabId)dropSource(r);const c=cleanup;if(c?.binding?.tabId===tabId)cancelCleanup(c);else if(c?.identity?.tabId===tabId)void checkCleanup(c)}
++ tabs.onUpdated.addListener(updated);tabs.onRemoved.addListener(removed);
++ function onConnect(port){
++  if(disposed||port.sender?.id!==id||!validDoc(port.sender))return;
++  const s=port.sender,identity=privateIdentity(s);
++  if(port.name===CLEANUP_PORT){
++   if(cleanup||!sourceRoute(s.url)){disconnect(port);return}
++   const r={port,sender:identity,binding:null,identity:null,viewToken:null,dead:false};cleanup=r;
++   port.onDisconnect.addListener(()=>cancelCleanup(r));
++   port.onMessage.addListener(m=>{
++    if(cleanup!==r||r.dead||r.binding)return;
++    const i=m?.identity,b=m?.binding,t=m?.viewToken;
++    if(m?.type!=="cleanup-register"||!validBinding(b)||b.tabId!==identity.tabId||b.documentId!==identity.documentId||b.callId!==sourceRoute(identity.url)||!tokenOk(t)||m.generation!==b.generation||!i||!Number.isSafeInteger(i.tabId)||i.tabId===b.tabId||i.frameId!==0||typeof i.documentId!=="string"||!i.documentId||i.url!==page+"#"+t){cancelCleanup(r);return}
++    r.binding=Object.freeze({...b});r.identity=Object.freeze({...i});r.viewToken=t;
++    // This channel is read-only. It never claims a view, forwards text,
++    // opens/closes a tab, authorizes a session or calls the tab owner.
++    void checkCleanup(r)
++   });return;
++  }
++  if(port.name===SOURCE_PORT){
++   if(source||!sourceRoute(s.url)){disconnect(port);return}
++   const r={port,identity,sender:s,binding:null,dead:false};source=r;
++   port.onDisconnect.addListener(()=>dropSource(r));
++   port.onMessage.addListener(m=>{
++    if(source!==r||r.dead||!m||typeof m!=="object")return;
++    if(m.type==="register"){
++     if(r.binding||!validBinding(m.binding)||m.binding.tabId!==identity.tabId||m.binding.documentId!==identity.documentId||m.binding.callId!==sourceRoute(identity.url)){dropSource(r);return}
++     r.binding=Object.freeze({...m.binding});
++     void freshSource(r,r.binding).then(ok=>{if(!ok)dropSource(r);else post(port,{type:"registered",binding:r.binding})});return
++    }
++    if(!r.binding||!equalBinding(m.binding,r.binding))return;
++    if(m.type==="open"){
++     if(opening||closing||owner.state().owned||view){post(port,{type:"open-result",ok:false,reasonCode:"view-busy",binding:r.binding,requestId:m.requestId});return}
++     opening=true;
++     // This request comes only from the isolated document adapter; that adapter
++     // checks a real trusted Event and the live TRA host. No client-supplied
++     // isTrusted flag is consumed here. Independently check current sender/tab.
++     void (async()=>{
++      let result={ok:false,reasonCode:"identity-or-orphan"};
++      try{if(await freshSource(r,r.binding)&&await noOrphan())result=await owner.open(r.binding,{isTrusted:true})}catch{}
++      finally{opening=false;if(source===r&&!r.dead)post(port,{type:"open-result",binding:r.binding,requestId:m.requestId,...result});if(!result.ok&&view?.dead&&!owner.state().owned)view=null}
++     })();return;
++    }
++    const v=view;if(!v||!sameEnvelope(m,v)||(v.dead&&m.type!=="close-owned"))return;
++    if(m.type==="claim-accepted"){
++     if(v.claimed||v.identity.documentId!==m.identity?.documentId||v.identity.tabId!==m.identity?.tabId)return;
++     v.claimed=true;post(v.port,{type:"claimed",binding:v.binding,viewToken:v.viewToken,generation:v.binding.generation});return
++    }
++    if(m.type==="claim-denied"){dropView(v,false);return}
++    if(!v.claimed)return;
++    if(m.type==="wire"&&wireTypes.has(m.packet?.type)&&sameEnvelope(m.packet,v)){
++     const q=m.packet;
++     if(q.type==="purge"){if(!tokenOk(q.nonce)||v.eraseNonce&&v.eraseNonce!==q.nonce)return;v.eraseNonce=q.nonce}
++     if(q.type==="view-ready"){
++      if(!Number.isSafeInteger(q.sequence)||q.sequence<1)return;v.readySeq=q.sequence;
++      void owner.ready(v.port.sender,q).then(ok=>{if(ok&&view===v&&!v.dead)post(v.port,{type:"wire",packet:q});else dropView(v)});return;
++     }
++     post(v.port,{type:"wire",packet:q});return
++    }
++    if(m.type==="minimize-focus-ready"){
++     const q=v.minimize;if(!q||q.id!==m.requestId||q.phase!=="PREPARE")return;
++     q.phase="FOCUSING";void focusForMinimize(r,v,q);return
++    }
++    if(m.type==="minimize-result"){
++     const q=v.minimize;if(!q||q.id!==m.requestId)return;
++     if(m.ok!==true)void returnViewFocus(r,v,q);
++     finishMinimize(v,q,m.ok===true);return
++    }
++    if(m.type==="close-owned"){
++     // Source adapter may request this only after verified erasure and
++     // expectClose/commit, or under explicit cleanup authority. No bare bool.
++     // Exact receipt must have passed TRA on this same actual view port.
++     if(closing||!v.eraseNonce||v.verifiedNonce!==v.eraseNonce||m.nonce!==v.eraseNonce){post(port,{type:"close-result",ok:false,binding:r.binding,viewToken:v.viewToken,generation:r.binding.generation,requestId:m.requestId,reasonCode:"erasure-unverified"});return}
++     closing=true;void (async()=>{let q={ok:false};try{q=await owner.close(v.binding,{tabId:v.identity.tabId,viewToken:v.viewToken})}finally{closing=false;if(source===r&&!r.dead)post(port,{type:"close-result",binding:r.binding,viewToken:v.viewToken,generation:r.binding.generation,requestId:m.requestId,...q})}})();return
++    }
++    if(m.type==="erasure-verified"){
++     if(v.eraseNonce&&m.nonce===v.eraseNonce&&v.receiptNonce===m.nonce)v.verifiedNonce=m.nonce;return
++    }
++   });
++   return;
++  }
++  if(port.name!==VIEW_PORT)return;
++  // A tab may only claim the exact tab already created by this worker. An
++  // orphan after worker restart cannot gain authority using a token in URL.
++  if(!s.url?.startsWith(page+"#")){disconnect(port);return}
++  let current=null,claiming=false,portClosed=false;
++  port.onDisconnect.addListener(()=>{
++   portClosed=true;const v=current;if(!v||v.dead)return;
++   v.dead=true;if(v.minimize){clearTimeout(v.minimize.timer);v.minimize=null}
++   // Chrome may disconnect the document port before delivering tabs.onRemoved.
++   // No traffic can pass from a dead port. Reconcile the actual removal event
++   // before declaring unknown disconnection; never treat a timeout as absence.
++   setTimeout(()=>{if(view!==v||!v.dead||disposed)return;
++     if(source&&!source.dead)post(source.port,{type:"view-disconnect",binding:v.binding,viewToken:v.viewToken,generation:v.binding.generation,identity:v.identity});
++   },180);
++  });
++  port.onMessage.addListener(m=>{
++   if(!m||typeof m!=="object")return;
++   if(m.type==="claim"){
++    if(claiming||current||view||!source||!opening||!tokenOk(m.viewToken)||s.url!==page+"#"+m.viewToken){disconnect(port);return}
++    claiming=true;const r=source;
++    void owner.claim(s,m.viewToken).then(q=>{
++     if(!q.ok||portClosed||source!==r||r.dead||view||!opening){disconnect(port);return}
++     current={port,identity,binding:q.binding,viewToken:q.viewToken,claimed:false,dead:false,readySeq:0,eraseNonce:null,receiptNonce:null,verifiedNonce:null};view=current;
++     if(!post(r.port,{type:"claim",binding:q.binding,viewToken:q.viewToken,generation:q.generation,identity}))dropView(current,false);
++    }).catch(()=>disconnect(port));return
++   }
++   const v=current,r=source;
++   if(!v||v!==view||v.dead||!v.claimed||!r||r.dead||!sameEnvelope(m,v))return;
++   if(m.type==="wire"&&wireOps.has(m.packet?.op)&&sameEnvelope(m.packet,v)){
++    if(m.packet.op==="purged"){
++     if(!v.eraseNonce||m.packet.nonce!==v.eraseNonce)return;v.receiptNonce=m.packet.nonce;
++    }
++    post(r.port,{type:"wire",binding:v.binding,viewToken:v.viewToken,generation:v.binding.generation,identity:v.identity,packet:m.packet});return
++   }
++   if(m.type==="minimize"&&v.readySeq>0&&!v.eraseNonce&&!v.minimize&&tokenOk(m.requestId)){
++    const q={id:m.requestId,phase:"PREPARE",timer:null};v.minimize=q;
++    q.timer=setTimeout(()=>{if(v.minimize===q){
++      post(r.port,{type:"minimize-focus-result",binding:v.binding,viewToken:v.viewToken,generation:v.binding.generation,identity:v.identity,requestId:q.id,ok:false});
++      finishMinimize(v,q,false)
++    }},20000);
++    void (async()=>{if(!await exactPair(r,v,"VIEW")||v.minimize!==q){finishMinimize(v,q,false);return}
++     if(!post(r.port,{type:"minimize",binding:v.binding,viewToken:v.viewToken,generation:v.binding.generation,identity:v.identity,requestId:q.id}))finishMinimize(v,q,false)
++    })();return
++   }
++  });
++ }
++ runtime.onConnect.addListener(onConnect);
++ return Object.freeze({dispose(){disposed=true;runtime.onConnect.removeListener(onConnect);tabs.onUpdated.removeListener(updated);tabs.onRemoved.removeListener(removed);owner.dispose();dropSource(source);if(view)dropView(view,false);cancelCleanup(cleanup)},state:()=>({source:!!source?.binding,view:!!view&&!view.dead,owned:owner.state().owned,opening,closing,cleanupPending:owner.state().cleanupPending||!!cleanup})});
++}
++
++return Object.freeze({SOURCE_PORT,VIEW_PORT,CLEANUP_PORT,createViewBroker});
++})();
++
++modules["menu-channel.mjs"]=(function(){
++// Private extension runtime ports: authenticated presentation-only commands.
++// The dashboard is an extension tab, not the source call tab. No caller can
++// choose a target tab or supply a session binding. No START/STOP/grants/media.
++const {validBinding,equalBinding}=modules["view-client.mjs"];
++const {encodeMenuWire,decodeMenuWire,projectMenu}=modules["presentation-status.mjs"];
++const MENU_SOURCE_PORT="signal-ove-menu-source/v1",MENU_DASHBOARD_PORT="signal-ove-menu-dashboard/v1";
++const OPS=new Set(["RESTORE","CLOSE"]);
++const idOk=x=>Number.isSafeInteger(x)&&x>=0;
++const tokenOk=x=>typeof x==="string"&&/^[a-zA-Z0-9_-]{16,128}$/.test(x);
++const random=()=>crypto.randomUUID().replace(/-/g,"");
++const route=url=>{try{const u=new URL(url),m=/^\/call\/([A-Za-z0-9._~-]{1,160})\/?$/.exec(u.pathname);return u.origin==="https://app.cloudinterpreter.com"&&m?m[1]:null}catch{return null}};
++const post=(p,m)=>{try{p.postMessage(m);return true}catch{return false}};
++const disconnect=p=>{try{p?.disconnect()}catch{}};
++const trusted=e=>typeof Event==="function"&&e instanceof Event&&e.isTrusted===true;
++const empty=()=>projectMenu({});
++const allowed=(m,op)=>op==="RESTORE"?m?.restore===true:op==="CLOSE"&&m?.close===true;
++const ownDoc=(s,id)=>s?.id===id&&s.frameId===0&&idOk(s.tab?.id)&&typeof s.documentId==="string"&&s.documentId.length>0&&(!s.documentLifecycle||s.documentLifecycle==="active");
++function createMenuBroker({runtime,tabs,authorizeSource,sourceRoute=route,timeoutMs=5000,clock=()=>performance.now()}={}){
++ if(!runtime?.onConnect||!tabs?.onUpdated||!tabs?.onRemoved||typeof authorizeSource!=="function")throw Error("menu-broker-contract");
++ const dashboard=runtime.getURL("extension/ui/popup.html"),sources=new Map(),menus=new Map();
++ let disposed=false;
++ const result=(m,n,ok,wire=null)=>post(m.port,{type:"result",n,ok:ok===true,wire});
++ const active=r=>!disposed&&!r.dead&&(r.kind==="source"?sources:menus).get(r.tabId)===r;
++ function cancel(m,notify=true){
++  m.ticket=null;const q=m.pending;m.pending=null;
++  if(q){clearTimeout(q.timer);if(q.source?.pending===q){q.source.pending=null;post(q.source.port,{type:"cancel",id:q.token})}if(notify&&active(m))result(m,q.n,false)}
++ }
++ function invalidate(s){
++  s.ready=false;
++  for(const m of menus.values())if(m.ticket?.source===s||m.pending?.source===s){cancel(m);post(m.port,{type:"invalidated"})}
++ }
++ function drop(r){if(!r||r.dead)return;r.dead=true;
++  if(r.kind==="source"){invalidate(r);if(sources.get(r.tabId)===r)sources.delete(r.tabId)}
++  else{cancel(r,false);if(menus.get(r.tabId)===r)menus.delete(r.tabId)}
++  disconnect(r.port)
++ }
++ async function tab(r,requireActive=false){
++  if(!active(r))return null;
++  try{const t=await tabs.get(r.tabId);if(!active(r)||t.id!==r.tabId||t.windowId!==r.windowId||t.url!==r.url||t.pendingUrl&&t.pendingUrl!==r.url||t.discarded===true||requireActive&&t.active!==true)return null;return t}catch{return null}
++ }
++ async function sourceFresh(s){
++  const t=await tab(s);if(!t)return false;
++  try{const c=await authorizeSource(s.sender);if(!active(s)||c?.ok!==true||c.tabId!==s.tabId||c.documentId!==s.documentId||c.callId!==sourceRoute(s.url)||typeof c.callStartedAt!=="string"||!Number.isFinite(Date.parse(c.callStartedAt))||s.attestedStart!==null&&s.attestedStart!==c.callStartedAt||!await tab(s))return false;if(s.attestedStart===null)s.attestedStart=c.callStartedAt;return true}catch{return false}
++ }
++ const uniqueSource=m=>{const a=[...sources.values()].filter(s=>s.ready&&s.windowId===m.windowId&&active(s));return a.length===1?a[0]:null};
++ async function focus(s,q){
++  const m=q.menu,current=()=>active(m)&&active(s)&&m.pending===q&&s.pending===q&&q.phase==="FOCUSING"&&uniqueSource(m)===s;
++  if(!current())return;
++  const fail=()=>{if(m.pending===q)cancel(m)};
++  try{
++   if(!await tab(m,true)||!current()||!await sourceFresh(s)||!current()||!await tab(m,true)||!current())return fail();
++   await tabs.update(s.tabId,{active:true});
++   if(!current()||!await tab(s,true)||!current()||!await sourceFresh(s)||!current())return fail();
++   q.phase="EXECUTE";
++   if(!post(s.port,{type:"continue",id:q.token}))fail()
++  }catch{fail()}
++ }
++ function complete(s,q,m){
++  if(!active(s)||s.pending!==q||!active(q.menu)||q.menu.pending!==q)return;
++  s.pending=null;q.menu.pending=null;clearTimeout(q.timer);
++  const wire=decodeMenuWire(m.wire),ok=m.ok===true&&!!wire&&(q.op!=="RESTORE"||q.phase==="EXECUTE");
++  const grant=ok&&q.op==="READ"&&(wire.restore||wire.close)&&tokenOk(m.ticket);
++  if(grant)q.menu.ticket={source:s,token:m.ticket,op:wire.restore?"RESTORE":"CLOSE",at:clock()};
++  else q.menu.ticket=null;
++  result(q.menu,q.n,ok,ok?encodeMenuWire(wire):null)
++ }
++ async function request(m,x){
++  if(!active(m)||!idOk(x?.n)||x.n<=m.lastN||m.pending)return;
++  m.lastN=x.n;
++  if(x.type!=="read"&&!(x.type==="command"&&OPS.has(x.op))){m.ticket=null;result(m,x.n,false);return}
++  const op=x.type==="read"?"READ":x.op,grant=m.ticket;m.ticket=null;
++  const q={menu:m,n:x.n,op,source:null,token:random(),timer:null};m.pending=q;
++  q.timer=setTimeout(()=>{if(m.pending===q){cancel(m);post(m.port,{type:"invalidated"})}},timeoutMs);
++  const current=()=>active(m)&&m.pending===q;
++  const fail=()=>{if(current())cancel(m)};
++  try{
++   if(!await tab(m,true)||!current())return fail();
++   const s=uniqueSource(m);if(!s)return fail();q.source=s;
++   if(s.pending||!await sourceFresh(s)||!current()||s.pending)return fail();
++   if(op!=="READ"){
++    const now=clock();if(!grant||grant.source!==s||grant.op!==op||!Number.isFinite(now)||!Number.isFinite(grant.at)||now<grant.at||now-grant.at>15000)return fail();
++    // Only an explicit authenticated restore command may focus the exact
++    // existing source. No tab creation or physical closure in this channel.
++    if(!await tab(m,true)||!current())return fail();
++    // The source must affirm the exact ticket and live binding first.
++   }
++   if(!current()||!active(s)||s.pending||uniqueSource(m)!==s)return fail();
++   s.pending=q;q.phase=op==="RESTORE"?"PREPARE":"EXECUTE";
++   if(!post(s.port,{type:"request",id:q.token,op,...op==="READ"?{}:{ticket:grant.token}}))return fail()
++  }catch{return fail()}
++ }
++ function updated(tabId,change){const r=sources.get(tabId)||menus.get(tabId);if(r&&(change.status==="loading"||change.discarded===true||typeof change.url==="string"&&change.url!==r.url))drop(r)}
++ function removed(tabId){drop(sources.get(tabId));drop(menus.get(tabId))}
++ function connected(port){
++  if(disposed||!ownDoc(port.sender,runtime.id))return;
++  const s=port.sender,isSource=port.name===MENU_SOURCE_PORT&&!!sourceRoute(s.url),isMenu=port.name===MENU_DASHBOARD_PORT&&s.url===dashboard;
++  if(!isSource&&!isMenu){if(port.name===MENU_SOURCE_PORT||port.name===MENU_DASHBOARD_PORT)disconnect(port);return}
++  const map=isSource?sources:menus;
++  if(map.has(s.tab.id)||map.size>=4||!idOk(s.tab.windowId)){disconnect(port);return}
++  const r={kind:isSource?"source":"menu",port,sender:s,tabId:s.tab.id,windowId:s.tab.windowId,documentId:s.documentId,url:s.url,dead:false,ready:false,registered:false,attestedStart:null,pending:null,ticket:null,lastN:-1};map.set(r.tabId,r);
++  port.onDisconnect.addListener(()=>drop(r));
++  port.onMessage.addListener(x=>{
++   if(!active(r)||!x||typeof x!=="object")return;
++   if(isSource){
++    if(x.type==="register"&&!r.registered){r.registered=true;void (async()=>{const ok=await sourceFresh(r);if(!active(r))return;if(!ok){drop(r);return}r.ready=true;post(port,{type:"ready"})})();return}
++    if(x.type==="invalidate"){invalidate(r);drop(r);return}
++    const q=r.pending;if(!q||x.id!==q.token)return;
++    if(x.type==="focus-ready"&&q.op==="RESTORE"&&q.phase==="PREPARE"){q.phase="FOCUSING";void focus(r,q);return}
++    if(x.type==="reply")complete(r,q,x);
++   }else void request(r,x)
++  });
++ }
++ runtime.onConnect.addListener(connected);tabs.onUpdated.addListener(updated);tabs.onRemoved.addListener(removed);
++ return Object.freeze({dispose(){disposed=true;runtime.onConnect.removeListener(connected);tabs.onUpdated.removeListener(updated);tabs.onRemoved.removeListener(removed);for(const s of [...sources.values()])drop(s);for(const m of [...menus.values()])drop(m)},state:()=>({sources:sources.size,menus:menus.size,pending:[...menus.values()].filter(x=>x.pending).length})})
++}
++function createMenuSource({runtime,readScope,getBinding,readMenu,apply,prepareRestore=()=>false,clock=()=>performance.now()}={}){
++ if(!runtime?.connect||[readScope,getBinding,readMenu,apply,prepareRestore].some(x=>typeof x!=="function"))throw Error("menu-source-contract");
++ let port=null,ready=false,epoch=null,ticket=null,disposed=false,busy=false,activeProof=null,inflight=null,continuation=null;
++ function scope(){try{const s=readScope();return !disposed&&s?.authorized===true&&s.activeCall===true&&s.epoch?s:null}catch{return null}}
++ function live(){const s=scope();return !!s&&s.epoch===epoch}
++ function binding(){try{const b=getBinding();return validBinding(b)?b:null}catch{return null}}
++ function revoke(){const p=port;port=null;ready=false;epoch=null;ticket=null;activeProof=null;busy=false;inflight=null;continuation?.(false);continuation=null;disconnect(p)}
++ function authorizeMenuCommand({op,binding:b,proof}={}){
++  const p=activeProof;activeProof=null;
++  return !!p&&proof===p.proof&&op===p.op&&live()&&equalBinding(b,p.binding)&&equalBinding(binding(),p.binding)
++ }
++ async function receive(p,m){
++  if(p!==port||disposed||!m)return;
++  if(m.type==="ready"){ready=true;return}
++  if(m.type==="cancel"&&tokenOk(m.id)){if(inflight===m.id){inflight=null;ticket=null;activeProof=null;continuation?.(false);continuation=null}return}
++  if(m.type==="continue"&&inflight===m.id&&continuation){continuation(true);return}
++  if(m.type!=="request"||!tokenOk(m.id)||!ready||!live()||busy)return;
++  busy=true;inflight=m.id;
++  const reply=(ok,wire=null,t=null)=>p===port&&inflight===m.id&&post(p,{type:"reply",id:m.id,ok,wire,ticket:t});
++  try{
++   if(m.op==="READ"){
++    ticket=null;const state=readMenu(),wire=encodeMenuWire(state),b=binding();
++    if(!wire||!live()){reply(false);return}
++    if(b&&(state.restore||state.close)){const now=clock();if(Number.isFinite(now))ticket={token:random(),op:state.restore?"RESTORE":"CLOSE",binding:Object.freeze({...b}),epoch,at:now}}
++    reply(true,wire,ticket?.token??null);return
++   }
++   const q=ticket;ticket=null;
++   const valid=()=>{const t=clock();return p===port&&inflight===m.id&&ready&&live()&&q&&q.epoch===epoch&&q.token===m.ticket&&q.op===m.op&&equalBinding(binding(),q.binding)&&Number.isFinite(t)&&t>=q.at&&t-q.at<=15000};
++   if(!OPS.has(m.op)||!valid()||!allowed(readMenu(),m.op)){reply(false);return}
++   if(m.op==="RESTORE"){
++    const focusOk=await new Promise(resolve=>{
++      const timer=setTimeout(()=>finish(false),5000);
++      function finish(v){clearTimeout(timer);if(continuation===finish)continuation=null;resolve(v)}
++      continuation=finish;if(!post(p,{type:"focus-ready",id:m.id}))finish(false)
++    });
++    if(!focusOk||!valid()||await prepareRestore()!==true){reply(false);return}
++   }
++   if(!valid()||!allowed(readMenu(),m.op)){reply(false);return}
++   const proof=Object.freeze({});activeProof={proof,op:m.op,binding:q.binding};
++   let ok=false;try{ok=apply(m.op,proof)===true}finally{activeProof=null}
++   reply(ok,ok?encodeMenuWire(readMenu()):null)
++  }catch{reply(false)}finally{if(p===port){busy=false;if(inflight===m.id)inflight=null}}
++ }
++ function connect(){
++  const s=scope();if(disposed||!s||port)return false;epoch=s.epoch;
++  let p;try{p=runtime.connect({name:MENU_SOURCE_PORT});port=p;p.onMessage.addListener(m=>void receive(p,m));p.onDisconnect.addListener(()=>{if(port===p)revoke()});if(!post(p,{type:"register"})){revoke();return false}return true}catch{revoke();return false}
++ }
++ return Object.freeze({connect,authorizeMenuCommand,invalidate(){const p=port;if(p)post(p,{type:"invalidate"});revoke()},dispose(){disposed=true;revoke()},state:()=>({ready:ready&&live(),busy})})
++}
++// Subscriber to the existing geometry publisher. One bounded deadline per
++// explicit restore; no polling, no fabricated geometry and no additional scan.
++function waitForPlacement({placement,isVisible,timeoutMs=1500}={}){
++ return new Promise(resolve=>{
++  let done=false,unsubscribe=null,timer=null;
++  const finish=x=>{if(done)return;done=true;clearTimeout(timer);unsubscribe?.();resolve(x)};
++  const check=()=>{try{if(isVisible()===true&&placement.snapshot().verified===true)finish(true)}catch{}};
++  try{unsubscribe=placement.subscribe(check);timer=setTimeout(()=>finish(false),timeoutMs);check()}catch{finish(false)}
++ })
++}
++function createMenuDashboard({runtime,onInvalidate=()=>{},timeoutMs=5500}={}){
++ let port=null,disposed=false,pending=null,n=0,last=empty();
++ function reset(){const q=pending;pending=null;if(q){clearTimeout(q.timer);q.resolve(null)}last=empty();try{onInvalidate()}catch{}}
++ function open(){
++  if(disposed)return false;if(port)return true;
++  try{const p=runtime.connect({name:MENU_DASHBOARD_PORT});port=p;
++   p.onDisconnect.addListener(()=>{if(port===p){port=null;reset()}});
++   p.onMessage.addListener(m=>{if(port!==p)return;if(m?.type==="invalidated"){reset();return}const q=pending;if(m?.type!=="result"||!q||m.n!==q.n)return;pending=null;clearTimeout(q.timer);q.resolve(m.ok===true?decodeMenuWire(m.wire):null)});
++   return true
++  }catch{return false}
++ }
++ function request(type,op){if(!open()||pending)return Promise.resolve(null);
++  const q={n:++n,resolve:null,timer:null};
++  return new Promise(resolve=>{q.resolve=resolve;q.timer=setTimeout(()=>{if(pending===q)reset()},timeoutMs);pending=q;if(!post(port,{type,n:q.n,...op?{op}:{}}))reset()})
++ }
++ async function read(){last=await request("read")||empty();return last}
++ async function command(op,e){
++  if(!trusted(e)||!OPS.has(op)||!allowed(last,op)||pending)return false;
++  last=empty();const m=await request("command",op);last=m||empty();return !!m
++ }
++ return Object.freeze({read,command,dispose(){disposed=true;const p=port;port=null;reset();disconnect(p)}})
++}
++
++return Object.freeze({MENU_SOURCE_PORT,MENU_DASHBOARD_PORT,createMenuBroker,createMenuSource,waitForPlacement,createMenuDashboard});
++})();
++let instance=null,config=null;
++function install({runtime,tabs,authorizeSource,sourceRoute,viewTimeoutMs=8000,menuTimeoutMs=5000}={}){
++ if(!runtime?.onConnect||!tabs?.onUpdated||!tabs?.onRemoved||typeof authorizeSource!=="function")throw Error("ove-worker-authority-required");
++ const next=[runtime,tabs,authorizeSource,sourceRoute,viewTimeoutMs,menuTimeoutMs];
++ if(instance){if(!next.every((v,i)=>v===config[i]))throw Error("ove-worker-already-configured");return instance}
++ let views=null,menu=null;
++ try{
++  const optional=sourceRoute?{sourceRoute}:{};
++  views=modules["view-broker.mjs"].createViewBroker({runtime,tabs,authorizeSource,timeoutMs:viewTimeoutMs,...optional});
++  menu=modules["menu-channel.mjs"].createMenuBroker({runtime,tabs,authorizeSource,timeoutMs:menuTimeoutMs,...optional});
++ }catch(e){try{menu?.dispose()}catch{}try{views?.dispose()}catch{}throw e}
++ config=next;
++ instance=Object.freeze({state:()=>({views:views.state(),menu:menu.state()}),dispose(){if(!instance)return;try{menu.dispose()}finally{views.dispose();instance=null;config=null}}});
++ return instance;
++}
++if(Object.hasOwn(globalThis,"SignalOvePresentationWorker"))throw Error("ove-worker-namespace-collision");
++Object.defineProperty(globalThis,"SignalOvePresentationWorker",{value:Object.freeze({install}),enumerable:false,writable:false,configurable:false});
++})();
+diff --git a/tools/build-ove-worker-runtime.mjs b/tools/build-ove-worker-runtime.mjs
+new file mode 100644
+index 0000000..0f8c0ff
+--- /dev/null
++++ b/tools/build-ove-worker-runtime.mjs
+@@ -0,0 +1,101 @@
++// Generated classic-worker assembler for exact OVE C08 modules; no external dependency.
++import fs from "node:fs";
++import path from "node:path";
++import crypto from "node:crypto";
++import vm from "node:vm";
++const defs=[
++  {
++    "name": "view-client.mjs",
++    "imports": {},
++    "exports": [
++      "validBinding",
++      "equalBinding",
++      "createViewClient"
++    ],
++    "pin": "b627397e1cce9f5260adaff6f8fd00c8717b6f4ddcb6b7f90c6ec38ecdbff247"
++  },
++  {
++    "name": "tab-owner.mjs",
++    "imports": {
++      "view-client.mjs": "validBinding,equalBinding"
++    },
++    "exports": [
++      "createTabOwner"
++    ],
++    "pin": "e66464f332b9629a3c53084357888499071d9639180dd42ed7269d12c8635d91"
++  },
++  {
++    "name": "presentation-status.mjs",
++    "imports": {},
++    "exports": [
++      "sanitizeAvailability",
++      "projectMenu",
++      "mountMenu",
++      "decodeMenuWire",
++      "encodeMenuWire"
++    ],
++    "pin": "47a28537c7d75c711fb399d756841ab388e9b4d091df810db5af1983b7884e3e"
++  },
++  {
++    "name": "view-broker.mjs",
++    "imports": {
++      "tab-owner.mjs": "createTabOwner",
++      "view-client.mjs": "validBinding,equalBinding"
++    },
++    "exports": [
++      "SOURCE_PORT",
++      "VIEW_PORT",
++      "CLEANUP_PORT",
++      "createViewBroker"
++    ],
++    "pin": "9f98abb771c217ff8f7d80deb6c082dd236cba49ae4ab4baec7411dbdbf73ea7"
++  },
++  {
++    "name": "menu-channel.mjs",
++    "imports": {
++      "view-client.mjs": "validBinding,equalBinding",
++      "presentation-status.mjs": "encodeMenuWire,decodeMenuWire,projectMenu"
++    },
++    "exports": [
++      "MENU_SOURCE_PORT",
++      "MENU_DASHBOARD_PORT",
++      "createMenuBroker",
++      "createMenuSource",
++      "waitForPlacement",
++      "createMenuDashboard"
++    ],
++    "pin": "f49fefc39cce83ef8bbd4c08099084e829ce647e4b01065fdcc4ae39ac871bf6"
++  }
++];
++const root=path.resolve(process.argv[2]||"."),out=path.join(root,"extension/ove-worker-runtime.js"),hash=b=>crypto.createHash("sha256").update(b).digest("hex");
++const check=(v,m)=>{if(!v)throw Error(m)};
++let text="/* Signal Interpreter OVE worker, generated from pinned modules. No dynamic import. */\n(function(){\"use strict\";\nconst modules=Object.create(null);\n";
++for(const d of defs){
++ const bytes=fs.readFileSync(path.join(root,"extension/ove-ui",d.name));check(hash(bytes)===d.pin,"Module pin "+d.name);
++ let src=bytes.toString("utf8"),seen=new Set();
++ src=src.replace(/^import \{([^}]+)\} from "\.\/([^"]+)";\s*$/gm,(_,symbols,name)=>{check(d.imports[name]===symbols.replace(/\s+/g,"")&&!seen.has(name),"Import "+d.name+"/"+name);seen.add(name);return "const {"+symbols+"}=modules["+JSON.stringify(name)+"];"});
++ check(seen.size===Object.keys(d.imports).length,"Missing import "+d.name);
++ src=src.replace(/^export (?=(?:const|function) )/gm,"");check(!/^\s*(?:import\s|export\s)/m.test(src),"Unexpected module syntax "+d.name);
++ text+="\nmodules["+JSON.stringify(d.name)+"]=(function(){\n"+src+"\nreturn Object.freeze({"+d.exports.join(",")+"});\n})();\n";
++}
++text+=`let instance=null,config=null;
++function install({runtime,tabs,authorizeSource,sourceRoute,viewTimeoutMs=8000,menuTimeoutMs=5000}={}){
++ if(!runtime?.onConnect||!tabs?.onUpdated||!tabs?.onRemoved||typeof authorizeSource!=="function")throw Error("ove-worker-authority-required");
++ const next=[runtime,tabs,authorizeSource,sourceRoute,viewTimeoutMs,menuTimeoutMs];
++ if(instance){if(!next.every((v,i)=>v===config[i]))throw Error("ove-worker-already-configured");return instance}
++ let views=null,menu=null;
++ try{
++  const optional=sourceRoute?{sourceRoute}:{};
++  views=modules["view-broker.mjs"].createViewBroker({runtime,tabs,authorizeSource,timeoutMs:viewTimeoutMs,...optional});
++  menu=modules["menu-channel.mjs"].createMenuBroker({runtime,tabs,authorizeSource,timeoutMs:menuTimeoutMs,...optional});
++ }catch(e){try{menu?.dispose()}catch{}try{views?.dispose()}catch{}throw e}
++ config=next;
++ instance=Object.freeze({state:()=>({views:views.state(),menu:menu.state()}),dispose(){if(!instance)return;try{menu.dispose()}finally{views.dispose();instance=null;config=null}}});
++ return instance;
++}
++if(Object.hasOwn(globalThis,"SignalOvePresentationWorker"))throw Error("ove-worker-namespace-collision");
++Object.defineProperty(globalThis,"SignalOvePresentationWorker",{value:Object.freeze({install}),enumerable:false,writable:false,configurable:false});
++})();\n`;
++new vm.Script(text,{filename:"ove-worker-runtime.js"});
++if(process.argv.includes("--check")){check(fs.readFileSync(out,"utf8")===text,"Generated bundle differs")}else fs.writeFileSync(out,text);
++console.log(JSON.stringify({modules:defs.length,sha256:hash(Buffer.from(text)),check:process.argv.includes("--check")}));

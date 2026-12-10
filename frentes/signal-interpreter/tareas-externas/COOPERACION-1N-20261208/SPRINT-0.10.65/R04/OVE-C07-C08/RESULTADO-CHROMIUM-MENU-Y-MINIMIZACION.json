@@ -1,0 +1,80 @@
+{
+  "status": "PASS",
+  "tests": 16,
+  "results": [
+    {
+      "name": "real-source-session-and-menu-port",
+      "pass": true
+    },
+    {
+      "name": "real-dashboard-authenticated-state",
+      "pass": true
+    },
+    {
+      "name": "source-hidden-when-menu-active",
+      "pass": true
+    },
+    {
+      "name": "synthetic-event-no-close",
+      "pass": true
+    },
+    {
+      "name": "actual-menu-close-keeps-session",
+      "pass": true
+    },
+    {
+      "name": "menu-restoration-permitted",
+      "pass": true
+    },
+    {
+      "name": "actual-restore-focuses-only-source",
+      "pass": true
+    },
+    {
+      "name": "geometry-preserved-after-menu-restore",
+      "pass": true
+    },
+    {
+      "name": "dashboard-retained-no-new-view-tab",
+      "pass": true
+    },
+    {
+      "name": "maximized-tab-actual-source-hidden",
+      "pass": true
+    },
+    {
+      "name": "minimize-no-geometry-retains-view-and-text",
+      "pass": true
+    },
+    {
+      "name": "actual-minimize-waits-fresh-placement",
+      "pass": true
+    },
+    {
+      "name": "minimize-erasure-and-owned-tab-removed",
+      "pass": true
+    },
+    {
+      "name": "stale-epoch-no-focus-no-restore",
+      "pass": true
+    },
+    {
+      "name": "wrong-dashboard-url-no-authority",
+      "pass": true
+    },
+    {
+      "name": "removed-source-no-menu-authority",
+      "pass": true
+    }
+  ],
+  "workerResults": [
+    {
+      "sourceRemoved": true,
+      "syntheticController": true,
+      "actualPorts": true,
+      "actualVisibility": true
+    }
+  ],
+  "error": null,
+  "qualification": "Actual isolated Chromium MV3 menu and source documents, real ports/visibility, exact OVE/TRA owner/wire/renderer and OBS modules, synthetic controller and authority, no provider/media/capture"
+}

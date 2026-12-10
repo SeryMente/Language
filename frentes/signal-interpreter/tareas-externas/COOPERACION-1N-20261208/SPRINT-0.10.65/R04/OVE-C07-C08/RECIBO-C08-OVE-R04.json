@@ -1,0 +1,119 @@
+{
+  "schema": "ove-si65-r04-c08-worker/v1",
+  "status": "R4_MONTAJE_WORKER_AISLADO_VERIFICADO",
+  "literal": "Avanza implacablemente bajo riguroso PAO\n\n####\n\nreacreditación INT-63?",
+  "ocp": "local:signal-interpreter/overlays",
+  "deliveryId": "SI-20261209-0.10.65-01",
+  "sprint": "SI-SPRINT-20261209-0.10.65",
+  "revision": "R04",
+  "base": "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
+  "specBlob": "357e7671141a6d7562d7437301c24f3aba49663c",
+  "int63": {
+    "status": "NOT_REOBSERVED",
+    "registered": "https://chatgpt.com/c/6b186bd7-3f58-83e8-a13c-10e34f9cb7dc",
+    "observedUtc": "2026-12-10T16:32:16.0747095Z",
+    "actual": null,
+    "scope": "Registry unique; read-only address did not match. No tab selection. INT-63 permits isolated preparation; no canonical mutation."
+  },
+  "ipz": {
+    "propagation": "1n-r03",
+    "sufficiencyReceiptHash": "d6ad864ce7a3c5bd3a5a183a56c192a241ba1fec553f8bea59d00f2ee0df19ae",
+    "status": "INSTALACION_Y_SUFICIENCIA_ACREDITADAS",
+    "norms": [
+      "INT-67-R01",
+      "INT-68-R01",
+      "INT-70-R01",
+      "INT-71-R01",
+      "INT-72-R01",
+      "INT-69-R03"
+    ]
+  },
+  "ocpRevision": "1517b53ef6c57c8eb280dff3ea000fd2b49344534a4504628d9d086a2a634414",
+  "cddRevision": "0d9cf16e5aa8425606f17715b6d072384be95a15b3aba157904c2ff4492ced4d",
+  "priorReceipt": "7efbca0104c324f7abe4323e40eaff813978221c6ffd065b86f3edcdfc286816",
+  "previousPatch": {
+    "path": "OVE-SI65-R04-C07-ACUMULATIVO.patch",
+    "sha256": "cbf07584f93271e3b0d7d0696cb5829a8866b3b4fb961d271fd214f6dede2a15",
+    "paths": 22,
+    "applyCheck": "PASS exact bytes",
+    "supersedes": "C06/C05/C04/C03/C02; do not stack",
+    "sharedPathsChanged": 0
+  },
+  "peerReturns": {
+    "TRA": {
+      "C08": 7592330895,
+      "C09Proposal": 7592577898,
+      "qualification": "C08 exact 7/7 blobs and host read, C09 server admission proposal acknowledged; not deployed"
+    },
+    "OBS": {
+      "C08": 7592126707,
+      "C09": 7592627710,
+      "receipt": "650128545b665ce67b75703a9261f0406ce39960781bf3860ad2c71f84c2b3e4",
+      "qualification": "Owner return acquired; no own rerun/integration of C09 RPC/custody"
+    },
+    "AC": {
+      "C09R02": 7591845979,
+      "receipt": "3724f44bc937d0a5e96e1a330da80aae57ef166c3b3cc8b548269d3615cbd601",
+      "qualification": "Owner return acquired; no new guard modification"
+    }
+  },
+  "assembly": "d7d2e50d11ea8655b716738436cff4a56b7704bb9ccf947ef102727d6930a318",
+  "preInventory": "9a7e8f8fcf14adfad8e9f33706c6a7a790255a82308046cce098335702931b29",
+  "assemblyPaths": 101,
+  "untouched": 99,
+  "changed": {
+    "extension/ove-ui/view-broker.mjs": {
+      "before": "dc521eb4d9aefc074539e0c51305050e6551cf28eb56b100acccdea8e357a04f",
+      "after": "9f98abb771c217ff8f7d80deb6c082dd236cba49ae4ab4baec7411dbdbf73ea7"
+    },
+    "tools/build-ove-worker-runtime.mjs": {
+      "before": null,
+      "after": "0ebfe43dafda3f4f27f739e88981cb8e2a6d1075d9aca125845759a73f289fbe"
+    },
+    "extension/ove-worker-runtime.js": {
+      "before": null,
+      "after": "d2d3fc67de451ba2dc7178627d305a515b8495b73266a6eb16eec85463622125"
+    },
+    "extension/background.js": {
+      "before": "1b8f015ccf7bb21a2732f4934d229f5745ee31393a4b3941f48229b814f5684d",
+      "after": "0ed81dd83d771f5730a7bea835faade5940106155596d2fe307a52e5b786140f"
+    }
+  },
+  "patch": {
+    "path": "OVE-SI65-R04-C08-MONTAJE-WORKER-SUPLEMENTO.patch",
+    "sha256": "2e435c5b8c2ce76e7f351e6112403ee4b6a5fd7d1f0569c6b696caa9463b515c",
+    "paths": 4,
+    "appliesAfter": "exact AC C09-R02, OBS C02/C09, TRA C08, OVE C07, OBS C06 support",
+    "reverseAndForward": "PASS byte equality"
+  },
+  "browser": {
+    "path": "RESULTADO-CHROMIUM-WORKER-CLASICO.json",
+    "sha256": "00f6e17c021f8c8f5a44b7d00d5ca108bc99a89a264cc9d4ffb18ad97d022e30",
+    "tests": 20,
+    "passed": 20,
+    "qualification": "Actual isolated classic MV3 worker with generated exact C08 bundle and C07 presentation; real ports/visibility/owned-tab erasure; synthetic authority and controller; no portal, provider, media, capture or live installation"
+  },
+  "suites": {
+    "path": "RESULTADO-SUITES.json",
+    "sha256": "9fdaf40da72bb144eb3a644b7329b34810836988e97ea23d9cfa0bebab556c42",
+    "passed": 8,
+    "total": 8
+  },
+  "contract": "56fc543509b0333b20f0164dd27ba0d2e423d387e8cd1e982ce07b6cba5250a0",
+  "live": {
+    "version": "0.10.64",
+    "filesUnchanged": 70
+  },
+  "decisions": [
+    "Reuse exact classical worker; strict pinned assembly without installing packages.",
+    "Require positive TRA worker authority also in view broker; optional mount failure does not block AC.",
+    "Keep product .64 manifest/version/inventory unchanged pending common freeze. No source/geometry/popup mount yet."
+  ],
+  "limitations": [
+    "INT-63 current URL not independently reobserved; no owner state write or private handoff deposited in GitHub yet.",
+    "Exact-source composition and isolated classic worker evidence, not execution of assembled full product. No provider/bilateral/CI/common acceptance. Package inventory not regenerated.",
+    "Peer AC/OBS patches applied to local isolated copy. OBS C09 runtime hooks and custody not asserted operational; no peer approval inferred."
+  ],
+  "progress": "INT72/ES N/D",
+  "next": "Confirm actual current chat URL or obtain independent observation; private handoff/owner CAS after reread. Reconcile shared wiring, true source authority and safe geometry, final exact CI."
+}

@@ -1,0 +1,23 @@
+{
+    "schema":  "ove-int63-operator-confirmation/v1",
+    "utc":  "2026-12-10T16:43:23.1830895+00:00",
+    "ocp_id":  "local:signal-interpreter/overlays",
+    "url":  "https://chatgpt.com/c/6b186bd7-3f58-83e8-a13c-10e34f9cb7dc",
+    "operatorLiteral":  "https://chatgpt.com/c/6b186bd7-3f58-83e8-a13c-10e34f9cb7dc",
+    "source":  "Operator supplied exact current-conversation URL in direct response to request for confirmation; no automatic positive browser observation in this cycle. INT-63 D11 precedent.",
+    "priorVerifiedEvidenceSha":  "c59dc01bc59763346b22a3f5f667a3bd6b10bf0f7f5303e9cc37d8271c2c0ca3",
+    "guard":  {
+                  "ocp_id":  "local:signal-interpreter/overlays",
+                  "status":  "PASS_BINDING_ONLY",
+                  "reason":  "EXACT_REGISTERED_ACTIVE_URL",
+                  "registered_active_url":  "https://chatgpt.com/c/6b186bd7-3f58-83e8-a13c-10e34f9cb7dc",
+                  "observed_url":  "https://chatgpt.com/c/6b186bd7-3f58-83e8-a13c-10e34f9cb7dc",
+                  "checked_at":  "2026-12-10T16:43:21.9706062+00:00",
+                  "scope":  "Binding check only; authority, revision, continuity and caller evidence are separate mandatory controls."
+              },
+    "guardSha":  "3d4ee7cee4434b2c21c90ae6633b469c236392242bccbf3bb4fe6a99a723a59c",
+    "ocpRevision":  "1517b53ef6c57c8eb280dff3ea000fd2b49344534a4504628d9d086a2a634414",
+    "cddRevision":  "0d9cf16e5aa8425606f17715b6d072384be95a15b3aba157904c2ff4492ced4d",
+    "ipzEvidence":  "d6ad864ce7a3c5bd3a5a183a56c192a241ba1fec553f8bea59d00f2ee0df19ae",
+    "continuity":  "Same exact URL, prior positive receipt and literal continuation; no new binding or F transfer."
+}

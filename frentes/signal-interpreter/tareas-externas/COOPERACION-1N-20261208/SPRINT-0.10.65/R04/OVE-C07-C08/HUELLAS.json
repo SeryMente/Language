@@ -1,0 +1,115 @@
+{
+  "schema": "ove-handoff-c07-c08/v1",
+  "files": [
+    {
+      "name": "RECIBO-C07-OVE-R04.json",
+      "sha256": "7efbca0104c324f7abe4323e40eaff813978221c6ffd065b86f3edcdfc286816",
+      "blob": "8f3f9374c4b12457921e3c0e5f30d56d7860d306"
+    },
+    {
+      "name": "OVE-SI65-R04-C07-ACUMULATIVO.patch",
+      "sha256": "cbf07584f93271e3b0d7d0696cb5829a8866b3b4fb961d271fd214f6dede2a15",
+      "blob": "d278e81b305880fb54a8cedc3061f4c7752f7b1e"
+    },
+    {
+      "name": "CONTRATO-WIRING-C07.md",
+      "sha256": "e685afcba3d3b9251eb421c16f94e72cb4cdef256d5259bf512bef3adb1bf5be",
+      "blob": "9a62d6c0d642f9ecce830f116ef9e58ccde1bf65"
+    },
+    {
+      "name": "RESULTADO-C07-FINAL.json",
+      "sha256": "be3af16057b6a4df42c6a1e1e5852bf8909b57478e7c2d76300b947d765701c8",
+      "blob": "7e1144fdf0a6864a72351052346f5edf49cb59e9"
+    },
+    {
+      "name": "RESULTADO-CHROMIUM-MENU-Y-MINIMIZACION.json",
+      "sha256": "9f7e4c0c25fabbe7cbd447860bcc8cb30ea35e8561df304e12269839d7b19934",
+      "blob": "1dd55b02fade23b82101f36b426f9478b4b2b34c"
+    },
+    {
+      "name": "RESULTADO-COMPAT-TRA-C08.json",
+      "sha256": "2075806c6a3f44ca704c7825a01a61f344349fc0737f86c386ac8a11bdac615f",
+      "blob": "fdf45f2ef327db321df2721147c0d8e5c9187227"
+    },
+    {
+      "name": "RECIBO-C08-OVE-R04.json",
+      "sha256": "ff75bed3493bac28109e92c37fbf0d4e2176cef06cc1f4c96f6e4716e8b20d60",
+      "blob": "20ee5f94b99e2c62029832f28cb73cb93236e8a4"
+    },
+    {
+      "name": "OVE-SI65-R04-C08-MONTAJE-WORKER-SUPLEMENTO.patch",
+      "sha256": "2e435c5b8c2ce76e7f351e6112403ee4b6a5fd7d1f0569c6b696caa9463b515c",
+      "blob": "cbda40ad5d5b5a4a79f85cf4fca17e7955a335e6"
+    },
+    {
+      "name": "CONTRATO-MONTAJE-C08.md",
+      "sha256": "56fc543509b0333b20f0164dd27ba0d2e423d387e8cd1e982ce07b6cba5250a0",
+      "blob": "b76d95c9680b3974d2576568e98a13d7b43ad943"
+    },
+    {
+      "name": "RESULTADO-CHROMIUM-WORKER-CLASICO.json",
+      "sha256": "00f6e17c021f8c8f5a44b7d00d5ca108bc99a89a264cc9d4ffb18ad97d022e30",
+      "blob": "4c3943dad660fd95d125c9dc0aa39f8f7542f632"
+    },
+    {
+      "name": "RESULTADO-SUITES.json",
+      "sha256": "9fdaf40da72bb144eb3a644b7329b34810836988e97ea23d9cfa0bebab556c42",
+      "blob": "e52122c2f0aa3858a0c02a3055f9be05f39194eb"
+    },
+    {
+      "name": "PREMONTAJE-INVENTARIO.json",
+      "sha256": "9a7e8f8fcf14adfad8e9f33706c6a7a790255a82308046cce098335702931b29",
+      "blob": "15a43719db58422d001584b7fece0904590c3593"
+    },
+    {
+      "name": "RESULTADO-MONTAJE-PREPARACION.json",
+      "sha256": "d7d2e50d11ea8655b716738436cff4a56b7704bb9ccf947ef102727d6930a318",
+      "blob": "6146f31233e79b9cebe3a2196d60996c252cab42"
+    },
+    {
+      "name": "CONFIRMACION-INT63-OPERADOR.json",
+      "sha256": "2a3065180fa16c771e6102927e130a9946b83e1f3e3d45bc14989bdc802c0918",
+      "blob": "9024721abc992d746d5ddb8ef0b55428ad4da21a"
+    },
+    {
+      "name": "TEST-C07.mjs",
+      "sha256": "3306ef473f52e73a5ed80e8914ea53ac07127c1f37da3c3e14645fac31015281",
+      "blob": "cfeb03c39d00be6832bc99e298ba0fc90c0ab7ee"
+    },
+    {
+      "name": "FIXTURE-SOURCE.mjs",
+      "sha256": "e2eb49e47f67fbf32c77f52ab4ac86146af35ce0154d665c8365ba9e1233baae",
+      "blob": "6a5d9bafc692ea07e2f41154c62e6b325ab7a370"
+    },
+    {
+      "name": "FIXTURE-WORKER.mjs",
+      "sha256": "dba7bea457e32ccc539ef7c3deea90a99cf3a995fd416749f34a0b28cd9d09ff",
+      "blob": "763952f46ef02ce874da353cbaebe18967043b48"
+    },
+    {
+      "name": "FIXTURE-DASHBOARD.mjs",
+      "sha256": "e57e3e2ccbfa241d3cd41e721d90587839ed0a46994b8c61250fb9b1b486c114",
+      "blob": "8698bffd6e8140c49915ff1954e076fcaac6bb12"
+    },
+    {
+      "name": "PROBAR-CHROMIUM-MENU.mjs",
+      "sha256": "0fb4513d0fd3b1591000085e5ff687be77c333ee0b7d6dee3e46364720f2cccc",
+      "blob": "32030243a72dd4e62d2f2d2f5a8fb72fcdd92442"
+    },
+    {
+      "name": "RESULTADO-CHROMIUM-MENU-PRELIMINAR.json",
+      "sha256": "b50244b65738535d1151b81521afc264a46cfaedc1285eb0b8661a532918533f",
+      "blob": "94d3d04387d4129b1ff6320e7e320ee7e3f5e079"
+    },
+    {
+      "name": "RESULTADO-CHROMIUM-MENU-Y-MINIMIZACION-PRELIMINAR.json",
+      "sha256": "2c535acd5d11038b2806c5fcf224b736c4edebe39db940f099ef355593030c70",
+      "blob": "c2ec9e626798979d0ba211bb40d2d7317d57944e"
+    },
+    {
+      "name": "TRASPASO.md",
+      "sha256": "69083acf3933f80c5434e43b02d91d7f12591cce635d6cb0596b01212dd9da11",
+      "blob": "4001b23abba7c2c82cd4fc244b7d98a29444dc51"
+    }
+  ]
+}

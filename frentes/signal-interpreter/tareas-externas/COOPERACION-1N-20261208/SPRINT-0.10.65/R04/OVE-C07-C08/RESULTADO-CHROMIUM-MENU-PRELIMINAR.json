@@ -1,0 +1,8 @@
+{
+  "status": "FAIL",
+  "tests": 0,
+  "results": [],
+  "workerResults": [],
+  "error": "Error: timeout\n    at until (file:///C:/Users/fila4/Desktop/Ser%20y%20Mente/Language/frentes/signal-interpreter/frentes/overlays/tareas-externas/OVE-SI65-R04/C07-NO-INSTALAR/PROBAR-CHROMIUM-MENU.mjs:15:186)\n    at async file:///C:/Users/fila4/Desktop/Ser%20y%20Mente/Language/frentes/signal-interpreter/frentes/overlays/tareas-externas/OVE-SI65-R04/C07-NO-INSTALAR/PROBAR-CHROMIUM-MENU.mjs:29:8\nfixture state: {\"state\":{\"starts\":0,\"stops\":0,\"stage\":\"INIT\",\"bridge\":{\"registered\":false,\"busy\":false,\"local\":false,\"remote\":false,\"remoteCommitted\":false,\"erasureVerified\":false,\"removed\":false,\"cleanupWatch\":false,\"geometry\":null},\"menu\":{\"ready\":false,\"busy\":false},\"health\":{\"schema\":\"si-tra-health/v1\",\"stage\":\"IDLE\",\"reasonCode\":null,\"availability\":\"UNKNOWN\",\"view\":\"CERRADO\"},\"cleanup\":{\"stage\":\"VIEW_ERASURE_CLEAR\",\"pending\":0},\"visible\":true,\"rows\":[]},\"closeDebug\":null}",
+  "qualification": "Actual isolated Chromium MV3 menu and source documents, real ports/visibility, exact OVE/TRA owner/wire/renderer and OBS modules, synthetic controller and authority, no provider/media/capture"
+}

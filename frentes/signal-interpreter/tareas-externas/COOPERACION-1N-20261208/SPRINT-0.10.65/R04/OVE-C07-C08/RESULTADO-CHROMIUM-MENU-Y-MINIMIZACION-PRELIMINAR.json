@@ -1,0 +1,53 @@
+{
+  "status": "FAIL",
+  "tests": 11,
+  "results": [
+    {
+      "name": "real-source-session-and-menu-port",
+      "pass": true
+    },
+    {
+      "name": "real-dashboard-authenticated-state",
+      "pass": true
+    },
+    {
+      "name": "source-hidden-when-menu-active",
+      "pass": true
+    },
+    {
+      "name": "synthetic-event-no-close",
+      "pass": true
+    },
+    {
+      "name": "actual-menu-close-keeps-session",
+      "pass": true
+    },
+    {
+      "name": "menu-restoration-permitted",
+      "pass": true
+    },
+    {
+      "name": "actual-restore-focuses-only-source",
+      "pass": true
+    },
+    {
+      "name": "geometry-preserved-after-menu-restore",
+      "pass": true
+    },
+    {
+      "name": "dashboard-retained-no-new-view-tab",
+      "pass": true
+    },
+    {
+      "name": "maximized-tab-actual-source-hidden",
+      "pass": true
+    },
+    {
+      "name": "minimize-no-geometry-retains-view-and-text",
+      "pass": false
+    }
+  ],
+  "workerResults": [],
+  "error": "Error: minimize-no-geometry-retains-view-and-text\n    at test (file:///C:/Users/fila4/Desktop/Ser%20y%20Mente/Language/frentes/signal-interpreter/frentes/overlays/tareas-externas/OVE-SI65-R04/C07-NO-INSTALAR/PROBAR-CHROMIUM-MENU.mjs:19:74)\n    at file:///C:/Users/fila4/Desktop/Ser%20y%20Mente/Language/frentes/signal-interpreter/frentes/overlays/tareas-externas/OVE-SI65-R04/C07-NO-INSTALAR/PROBAR-CHROMIUM-MENU.mjs:61:2\nfixture state: {\"state\":{\"starts\":1,\"stops\":0,\"stage\":\"TAB_RETAINED\",\"bridge\":{\"registered\":true,\"busy\":false,\"local\":false,\"remote\":true,\"remoteCommitted\":true,\"erasureVerified\":false,\"removed\":false,\"cleanupWatch\":false,\"geometry\":{\"x\":40,\"y\":100,\"w\":420,\"h\":280}},\"menu\":{\"ready\":true,\"busy\":false},\"health\":{\"schema\":\"si-tra-health/v1\",\"stage\":\"ACTIVE\",\"reasonCode\":null,\"availability\":\"AVAILABLE\",\"view\":\"PESTANA\"},\"cleanup\":{\"stage\":\"VIEW_ERASURE_CLEAR\",\"pending\":0},\"visible\":false,\"rows\":[]},\"closeDebug\":null}",
+  "qualification": "Actual isolated Chromium MV3 menu and source documents, real ports/visibility, exact OVE/TRA owner/wire/renderer and OBS modules, synthetic controller and authority, no provider/media/capture"
+}

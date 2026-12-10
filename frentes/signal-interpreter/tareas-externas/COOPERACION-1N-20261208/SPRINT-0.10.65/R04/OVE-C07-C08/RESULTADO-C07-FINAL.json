@@ -1,0 +1,132 @@
+{
+  "status": "PASS",
+  "tests": 31,
+  "passed": 31,
+  "results": [
+    {
+      "id": "wire-roundtrip-branded-local-projection",
+      "pass": true
+    },
+    {
+      "id": "wire-rejects-extra-text-or-id",
+      "pass": true
+    },
+    {
+      "id": "wire-no-false-action",
+      "pass": true
+    },
+    {
+      "id": "wire-all-diagnostic-reasons",
+      "pass": true
+    },
+    {
+      "id": "authenticated-read-close-restore",
+      "pass": true
+    },
+    {
+      "id": "dashboard-read-has-no-private-identifiers",
+      "pass": true
+    },
+    {
+      "id": "untrusted-click-denied-before-message",
+      "pass": true
+    },
+    {
+      "id": "one-shot-consumption-replay-denied",
+      "pass": true
+    },
+    {
+      "id": "wrong-op-denied",
+      "pass": true
+    },
+    {
+      "id": "wrong-window-denied",
+      "pass": true
+    },
+    {
+      "id": "wrong-dashboard-sender-denied",
+      "pass": true
+    },
+    {
+      "id": "subframe-rejected",
+      "pass": true
+    },
+    {
+      "id": "worker-source-context-reauth",
+      "pass": true
+    },
+    {
+      "id": "same-route-new-call-start-denied",
+      "pass": true
+    },
+    {
+      "id": "binding-generation-stale-denied",
+      "pass": true
+    },
+    {
+      "id": "scope-epoch-changed-denied",
+      "pass": true
+    },
+    {
+      "id": "expired-read-ticket-no-focus",
+      "pass": true
+    },
+    {
+      "id": "inactive-dashboard-cannot-focus-call",
+      "pass": true
+    },
+    {
+      "id": "source-navigation-invalidates-ticket",
+      "pass": true
+    },
+    {
+      "id": "source-removed-no-action",
+      "pass": true
+    },
+    {
+      "id": "worker-dispose-clears-pending-and-no-auto-replay",
+      "pass": true
+    },
+    {
+      "id": "source-no-safe-geometry-denies-restore",
+      "pass": true
+    },
+    {
+      "id": "async-cancel-no-late-restore",
+      "pass": true
+    },
+    {
+      "id": "epoch-change-during-geometry-await",
+      "pass": true
+    },
+    {
+      "id": "dashboard-disconnect-cancels-late-restore",
+      "pass": true
+    },
+    {
+      "id": "placement-event-not-poll",
+      "pass": true
+    },
+    {
+      "id": "placement-hidden-not-ready",
+      "pass": true
+    },
+    {
+      "id": "ambiguous-source-same-window-denied",
+      "pass": true
+    },
+    {
+      "id": "source-registration-denied-by-authority",
+      "pass": true
+    },
+    {
+      "id": "source-ticket-replaced-denies-focus",
+      "pass": true
+    },
+    {
+      "id": "focus-ready-precedes-tab-update",
+      "pass": true
+    }
+  ],
+  "qualification": "Node exact OVE modules. Simulated async Chrome ports/tabs/sender/authority, trusted Event synthetic boundary. No live browser, provider, calls, capture, MIC, network or installation."
+}

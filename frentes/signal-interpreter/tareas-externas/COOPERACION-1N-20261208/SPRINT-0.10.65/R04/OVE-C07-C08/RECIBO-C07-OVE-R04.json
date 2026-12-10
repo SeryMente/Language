@@ -1,0 +1,214 @@
+{
+  "schema": "ove-si65-r04-c07/v1",
+  "status": "R4_DELTA_AISLADO_VERIFICADO_PENDIENTE_MONTAJE_COMUN",
+  "ocp": "local:signal-interpreter/overlays",
+  "deliveryId": "SI-20261209-0.10.65-01",
+  "sprint": "SI-SPRINT-20261209-0.10.65",
+  "revision": "R04",
+  "base": "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
+  "specCommit": "95a70d3c7c21fe8f65eb679867355b3faf7e9ef5",
+  "specBlob": "357e7671141a6d7562d7437301c24f3aba49663c",
+  "literal": "Avanza implacablemente bajo riguroso PAO",
+  "int63": {
+    "status": "NOT_REOBSERVED",
+    "registered": "https://chatgpt.com/c/6b186bd7-3f58-83e8-a13c-10e34f9cb7dc",
+    "previousReceipt": "c59dc01bc59763346b22a3f5f667a3bd6b10bf0f7f5303e9cc37d8271c2c0ca3",
+    "observationUtc": "2026-12-10T16:14:05.2714503+00:00",
+    "actual": null,
+    "reason": "Read-only active URL inspection did not match; no tab selection or interference; R4 independent preparation."
+  },
+  "ipz": {
+    "propagation": "1n-r03",
+    "sufficiencyReceiptHash": "d6ad864ce7a3c5bd3a5a183a56c192a241ba1fec553f8bea59d00f2ee0df19ae",
+    "status": "INSTALACION_Y_SUFICIENCIA_ACREDITADAS",
+    "norms": [
+      "INT-67-R01",
+      "INT-68-R01",
+      "INT-70-R01",
+      "INT-71-R01",
+      "INT-72-R01",
+      "INT-69-R03"
+    ]
+  },
+  "ocpRevision": "1517b53ef6c57c8eb280dff3ea000fd2b49344534a4504628d9d086a2a634414",
+  "cddRevision": "0d9cf16e5aa8425606f17715b6d072384be95a15b3aba157904c2ff4492ced4d",
+  "priorReceipt": "c0e4b58336586f63020247ebe00f1c0b943eb2fe234e30d4c8a25039c53744af",
+  "priorPatch": "d2e45591fcb6ffdd979c275b34fa5dc2af344c092a37faeb498f43cacd92d9a5",
+  "peerReturns": {
+    "TRA": {
+      "C08": 7592330895,
+      "C09Proposal": 7592577898,
+      "qualification": "C08 exact 7/7 blobs and host read, C09 server admission proposal acknowledged; not deployed"
+    },
+    "OBS": {
+      "C08": 7592126707,
+      "C09": 7592627710,
+      "receipt": "650128545b665ce67b75703a9261f0406ce39960781bf3860ad2c71f84c2b3e4",
+      "qualification": "Owner return acquired; no own rerun/integration of C09 RPC/custody"
+    },
+    "AC": {
+      "C09R02": 7591845979,
+      "receipt": "3724f44bc937d0a5e96e1a330da80aae57ef166c3b3cc8b548269d3615cbd601",
+      "qualification": "Owner return acquired; no new guard modification"
+    }
+  },
+  "tra": {
+    "sha": "7ec4ba32fcc09f2eca10260b6bfb8891b6eb8664",
+    "previous": "e94c21ae1fbc2ed96b047525f9fd3a5b4219853c",
+    "hostSha": "1607931e2687fb543a34b402816ca3acec2d074541de3123b4ec85949cbfd810",
+    "blobs": {
+      "extension/tra-opi/call-document.js": "155e0e31f82bda059e7e88e34693b8d23535c849",
+      "extension/tra-opi/live-controller.mjs": "d8fc1a188f68b997c4f42bdb3cababa0419bd735",
+      "extension/tra-opi/semantic-renderer.mjs": "9accc4e1d99946b74f97741a42a34505719cc28d",
+      "extension/tra-opi/session-view-owner.mjs": "f400dc90be47df01c6c6432352c81c19e06eb3e7",
+      "extension/tra-opi/view-wire.mjs": "9e111b778f3d9b1fe051ea47a3d87bf4cd66d7a9",
+      "tools/tra-opi/live-controller.test.mjs": "720abc4be4fb4c4fc7581c2b2477e136744e9aa8",
+      "tools/tra-opi/session-view-owner.test.mjs": "9aa0334c350612d99f0534b4284e4f003dc83dcc"
+    },
+    "comparison": "7 paths vs .64, only host vs TRA C06, 7/7 exact GitHub blobs observed"
+  },
+  "obs": {
+    "receipt": "f38ed9d745902a5d852ba61e1c75ab6f02dba9b87c4056e5fb8d9be78f5b5c2a",
+    "dependencies": {
+      "attempt-evidence.mjs": "c08d2b027024292837f2ac6177982c64cd9c32808d5afe2d66dbc45507267a11",
+      "owner-signals.mjs": "65de02919d5b2b89ba738db6eea9cfdca8a90a381d92cedcc04f7b758e609b0b"
+    },
+    "latestRPCComment": 7591747155,
+    "qualification": "C06 exact acquired and consumed; C07 owner return acquired, not integrated by OVE."
+  },
+  "patch": {
+    "path": "OVE-SI65-R04-C07-ACUMULATIVO.patch",
+    "sha256": "cbf07584f93271e3b0d7d0696cb5829a8866b3b4fb961d271fd214f6dede2a15",
+    "paths": 22,
+    "applyCheck": "PASS exact bytes",
+    "supersedes": "C06/C05/C04/C03/C02; do not stack",
+    "sharedPathsChanged": 0
+  },
+  "artifacts": {
+    "extension/ove-ui/geometry.mjs": "c67c37da219a426f71ae7632f71f5442a77591e0bd8f917040dc8cdb7fc987bb",
+    "extension/ove-ui/coordinator.mjs": "ea8145e578c89d4fe5a4df4ae1f8adc730275c3a93d2e0c4514eb8e0aa4bba27",
+    "extension/ove-ui/shell.mjs": "a91d7acd1a7f905e8bd273374acd12723042a93d2cbdb00659676d971aa158d3",
+    "extension/ove-ui/obs-health-adapter.mjs": "dab6ce33eb9a6f4507c67e52667aa5f0939b435f9965095b168fa47bfb8b0028",
+    "extension/ove-ui/view-client.mjs": "b627397e1cce9f5260adaff6f8fd00c8717b6f4ddcb6b7f90c6ec38ecdbff247",
+    "extension/ove-ui/tab-owner.mjs": "e66464f332b9629a3c53084357888499071d9639180dd42ed7269d12c8635d91",
+    "extension/ove-ui/transcript-tab.mjs": "37c8b6d04bd4f0440a550d152083b844f601b583321d49e2383fd738e5854d20",
+    "extension/ove-ui/transcript-tab.html": "55fc18304a6e8531f30cd8e6192513d66e1d9fde848f91c584cbd538700b8bfb",
+    "extension/ove-ui/transcript-tab.css": "5ea105aa8868d525eb87c414423152ee1b8c1d1b970ea22f799cd4c7517e9768",
+    "extension/ove-ui/transcript-entry.mjs": "6621c66f4fd70387785c318b610a79dd2dcc08f75a07f52e97553deedc9e4122",
+    "tools/ove-r04-unit.mjs": "313f8ec93af1791596be95afea070e011d8727ed1878c1be53402a116b49d6f2",
+    "tools/ove-r04-view-unit.mjs": "e7fdc01ce30854db958a0d930e6837b1e909a0cf89f2bd421a2759341e4deeeb",
+    "extension/ove-ui/obs-bridge.mjs": "dc3588fa956bf4bc6fb253e37d0d35d80f969cbcb90376dc700bbab85ba26351",
+    "extension/ove-ui/local-presentation.mjs": "2eefde034231be9795372f3dd0484544ee5d960ed44d1094b18a24ae780c2d6b",
+    "extension/ove-ui/presentation-signals.mjs": "9df0efadfbe810d91594c5b4655b5e412f5a4d3ad551fcffbd3d3e88b37ff5dd",
+    "extension/ove-ui/source-view-bridge.mjs": "f6702b87888c2d9abf12f84bcce4f3819f116333e0e6e2778b42429bf06a8283",
+    "extension/ove-ui/tab-bootstrap.mjs": "fa0f43c95c1e765622c60cd7eac63d35a4e34555aab95854a49289f1172c3dba",
+    "extension/ove-ui/view-broker.mjs": "dc521eb4d9aefc074539e0c51305050e6551cf28eb56b100acccdea8e357a04f",
+    "extension/ove-ui/call-presentation-entry.mjs": "7010ec220b2d6f6a8df8d379d66475e708c7f1966d1be4266b39ae74c6d3be0b",
+    "extension/ove-ui/presentation-status.mjs": "47a28537c7d75c711fb399d756841ab388e9b4d091df810db5af1983b7884e3e",
+    "extension/ove-ui/placement-context.mjs": "972c6ce53f0fe929f7cf45052d0989c2d169550f190c217049686ed6a295c0cc",
+    "extension/ove-ui/menu-channel.mjs": "f49fefc39cce83ef8bbd4c08099084e829ce647e4b01065fdcc4ae39ac871bf6"
+  },
+  "contractSha": "e685afcba3d3b9251eb421c16f94e72cb4cdef256d5259bf512bef3adb1bf5be",
+  "tests": {
+    "nodeBeforeFocus": {
+      "path": "RESULTADO-C07-PRE-FOCUS.json",
+      "sha256": "7d51e04215d45885b8eacd69e30478c4de7c921aa4deed51f809a89f6bd33715",
+      "tests": 29,
+      "passed": 29,
+      "status": "PASS"
+    },
+    "menuNodeFinal": {
+      "path": "RESULTADO-C07-FINAL.json",
+      "sha256": "be3af16057b6a4df42c6a1e1e5852bf8909b57478e7c2d76300b947d765701c8",
+      "tests": 31,
+      "passed": 31,
+      "status": "PASS"
+    },
+    "browserInitial": {
+      "path": "RESULTADO-CHROMIUM-MENU-PRELIMINAR.json",
+      "sha256": "b50244b65738535d1151b81521afc264a46cfaedc1285eb0b8661a532918533f",
+      "tests": 0,
+      "passed": 0,
+      "status": "FAIL"
+    },
+    "browserMenu": {
+      "path": "RESULTADO-CHROMIUM-MENU.json",
+      "sha256": "3d4d65c0dc6f2d2ecd3d0c09104e9c9d38bb21f4d2e77dd391586ba15ec951a2",
+      "tests": 12,
+      "passed": 12,
+      "status": "PASS"
+    },
+    "browserCombinedInitial": {
+      "path": "RESULTADO-CHROMIUM-MENU-Y-MINIMIZACION-PRELIMINAR.json",
+      "sha256": "2c535acd5d11038b2806c5fcf224b736c4edebe39db940f099ef355593030c70",
+      "tests": 11,
+      "passed": 10,
+      "status": "FAIL"
+    },
+    "browserCombinedFinal": {
+      "path": "RESULTADO-CHROMIUM-MENU-Y-MINIMIZACION.json",
+      "sha256": "9f7e4c0c25fabbe7cbd447860bcc8cb30ea35e8561df304e12269839d7b19934",
+      "tests": 16,
+      "passed": 16,
+      "status": "PASS"
+    },
+    "traC08Compatibility": {
+      "path": "RESULTADO-COMPAT-TRA-C08.json",
+      "sha256": "2075806c6a3f44ca704c7825a01a61f344349fc0737f86c386ac8a11bdac615f",
+      "tests": 53,
+      "passed": 53,
+      "status": "PASS"
+    }
+  },
+  "evidenceSources": {
+    "TEST-C07.mjs": "3306ef473f52e73a5ed80e8914ea53ac07127c1f37da3c3e14645fac31015281",
+    "FIXTURE-SOURCE.mjs": "e2eb49e47f67fbf32c77f52ab4ac86146af35ce0154d665c8365ba9e1233baae",
+    "FIXTURE-WORKER.mjs": "dba7bea457e32ccc539ef7c3deea90a99cf3a995fd416749f34a0b28cd9d09ff",
+    "FIXTURE-DASHBOARD.mjs": "e57e3e2ccbfa241d3cd41e721d90587839ed0a46994b8c61250fb9b1b486c114",
+    "PROBAR-CHROMIUM-MENU.mjs": "0fb4513d0fd3b1591000085e5ff687be77c333ee0b7d6dee3e46364720f2cccc",
+    "PRODUCT-TRANSCRIPT-ENTRY-PRESERVED.mjs": "6621c66f4fd70387785c318b610a79dd2dcc08f75a07f52e97553deedc9e4122",
+    "TRA-C08-call-document.js": "1607931e2687fb543a34b402816ca3acec2d074541de3123b4ec85949cbfd810",
+    "PREPARAR-CHROMIUM-MENU.cjs": "8af95057c031730c15a4337d706bd647f84a54cd42394dffc50b9a57c26b950b",
+    "PREPARAR-MINIMIZACION-C07.cjs": "4799a1af1f136ef3aec967fd3041ee6e5909080cdbcea96bda8563254ee34964",
+    "REFINAR-MINIMIZACION-C07.cjs": "44d1feefa3fca564a4a124a6d56f2de57d248aebd8f528b6766bfca45b9fc57d"
+  },
+  "flaws": [
+    "First source inspection used wrong background path; corrected to extension/action-router.js/extension/background.js.",
+    "First real browser fixture omitted owner proof required by synthetic controller; failed before session; corrected fixture only, 12/12.",
+    "Initial combined browser fixture read source visibility before focus restoration completed; 10/11, re-read actual state after retained view ready; final 16/16.",
+    "TRA C08 grant issuance, OBS C09 custody, AC C09-R02 and actual product wiring/CI not exercised by these tests.",
+    "INT-63 not reobserved, no mutation of shared canonical record."
+  ],
+  "decisions": [
+    "15s single-use menu ticket, 1.5s default placement wait, two-phase focus, 20s bounded minimize protocol; proposed technical defaults pending integration/owner validation.",
+    "Use exact same-window source; deny ambiguity. No automatic focus outside explicit view command."
+  ],
+  "live": {
+    "version": "0.10.64",
+    "filesUnchanged": 70
+  },
+  "requirements": {
+    "SI65-R06": {
+      "scenario": "C",
+      "proposedLevel": 2,
+      "qualification": "Partial exact-source evidence, no runtime acceptance or common cut"
+    },
+    "SI65-R12": {
+      "scenario": "C",
+      "proposedLevel": 2,
+      "qualification": "Partial exact-source evidence, no runtime acceptance or common cut"
+    },
+    "SI65-R13": {
+      "scenario": "C",
+      "proposedLevel": 2,
+      "qualification": "Partial exact-source evidence, no runtime acceptance or common cut"
+    },
+    "SI65-R14": {
+      "scenario": "C",
+      "proposedLevel": 2,
+      "qualification": "Partial exact-source evidence, no runtime acceptance or common cut"
+    }
+  },
+  "progress": "N/D common INT72/ES; 100 passing checks are isolated evidence, not overall sprint completion",
+  "next": "Reaccredit actual active URL and deposit C07 handoff; reconcile authenticated classic worker/host/geometry/popup/WAR/manifest and exact AC/OBS/TRA contributions; common CI and provider/bilateral/acceptance gates remain."
+}
