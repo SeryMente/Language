@@ -1,0 +1,107 @@
+{
+  "schema": "si65-obs-c13-cloud-composition/v1",
+  "sprint": "SI-SPRINT-20261209-0.10.65",
+  "revision": "R04",
+  "status": "CLOUD_AVAILABLE_COMPOSITION_NO_GO",
+  "base": "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
+  "snapshot": "90e1770fabdfde4ed87703b4e30a49d71b1b5bff",
+  "inputs": {
+    "ac": "C09-R02",
+    "obs": [
+      "C02",
+      "C10",
+      "C11-R02",
+      "C12-R02"
+    ],
+    "ove": [
+      "C07",
+      "C08",
+      "C09"
+    ],
+    "tra": "a87f1f6fb30a2972f0c0ca1b393fb7b26c5201d6",
+    "notAdopted": [
+      "AC C20 local",
+      "OVE C10 local",
+      "TRA C12 proposal"
+    ]
+  },
+  "restoredCI": {
+    "run": 48656042046,
+    "job": 149554226040,
+    "conclusion": "success",
+    "relay": "35/35 mocked; exact apply/reverse and hashes"
+  },
+  "composition": {
+    "run": 48659683950,
+    "job": 149556930582,
+    "commit": "323c26d3d718a5b6fe3ea123817957e063e3f83d",
+    "artifact": 16462402316,
+    "tree": "dacfde8ee6f88baf2339e0b4dab01f2c96592e01",
+    "patches": "8/8",
+    "paths": 58,
+    "groups": "13/15",
+    "tra": "109/109",
+    "ove": "69/69",
+    "obsRelay": "35/35",
+    "originalFailed": [
+      "dashboard-navigation-test.mjs: legacy disabled label",
+      "overlay-global-toggle-regression-test.mjs: stale payload inventory"
+    ],
+    "mount": {
+      "manifestLoadsRuntime": false,
+      "workerMentionsRuntime": false,
+      "contentMentionsRuntime": false,
+      "version": "0.10.64"
+    }
+  },
+  "diagnostic": {
+    "run": 48660051432,
+    "job": 149558219254,
+    "commit": "c037d2cc8f976c207279b9c74902fab32280977f",
+    "artifact": 16462492654,
+    "tree": "dacfde8ee6f88baf2339e0b4dab01f2c96592e01",
+    "inventory": {
+      "staleExisting": 11,
+      "newExtensionPaths": 30,
+      "diagnosticCount": 100,
+      "sha256": "c6e173ee48c78dc512db30a930c55c55f39c5c536de9a7aa645afdb22994576a",
+      "overlayUnchangedTest": "PASS",
+      "restoredOriginal": true
+    },
+    "dashboardDifferential": "PASS (legacy expectation failure retained)",
+    "legacyReleaseValidator": "FAIL old disabled label",
+    "browser": "FAIL startup timeout, 0/21",
+    "qualification": "original gates unchanged; diagnostic only"
+  },
+  "replay": {
+    "run": 48660384163,
+    "job": 149559388138,
+    "commit": "270bdcc647e416ea0bc5d79a348f949977edb927",
+    "status": "completed",
+    "conclusion": "success",
+    "scope": "exact C09 browser scenario, Playwright transport adaptation, isolated synthetic only",
+    "result": {
+      "status": "PASS_BROWSER_REPLAY_ONLY",
+      "tree": "dacfde8ee6f88baf2339e0b4dab01f2c96592e01",
+      "browser": {
+        "exit": 0,
+        "checks": 21,
+        "passed": 21,
+        "status": "PASS",
+        "error": "",
+        "qualification": "exact C09 owner browser fixture, synthetic controller and authority; not actual platform/media/capture"
+      },
+      "scenarioBodySha256": "a9de6e68f9893c6bb6de42e358a5334779f5dd9299e55d7ddd604f93cfc29143",
+      "adaptedDriverSha256": "8431a34d5bdea91f00466efbad93b7471debaa7be7c6bb335bc2915c1e1b04f7",
+      "canonicalC13": "FAIL preserved"
+    }
+  },
+  "progress": "INT72/ES N/D; EN_PREPARACION",
+  "pending": [
+    "AC/General exact authorized current mount, genuine admission, ACK, release and explicit genesis",
+    "OVE/TRA/General reconcile truthful status semantics and test expectations, no automatic capture",
+    "General exact freeze, version, inventory, full CI and single delivery",
+    "OBS R09/R10 real authorized Drive and audio/host acceptance"
+  ],
+  "coordination": "https://github.com/SeryMente/Language/issues/13#issuecomment-7602280139"
+}
