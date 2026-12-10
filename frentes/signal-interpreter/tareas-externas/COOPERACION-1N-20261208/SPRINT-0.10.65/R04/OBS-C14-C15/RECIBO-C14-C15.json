@@ -1,0 +1,468 @@
+{
+  "schema": "si65-obs-c14-c15-missed-call/v1",
+  "sprint": "SI-SPRINT-20261209-0.10.65",
+  "revision": "R04",
+  "status": "OBS_DIAGNOSTIC_NATIVE_TRANSPORT_VERIFIED_NOT_MOUNTED",
+  "priority": "Operator ratified missed-call prevention and diagnostic capacity as central .65 objective. Other R04 criteria preserved.",
+  "base": "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
+  "remoteCut": "719e3aca3b7f24a6c6f34ba8f7afa9093a100784",
+  "tree": "dacfde8ee6f88baf2339e0b4dab01f2c96592e01",
+  "identity": {
+    "ocp": "local:signal-interpreter/observabilidad",
+    "F": "20261204-094757",
+    "ocpSha256": "2ae8e2c7f9c071f09f4915d0af02ef49ea7cae46013e41687d8f6fdc9a3757fb",
+    "cddSha256": "cdf25fa38f0aebb72d160d507ff8dd89a99f21bea8f7f1cb909b5f875f7ff28a",
+    "binding": "registered operator-confirmed; no fresh browser observation",
+    "rules": [
+      "INT-67-R02",
+      "INT-68-R01",
+      "INT-69-R03",
+      "INT-70-R01",
+      "INT-71-R01",
+      "INT-72-R01",
+      "INT-74-R04"
+    ],
+    "ipz": "sufficient"
+  },
+  "c14": {
+    "run": 48662982325,
+    "job": 149568563781,
+    "commit": "a391a58a3b18ca08260c603abb01e14661f331c8",
+    "artifact": 16462806979,
+    "ownerOriginal": "22/22",
+    "result": {
+      "status": "PASS_OWNER_HOOKS_DIAGNOSTIC_ONLY",
+      "tree": "dacfde8ee6f88baf2339e0b4dab01f2c96592e01",
+      "evidence": {
+        "status": "PASS",
+        "ownerCases": 11,
+        "assertions": 469,
+        "counters": {
+          "projection": 116,
+          "identity": 161,
+          "privacy": 88,
+          "late": 8,
+          "missing": 32,
+          "consistency": 41,
+          "guard": 23
+        },
+        "summary": [
+          {
+            "mode": "deadline",
+            "clicks": 1,
+            "auths": 2,
+            "validates": 2,
+            "releases": 1,
+            "hopCount": 4,
+            "workerMissing": 0,
+            "lateCount": 0,
+            "firstValidation": {
+              "hop": "VALIDATE",
+              "ordinal": 1,
+              "decision": "authorization-document-revalidation-failed",
+              "clientBudgetMs": 400,
+              "clientResolutionMs": 121,
+              "callbackAfterBudgetMs": -279,
+              "workerReceived": true,
+              "workerRouteProof": "DEADLINE_EXCEEDED",
+              "lateTerminal": null
+            }
+          },
+          {
+            "mode": "timeout-no-reply",
+            "clicks": 1,
+            "auths": 2,
+            "validates": 2,
+            "releases": 1,
+            "hopCount": 4,
+            "workerMissing": 1,
+            "lateCount": 1,
+            "firstValidation": {
+              "hop": "VALIDATE",
+              "ordinal": 1,
+              "decision": "authorization-ipc-timeout",
+              "clientBudgetMs": 400,
+              "clientResolutionMs": 400,
+              "callbackAfterBudgetMs": 40,
+              "workerReceived": false,
+              "workerRouteProof": null,
+              "lateTerminal": "OK"
+            }
+          },
+          {
+            "mode": "late-valid",
+            "clicks": 0,
+            "auths": 1,
+            "validates": 1,
+            "releases": 1,
+            "hopCount": 2,
+            "workerMissing": 0,
+            "lateCount": 1,
+            "firstValidation": {
+              "hop": "VALIDATE",
+              "ordinal": 1,
+              "decision": "authorization-ipc-timeout",
+              "clientBudgetMs": 400,
+              "clientResolutionMs": 551,
+              "callbackAfterBudgetMs": 151,
+              "workerReceived": true,
+              "workerRouteProof": "VERIFIED",
+              "lateTerminal": "OK"
+            }
+          },
+          {
+            "mode": "permanent",
+            "clicks": 0,
+            "auths": 1,
+            "validates": 1,
+            "releases": 1,
+            "hopCount": 2,
+            "workerMissing": 0,
+            "lateCount": 0,
+            "firstValidation": {
+              "hop": "VALIDATE",
+              "ordinal": 1,
+              "decision": "authorization-document-revalidation-failed",
+              "clientBudgetMs": 400,
+              "clientResolutionMs": 0,
+              "callbackAfterBudgetMs": -400,
+              "workerReceived": true,
+              "workerRouteProof": "DOCUMENT_ROUTE_MISMATCH",
+              "lateTerminal": null
+            }
+          },
+          {
+            "mode": "withdrawn",
+            "clicks": 0,
+            "auths": 1,
+            "validates": 1,
+            "releases": 1,
+            "hopCount": 2,
+            "workerMissing": 0,
+            "lateCount": 0,
+            "firstValidation": {
+              "hop": "VALIDATE",
+              "ordinal": 1,
+              "decision": "authorization-document-revalidation-failed",
+              "clientBudgetMs": 400,
+              "clientResolutionMs": 121,
+              "callbackAfterBudgetMs": -279,
+              "workerReceived": true,
+              "workerRouteProof": "DEADLINE_EXCEEDED",
+              "lateTerminal": null
+            }
+          },
+          {
+            "mode": "release-denied",
+            "clicks": 0,
+            "auths": 1,
+            "validates": 1,
+            "releases": 1,
+            "hopCount": 2,
+            "workerMissing": 0,
+            "lateCount": 0,
+            "firstValidation": {
+              "hop": "VALIDATE",
+              "ordinal": 1,
+              "decision": "authorization-document-revalidation-failed",
+              "clientBudgetMs": 400,
+              "clientResolutionMs": 121,
+              "callbackAfterBudgetMs": -279,
+              "workerReceived": true,
+              "workerRouteProof": "DEADLINE_EXCEEDED",
+              "lateTerminal": null
+            }
+          },
+          {
+            "mode": "rearm",
+            "clicks": 0,
+            "auths": 1,
+            "validates": 1,
+            "releases": 1,
+            "hopCount": 2,
+            "workerMissing": 0,
+            "lateCount": 0,
+            "firstValidation": {
+              "hop": "VALIDATE",
+              "ordinal": 1,
+              "decision": "authorization-document-revalidation-failed",
+              "clientBudgetMs": 400,
+              "clientResolutionMs": 121,
+              "callbackAfterBudgetMs": -279,
+              "workerReceived": true,
+              "workerRouteProof": "DEADLINE_EXCEEDED",
+              "lateTerminal": null
+            }
+          },
+          {
+            "mode": "late-release",
+            "clicks": 0,
+            "auths": 1,
+            "validates": 1,
+            "releases": 1,
+            "hopCount": 2,
+            "workerMissing": 0,
+            "lateCount": 0,
+            "firstValidation": {
+              "hop": "VALIDATE",
+              "ordinal": 1,
+              "decision": "authorization-document-revalidation-failed",
+              "clientBudgetMs": 400,
+              "clientResolutionMs": 121,
+              "callbackAfterBudgetMs": -279,
+              "workerReceived": true,
+              "workerRouteProof": "DEADLINE_EXCEEDED",
+              "lateTerminal": null
+            }
+          },
+          {
+            "mode": "duplicate",
+            "clicks": 1,
+            "auths": 2,
+            "validates": 2,
+            "releases": 1,
+            "hopCount": 4,
+            "workerMissing": 0,
+            "lateCount": 0,
+            "firstValidation": {
+              "hop": "VALIDATE",
+              "ordinal": 1,
+              "decision": "authorization-document-revalidation-failed",
+              "clientBudgetMs": 400,
+              "clientResolutionMs": 121,
+              "callbackAfterBudgetMs": -279,
+              "workerReceived": true,
+              "workerRouteProof": "DEADLINE_EXCEEDED",
+              "lateTerminal": null
+            }
+          },
+          {
+            "mode": "repeat",
+            "clicks": 0,
+            "auths": 2,
+            "validates": 2,
+            "releases": 2,
+            "hopCount": 4,
+            "workerMissing": 0,
+            "lateCount": 0,
+            "firstValidation": {
+              "hop": "VALIDATE",
+              "ordinal": 1,
+              "decision": "authorization-document-revalidation-failed",
+              "clientBudgetMs": 400,
+              "clientResolutionMs": 121,
+              "callbackAfterBudgetMs": -279,
+              "workerReceived": true,
+              "workerRouteProof": "DEADLINE_EXCEEDED",
+              "lateTerminal": null
+            }
+          },
+          {
+            "mode": "scheduler-delayed",
+            "clicks": 0,
+            "auths": 1,
+            "validates": 1,
+            "releases": 1,
+            "hopCount": 2,
+            "workerMissing": 1,
+            "lateCount": 1,
+            "firstValidation": {
+              "hop": "VALIDATE",
+              "ordinal": 1,
+              "decision": "authorization-ipc-timeout",
+              "clientBudgetMs": 400,
+              "clientResolutionMs": 551,
+              "callbackAfterBudgetMs": 151,
+              "workerReceived": false,
+              "workerRouteProof": null,
+              "lateTerminal": "DENIED"
+            }
+          }
+        ],
+        "qualification": "Exact AC C09 fixture plus OBS C12-R02 projection; test-side exact request correlation, actual owner-reported fields, virtual delays, independent worker journal when present; no mounted OBS transport, no actual call, no historic root cause, no real audio or Drive."
+      },
+      "fixture": {
+        "sourceBlob": "71b7dcdbefe7cc072575c2292ec09dfbc7a09b28",
+        "ownerBlockSha256": "717cd4d1c8c0d6289dbbdabb3dbefaf27c8b67352238155fa35c8ee76e4a61f9",
+        "derivedSha256": "408fa4a320dfa6c69dee198075aae208bfe806d95fdc634ac16a0b48e3e44cf9",
+        "exit": 0,
+        "stderr": ""
+      }
+    }
+  },
+  "c15": {
+    "run": 48663434790,
+    "job": 149570129201,
+    "commit": "3e61583f291a2dee7f68e73e94724f58c236152c",
+    "artifact": 16463018651,
+    "result": {
+      "status": "PASS",
+      "checks": 23,
+      "results": [
+        {
+          "name": "two-exact-synthetic-cuts",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "name": "foreign-url-binding-denied",
+          "pass": true,
+          "detail": "SOURCE_DENIED"
+        },
+        {
+          "name": "native-browser-sender-bound",
+          "pass": true,
+          "detail": "BOUND"
+        },
+        {
+          "name": "second-document-cannot-bind",
+          "pass": true,
+          "detail": "ALREADY_BOUND"
+        },
+        {
+          "name": "payload-sender-spoof-denied",
+          "pass": true,
+          "detail": "SOURCE_DENIED"
+        },
+        {
+          "name": "same-url-other-document-denied",
+          "pass": true,
+          "detail": "SOURCE_DENIED"
+        },
+        {
+          "name": "epoch-spoof-denied",
+          "pass": true,
+          "detail": "CUT_DENIED"
+        },
+        {
+          "name": "native-second-segment-readback-ack",
+          "pass": true,
+          "detail": "READBACK_VERIFIED"
+        },
+        {
+          "name": "second-ack-not-prefix",
+          "pass": true,
+          "detail": {
+            "ok": true,
+            "releasedThrough": 0
+          }
+        },
+        {
+          "name": "missing-prefix-not-pruned",
+          "pass": true,
+          "detail": "NO_RELEASE_PROOF_OR_WATERMARK_CAP"
+        },
+        {
+          "name": "native-first-segment-readback-ack",
+          "pass": true,
+          "detail": "READBACK_VERIFIED"
+        },
+        {
+          "name": "altered-ack-does-not-release",
+          "pass": true,
+          "detail": {
+            "ok": false,
+            "releasedThrough": 0
+          }
+        },
+        {
+          "name": "exact-acks-release-contiguous-prefix",
+          "pass": true,
+          "detail": {
+            "ok": true,
+            "releasedThrough": 2
+          }
+        },
+        {
+          "name": "timeout-and-late-evidence-durably-observed",
+          "pass": true,
+          "detail": [
+            {
+              "segment": 2,
+              "closed": true,
+              "sequence": 5,
+              "summaryCount": 1,
+              "hasTimeout": false,
+              "hasLate": false
+            },
+            {
+              "segment": 1,
+              "closed": true,
+              "sequence": 6,
+              "summaryCount": 1,
+              "hasTimeout": true,
+              "hasLate": true
+            }
+          ]
+        },
+        {
+          "name": "no-archive-before-authenticated-confirmation",
+          "pass": true,
+          "detail": "NO_RELEASE_PROOF_OR_WATERMARK_CAP"
+        },
+        {
+          "name": "foreign-doc-confirm-denied",
+          "pass": true,
+          "detail": "SOURCE_DENIED"
+        },
+        {
+          "name": "altered-confirmation-denied",
+          "pass": true,
+          "detail": "PROOF_DENIED"
+        },
+        {
+          "name": "authenticated-exact-prefix-confirmed",
+          "pass": true,
+          "detail": "CONFIRMED"
+        },
+        {
+          "name": "first-archive-readback-only-then-prune",
+          "pass": true,
+          "detail": "ARCHIVED_READBACK_VERIFIED"
+        },
+        {
+          "name": "actual-browser-restart-retains-evidence",
+          "pass": true,
+          "detail": [
+            {
+              "segment": 2,
+              "closed": true,
+              "sequence": 5,
+              "summaryCount": 1,
+              "hasTimeout": false,
+              "hasLate": false
+            }
+          ]
+        },
+        {
+          "name": "restart-does-not-infer-new-genesis-or-binding",
+          "pass": true,
+          "detail": "EXPLICIT_REBIND_REQUIRED"
+        },
+        {
+          "name": "unbound-replay-after-restart-denied",
+          "pass": true,
+          "detail": "SOURCE_DENIED"
+        },
+        {
+          "name": "restart-without-release-proof-retains-prefix",
+          "pass": true,
+          "detail": "NO_RELEASE_PROOF_OR_WATERMARK_CAP"
+        }
+      ],
+      "scope": "real Chrome extension messaging, sender metadata, IDB and storage.local; fixture authority, synthetic journal and archive; no production listener, live platform, audio or Drive"
+    }
+  },
+  "limitations": [
+    "Actual incident dossier is retained locally; no raw incident data or operational identities copied into public repository.",
+    "C14 fixture-side exact correlation does not establish authentic product correlation. C15 uses genuine Chrome sender metadata, but explicit fixture authority and synthetic cuts/archive, no product mount. Neither infers historical root cause.",
+    "Actual provider/Drive, common candidate/host/audio acceptance, AC/General wiring and other owner deltas still pending. No .64 modification."
+  ],
+  "next": [
+    "AC/General: implement genuine source binding/diagnostic identity, single runtime bootstrap, preserve exact safety guards and limits, ACK only after readback, authenticated release confirmation and explicit one-time genesis. Reuse fixture cases, not fixture authority.",
+    "OBS: integrate verified C12 custody + typed C09 evidence with exact owner mount, prove real transport and native host clock/coverage before acceptance. No guessed historical root cause.",
+    "CI exact accumulated snapshot, freeze, package and acceptance; no LISTA."
+  ],
+  "coordination": "https://github.com/SeryMente/Language/issues/13#issuecomment-7602640308",
+  "progress": "INT72/ES N/D; EN_PREPARACION"
+}
