@@ -3,7 +3,7 @@ const here=path.dirname(fileURLToPath(import.meta.url)),repo=path.resolve(here,"
 const git=(...args)=>execFileSync("git",args,{cwd:product,encoding:"utf8"}).trim();
 const report={status:"FAIL",qualification:"exact product code, independent derived virtual-clock fixture only"};
 try{
- if(execFileSync("git",["rev-parse","HEAD^"],{cwd:repo,encoding:"utf8"}).trim()!=="e935bfefd6112dd2e2a3f403115169e49f6ae559")throw Error("source ancestry");
+ if(execFileSync("git",["rev-parse","HEAD^"],{cwd:repo,encoding:"utf8"}).trim()!=="9b30c48cef2ff1613bc1ee09ff2f6a78c86ad6c7")throw Error("source ancestry");
  if(git("rev-parse","HEAD")!=="6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d"||sha(fs.readFileSync(patch))!=="4d343e240e703a6e9f7a71b150e062bfa449086cf7ec6df7ad4492ee1da740a0")throw Error("pin");
  git("apply","--check",patch);git("apply",patch);git("add","-A");report.tree=git("write-tree");if(report.tree!=="83c3ec125a190f7353dca26f7c9d7f2bd2f7980c")throw Error("minimal cut mismatch");
  const source=path.join(product,"tools/autoanswer-latency-regression-test.mjs"),raw=fs.readFileSync(source,"utf8"),pos=raw.indexOf("let cases=[];");

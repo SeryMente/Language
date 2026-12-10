@@ -1,7 +1,7 @@
 name: SI65 missed-call residual-window diagnostic
 on:
   push:
-    branches: ["ocp/obs/ci-si65-missed-call-window-20261210"]
+    branches: ["ocp/obs/ci-si65-missed-call-window-r02-20261210"]
     paths: [".github/workflows/obs-si65-missed-call-window.yml"]
 permissions:
   contents: read

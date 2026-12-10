@@ -1,3 +1,4 @@
+{
 
 const tick=()=>new Promise(r=>setImmediate(r)),stale=g=>({...g.sender,url:g.sender.url+'/statistics'});
 const cases=[
@@ -46,3 +47,5 @@ for(const spec of cases){
 const pass=rows.every(r=>r.pass);
 console.log("OBS_MISSED_WINDOW="+JSON.stringify({status:pass?"PASS":"FAIL",rows,scope:"Synthetic 150 ms residual offer window, delayed timer, exact AC C09-R02 functional code and owner harness. No production timings, calls or acoustic claim."}));
 if(!pass)process.exitCode=1;
+
+}
