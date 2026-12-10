@@ -1,0 +1,35 @@
+name: SI65 minimal missed-call correction diagnostic
+on:
+  push:
+    branches: ["ocp/obs/ci-si65-missed-call-minimal-20261210"]
+    paths: [".github/workflows/obs-si65-missed-call-minimal.yml"]
+permissions:
+  contents: read
+jobs:
+  missed-call-minimal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: SeryMente/signal-interpreter
+          ref: 6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d
+          path: product
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Exact minimal owner patch, existing regression and package checks
+        run: node tools/obs-si65-missed-call-minimal/run.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: si65-missed-call-minimal-receipt-only
+          path: tools/obs-si65-missed-call-minimal/RESULT-MINIMAL.json
+          if-no-files-found: warn
+          retention-days: 1
