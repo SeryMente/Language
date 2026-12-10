@@ -5,7 +5,7 @@ const receipt={status:"FAIL",scope:"Minimal AC owner-published patch on exact .6
 const check=(label,v,detail)=>{receipt.checks.push({label,pass:!!v,detail});assert.ok(v,label)};
 function suite(stage,name){const x=run("node",["tools/"+name]);const s={stage,name,exit:x.status,stdoutSha256:sha(x.stdout||""),stderrSha256:sha(x.stderr||""),tail:((x.stdout||"")+"\n"+(x.stderr||"")).slice(-4500)};receipt.suites.push(s);console.log("SUITE "+JSON.stringify(s));return x.status===0}
 try{
- check("exact cooperation snapshot",run("git",["rev-parse","HEAD^"],repo).stdout.trim()==="afdbada516d9ee73fc2cc7aa5565f9523027fe54");
+ check("exact cooperation snapshot",run("git",["rev-parse","HEAD^"],repo).stdout.trim()==="b4c9beba7e2b45a064897d1cc08b5edec56c2cbf"&&run("git",["rev-parse","HEAD^^"],repo).stdout.trim()==="afdbada516d9ee73fc2cc7aa5565f9523027fe54");
  check("exact .64 base",git("rev-parse","HEAD")===base&&git("status","--porcelain")==="");
  check("AC patch pinned",receipt.patchSha256==="4d343e240e703a6e9f7a71b150e062bfa449086cf7ec6df7ad4492ee1da740a0");
  const inventory=()=>JSON.parse(read("payload-sha256.json")),before=inventory(),basePaths=before.files.map(e=>e.path);
@@ -29,7 +29,13 @@ try{
  // No canonical check weakened. The exact C09 tests include timely fresh recovery,
  // late response prohibition, withdrawal, rearm, release refusal and repeated failure.
  const focal=receipt.suites.find(x=>x.stage==="candidate"&&x.name==="autoanswer-latency-regression-test.mjs");
- check("AC missed-call suite actually executed",focal?.exit===0&&/AC_R11_C09=PASS/.test(focal.tail),focal?.tail);
+ const decode=marker=>JSON.parse(focal.tail.split("\n").find(l=>l.startsWith(marker+"=")).slice(marker.length+1));
+ const ac=decode("AC_R11_C09"),trace=decode("AC_R11_C09_TRACE");
+ check("exact AC result JSON confirmed",focal.exit===0&&ac.status==="PASS"&&ac.count===22&&ac.rows.length===22&&trace.status==="PASS"&&trace.count===4&&trace.rows.length===4);
+ const cases=ac.rows.filter(x=>Object.hasOwn(x,"clicks")),byMode=Object.fromEntries(cases.map(x=>[x.mode,x]));
+ check("bounded safe recovery after lost validation reply",byMode["timeout-no-reply"]?.clicks===1&&byMode["timeout-no-reply"].auths===2&&byMode["timeout-no-reply"].mono===581);
+ check("no unsafe acceptance",["late-valid","permanent","withdrawn","release-denied","rearm","late-release","repeat","scheduler-delayed"].every(m=>byMode[m]?.clicks===0)&&byMode.duplicate?.clicks===1);
+ receipt.focal={ac,trace};
  check("source tree unchanged by tests",git("write-tree")===receipt.tree&&git("diff","--name-only")==="");
  const candidate=receipt.suites.filter(x=>x.stage==="candidate"),baseline=receipt.suites.filter(x=>x.stage==="baseline");
  receipt.status=candidate.every(s=>s.exit===0)&&baseline.every(s=>s.exit===0)?"PASS_MINIMAL_DIAGNOSTIC_ONLY":"FAIL_REGRESSION";

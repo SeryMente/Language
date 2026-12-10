@@ -1,7 +1,7 @@
 name: SI65 minimal missed-call correction diagnostic
 on:
   push:
-    branches: ["ocp/obs/ci-si65-missed-call-minimal-20261210"]
+    branches: ["ocp/obs/ci-si65-missed-call-minimal-r02-20261210"]
     paths: [".github/workflows/obs-si65-missed-call-minimal.yml"]
 permissions:
   contents: read
@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
