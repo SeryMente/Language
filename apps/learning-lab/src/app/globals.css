@@ -165,3 +165,36 @@ button,.field input,.field select{min-height:44px}.button-primary,.button-second
 .abdf-icon[data-glyph="repetir"]{--abdf-glyph:url("/abdf/iconos/repetir.svg")}
 .abdf-icon[data-glyph="reproducir"]{--abdf-glyph:url("/abdf/iconos/reproducir.svg")}
 .abdf-icon[data-glyph="seguimiento"]{--abdf-glyph:url("/abdf/iconos/seguimiento.svg")}
+
+/* ABDF Alfa: original brand, guided entry; preserve existing panel semantics. */
+.pilot-journey{display:grid;gap:16px;min-width:0}
+.pilot-journey-hero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:center;gap:24px;padding:clamp(24px,5vw,48px);background:#142B45;color:#fff;border-radius:22px;overflow:hidden}
+.pilot-journey-hero:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 100% 0%,#294b75 0%,transparent 62%);pointer-events:none}
+.pilot-journey-copy{display:grid;gap:14px;justify-items:start}
+.pilot-journey-kicker{color:#CFDDF0;font-size:11px;font-weight:750;letter-spacing:.13em}
+.pilot-journey-copy h2{margin:0;color:#fff;font-size:clamp(28px,4vw,43px);line-height:1.12;letter-spacing:-.035em;max-width:18ch}
+.pilot-journey-copy p{margin:0;color:#E0E9F5;line-height:1.65;font-size:15px;max-width:45ch}
+.pilot-journey-primary{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#142B45;border-radius:10px;padding:12px 17px;min-height:48px;font-weight:750;text-decoration:none}
+.pilot-journey-primary:hover{background:#E5EFFB}
+.pilot-journey-primary:focus-visible{outline:3px solid #AFCFFF;outline-offset:4px}
+.pilot-journey-note{display:grid;justify-items:center;text-align:center;gap:12px;min-width:0}
+.pilot-journey-note>span:not(.pilot-journey-orbit){font-weight:700;font-size:14px}
+.pilot-journey-note small{font-size:12px;line-height:1.5;color:#CFDDF0;max-width:25ch}
+.pilot-journey-orbit{width:104px;height:104px;border-radius:50%;background:#294766;border:1px solid #6685A6;display:grid;place-items:center;box-shadow:0 0 0 12px #ffffff0b}
+.pilot-journey-orbit .abdf-icon{font-size:44px;color:#ECF3FC}
+.pilot-journey-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,188px),1fr));gap:10px;padding:0}
+.pilot-journey-nav a{display:flex;align-items:flex-start;flex-direction:column;gap:12px;position:relative;padding:16px;border:1px solid #D9E0E7;border-radius:14px;background:white;text-decoration:none;min-height:132px;transition:background .16s,border-color .16s;min-width:0}
+.pilot-journey-nav a:hover{background:#F4F7FB;border-color:#A8B9CD}
+.pilot-journey-icon{display:grid;place-items:center;width:37px;height:37px;border-radius:10px;background:#EAF0F7;color:#244B77;font-size:18px}
+.pilot-journey-link-text{display:grid;gap:6px;min-width:0}
+.pilot-journey-link-text strong{font-size:14px;line-height:1.25;color:#142B45}
+.pilot-journey-link-text small{font-size:12px;line-height:1.5;color:#46596F}
+.pilot-journey-arrow{position:absolute;right:15px;top:18px;color:#46596F}
+@media(max-width:580px){.pilot-journey-hero{grid-template-columns:1fr;gap:16px;padding:24px;border-radius:16px}.pilot-journey-note{display:none}.pilot-journey-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pilot-journey-nav a{min-height:122px;padding:12px}.pilot-journey-arrow{right:10px;top:14px}.pilot-journey-copy h2{font-size:30px}.pilot-journey-copy p{font-size:14px}}
+@media(max-width:345px){.pilot-journey-nav{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.pilot-journey-nav a{transition:none}}
+/* Keep the narrow workspace independent of long header/content intrinsic widths. */
+.pilot-shell{grid-template-columns:minmax(0,1fr)}
+.pilot-shell>.pilot-top{flex-wrap:wrap;min-width:0}
+.pilot-journey-copy{grid-template-columns:minmax(0,1fr);min-width:0}
+.pilot-journey-copy :is(h2,p),.pilot-journey-link-text{overflow-wrap:anywhere}

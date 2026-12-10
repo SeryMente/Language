@@ -1080,6 +1080,46 @@ try{
  await evaluate("window.dispatchEvent(new Event('focus'))");
  await until(async()=>await evaluate("Boolean(document.querySelector('#username'))&&document.body.innerText.includes('La sesión ya no está autorizada')&&!document.querySelector('.pilot-shell')"),"revoked session removes private workspace");
  console.log("PASS_BROWSER_SESSION_REVALIDATION: temporary auth failure withholds view and preserves same-session draft; second learner cookie and logout clear old workspace without navigation.");
+
+ // Local Pre-Alfa handoff is verified only with this existing isolated synthetic provider.
+ await call("Network.clearBrowserCookies");await navigate(base+"/expediente");
+ assert.equal(await evaluate("(async()=> (await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'fixture-owner',password:'synthetic-owner-rotated-42'})})).status)()"),200);
+ await navigate(base+"/expediente");await until(async()=>await evaluate("Boolean(document.querySelector('#d02-heading'))"),"owner local proposal test");
+ const readD02=()=>evaluate("(async()=> (await(await fetch('/api/d02',{cache:'no-store'})).json()).state)()");
+ const localBase=await readD02();assert.ok(localBase.goal);
+ const area={id:"local-import-browser",goalIndex:0,criterion:"Synthetic criterion for local handoff",exercise:"Synthetic exercise",relevance:2,practiceUtility:1};
+ const rubricRequest={kind:"rubric",requestId:crypto.randomUUID(),expectedHead:localBase.head,goalId:localBase.goal.id,baseId:localBase.rubric?.id??null,confirm:true,areas:[area]};
+ assert.equal(await evaluate("(async()=> (await fetch('/api/d02',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify("+JSON.stringify(rubricRequest)+")})).status)()"),200);
+ await navigate(base+"/expediente");
+ const summarySelector="Array.from(document.querySelectorAll('summary')).find(s=>s.textContent.trim()==='Recuperar una propuesta de revisión local')";
+ await until(async()=>await evaluate("Boolean("+summarySelector+")"),"local proposal importer ready");
+ const beforeLocal=await readD02(),source=beforeLocal.sources.find(s=>s.kind==="formal-original"&&s.durationMs>100&&beforeLocal.sources.filter(x=>x.kind==="formal-original"&&x.sha256===s.sha256).length===1);assert.ok(source);
+ const hash=n=>n.repeat(64),localGoal="private-local-goal-"+hash("3").slice(0,16),localRubric="private-local-rubric-"+hash("4").slice(0,16);
+ const raw={id:"local-observation-1",clipId:"synthetic-local-clip",productionId:"synthetic-local-production",startMs:0,endMs:100,areaId:area.id,taskClass:"narrative",context:"Synthetic local evidence",comparisonKey:"synthetic-local-feature",language:"es",speaker:"student",help:"none",quality:"adequate",coverage:"complete",opportunity:"eligible",outcome:"success",independent:true,impact:0,reason:"Synthetic private draft review",audioReviewed:true};
+ const cooked={...raw,sourceId:"local-formal-original",sourceSha256:source.sha256,sessionId:"local-formal-session",modality:"oral",phase:"base",reviewedBy:"local-teacher-attestation-not-authenticated",attribution:"teacher-reviewed",order:10000000,heardText:"SYNTHETIC PRIVATE TEXT NOT IMPORTED"};
+ const exportData={schema:"abdf-private-d02-draft/v1",publication:false,packetSha256:hash("1"),sourceReceiptSha256:hash("2"),goalSourceSha256:hash("3"),rubricSha256:hash("4"),kernelSha256:hash("6"),adapterSha256:hash("7"),attestation:{privateDraftOnly:true,teacherRoleAttested:true,approved:true,rubricSha256:hash("4"),goalSourceSha256:hash("3")},rawObservations:[raw],draft:{status:"PRIVATE_DRAFT_TEACHER_REVIEW_REQUIRED",publication:false,input:{goal:{id:localGoal,version:1,targetLanguage:"es"},rubric:{id:localRubric,goalId:localGoal,goalVersion:1,scale:"binary-reviewed-opportunity",areas:[area]},sources:[{id:"local-formal-original",sessionId:"local-formal-session",kind:"formal-original",sha256:source.sha256,durationMs:source.durationMs}],observations:[cooked]},result:{untrusted:"synthetic result not imported"}}};
+ await evaluate("("+summarySelector+").click()");
+ const localDetails="("+summarySelector+").parentElement";
+ await evaluate("(()=>{const x="+localDetails+".querySelector('input[type=file]'),dt=new DataTransfer();dt.items.add(new File(["+JSON.stringify(JSON.stringify(exportData))+"],'synthetic-local-draft.json',{type:'application/json'}));x.files=dt.files;x.dispatchEvent(new Event('change',{bubbles:true}));})()");
+ await until(async()=>await evaluate("Boolean("+localDetails+".querySelector('select option[value=\"local-observation-1\"]'))"),"local proposal parsed");
+ await evaluate("(()=>{const x="+localDetails+".querySelector('select');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(x,'local-observation-1');x.dispatchEvent(new Event('change',{bubbles:true}));})()");
+ await click("Cargar propuesta en formulario");
+ const obsForm="document.querySelector('[name=localGoalReviewed]').form";
+ await until(async()=>await evaluate("Boolean(document.querySelector('[name=localGoalReviewed]'))"),"local observation staged");
+ const staged=await evaluate("(()=>{const f="+obsForm+";return {source:f.querySelector('select').value,start:f.elements.startMs.value,end:f.elements.endMs.value,attribution:f.elements.attribution.value,order:f.elements.order.value,listened:f.elements.listened.checked,goal:f.elements.localGoalReviewed.checked,leaked:f.innerText.includes('SYNTHETIC PRIVATE TEXT NOT IMPORTED')}})()");
+ assert.deepEqual(staged,{source:source.id,start:"0",end:"100",attribution:"unresolved",order:"",listened:false,goal:false,leaked:false});
+ assert.equal((await readD02()).head,beforeLocal.head,"prefill must not write any event");
+ await evaluate("(()=>{const f="+obsForm+",a=f.elements.attribution,o=f.elements.order;Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(a,'teacher-reviewed');a.dispatchEvent(new Event('change',{bubbles:true}));Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(o,'1');o.dispatchEvent(new Event('input',{bubbles:true}));f.elements.localGoalReviewed.click();f.elements.listened.click();})()");
+ assert.equal(await evaluate(obsForm+".elements.localGoalReviewed.checked&&"+obsForm+".elements.listened.checked"),true);
+ await evaluate("(()=>{const f="+obsForm+",r=f.elements.reason;Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(r,'Synthetic reviewed in native form');r.dispatchEvent(new Event('input',{bubbles:true}));})()");
+ assert.equal(await evaluate("!"+obsForm+".elements.localGoalReviewed.checked&&!"+obsForm+".elements.listened.checked"),true);
+ await evaluate("(()=>{const f="+obsForm+";f.elements.localGoalReviewed.click();f.elements.listened.click();})()");
+ await click("Registrar observación");
+ await until(async()=>{const st=await readD02();return st.observations.some(o=>o.payload.reason==="Synthetic reviewed in native form"&&o.payload.sourceId===source.id)},"native observation recorded");
+ const finalLocal=await readD02(),nativeLocal=finalLocal.observations.find(o=>o.payload.reason==="Synthetic reviewed in native form");
+ assert.equal(nativeLocal.payload.sourceSha256,source.sha256);assert.equal(nativeLocal.payload.reviewedBy,"owner");assert.equal(nativeLocal.payload.startMs,0);assert.equal(nativeLocal.payload.endMs,100);assert.equal(finalLocal.observations.length,beforeLocal.observations.length+1);assert.deepEqual(finalLocal.publication,beforeLocal.publication);
+ console.log("PASS_BROWSER_LOCAL_D02_HANDOFF: isolated synthetic local draft, exact original and active rubric, native form only, no imported consent/order/score/raw text, fresh attestations and exact private receipt.");
+
  console.log("PASS_BROWSER_WORKSPACE: 390x844 and 1440x900, section navigation, headings, draft framework, provenance/review, consent disabled and read-only preview. Synthetic only.");
  }
 }catch(e){console.error(String(e));process.exitCode=1;}
