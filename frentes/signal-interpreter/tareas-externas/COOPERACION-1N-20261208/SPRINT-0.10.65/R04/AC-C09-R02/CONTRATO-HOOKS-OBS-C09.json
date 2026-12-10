@@ -1,0 +1,28 @@
+{
+  "schema": "AC-OBS-SI65-0931-HOOKS/v1",
+  "status": "PROPOSED_FOR_OBS_ADOPTION",
+  "worker": {
+    "existingReply": "obsRpc",
+    "workerOriginMs": "worker performance.timeOrigin only, no cross-source arithmetic without calibration",
+    "handlerMs": "listener enter to handler result",
+    "startupMs": "listener enter to initial startup ready",
+    "responseReadyMs": "listener enter to immediately before respond",
+    "verificationSource": "PREPARED|COLD|EXACT|PINNED|null",
+    "coldChecks": "relative monotonic per dependency: storage, idle, activeCalls, tab, document; start/end/status/deadline/pending; absent phase remains unknown",
+    "pinnedProof": "relative monotonic tab/document; deadline scheduled/fired, pending counts and closed proof outcome",
+    "journal": "signalAutoAnswerDiagnosticsV1 existing bounded 32, independent async writer after response; failures retain diagnostic, successful AUTHORIZE/VALIDATE kind RPC_TERMINAL; ephemeral attempt/request IDs only"
+  },
+  "client": {
+    "existingEventFields": [
+      "rpcAuthorizeTrace",
+      "rpcValidateTrace",
+      "rpcAuthorizeWorkerTiming",
+      "rpcValidateWorkerTiming",
+      "rpcValidateProofTiming"
+    ],
+    "trace": "startedMonoMs, deadlineMonoMs, sendReturnedMonoMs, timerFiredMonoMs when fired, expiredMonoMs when timed out, callbackMonoMs if received before event, finishedMonoMs, pendingAtStart and outcome; missing fields not zero",
+    "lateRing": "runtimeMarker.acLateRpcTrace bounded 16; acLateRpcDropped counter; opaque generated attemptId/requestId, hop, clientOriginMs, start/deadline/callback and terminal OK/DENIED; OBS must drain via existing heartbeat/event and acknowledge or count loss; no new per-phase IPC. Memory-only until adoption, restart/withdrawal may lose rows."
+  },
+  "privacy": "No new original call identifiers, URL, document ID, audio, text, provider token or external service. Existing C05 schema fields retained. No raw diagnostics uploaded.",
+  "qualification": "No claim root cause or actual clock calibration. OBS must project allowlisted fields, correlate by ephemeral IDs + respective epochs, distinguish missing data and quantify lost evidence. No material overhead or actual host load claim until common candidate measured."
+}
