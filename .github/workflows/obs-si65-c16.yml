@@ -1,0 +1,26 @@
+name: SI65 OBS C16 shared custody coordinator candidate
+on:
+  push:
+    branches: ["ocp/obs/ci-si65-r04-c16-coordinator-20261210"]
+    paths: [".github/workflows/obs-si65-c16.yml"]
+permissions:
+  contents: read
+jobs:
+  coordinator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify exact input and check shared coordinator
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "afdbada516d9ee73fc2cc7aa5565f9523027fe54"
+          test "$(sha256sum frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R04/OBS-C12-R02/obs-rpc-runtime-c12-r02.js | cut -d ' ' -f1)" = "d4413e5e1593b0333fc2204fa17aa2c1119636ce73b8ca579ba30e0f02132d6e"
+          node --check tools/obs-si65-c16/shared-rpc-coordinator.mjs
+          node tools/obs-si65-c16/test.mjs frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R04/OBS-C12-R02/obs-rpc-runtime-c12-r02.js
