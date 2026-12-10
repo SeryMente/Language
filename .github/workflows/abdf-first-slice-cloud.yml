@@ -22,6 +22,21 @@ on:
       - feat/abdf-contact-verified-20261206
       - feat/abdf-release-candidate-20261206
       - feat/abdf-workspace-acceptance-20261206
+      - feat/abdf-atomic-pedagogy-20261206
+      - feat/abdf-private-annotations-20261206
+      - feat/abdf-evidence-provenance-20261206
+      - feat/abdf-pedagogy-readiness-20261206
+      - feat/abdf-transcript-sync-20261206
+      - feat/abdf-transcript-browser-20261206
+      - feat/abdf-reviewed-fluency-20261206
+      - feat/abdf-narrative-relationships-20261206
+      - feat/abdf-consistent-snapshot-20261206
+      - feat/abdf-measurement-browser-20261206
+      - feat/abdf-report-integrity-20261206
+      - feat/abdf-long-transcript-review-20261206
+      - feat/abdf-language-version-20261206
+      - feat/abdf-block-coverage-20261206
+      - feat/abdf-objective-coverage-20261206
   workflow_dispatch:
 permissions:
   contents: read
@@ -68,11 +83,15 @@ jobs:
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
       - name: Lint changed application sources
-        run: npx --no-install eslint src/lib/password-hash.ts src/lib/auth-state.ts src/lib/auth-db.ts src/lib/password-policy.ts src/lib/recovery-http.ts src/lib/auth-core.ts src/lib/student-auth-core.ts src/lib/email-recovery-core.ts src/lib/auth-ledger.ts src/lib/email-recovery-mail.ts src/lib/email-recovery-service.ts src/lib/contact-change-service.ts src/app/components/PilotContactPanel.tsx src/app/components/PilotEmailRecovery.tsx src/app/recuperar src/app/restablecer src/lib/pilot-drive.ts src/lib/pilot-student.ts src/lib/security.ts src/app/api/practice src/app/api/auth src/app/api/setup/status/route.ts src/app/components/PilotWorkspace.tsx src/app/components/PilotExchangePanel.tsx src/app/components/PilotHistoryPanel.tsx src/app/components/PilotGoalsPanel.tsx src/app/components/PilotD02Panel.tsx src/app/components/PilotReportPanel.tsx src/app/api/practice/report src/lib/d02-review.mjs src/lib/d02-longitudinal.mjs src/lib/pilot-language-core.mjs src/lib/pilot-language-blocks.mjs src/lib/d02-taxonomy.mjs src/lib/pilot-conversation.mjs src/lib/pilot-goal-core.mjs src/lib/pilot-plan-core.mjs src/app/components/PilotConversationPanel.tsx src/app/components/PilotPlanDecision.tsx src/lib/pilot-language-provider.ts src/lib/groq.ts src/app/components/PilotLanguagePanel.tsx src/lib/pilot-student.ts src/lib/pilot-preview.ts src/app/api/preview src/app/components/PilotStudentPreview.tsx src/lib/d02-practice-duration.mjs src/lib/d02-opus-duration.mjs src/lib/d02-experiment.mjs src/app/components/PilotD02Experiment.tsx src/lib/motor-d02.mjs src/lib/motor-d02-v1.mjs src/app/api/d02 src/app/api/goals src/app/api/history src/app/page.tsx src/app/expediente/page.tsx src/app/practica/page.tsx src/app/entrega src/app/mensaje src/app/api/secure-delivery src/app/api/private-note src/app/components/SecureDelivery.tsx src/lib/secure-delivery-api.ts src/lib/private-note-browser.ts
+        run: npx --no-install eslint src/lib/password-hash.ts src/lib/auth-state.ts src/lib/auth-db.ts src/lib/password-policy.ts src/lib/recovery-http.ts src/lib/auth-core.ts src/lib/student-auth-core.ts src/lib/email-recovery-core.ts src/lib/auth-ledger.ts src/lib/email-recovery-mail.ts src/lib/email-recovery-service.ts src/lib/contact-change-service.ts src/app/components/PilotContactPanel.tsx src/app/components/PilotProfilePanel.tsx src/lib/profile-core.ts src/lib/profile-service.ts src/app/components/PilotEmailRecovery.tsx src/app/recuperar src/app/restablecer src/lib/pilot-drive.ts src/lib/pilot-practice-task.ts src/lib/pilot-student.ts src/lib/security.ts src/app/api/practice src/app/api/auth src/app/api/setup/status/route.ts src/app/components/PilotWorkspace.tsx src/app/components/PilotExchangePanel.tsx src/app/components/PilotVocabularyPanel.tsx src/app/components/PilotHistoryPanel.tsx src/app/components/PilotGoalsPanel.tsx src/app/components/PilotD02Panel.tsx src/app/components/PilotReportPanel.tsx src/lib/report-print.ts src/app/components/PilotCatalogPanel.tsx src/lib/d02-catalog.mjs src/app/api/practice/report src/lib/d02-review.mjs src/lib/pilot-interaction-corpus.mjs src/app/components/PilotInteractionCorpus.tsx src/lib/pilot-corpus-inventory.mjs src/app/components/PilotCorpusInventory.tsx src/app/components/PilotReportHistory.tsx src/lib/d02-longitudinal.mjs src/lib/pilot-objective-coverage.mjs src/lib/pilot-language-core.mjs src/lib/pilot-language-blocks.mjs src/lib/d02-taxonomy.mjs src/lib/pilot-conversation.mjs src/lib/pilot-goal-core.mjs src/lib/pilot-plan-core.mjs src/lib/pilot-source-notes.mjs src/lib/pilot-finding-link.mjs src/lib/pilot-fluency.mjs src/lib/pilot-narrative-relationships.mjs src/app/components/PilotNarrativeRelationships.tsx src/app/components/PilotFluencyFields.tsx src/app/components/PilotSourceNotes.tsx src/app/components/PilotConversationPanel.tsx src/app/components/PilotPlanDecision.tsx src/lib/pilot-language-provider.ts src/lib/groq.ts src/app/components/PilotLanguagePanel.tsx src/app/components/PilotTranscriptReview.tsx src/lib/pilot-student.ts src/lib/pilot-preview.ts src/app/api/preview src/app/components/PilotStudentPreview.tsx src/lib/d02-practice-duration.mjs src/lib/d02-opus-duration.mjs src/lib/d02-experiment.mjs src/app/components/PilotD02Experiment.tsx src/lib/motor-d02.mjs src/lib/motor-d02-v1.mjs src/app/api/d02 src/app/api/goals src/app/api/history src/app/page.tsx src/app/expediente/page.tsx src/app/practica/page.tsx src/app/entrega src/app/mensaje src/app/api/secure-delivery src/app/api/private-note src/app/components/SecureDelivery.tsx src/lib/secure-delivery-api.ts src/lib/private-note-browser.ts
       - name: TypeScript
         run: npx --no-install tsc --noEmit --incremental false
+      - name: Check executable regression scripts
+        run: |
+          node --check tests/pilot-http.mjs
+          node --check scripts/prepare-pedagogy-atomic-anchor.mjs
       - name: Unit tests - synthetic only
-        run: node --test tests/password-hash.test.mjs tests/password-policy.test.mjs tests/recovery-http.test.mjs tests/email-recovery-core.test.mjs tests/auth-core.test.mjs tests/criteria-core.test.mjs tests/student-auth-core.test.mjs tests/pilot-drive.test.mjs tests/d02-kernel.test.mjs tests/d02-atomic-bootstrap.test.mjs tests/d02-opus-duration.test.mjs tests/private-note.test.mjs tests/brand-palette.test.mjs
+        run: node --test tests/password-hash.test.mjs tests/password-policy.test.mjs tests/profile-core.test.mjs tests/recovery-http.test.mjs tests/email-recovery-core.test.mjs tests/auth-core.test.mjs tests/criteria-core.test.mjs tests/student-auth-core.test.mjs tests/pilot-drive.test.mjs tests/d02-kernel.test.mjs tests/d02-catalog.test.mjs tests/d02-atomic-bootstrap.test.mjs tests/pedagogy-atomic-bootstrap.test.mjs tests/d02-opus-duration.test.mjs tests/private-note.test.mjs tests/brand-palette.test.mjs
       - name: Real PostgreSQL auth state - isolated synthetic accounts
         run: node --test tests/auth-state-postgres.test.mjs
       - name: Production build
@@ -84,7 +103,11 @@ jobs:
         run: node tests/secure-delivery-browser.mjs
 
       - name: Workspace responsive UX - isolated Chromium
-        run: node tests/pilot-workspace-browser.mjs
+        run: |
+          node tests/pilot-workspace-browser.mjs
+          ABDF_TEST_PEDAGOGY_PAUSED=1 node tests/pilot-workspace-browser.mjs
+          ABDF_TEST_TRANSCRIPT_SYNC=1 node tests/pilot-workspace-browser.mjs
+          ABDF_TEST_TRANSCRIPT_REVIEW=1 node tests/pilot-workspace-browser.mjs
 
       - name: Email recovery - compiled routes and isolated mailbox
         run: node tests/email-recovery-http.mjs

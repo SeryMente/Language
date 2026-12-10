@@ -25,3 +25,34 @@ export function proposalPhase(proposal,state){
  if(state.reviews?.some(r=>r.proposalId===proposal.id))return "en-deliberacion";
  return proposal.workflow==="reviewed-v1"?"en-revision":"propuesta";
 }
+
+const goalTextFields=["original","task","behavior","context","evidence","comparison","criterion"];
+/** Exact submitted payload vs normalized persisted goal receipt; no inferred approval. */
+export function goalReceiptMatches(input,event,actor){
+ if(!input||!event||event.actor!==actor||event.kind!==input.kind||event.requestId!==input.requestId?.toLowerCase()||typeof event.id!=="string"||!/^[A-Za-z0-9_-]{5,200}$/.test(event.id)||!Number.isFinite(Date.parse(event.createdAt)))return false;
+ const text=(want,got)=>typeof want==="string"&&got===want.trim();
+ const ref=(want,got)=>got===(want??null);
+ if(input.kind==="proposal"){
+  if(!ref(input.baseId,event.baseId)||!ref(input.derivedFrom,event.derivedFrom)||input.workflow!==event.workflow)return false;
+  const a=input.content,b=event.content;
+  if(!a||!b||!text(a.targetLanguage,b.targetLanguage)||!text(a.supportLanguage,b.supportLanguage)||!Array.isArray(a.objectives)||!Array.isArray(b.objectives)||a.objectives.length!==b.objectives.length)return false;
+  return a.objectives.every((x,i)=>{const y=b.objectives[i];if(!x||!y||!goalTextFields.every(k=>text(x[k]??"",y[k])))return false;
+   if(x.provenance===undefined)return y.provenance===undefined;
+   const p=x.provenance,q=y.provenance;
+   return Boolean(p&&q&&p.dimension===q.dimension&&p.sourceKind===q.sourceKind&&p.priority===q.priority&&p.date===q.date&&text(p.reference,q.reference));
+  });
+ }
+ if(event.proposalId!==input.proposalId)return false;
+ if(input.kind==="review")return text(input.note,event.note);
+ if(input.kind==="rejection")return text(input.reason,event.reason);
+ if(input.kind==="agreement")return true;
+ if(input.kind==="publication")return ref(input.baseId,event.baseId)&&ref(input.agreementId,event.agreementId)&&text(input.agreementReference??"",event.agreementReference);
+ return false;
+}
+/** One unique event in the persisted history, not an optimistic POST alone. */
+export function goalEventForRequest(state,requestId){
+ if(!state||!Array.isArray(state.proposals)||!Array.isArray(state.agreements)||!Array.isArray(state.versions))throw Error("Historial de objetivos incoherente.");
+ const hits=[...state.proposals,...state.agreements,...(state.reviews??[]),...(state.rejections??[]),...state.versions.map(v=>v.publication)].filter(e=>e?.requestId===requestId);
+ if(hits.length>1)throw Error("Comprobante de objetivos duplicado.");
+ return hits[0]??null;
+}

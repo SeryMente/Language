@@ -4,6 +4,8 @@ import {pcmWaveDuration} from "./d02-practice-duration.mjs";
 import {oggOpusDuration,webmOpusDuration} from "./d02-opus-duration.mjs";
 import {currentPlanDecision,conversationState} from "./pilot-conversation.mjs";
 import {GOAL_PROVENANCE,GOAL_PRIORITY,GOAL_DIMENSIONS} from "./pilot-goal-core.mjs";
+import {INITIAL_TASK,isFreeCaptureTask} from "./pilot-practice-task.ts";
+import {projectCorpusInventory} from "./pilot-corpus-inventory.mjs";
 
 const API="https://www.googleapis.com/drive/v3";
 const UPLOAD="https://www.googleapis.com/upload/drive/v3";
@@ -12,10 +14,10 @@ const FOLDER="application/vnd.google-apps.folder";
 export const PILOT_MAX=25*1024*1024;
 export const PILOT_CHUNK=1024*1024;
 export const NOTICE="abdf-pilot-audio-v1";
-export const TASK="john4-well-v1";
-const practiceTaskOK=(v:string)=>v===TASK||/^plan-[A-Za-z0-9_-]{5,95}$/.test(v);
+export const TASK=INITIAL_TASK;
+const practiceTaskOK=(v:string)=>isFreeCaptureTask(v)||/^plan-[A-Za-z0-9_-]{5,95}$/.test(v);
 const practiceAgreementOK=(v:unknown)=>typeof v==="string"&&/^[A-Za-z0-9_-]{5,95}$/.test(v);
-function practiceBindingOK(task:string,agreement:unknown){return practiceTaskOK(task)&&(agreement===undefined||(task!==TASK&&practiceAgreementOK(agreement)));}
+function practiceBindingOK(task:string,agreement:unknown){return practiceTaskOK(task)&&(agreement===undefined||(!isFreeCaptureTask(task)&&practiceAgreementOK(agreement)));}
 const KIND="abdf-practice-v1";
 type Props=Record<string,string>;
 type Meta={id:string;name:string;mimeType:string;size?:string;parents?:string[];shared?:boolean;trashed?:boolean;appProperties?:Props;createdTime?:string;sha256Checksum?:string;permissions?:{type:string;role:string}[]};
@@ -37,6 +39,27 @@ export function supportedAudioHeader(b:Buffer,m:string):boolean{
  if(m==="audio/flac"||m==="audio/x-flac")return a(0,4)==="fLaC";
  if(m==="audio/mpeg"||m==="audio/aac")return a(0,3)==="ID3"||(b[0]===255&&(b[1]&0xe0)===0xe0);
  return a(4,8)==="ftyp";
+}
+// A complete RIFF/WAVE container is stronger than a magic header. Do not
+// impose the D02 PCM duration proof on other playable WAVE codecs.
+function completeWaveContainer(b:Buffer):boolean{
+ if(b.length<44)return false;
+ const end=b.readUInt32LE(4)+8;if(end<44||end>b.length)return false;
+ let fmt=false,media=false;
+ const scan=(from:number,to:number,wavl:boolean):boolean=>{
+  for(let p=from;p<to;){
+   if(p+8>to)return false;
+   const tag=b.toString("ascii",p,p+4),n=b.readUInt32LE(p+4),start=p+8,stop=start+n,next=stop+(n%2);
+   if(stop>to||next>to)return false;
+   if(!wavl&&tag==="fmt "){if(fmt||n<16)return false;fmt=true;}
+   if(tag==="data"&&n>0)media=true;
+   if(wavl&&tag==="slnt"&&n===4&&b.readUInt32LE(start)>0)media=true;
+   if(!wavl&&tag==="LIST"&&n>=4&&b.toString("ascii",start,start+4)==="wavl"&&!scan(start+4,stop,true))return false;
+   p=next;
+  }
+  return true;
+ };
+ return scan(12,end,false)&&fmt&&media;
 }
 function env(k:string){const v=process.env[k];if(!v)throw new Error("Falta configuración de almacenamiento privado.");return v;}
 export function pilotDriveConfigured(){return Boolean(process.env.GOOGLE_DRIVE_CLIENT_ID&&process.env.GOOGLE_DRIVE_CLIENT_SECRET&&process.env.GOOGLE_DRIVE_REFRESH_TOKEN&&process.env.GOOGLE_DRIVE_FOLDER_ID&&idOK(process.env.GOOGLE_DRIVE_FOLDER_ID));}
@@ -94,7 +117,7 @@ async function list(root:string,filters:string[]):Promise<Meta[]>{
 async function newDriveId(){const d=await(await request(API+"/files/generateIds?count=1&space=drive&type=files")).json() as {ids?:string[]};const id=d.ids?.[0];if(!id||!idOK(id))throw new Error("No se pudo reservar identificador de Drive.");return id;}
 function receipt(m:Meta):Sample{
  const p=m.appProperties||{};const size=Number(m.size);
- if(p.abdfKind!==KIND||p.committed!=="1"||!practiceBindingOK(p.task||"",p.planAgreementId)||p.notice!==NOTICE||!uuidOK(p.studentId||"")||!uuidOK(p.draftId||"")||!hashOK(p.sha256||"")||(m.sha256Checksum!==undefined&&m.sha256Checksum!==p.sha256)||!normalizeAudioMime(m.mimeType)||!Number.isSafeInteger(size)||size<=0||size>PILOT_MAX||!m.createdTime)throw new Error("Recibo de evidencia inválido.");
+ if(!idOK(m.id)||p.abdfKind!==KIND||p.committed!=="1"||!practiceBindingOK(p.task||"",p.planAgreementId)||p.notice!==NOTICE||!uuidOK(p.studentId||"")||!uuidOK(p.draftId||"")||!hashOK(p.sha256||"")||(m.sha256Checksum!==undefined&&m.sha256Checksum!==p.sha256)||!normalizeAudioMime(m.mimeType)||!Number.isSafeInteger(size)||size<=0||size>PILOT_MAX||!m.createdTime)throw new Error("Recibo de evidencia inválido.");
  return {id:m.id,draftId:p.draftId,studentId:p.studentId,mimeType:m.mimeType,sizeBytes:size,sha256:p.sha256,createdAt:m.createdTime,task:p.task,...(p.planAgreementId?{planAgreementId:p.planAgreementId}:{})};
 }
 function urlOK(location:string){
@@ -121,8 +144,8 @@ export async function beginPractice(x:Init){
  const root=await privateRoot();
  const matches=await list(root,[prop("abdfKind",KIND),prop("studentId",x.studentId),prop("draftId",x.draftId),prop("committed","1")]);
  if(matches.length>1)throw new Error("Hay recibos duplicados; se requiere revisión del expediente.");
- if(matches.length===1){const r=receipt(matches[0]);if(r.sha256!==x.sha256||r.sizeBytes!==x.sizeBytes||r.mimeType!==x.mimeType||r.task!==task||r.planAgreementId!==x.planAgreementId)throw new Error("La toma existente no corresponde al reintento.");return {done:true as const,sample:r};}
- if(task!==TASK){
+ if(matches.length===1){const r=receipt(matches[0]);if(r.studentId!==x.studentId||r.draftId!==x.draftId||r.sha256!==x.sha256||r.sizeBytes!==x.sizeBytes||r.mimeType!==x.mimeType||r.task!==task||r.planAgreementId!==x.planAgreementId)throw new Error("La toma existente no corresponde al reintento.");return {done:true as const,sample:r};}
+ if(!isFreeCaptureTask(task)){
   const {state}=await d02Snapshot(x.studentId,root),report=studentD02Report(state);
   if(report.status!=="published"||!("planId" in report)||"plan-"+report.planId!==task||state.planDecision?.decision!=="agree"||!practiceAgreementOK(x.planAgreementId)||state.planDecision.id!==x.planAgreementId)throw new Error("La práctica requiere el acuerdo vigente exacto; no reasignes una toma anterior.");
  }
@@ -133,15 +156,20 @@ export async function beginPractice(x:Init){
  if(!location||!urlOK(location))throw new Error("Drive no devolvió una sesión de carga válida.");
  return {done:false as const,token:seal({id,root,location,studentId:x.studentId,draftId:x.draftId,mimeType:x.mimeType,sizeBytes:x.sizeBytes,sha256:x.sha256,exp:Date.now()+2*60*60*1000,task,...(x.planAgreementId?{planAgreementId:x.planAgreementId}:{})}),nextOffset:0,chunkBytes:PILOT_CHUNK};
 }
-async function finalize(t:Ticket,m:Meta){
+function assertPracticeTicket(t:Ticket,m:Meta){
  const p=m.appProperties||{};
  if(m.id!==t.id||!privateChild(m,t.root)||p.abdfKind!==KIND||p.studentId!==t.studentId||p.draftId!==t.draftId||p.sha256!==t.sha256||p.task!==(t.task??TASK)||p.planAgreementId!==t.planAgreementId||p.notice!==NOTICE||m.mimeType!==t.mimeType||Number(m.size)!==t.sizeBytes)throw new Error("La evidencia recibida no corresponde a la toma autorizada.");
+ return p;
+}
+async function finalize(t:Ticket,m:Meta){
+ const p=assertPracticeTicket(t,m);
  if(p.committed==="1")return {done:true as const,sample:receipt(m)};
  const r=await request(API+"/files/"+encodeURIComponent(t.id)+"?alt=media");
  const bytes=Buffer.from(await r.arrayBuffer());
  if(bytes.length!==t.sizeBytes||createHash("sha256").update(bytes).digest("hex")!==t.sha256||!supportedAudioHeader(bytes,t.mimeType))throw new Error("No se acreditó integridad o formato de la muestra. No se publicó.");
+ if((t.mimeType==="audio/wav"||t.mimeType==="audio/x-wav")&&!completeWaveContainer(bytes))throw new Error("No se acreditó integridad del contenedor WAV. No se publicó.");
  const after=await(await request(API+"/files/"+encodeURIComponent(t.id)+"?fields="+encodeURIComponent(FIELDS),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({appProperties:{...p,committed:"1"}})})).json() as Meta;
- if(!privateChild(after,t.root))throw new Error("No se acreditó privacidad después de registrar la toma.");
+ assertPracticeTicket(t,after);
  return {done:true as const,sample:receipt(after)};
 }
 function offset(r:Response,total:number){
@@ -172,14 +200,16 @@ export async function listPractice(studentId:string){
  if(!uuidOK(studentId))throw new Error("No existe asignación estudiantil válida.");
  const root=await privateRoot();
  const rows=await list(root,[prop("abdfKind",KIND),prop("studentId",studentId),prop("committed","1")]);
+ if(rows.some(m=>!privateChild(m,root)))throw new Error("La privacidad de una muestra indexada no está acreditada.");
  const samples=rows.map(receipt);
- if(new Set(samples.map(s=>s.draftId)).size!==samples.length)throw new Error("Expediente con duplicados; requiere revisión.");
+ if(samples.some(s=>s.studentId!==studentId))throw new Error("La evidencia recuperada no pertenece al expediente autorizado.");
+ if(new Set(samples.map(s=>s.draftId)).size!==samples.length||new Set(samples.map(s=>s.id)).size!==samples.length)throw new Error("Expediente con duplicados; requiere revisión.");
  return samples;
 }
 export async function practiceAudio(id:string,studentId:string,range:string|null){
  if(!uuidOK(studentId))return new Response(null,{status:404});
  const root=await privateRoot();const m=await meta(id);
- if(!m||!privateChild(m,root)||m.appProperties?.studentId!==studentId||m.appProperties?.abdfKind!==KIND||m.appProperties?.committed!=="1")return new Response(null,{status:404});
+ if(!m||m.id!==id||!privateChild(m,root)||m.appProperties?.studentId!==studentId||m.appProperties?.abdfKind!==KIND||m.appProperties?.committed!=="1")return new Response(null,{status:404});
  const s=receipt(m);const headers:Record<string,string>={};if(range){if(!/^bytes=(?:\d+-\d*|-\d+)$/.test(range))return new Response(null,{status:416});headers.Range=range;}
  const r=await request(API+"/files/"+encodeURIComponent(s.id)+"?alt=media",{headers},[416]);
  const out=new Headers({"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","Content-Type":s.mimeType,"Content-Disposition":"inline","Accept-Ranges":"bytes"});
@@ -213,12 +243,14 @@ const EXCHANGE_KIND="abdf-exchange-v1",HISTORICAL_EXCHANGE_KIND="abdf-history-fe
 export type HistoricalFeedbackSource={sessionId:string;sequence:number;sha256:string;startMs:number;endMs:number;speaker:"student"|"teacher"|"unknown";attribution:"teacher-listened"|"unresolved"};
 export type ExchangeInput=
  |{kind:"word";requestId:string;sampleId:string|null;word:string;context:string}
+ |{kind:"vocabulary-entry";requestId:string;sampleId:null;author:"owner";term:string;note:string;sourceWordId:string|null}
  |{kind:"feedback";requestId:string;sampleId:string;observation:string;nextStep:string;action:"continue"|"more-evidence"}
  |{kind:"history-feedback";requestId:string;sampleId:string;history:HistoricalFeedbackSource;reviewed:true;observation:string;nextStep:string;action:"continue"|"more-evidence"}
  |{kind:"message";requestId:string;sampleId:null;sender:"owner"|"student";text:string}
  |{kind:"read-receipt";requestId:string;sampleId:null;reader:"owner"|"student";messageIds:string[]}
  |{kind:"plan-decision";requestId:string;sampleId:null;planId:string;baseDecisionId:string|null;decision:"agree"|"request-change";note:string};
 export type Exchange=ExchangeInput&{id:string;studentId:string;createdAt:string};
+export type PublishedPlanDecision=Pick<Extract<Exchange,{kind:"plan-decision"}>,"id"|"planId"|"decision"|"note"|"requestId">;
 export class ExchangeConflict extends Error{}
 export class ExchangeInvalid extends Error{}
 const boundedText=(v:unknown,min:number,max:number):string=>{
@@ -236,6 +268,7 @@ function exchangeInput(v:unknown):ExchangeInput{
  if(p.kind==="read-receipt"&&sampleId===null&&(p.reader==="owner"||p.reader==="student")&&Array.isArray(p.messageIds)&&p.messageIds.length>=1&&p.messageIds.length<=50&&p.messageIds.every(x=>typeof x==="string"&&idOK(x))&&new Set(p.messageIds).size===p.messageIds.length)return{kind:"read-receipt",requestId,sampleId:null,reader:p.reader,messageIds:[...p.messageIds].sort()};
  if(p.kind==="plan-decision"&&sampleId===null&&typeof p.planId==="string"&&idOK(p.planId)&&(p.baseDecisionId===null||typeof p.baseDecisionId==="string"&&idOK(p.baseDecisionId))&&(p.decision==="agree"||p.decision==="request-change"))return{kind:"plan-decision",requestId,sampleId:null,planId:p.planId,baseDecisionId:p.baseDecisionId,decision:p.decision,note:boundedText(p.note??"",p.decision==="agree"?0:3,1200)};
  if(p.kind==="word")return{kind:"word",requestId,sampleId,word:boundedText(p.word,1,120),context:boundedText(p.context??"",0,500)};
+ if(p.kind==="vocabulary-entry"&&sampleId===null&&p.author==="owner"&&(p.sourceWordId===null||typeof p.sourceWordId==="string"&&idOK(p.sourceWordId)))return{kind:"vocabulary-entry",requestId,sampleId:null,author:"owner",term:boundedText(p.term,1,120),note:boundedText(p.note??"",0,500),sourceWordId:p.sourceWordId};
  if(p.kind==="feedback"&&sampleId&&(p.action==="continue"||p.action==="more-evidence"))return{kind:"feedback",requestId,sampleId,observation:boundedText(p.observation,1,1800),nextStep:boundedText(p.nextStep,1,600),action:p.action};
  if(p.kind==="history-feedback"&&sampleId&&p.reviewed===true&&(p.action==="continue"||p.action==="more-evidence")&&p.history&&typeof p.history==="object"){
   const h=p.history as Record<string,unknown>;
@@ -249,8 +282,8 @@ function exchangeInput(v:unknown):ExchangeInput{
 }
 const exchangeFilters=(studentId:string,storageKind:string=EXCHANGE_KIND)=>[prop("abdfKind",storageKind),prop("studentId",studentId)];
 const exchangeStorageKind=(kind:ExchangeInput["kind"])=>kind==="history-feedback"?HISTORICAL_EXCHANGE_KIND:EXCHANGE_KIND;
-async function exchangeRows(root:string,studentId:string,requestId?:string){
- const filters=(kind:string)=>[...exchangeFilters(studentId,kind),...(requestId?[prop("requestId",requestId)]:[])];
+async function exchangeRows(root:string,studentId:string){
+ const filters=(kind:string)=>exchangeFilters(studentId,kind);
  const [older,historical]=await Promise.all([list(root,filters(EXCHANGE_KIND)),list(root,filters(HISTORICAL_EXCHANGE_KIND))]);
  return [...older,...historical];
 }
@@ -268,66 +301,60 @@ async function historyExchangeSource(root:string,studentId:string,input:Extract<
  if(!a||a.slot==="playback"||a.sha256!==h.sha256||h.endMs>a.durationMs)throw new ExchangeInvalid("Selecciona un intervalo válido de un original verificado, no el derivado.");
  return a;
 }
-async function readExchange(m:Meta,root:string,studentId:string):Promise<Exchange>{
+async function readExchange(m:Meta,root:string,studentId:string):Promise<ExchangeRecord>{
  const p=m.appProperties||{},size=Number(m.size);
  if(!privateChild(m,root)||(p.abdfKind!==EXCHANGE_KIND&&p.abdfKind!==HISTORICAL_EXCHANGE_KIND)||p.studentId!==studentId||m.mimeType!=="application/json"||!uuidOK(p.requestId||"")||!hashOK(p.sha256||"")||!Number.isSafeInteger(size)||size<1||size>16384||!m.createdTime||!Number.isFinite(Date.parse(m.createdTime)))throw new Error("Intercambio privado inválido.");
  const r=await request(API+"/files/"+encodeURIComponent(m.id)+"?alt=media");
  const bytes=Buffer.from(await r.arrayBuffer());
  if(bytes.length!==size||createHash("sha256").update(bytes).digest("hex")!==p.sha256||(m.sha256Checksum!==undefined&&m.sha256Checksum!==p.sha256))throw new Error("Integridad del intercambio no acreditada.");
- const data=exchangeInput(JSON.parse(bytes.toString("utf8")));
- if(data.requestId!==p.requestId||data.kind!==p.exchangeKind||p.abdfKind!==exchangeStorageKind(data.kind)||JSON.stringify(data)!==bytes.toString("utf8"))throw new Error("Metadatos del intercambio no coinciden.");
+ const raw=JSON.parse(bytes.toString("utf8")),data=exchangeInput(raw),atomic=pedagogyAtomic(raw,m,root);
+ if(data.requestId!==p.requestId||data.kind!==p.exchangeKind||p.abdfKind!==exchangeStorageKind(data.kind)||JSON.stringify(atomic?{...data,atomic}:data)!==bytes.toString("utf8"))throw new Error("Metadatos del intercambio no coinciden.");
  if(data.kind==="history-feedback")await historyExchangeSource(root,studentId,data);
- return{...data,id:m.id,studentId,createdAt:m.createdTime};
+ return{stream:"exchange",event:{...data,id:m.id,studentId,createdAt:m.createdTime},recordSha256:p.sha256,atomic};
+}
+function projectExchanges(result:Exchange[]){
+ if(new Set(result.map(x=>x.requestId)).size!==result.length)throw new Error("Intercambios duplicados; requieren revisión.");
+ conversationState(result,"student");
+ const byId=new Map(result.map(x=>[x.id,x]));
+ for(const item of result){if(item.kind==="vocabulary-entry"&&item.sourceWordId!==null){const src=byId.get(item.sourceWordId);if(!src||src.kind!=="word"||src.studentId!==item.studentId||Date.parse(src.createdAt)>Date.parse(item.createdAt))throw new Error("Origen del vocabulario no acreditado.");}}
+ for(const plan of new Set(result.filter(x=>x.kind==="plan-decision").map(x=>x.planId)))currentPlanDecision(result,plan);
+ return result.slice().sort((a,b)=>b.createdAt.localeCompare(a.createdAt)||b.id.localeCompare(a.id));
 }
 export async function listExchanges(studentId:string){
  if(!uuidOK(studentId))throw new ExchangeInvalid("Asignación inválida.");
- const root=await privateRoot(),rows=await exchangeRows(root,studentId);
- if(rows.length>200)throw new Error("El intercambio requiere paginación adicional; no se entrega una lista parcial.");
- const result:Exchange[]=[];
- for(const m of rows)result.push(await readExchange(m,root,studentId));
- if(new Set(result.map(x=>x.requestId)).size!==result.length)throw new Error("Intercambios duplicados; requieren revisión.");
- conversationState(result,"student");
- for(const plan of new Set(result.filter(x=>x.kind==="plan-decision").map(x=>x.planId)))currentPlanDecision(result,plan);
- return result.sort((a,b)=>b.createdAt.localeCompare(a.createdAt)||b.id.localeCompare(a.id));
+ return (await pedagogyLedger(await privateRoot(),studentId)).items;
 }
 export async function appendExchange(studentId:string,role:"owner"|"student",value:unknown):Promise<Exchange>{
  if(!uuidOK(studentId))throw new ExchangeInvalid("Asignación inválida.");
  const raw=value as Record<string,unknown>|null;
  if(raw?.kind==="message"&&raw.sender!==undefined&&raw.sender!==role||raw?.kind==="read-receipt"&&raw.reader!==undefined&&raw.reader!==role)throw new ExchangeInvalid("No se puede suplantar al otro participante.");
  const input=exchangeInput(raw?.kind==="message"?{...raw,sender:role}:raw?.kind==="read-receipt"?{...raw,reader:role}:value);
- if((role==="owner"&&!["feedback","history-feedback","message","read-receipt"].includes(input.kind))||(role==="student"&&!["word","message","read-receipt","plan-decision"].includes(input.kind)))throw new ExchangeInvalid("El rol no puede publicar este intercambio.");
- const root=await privateRoot();
+ if((role==="owner"&&!["feedback","history-feedback","message","read-receipt","vocabulary-entry"].includes(input.kind))||(role==="student"&&!["word","message","read-receipt","plan-decision"].includes(input.kind)))throw new ExchangeInvalid("El rol no puede publicar este intercambio.");
+ const root=await privateRoot(),ledger=await pedagogyLedger(root,studentId);
  if(input.kind==="history-feedback")await historyExchangeSource(root,studentId,input);else if(input.sampleId)await exchangeSample(root,studentId,input.sampleId);
- const content=JSON.stringify(input),digest=createHash("sha256").update(content).digest("hex");
- if(Buffer.byteLength(content)>16384)throw new ExchangeInvalid("Intercambio demasiado grande.");
- const existing=await exchangeRows(root,studentId,input.requestId);
- if(existing.length>1)throw new ExchangeConflict("Identificador duplicado; requiere revisión.");
- if(existing.length===1){
-  if(existing[0].appProperties?.sha256!==digest)throw new ExchangeConflict("La solicitud ya existe con otro contenido.");
-  return readExchange(existing[0],root,studentId);
+ const content=JSON.stringify(input);
+ const existing=ledger.items.find(e=>e.requestId===input.requestId);
+ if(existing){
+  if(JSON.stringify(exchangeInput(existing))!==content)throw new ExchangeConflict("La solicitud ya existe con otro contenido.");
+  return existing;
  }
+ if(!ledger.nextSlot)throw new ExchangeConflict("Escritura pedagógica en pausa: falta ancla de almacenamiento atómico.");
+ if(input.kind==="vocabulary-entry"&&input.sourceWordId!==null&&!ledger.items.some(e=>e.id===input.sourceWordId&&e.kind==="word"&&e.studentId===studentId))throw new ExchangeInvalid("La palabra de origen no pertenece al expediente asignado.");
  if(input.kind==="read-receipt"){
   for(const messageId of input.messageIds){
-   const m=await meta(messageId);
-   if(!m||!privateChild(m,root)||m.appProperties?.studentId!==studentId||m.appProperties.exchangeKind!=="message")throw new ExchangeInvalid("Mensaje ajeno a esta conversación.");
-   const message=await readExchange(m,root,studentId);
-   if(message.kind!=="message"||message.sender===role)throw new ExchangeInvalid("Solo marca mensajes recibidos.");
+   const message=ledger.items.find(x=>x.id===messageId);
+   if(!message||message.kind!=="message"||message.sender===role)throw new ExchangeInvalid("Solo marca mensajes recibidos.");
   }
  }
  if(input.kind==="plan-decision"){
   const report=await listPublishedD02(studentId);
   if(report.status!=="published"||!("planId" in report)||report.planId!==input.planId)throw new ExchangeConflict("El plan publicado cambió; actualiza antes de decidir.");
-  const previous=currentPlanDecision(await listExchanges(studentId),input.planId);
+  const previous=currentPlanDecision(ledger.items,input.planId);
   if(input.baseDecisionId!==(previous?.id??null))throw new ExchangeConflict("La decisión anterior cambió; actualiza.");
  }
- const id=await newDriveId(),boundary="abdf"+randomBytes(18).toString("hex");
- const metadata={id,name:"abdf-exchange-"+input.requestId+".json",mimeType:"application/json",parents:[root],appProperties:{abdfKind:exchangeStorageKind(input.kind),studentId,requestId:input.requestId,exchangeKind:input.kind,sha256:digest}};
- const body="--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(metadata)+"\r\n--"+boundary+"\r\nContent-Type: application/json\r\n\r\n"+content+"\r\n--"+boundary+"--\r\n";
- const m=await(await request(UPLOAD+"/files?uploadType=multipart&fields="+encodeURIComponent(FIELDS),{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+boundary},body})).json() as Meta;
- if(m.id!==id||m.appProperties?.sha256!==digest)throw new Error("La publicación no está confirmada.");
- const confirmed=await exchangeRows(root,studentId,input.requestId);
- if(confirmed.length!==1||confirmed[0].id!==id)throw new ExchangeConflict("No se acreditó una publicación única; consulta el expediente.");
- return readExchange(confirmed[0],root,studentId);
+ const committed=await commitPedagogy(root,studentId,ledger,"exchange",input);
+ if(committed.record.stream!=="exchange")throw new ExchangeConflict("El registro recuperado no es un intercambio.");
+ return committed.record.event;
 }
 
 
@@ -426,7 +453,7 @@ const historyAssetFilters=(id:string,h:Pick<HistoryContext,"sequence"|"slot">,sh
 const historyManifestFilters=(id:string,sequence?:number)=>[prop("abdfKind",HISTORY_SESSION),prop("studentId",id),...(sequence===undefined?[]:[prop("sequence",String(sequence))]),prop("committed","1")];
 function historyAssetReceipt(m:Meta,root:string,studentId:string):HistoryAsset{
  const p=m.appProperties||{},size=Number(m.size),sequence=Number(p.sequence),durationMs=Number(p.durationMs);
- if(!privateChild(m,root)||p.abdfKind!==HISTORY_MEDIA||p.studentId!==studentId||p.committed!=="1"||!historySequenceOK(sequence)||!historySlotOK(p.slot)||!hashOK(p.sha256||"")||!hashOK(p.authorizationHash||"")||!historyMimeOK(m.mimeType)||!Number.isSafeInteger(size)||size<=0||size>PILOT_MAX||!Number.isSafeInteger(durationMs)||durationMs<=0||(m.sha256Checksum!==undefined&&m.sha256Checksum!==p.sha256))throw new Error("Recibo histórico no válido.");
+ if(!idOK(m.id)||!privateChild(m,root)||p.abdfKind!==HISTORY_MEDIA||p.studentId!==studentId||p.committed!=="1"||!historySequenceOK(sequence)||!historySlotOK(p.slot)||!hashOK(p.sha256||"")||!hashOK(p.authorizationHash||"")||!historyMimeOK(m.mimeType)||!Number.isSafeInteger(size)||size<=0||size>PILOT_MAX||!Number.isSafeInteger(durationMs)||durationMs<=0||(m.sha256Checksum!==undefined&&m.sha256Checksum!==p.sha256))throw new Error("Recibo histórico no válido.");
  return{id:m.id,sequence,slot:p.slot,mimeType:m.mimeType,sizeBytes:size,sha256:p.sha256,durationMs};
 }
 export async function beginHistoricalAsset(x:HistoryInit){
@@ -437,21 +464,25 @@ export async function beginHistoricalAsset(x:HistoryInit){
  if(published.length>1)throw new ExchangeConflict("Hay sesiones duplicadas; requiere revisión.");
  if(published.length===1){
   const old=await readHistoryManifest(published[0],root,x.studentId),a=old.view.assets.find(a=>a.slot===x.slot);
-  if(!a||a.sha256!==x.sha256||a.sizeBytes!==x.sizeBytes||a.mimeType!==x.mimeType||createHash("sha256").update(old.data.authorizationReference).digest("hex")!==authorizationHash)throw new ExchangeConflict("La sesión ya está publicada y sus originales no se reemplazan.");
+  if(old.view.sequence!==x.sequence||!a||a.sequence!==x.sequence||a.sha256!==x.sha256||a.sizeBytes!==x.sizeBytes||a.mimeType!==x.mimeType||createHash("sha256").update(old.data.authorizationReference).digest("hex")!==authorizationHash)throw new ExchangeConflict("La sesión ya está publicada y sus originales no se reemplazan.");
   return{done:true as const,asset:a};
  }
  const rows=await list(root,historyAssetFilters(x.studentId,h,x.sha256,authorizationHash));
  if(rows.length>1)throw new ExchangeConflict("Hay archivos históricos duplicados; requiere revisión.");
- if(rows.length===1){const a=historyAssetReceipt(rows[0],root,x.studentId);if(a.sha256!==x.sha256||a.sizeBytes!==x.sizeBytes||a.mimeType!==x.mimeType)throw new ExchangeConflict("El original ya registrado no corresponde al reintento.");return{done:true as const,asset:a};}
+ if(rows.length===1){const a=historyAssetReceipt(rows[0],root,x.studentId);if(a.sequence!==x.sequence||a.slot!==x.slot||rows[0].appProperties?.authorizationHash!==authorizationHash||a.sha256!==x.sha256||a.sizeBytes!==x.sizeBytes||a.mimeType!==x.mimeType)throw new ExchangeConflict("El original ya registrado no corresponde al reintento.");return{done:true as const,asset:a};}
  const id=await newDriveId();
  const props:Props={abdfKind:HISTORY_MEDIA,studentId:x.studentId,draftId:x.draftId,sequence:String(x.sequence),slot:x.slot,authorizationHash,sha256:x.sha256,committed:"0"};
  const r=await request(UPLOAD+"/files?uploadType=resumable&fields="+encodeURIComponent(FIELDS),{method:"POST",headers:{"Content-Type":"application/json; charset=UTF-8","X-Upload-Content-Type":x.mimeType,"X-Upload-Content-Length":String(x.sizeBytes)},body:JSON.stringify({id,name:"abdf-history-"+x.sequence+"-"+x.slot,mimeType:x.mimeType,parents:[root],appProperties:props,description:JSON.stringify({recordingAuthorizedByOwner:true,storageAuthorizedByOwner:true,externalProcessing:false,authorizationHash})})});
  const location=r.headers.get("Location");if(!location||!urlOK(location))throw new Error("Carga histórica no iniciada.");
  return{done:false as const,token:seal({id,root,location,studentId:x.studentId,draftId:x.draftId,mimeType:x.mimeType,sizeBytes:x.sizeBytes,sha256:x.sha256,exp:Date.now()+2*60*60*1000,history:h}),nextOffset:0,chunkBytes:PILOT_CHUNK};
 }
-async function finalizeHistory(t:Ticket,m:Meta){
+function assertHistoryTicket(t:Ticket,m:Meta){
  const h=t.history,p=m.appProperties||{};
  if(!h||m.id!==t.id||!privateChild(m,t.root)||p.abdfKind!==HISTORY_MEDIA||p.studentId!==t.studentId||p.draftId!==t.draftId||p.sequence!==String(h.sequence)||p.slot!==h.slot||p.authorizationHash!==h.authorizationHash||p.sha256!==t.sha256||m.mimeType!==t.mimeType||Number(m.size)!==t.sizeBytes)throw new Error("Original histórico no corresponde a la carga.");
+ return {h,p};
+}
+async function finalizeHistory(t:Ticket,m:Meta){
+ const {h,p}=assertHistoryTicket(t,m);
  if(p.committed==="1")return{done:true as const,asset:historyAssetReceipt(m,t.root,t.studentId)};
  const bytes=Buffer.from(await(await request(API+"/files/"+encodeURIComponent(t.id)+"?alt=media")).arrayBuffer());
  if(bytes.length!==t.sizeBytes||createHash("sha256").update(bytes).digest("hex")!==t.sha256)throw new Error("Integridad del original no acreditada.");
@@ -460,9 +491,14 @@ async function finalizeHistory(t:Ticket,m:Meta){
  const other=await list(t.root,historyAssetFilters(t.studentId,h,t.sha256,h.authorizationHash));
  if(other.length)throw new ExchangeConflict("El original ya fue registrado; no se reemplaza.");
  const after=await(await request(API+"/files/"+encodeURIComponent(t.id)+"?fields="+encodeURIComponent(FIELDS),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({appProperties:{...p,committed:"1",durationMs:String(durationMs)}})})).json() as Meta;
+ assertHistoryTicket(t,after);
+ const receipt=historyAssetReceipt(after,t.root,t.studentId);
+ if(receipt.durationMs!==durationMs)throw new Error("Duración histórica no coincide con el original.");
  const found=await list(t.root,historyAssetFilters(t.studentId,h,t.sha256,h.authorizationHash));
  if(found.length!==1||found[0].id!==t.id)throw new ExchangeConflict("Registro histórico no único; requiere revisión.");
- return{done:true as const,asset:historyAssetReceipt(after,t.root,t.studentId)};
+ assertHistoryTicket(t,found[0]);
+ if(JSON.stringify(historyAssetReceipt(found[0],t.root,t.studentId))!==JSON.stringify(receipt))throw new Error("Comprobante histórico de lectura no coincide.");
+ return{done:true as const,asset:receipt};
 }
 async function inspectHistory(t:Ticket,r:Response){
  if(r.status===308)return{done:false as const,nextOffset:offset(r,t.sizeBytes)};
@@ -490,10 +526,11 @@ async function historicalBytes(a:HistoryAsset){
 function normalizedHistoryInput(value:unknown){
  if(!value||typeof value!=="object")throw new ExchangeInvalid("Sesión inválida.");
  const x=value as Record<string,unknown>;
- if(!historySequenceOK(x.sequence)||x.recording!==true||x.storage!==true||!Array.isArray(x.assets)||![1,3].includes(x.assets.length))throw new ExchangeInvalid("Sesión o autorización inválidas.");
- const expected:HistorySlot[]=x.assets.length===1?["original-1"]:["original-1","original-2","playback"];
+ if(!historySequenceOK(x.sequence)||x.recording!==true||x.storage!==true||!Array.isArray(x.assets)||![1,2,3].includes(x.assets.length))throw new ExchangeInvalid("Sesión o autorización inválidas.");
+ const expected:HistorySlot[]=x.assets.length===1?["original-1"]:x.assets.length===2?["original-1","original-2"]:["original-1","original-2","playback"];
  const assets=x.assets.map((a,i)=>{if(!a||typeof a!=="object"||a.slot!==expected[i]||typeof a.id!=="string"||!idOK(a.id)||typeof a.sha256!=="string"||!hashOK(a.sha256))throw new ExchangeInvalid("Orden de originales o identificadores inválidos.");return{id:a.id as string,slot:expected[i],sha256:a.sha256 as string,name:historyAssetName(a.name)};});
  if(new Set(assets.map(a=>a.id)).size!==assets.length)throw new ExchangeInvalid("No se reutiliza el mismo objeto como partes distintas.");
+ if(assets.length===2&&assets[0].sha256===assets[1].sha256)throw new ExchangeInvalid("Las dos partes originales no pueden ser copias idénticas.");
  return{sequence:x.sequence,title:boundedText(x.title,2,120),recordedAt:historyDate(x.recordedAt),authorizationReference:historyAuthorization(x.authorizationReference),assets};
 }
 async function checkedHistoryAssets(input:ReturnType<typeof normalizedHistoryInput>,root:string,studentId:string){
@@ -501,7 +538,7 @@ async function checkedHistoryAssets(input:ReturnType<typeof normalizedHistoryInp
  for(const a of input.assets){
   const m=await meta(a.id);if(!m)throw new ExchangeInvalid("Falta original en el expediente privado.");
   const found=historyAssetReceipt(m,root,studentId);
-  if(found.sequence!==input.sequence||found.slot!==a.slot||found.sha256!==a.sha256||m.appProperties?.authorizationHash!==authorizationHash)throw new ExchangeInvalid("Original o autorización no coinciden.");
+  if(found.id!==a.id||found.sequence!==input.sequence||found.slot!==a.slot||found.sha256!==a.sha256||m.appProperties?.authorizationHash!==authorizationHash)throw new ExchangeInvalid("Original o autorización no coinciden.");
   const rows=await list(root,historyAssetFilters(studentId,found,found.sha256,authorizationHash));
   if(rows.length!==1||rows[0].id!==found.id)throw new ExchangeConflict("Original no único; revisión necesaria.");
   assets.push({...found,name:a.name});
@@ -513,12 +550,12 @@ function publicHistory(data:HistoryContent,id:string,createdAt:string):HistorySe
 }
 async function readHistoryManifest(m:Meta,root:string,studentId:string):Promise<{data:HistoryContent;view:HistorySession}>{
  const p=m.appProperties||{},size=Number(m.size);
- if(!privateChild(m,root)||p.abdfKind!==HISTORY_SESSION||p.studentId!==studentId||p.committed!=="1"||m.mimeType!=="application/json"||!hashOK(p.sha256||"")||!Number.isSafeInteger(size)||size<1||size>16384||!m.createdTime)throw new Error("Manifiesto histórico inválido.");
+ if(!idOK(m.id)||!privateChild(m,root)||p.abdfKind!==HISTORY_SESSION||p.studentId!==studentId||p.committed!=="1"||m.mimeType!=="application/json"||!hashOK(p.sha256||"")||!Number.isSafeInteger(size)||size<1||size>16384||!m.createdTime)throw new Error("Manifiesto histórico inválido.");
  const bytes=Buffer.from(await(await request(API+"/files/"+encodeURIComponent(m.id)+"?alt=media")).arrayBuffer());
  if(bytes.length!==size||createHash("sha256").update(bytes).digest("hex")!==p.sha256||(m.sha256Checksum!==undefined&&m.sha256Checksum!==p.sha256))throw new Error("Integridad del manifiesto no acreditada.");
  const data=JSON.parse(bytes.toString("utf8")) as HistoryContent;
  const input=normalizedHistoryInput(data);
- if(String(input.sequence)!==p.sequence||data.externalProcessing!==false||data.proof?.method!==(data.assets.length===1?"original-preserved":"exact-coded-mp3-frames"))throw new Error("Manifiesto incompatible.");
+ if(String(input.sequence)!==p.sequence||data.externalProcessing!==false||data.proof?.method!==(data.assets.length===3?"exact-coded-mp3-frames":"original-preserved"))throw new Error("Manifiesto incompatible.");
  const assets=await checkedHistoryAssets(input,root,studentId);
  if(JSON.stringify(assets)!==JSON.stringify(data.assets))throw new Error("Los originales del manifiesto cambiaron.");
  if(assets.length===3&&(!hashOK(data.proof.payloadSha256||"")||!Number.isSafeInteger(data.proof.frameCount)||Number(data.proof.frameCount)<1))throw new Error("Prueba de derivación inválida.");
@@ -544,7 +581,7 @@ export async function publishHistory(studentId:string,value:unknown){
  }
  let proof:HistoryProof={method:"original-preserved"};
  if(assets.length===3){
-  if(assets.some(a=>a.mimeType!=="audio/mpeg"))throw new ExchangeInvalid("Para dos partes usa los originales MP3 y el derivado MP3 sin recodificar.");
+  if(assets.some(a=>a.mimeType!=="audio/mpeg"))throw new ExchangeInvalid("Para acreditar un derivado combinado se requieren dos originales MP3 y el derivado MP3 sin recodificar.");
   const combined=createHash("sha256");
   const first=mp3Payload(await historicalBytes(assets[0]),combined),second=mp3Payload(await historicalBytes(assets[1]),combined),derived=mp3Payload(await historicalBytes(assets[2]));
   const expected=combined.digest("hex");
@@ -557,17 +594,19 @@ export async function publishHistory(studentId:string,value:unknown){
  const body="--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(metadata)+"\r\n--"+boundary+"\r\nContent-Type: application/json\r\n\r\n"+content+"\r\n--"+boundary+"--\r\n";
  const m=await(await request(UPLOAD+"/files?uploadType=multipart&fields="+encodeURIComponent(FIELDS),{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+boundary},body})).json() as Meta;
  const confirmed=await list(root,historyManifestFilters(studentId,input.sequence));
- if(m.id!==id||confirmed.length!==1||confirmed[0].id!==id)throw new ExchangeConflict("No se confirmó una sesión única.");
- return(await readHistoryManifest(confirmed[0],root,studentId)).view;
+ if(m.id!==id||confirmed.length!==1||confirmed[0].id!==id||confirmed[0].appProperties?.sha256!==digest)throw new ExchangeConflict("No se confirmó una sesión única.");
+ const restored=await readHistoryManifest(confirmed[0],root,studentId);
+ if(JSON.stringify(restored.data)!==content)throw new ExchangeConflict("El manifiesto leído no corresponde a la sesión autorizada.");
+ return restored.view;
 }
 export async function historicalAudio(id:string,studentId:string,range:string|null){
  if(!uuidOK(studentId)||!idOK(id))return new Response(null,{status:404});
  const root=await privateRoot(),m=await meta(id);
- if(!m||!privateChild(m,root)||m.appProperties?.abdfKind!==HISTORY_MEDIA||m.appProperties.studentId!==studentId||m.appProperties.committed!=="1")return new Response(null,{status:404});
+ if(!m||m.id!==id||!privateChild(m,root)||m.appProperties?.abdfKind!==HISTORY_MEDIA||m.appProperties.studentId!==studentId||m.appProperties.committed!=="1")return new Response(null,{status:404});
  const a=historyAssetReceipt(m,root,studentId),rows=await list(root,historyManifestFilters(studentId,a.sequence));
  if(rows.length!==1)return new Response(null,{status:404});
  const manifest=(await readHistoryManifest(rows[0],root,studentId)).view;
- if(!manifest.assets.some(x=>x.id===id&&x.sha256===a.sha256))return new Response(null,{status:404});
+ if(manifest.sequence!==a.sequence||!manifest.assets.some(x=>x.id===id&&x.sha256===a.sha256&&x.slot===a.slot&&x.mimeType===a.mimeType&&x.sizeBytes===a.sizeBytes&&x.durationMs===a.durationMs))return new Response(null,{status:404});
  const headers:Record<string,string>={};if(range){if(!/^bytes=(?:\d+-\d*|-\d+)$/.test(range))return new Response(null,{status:416});headers.Range=range;}
  const r=await request(API+"/files/"+encodeURIComponent(a.id)+"?alt=media",{headers},[416]);
  const out=new Headers({"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","Content-Type":a.mimeType,"Content-Disposition":"inline","Accept-Ranges":"bytes"});
@@ -635,14 +674,14 @@ function goalInput(value:unknown):GoalInput{
 }
 function goalRoleAllowed(actor:GoalActor,kind:GoalInput["kind"]){return kind==="proposal"||kind==="rejection"||(kind==="agreement"?actor==="student":actor==="owner");}
 const goalFilters=(studentId:string)=>[prop("abdfKind",GOALS_KIND),prop("studentId",studentId)];
-async function readGoal(m:Meta,root:string,studentId:string):Promise<GoalEvent>{
+async function readGoal(m:Meta,root:string,studentId:string):Promise<GoalRecord>{
  const p=m.appProperties||{},n=Number(m.size);
  if(!privateChild(m,root)||p.abdfKind!==GOALS_KIND||p.studentId!==studentId||m.mimeType!=="application/json"||!uuidOK(p.requestId||"")||!hashOK(p.sha256||"")||!Number.isSafeInteger(n)||n<1||n>32768||!m.createdTime||!Number.isFinite(Date.parse(m.createdTime)))throw new Error("Registro de objetivo inválido.");
  const bytes=Buffer.from(await(await request(API+"/files/"+encodeURIComponent(m.id)+"?alt=media")).arrayBuffer());
  if(bytes.length!==n||createHash("sha256").update(bytes).digest("hex")!==p.sha256||(m.sha256Checksum!==undefined&&m.sha256Checksum!==p.sha256))throw new Error("Integridad del objetivo no acreditada.");
- const raw=JSON.parse(bytes.toString("utf8")),data=goalInput(raw),actor=raw.actor as GoalActor;
- if((actor!=="owner"&&actor!=="student")||!goalRoleAllowed(actor,data.kind)||actor!==p.actor||data.kind!==p.goalKind||data.requestId!==p.requestId||JSON.stringify({...data,actor})!==bytes.toString("utf8"))throw new Error("Procedencia del objetivo no acreditada.");
- return{...data,actor,id:m.id,createdAt:m.createdTime};
+ const raw=JSON.parse(bytes.toString("utf8")),data=goalInput(raw),actor=raw.actor as GoalActor,atomic=pedagogyAtomic(raw,m,root);
+ if((actor!=="owner"&&actor!=="student")||!goalRoleAllowed(actor,data.kind)||actor!==p.actor||data.kind!==p.goalKind||data.requestId!==p.requestId||JSON.stringify(atomic?{...data,actor,atomic}:{...data,actor})!==bytes.toString("utf8"))throw new Error("Procedencia del objetivo no acreditada.");
+ return{stream:"goal",event:{...data,actor,id:m.id,createdAt:m.createdTime},recordSha256:p.sha256,atomic};
 }
 function goalState(events:GoalEvent[]):GoalState{
  if(new Set(events.map(e=>e.id)).size!==events.length||new Set(events.map(e=>e.requestId)).size!==events.length)throw new ExchangeConflict("Objetivos duplicados; requiere revisión.");
@@ -676,29 +715,141 @@ function goalState(events:GoalEvent[]):GoalState{
  const order=(a:GoalEvent,b:GoalEvent)=>b.createdAt.localeCompare(a.createdAt)||b.id.localeCompare(a.id);
  return{current:versions.at(-1)??null,versions,proposals:[...proposals].sort(order),agreements:[...agreements].sort(order),reviews:[...reviews].sort(order),rejections:[...rejections].sort(order)};
 }
-async function goalEvents(root:string,studentId:string){
- const rows=await list(root,goalFilters(studentId));
- if(rows.length>200)throw new Error("El historial de objetivos requiere paginación; no se entrega un estado parcial.");
- const events:GoalEvent[]=[];
- for(let i=0;i<rows.length;i+=8)events.push(...await Promise.all(rows.slice(i,i+8).map(m=>readGoal(m,root,studentId))));
- return events;
+// One immutable per-student ledger for goals and shared exchanges. Legacy records are
+// a content-addressed prefix; the deployment administrator pins the first unused slot.
+// No process-local mutex, no non-atomic fallback, no private slot metadata in projections.
+type PedagogyAtomic={version:2;previousHead:string;nextSlot:string};
+type GoalRecord={stream:"goal";event:GoalEvent;recordSha256:string;atomic?:PedagogyAtomic};
+type ExchangeRecord={stream:"exchange";event:Exchange;recordSha256:string;atomic?:PedagogyAtomic};
+type PedagogyRecord=GoalRecord|ExchangeRecord;
+type PedagogyAnchor={version:2;scopeSha256:string;legacyDigest:string;firstSlot:string};
+type PedagogyLedger={records:PedagogyRecord[];events:GoalEvent[];goals:GoalState;items:Exchange[];head:string;legacyDigest:string;nextSlot:string|null;writeMode:"atomic-v2"|"anchor-required"};
+const pedagogyHash=(value:unknown)=>createHash("sha256").update(JSON.stringify(value)).digest("hex");
+const pedagogyScope=(root:string,studentId:string)=>pedagogyHash(["abdf-pedagogy-atomic-v2",root,studentId]);
+const pedagogyPrefix=(records:PedagogyRecord[])=>pedagogyHash(records.map(r=>[r.stream,r.event.id,r.recordSha256]).sort((a,b)=>a[1].localeCompare(b[1])));
+const pedagogyNextHead=(head:string,r:PedagogyRecord)=>pedagogyHash([head,r.stream,r.event.id,r.recordSha256]);
+function pedagogyAtomic(raw:Record<string,unknown>,m:Meta,root:string):PedagogyAtomic|undefined{
+ const p=m.appProperties||{};
+ if(p.slotVersion===undefined&&raw.atomic===undefined)return undefined;
+ const a=raw.atomic as PedagogyAtomic|undefined;
+ if(p.slotVersion!=="2"||!a||a.version!==2||typeof a.previousHead!=="string"||!hashOK(a.previousHead)||typeof a.nextSlot!=="string"||!idOK(a.nextSlot)||a.nextSlot===root||a.nextSlot===m.id)throw new ExchangeConflict("Sucesor pedagógico inválido.");
+ return{version:2,previousHead:a.previousHead,nextSlot:a.nextSlot};
+}
+function pedagogyAnchor(root:string,studentId:string){
+ const raw=process.env.ABDF_PEDAGOGY_ATOMIC_ANCHORS_JSON;
+ if(!raw)return null;
+ let anchors:PedagogyAnchor[];
+ try{anchors=JSON.parse(raw);}catch{throw new ExchangeConflict("Anclas pedagógicas inválidas.");}
+ if(!Array.isArray(anchors)||anchors.length>100||anchors.some(a=>!a||a.version!==2||typeof a.scopeSha256!=="string"||!hashOK(a.scopeSha256)||typeof a.legacyDigest!=="string"||!hashOK(a.legacyDigest)||typeof a.firstSlot!=="string"||!idOK(a.firstSlot)||a.firstSlot===root)||new Set(anchors.map(a=>a.scopeSha256)).size!==anchors.length||new Set(anchors.map(a=>a.firstSlot)).size!==anchors.length)throw new ExchangeConflict("Anclas pedagógicas inválidas o duplicadas.");
+ return anchors.find(a=>a.scopeSha256===pedagogyScope(root,studentId))??null;
+}
+async function readPedagogy(m:Meta,root:string,studentId:string):Promise<PedagogyRecord>{
+ return m.appProperties?.abdfKind===GOALS_KIND?readGoal(m,root,studentId):readExchange(m,root,studentId);
+}
+async function pedagogyLedger(root:string,studentId:string):Promise<PedagogyLedger>{
+ const [g,x]=await Promise.all([list(root,goalFilters(studentId)),exchangeRows(root,studentId)]);
+ const rows=[...g,...x];
+ if(g.length>200||x.length>200||new Set(rows.map(m=>m.id)).size!==rows.length)throw new ExchangeConflict("Historial pedagógico ambiguo o fuera del límite; no se devuelve un estado parcial.");
+ // Parallel bounded point reads of indexed records; traverse the pinned chain by ID,
+ // including the not-yet-indexed tail. Do not trust stale list metadata for privacy or content.
+ const indexed=new Map<string,PedagogyRecord>();
+ for(let i=0;i<rows.length;i+=8){
+  const batch=await Promise.all(rows.slice(i,i+8).map(async old=>{
+   const fresh=await meta(old.id);
+   if(!fresh||fresh.id!==old.id)throw new ExchangeConflict("Registro pedagógico indexado no recuperado.");
+   return readPedagogy(fresh,root,studentId);
+  }));
+  for(const r of batch)indexed.set(r.event.id,r);
+ }
+ const records=[...indexed.values()].filter(r=>!r.atomic);
+ const legacyCount=records.length;
+ const legacyDigest=pedagogyPrefix(records),anchor=pedagogyAnchor(root,studentId);
+ let head=legacyDigest,nextSlot:string|null=null;
+ const seen=new Set(records.map(r=>r.event.id)),requests=new Set(records.map(r=>r.stream+":"+r.event.requestId));
+ if(!anchor){
+  if(rows.length!==legacyCount)throw new ExchangeConflict("Falta el ancla del historial pedagógico atómico; no se devuelve un prefijo parcial.");
+ }else{
+  if(anchor.legacyDigest!==legacyDigest)throw new ExchangeConflict("El prefijo histórico pedagógico cambió; requiere reconciliación.");
+  let slot=anchor.firstSlot;
+  for(;;){
+   if(slot===root||seen.has(slot))throw new ExchangeConflict("Ciclo o colisión de posiciones pedagógicas.");
+   let r=indexed.get(slot);
+   if(!r){const m=await meta(slot);if(!m)break;if(m.id!==slot)throw new ExchangeConflict("Identidad pedagógica no acreditada.");r=await readPedagogy(m,root,studentId);}
+   if(records.length>=400)throw new ExchangeConflict("Límite pedagógico no acreditado.");
+   const key=r.stream+":"+r.event.requestId;
+   if(!r.atomic||r.atomic.previousHead!==head||requests.has(key))throw new ExchangeConflict("Cadena pedagógica incoherente; no se admite otra versión.");
+   records.push(r);seen.add(r.event.id);requests.add(key);head=pedagogyNextHead(head,r);slot=r.atomic.nextSlot;
+  }
+  if(rows.some(m=>!seen.has(m.id)))throw new ExchangeConflict("Registros pedagógicos fuera de la cadena acreditada; no se ocultan.");
+  nextSlot=slot;
+ }
+ const events=records.filter((r):r is GoalRecord=>r.stream==="goal").map(r=>r.event),items=records.filter((r):r is ExchangeRecord=>r.stream==="exchange").map(r=>r.event);
+ if(events.length>200||items.length>200)throw new ExchangeConflict("Historial pedagógico completo; requiere partición explícita.");
+ return{records,events,goals:goalState(events),items:projectExchanges(items),head,legacyDigest,nextSlot,writeMode:nextSlot?"atomic-v2":"anchor-required"};
+}
+// Assignment-scoped view: no anchors, hashes, slots or internal records.
+export async function pedagogyView(studentId:string){
+ if(!uuidOK(studentId))throw new ExchangeInvalid("Asignación inválida.");
+ const l=await pedagogyLedger(await privateRoot(),studentId);
+ return{goals:l.goals,items:l.items,writeMode:l.writeMode};
+}
+export async function inspectPedagogy(studentId:string){
+ if(!uuidOK(studentId))throw new ExchangeInvalid("Asignación inválida.");
+ const l=await pedagogyLedger(await privateRoot(),studentId);
+ return{head:l.head,legacyDigest:l.legacyDigest,goalCount:l.events.length,exchangeCount:l.items.length,writeMode:l.writeMode};
+}
+export async function reservePedagogyAnchor(studentId:string,expectedDigest:string):Promise<PedagogyAnchor>{
+ if(!uuidOK(studentId)||!hashOK(expectedDigest))throw new ExchangeInvalid("Solicitud de ancla inválida.");
+ const root=await privateRoot(),before=await pedagogyLedger(root,studentId);
+ if(before.nextSlot||before.legacyDigest!==expectedDigest)throw new ExchangeConflict("Ancla existente o prefijo modificado; no se reemplaza.");
+ const firstSlot=await newDriveId();
+ if(firstSlot===root||await meta(firstSlot)||before.records.some(r=>r.event.id===firstSlot))throw new ExchangeConflict("Posición inicial no disponible.");
+ const after=await pedagogyLedger(root,studentId);
+ if(after.nextSlot||after.head!==before.head)throw new ExchangeConflict("El prefijo cambió durante la reserva.");
+ return{version:2,scopeSha256:pedagogyScope(root,studentId),legacyDigest:before.legacyDigest,firstSlot};
+}
+async function commitPedagogy(root:string,studentId:string,ledger:PedagogyLedger,stream:"goal"|"exchange",data:(GoalInput&{actor:GoalActor})|ExchangeInput){
+ const slot=ledger.nextSlot;
+ if(!slot)throw new ExchangeConflict("Escritura pedagógica en pausa: falta ancla de almacenamiento atómico.");
+ if(ledger.records.length>=400||(stream==="goal"?ledger.events.length:ledger.items.length)>=200)throw new ExchangeConflict("Historial pedagógico completo; requiere partición explícita.");
+ const following=await newDriveId();
+ if(following===slot||following===root||ledger.records.some(r=>r.event.id===following)||await meta(following))throw new ExchangeConflict("Posición sucesora no disponible.");
+ const atomic:PedagogyAtomic={version:2,previousHead:ledger.head,nextSlot:following},content=JSON.stringify({...data,atomic}),digest=createHash("sha256").update(content).digest("hex");
+ if(Buffer.byteLength(content)>(stream==="goal"?32768:16384))throw new ExchangeInvalid("Registro pedagógico demasiado extenso.");
+ const props:Props=stream==="goal"?{abdfKind:GOALS_KIND,studentId,requestId:data.requestId,actor:(data as GoalInput&{actor:GoalActor}).actor,goalKind:data.kind,sha256:digest,slotVersion:"2"}:{abdfKind:exchangeStorageKind((data as ExchangeInput).kind),studentId,requestId:data.requestId,exchangeKind:data.kind,sha256:digest,slotVersion:"2"};
+ const boundary="abdf"+randomBytes(18).toString("hex"),metadata={id:slot,name:"abdf-"+stream+"-"+data.requestId+".json",mimeType:"application/json",parents:[root],appProperties:props};
+ const body="--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(metadata)+"\r\n--"+boundary+"\r\nContent-Type: application/json\r\n\r\n"+content+"\r\n--"+boundary+"--\r\n";
+ let failure:unknown;
+ try{
+  const r=await request(UPLOAD+"/files?uploadType=multipart&fields="+encodeURIComponent(FIELDS),{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+boundary},body},[409]);
+  if(r.status!==409){const m=await r.json() as Meta;if(m.id!==slot||m.appProperties?.sha256!==digest)throw new Error("Registro pedagógico no confirmado.");}
+ }catch(e){failure=e;}
+ // A timeout can follow successful creation. Read precisely the attempted slot.
+ const m=await meta(slot);if(!m)throw failure||new Error("La posición pedagógica aún no se confirma; reintenta la misma solicitud.");
+ const record=await readPedagogy(m,root,studentId);
+ const actual=record.stream==="goal"?{...goalInput(record.event),actor:record.event.actor}:exchangeInput(record.event);
+ if(record.stream!==stream||record.atomic?.previousHead!==ledger.head||JSON.stringify(actual)!==JSON.stringify(data))throw new ExchangeConflict("Otro registro ocupó la versión esperada. Conserva tu texto y actualiza.");
+ const fresh=await pedagogyLedger(root,studentId);
+ if(!fresh.records.some(r=>r.event.id===slot&&r.recordSha256===record.recordSha256))throw new Error("Registro pedagógico no recuperado.");
+ return{record,fresh};
 }
 export async function listGoals(studentId:string){
  if(!uuidOK(studentId))throw new ExchangeInvalid("Asignación inválida.");
- const root=await privateRoot();return goalState(await goalEvents(root,studentId));
+ return (await pedagogyLedger(await privateRoot(),studentId)).goals;
 }
 export async function appendGoal(studentId:string,actor:GoalActor,value:unknown){
  if(!uuidOK(studentId))throw new ExchangeInvalid("Asignación inválida.");
  const input=goalInput(value);
  if(!goalRoleAllowed(actor,input.kind))throw new ExchangeInvalid("El rol no puede realizar esta operación.");
- const root=await privateRoot(),events=await goalEvents(root,studentId),state=goalState(events);
- const data={...input,actor},content=JSON.stringify(data),digest=createHash("sha256").update(content).digest("hex");
+ const root=await privateRoot(),ledger=await pedagogyLedger(root,studentId),events=ledger.events,state=ledger.goals;
+ const data={...input,actor},content=JSON.stringify(data);
  if(Buffer.byteLength(content)>32768)throw new ExchangeInvalid("Objetivos demasiado extensos.");
  const replay=events.find(e=>e.requestId===input.requestId);
  if(replay){
   if(JSON.stringify({...goalInput(replay),actor:replay.actor})!==content)throw new ExchangeConflict("La solicitud ya existe con otro contenido.");
   return{event:replay,state};
  }
+ if(!ledger.nextSlot)throw new ExchangeConflict("Escritura pedagógica en pausa: falta ancla de almacenamiento atómico.");
  const baseId=state.current?.publication.id??null;
  if(input.kind==="proposal"){
   if(input.baseId!==baseId)throw new ExchangeConflict("La versión vigente cambió; actualiza antes de proponer.");
@@ -724,14 +875,9 @@ export async function appendGoal(studentId:string,actor:GoalActor,value:unknown)
    }
   }
  }
- const id=await newDriveId(),boundary="abdf"+randomBytes(18).toString("hex");
- const metadata={id,name:"abdf-goal-"+input.requestId+".json",mimeType:"application/json",parents:[root],appProperties:{abdfKind:GOALS_KIND,studentId,requestId:input.requestId,actor,goalKind:input.kind,sha256:digest}};
- const body="--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(metadata)+"\r\n--"+boundary+"\r\nContent-Type: application/json\r\n\r\n"+content+"\r\n--"+boundary+"--\r\n";
- const m=await(await request(UPLOAD+"/files?uploadType=multipart&fields="+encodeURIComponent(FIELDS),{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+boundary},body})).json() as Meta;
- if(m.id!==id||m.appProperties?.sha256!==digest)throw new Error("Registro de objetivo no confirmado.");
- const fresh=await goalEvents(root,studentId),confirmed=fresh.find(x=>x.id===id);
- if(!confirmed)throw new Error("Registro de objetivo aún no recuperado.");
- return{event:confirmed,state:goalState(fresh)};
+ const committed=await commitPedagogy(root,studentId,ledger,"goal",data);
+ if(committed.record.stream!=="goal")throw new ExchangeConflict("El registro recuperado no es un objetivo.");
+ return{event:committed.record.event,state:committed.fresh.goals};
 }
 
 
@@ -773,12 +919,18 @@ async function readD02Record(m:Meta,root:string,studentId:string):Promise<D02Rec
 }
 async function d02Records(root:string,studentId:string){
  const rows=await list(root,d02Filters(studentId));
- if(rows.length>D02_LIMIT)throw new D02Conflict("Historial D02 supera el límite del piloto; no se entrega un estado parcial.");
- const legacyRows=rows.filter(m=>m.appProperties?.slotVersion===undefined),legacy:D02Record[]=[];
- for(let i=0;i<legacyRows.length;i+=8)legacy.push(...await Promise.all(legacyRows.slice(i,i+8).map(m=>readD02Record(m,root,studentId))));
+ if(rows.length>D02_LIMIT||new Set(rows.map(m=>m.id)).size!==rows.length)throw new D02Conflict("Historial D02 ambiguo o fuera del límite del piloto; no se entrega un estado parcial.");
+ // Point-read fresh metadata and content in bounded batches, then traverse the
+ // reserved successor chain. The list index is not proof of privacy or recency.
+ const indexed=new Map<string,D02Record>();
+ for(let i=0;i<rows.length;i+=8){
+  const batch=await Promise.all(rows.slice(i,i+8).map(async old=>{const fresh=await meta(old.id);if(!fresh||fresh.id!==old.id)throw new D02Conflict("Registro D02 indexado no recuperado.");return readD02Record(fresh,root,studentId);}));
+  for(const record of batch)indexed.set(record.id,record);
+ }
+ const legacy=[...indexed.values()].filter(record=>!record.atomic);
  const legacyHead=d02Head(legacy),legacyDigest=d02PrefixDigest(legacy),anchor=d02Anchor(root,studentId);
  if(!anchor){
-  if(rows.length!==legacyRows.length)throw new D02Conflict("Falta el ancla del historial D02 atómico; no se devuelve un estado parcial.");
+  if(rows.length!==legacy.length)throw new D02Conflict("Falta el ancla del historial D02 atómico; no se devuelve un estado parcial.");
   return{events:legacy,nextSlot:null,legacyHead,legacyDigest,writeMode:"anchor-required" as const};
  }
  if(anchor.legacyHead!==legacyHead||anchor.legacyDigest!==legacyDigest)throw new D02Conflict("El prefijo histórico D02 cambió después de reservar el ancla; requiere reconciliación sin borrar registros.");
@@ -787,9 +939,9 @@ async function d02Records(root:string,studentId:string){
  // Point reads traverse the single committed chain even if list indexing lags.
  for(;;){
   if(seen.has(slot)||slot===root)throw new D02Conflict("Ciclo o colisión de posiciones D02.");
-  const m=await meta(slot);if(!m)break;
-  if(m.id!==slot||events.length>=D02_LIMIT)throw new D02Conflict("Límite o identidad de cadena D02 no acreditados.");
-  const rec=await readD02Record(m,root,studentId);
+  let rec=indexed.get(slot);
+  if(!rec){const m=await meta(slot);if(!m)break;if(m.id!==slot)throw new D02Conflict("Identidad de cadena D02 no acreditada.");rec=await readD02Record(m,root,studentId);}
+  if(events.length>=D02_LIMIT)throw new D02Conflict("Límite de cadena D02 no acreditado.");
   if(!rec.atomic||rec.request.expectedHead!==d02Head(events)||requests.has(rec.request.requestId))throw new D02Conflict("Cadena D02 incoherente; no se admite otro sucesor.");
   events.push(rec);seen.add(rec.id);requests.add(rec.request.requestId);slot=rec.atomic.nextSlot;
  }
@@ -797,12 +949,23 @@ async function d02Records(root:string,studentId:string){
  return{events,nextSlot:slot,legacyHead,legacyDigest,writeMode:"atomic-v2" as const};
 }
 async function d02Snapshot(studentId:string,root:string){
- const [goals,history,ledger,practice]=await Promise.all([listGoals(studentId),listHistory(studentId),d02Records(root,studentId),listPractice(studentId)]);
- const sources=history.flatMap(s=>s.assets.filter(a=>a.slot!=="playback").map(a=>({id:a.id,sessionId:s.id,kind:"formal-original",sha256:a.sha256,durationMs:a.durationMs,sizeBytes:a.sizeBytes,mimeType:a.mimeType,title:s.title+" · "+a.name,sequence:s.sequence,slot:a.slot,recordedDate:s.recordedAt})));
- const resolved=resolveD02(ledger.events,goals.current,sources,practice);
- const plan=resolved.publication?.request.kind==="publication"&&resolved.publication.request.reportFormat==="longitudinal-v1"?resolved.publication:null;
- const planDecision=plan?currentPlanDecision(await listExchanges(studentId),plan.id):null;
- return{...ledger,state:{...resolved,planDecision,writeMode:ledger.writeMode,languageEnabled:process.env.ABDF_PILOT_LANGUAGE_ENABLED==="1"&&Boolean(process.env.GROQ_API_KEY)}};
+ // Anchored append-only streams can be observed at a common cut: read both
+ // prefixes, then verify their exact next slots are still vacant. No mutex,
+ // no transaction claim, no index-only inference. Legacy readers rely on the
+ // release precondition that obsolete writers are stopped.
+ for(let attempt=0;attempt<3;attempt++){
+  const [pedagogy,history,ledger,practice]=await Promise.all([pedagogyLedger(root,studentId),listHistory(studentId),d02Records(root,studentId),listPractice(studentId)]);
+  if(pedagogy.nextSlot&&pedagogy.nextSlot===ledger.nextSlot)throw new D02Conflict("Las cadenas comparten una posición reservada; no se puede acreditar el expediente.");
+  const successors=await Promise.all([pedagogy.nextSlot?meta(pedagogy.nextSlot):null,ledger.nextSlot?meta(ledger.nextSlot):null]);
+  if(successors.some(Boolean))continue;
+  const goals=pedagogy.goals;
+  const sources=history.flatMap(s=>s.assets.filter(a=>a.slot!=="playback").map(a=>({id:a.id,sessionId:s.id,kind:"formal-original",sha256:a.sha256,durationMs:a.durationMs,sizeBytes:a.sizeBytes,mimeType:a.mimeType,title:s.title+" · "+a.name,sequence:s.sequence,slot:a.slot,recordedDate:s.recordedAt})));
+  const resolved=resolveD02(ledger.events,goals.current,sources,practice,pedagogy.records.filter((r):r is ExchangeRecord=>r.stream==="exchange"));
+  const plan=resolved.publication?.request.kind==="publication"&&resolved.publication.request.reportFormat==="longitudinal-v1"?resolved.publication:null;
+  const planDecision=plan?currentPlanDecision(pedagogy.items,plan.id):null;
+  return{...ledger,pedagogyWriteMode:pedagogy.writeMode,state:{...resolved,corpusInventory:projectCorpusInventory(history,practice,resolved),planDecision,writeMode:ledger.writeMode,languageEnabled:process.env.ABDF_PILOT_LANGUAGE_ENABLED==="1"&&Boolean(process.env.GROQ_API_KEY)}};
+ }
+ throw new D02Conflict("El expediente cambió durante la consulta; actualiza. No se devuelve un corte mezclado.");
 }
 export async function listD02(studentId:string){
  if(!uuidOK(studentId))throw new D02Invalid("Asignación inválida.");
@@ -825,6 +988,15 @@ export async function listPublishedD02(studentId:string){
  if(!uuidOK(studentId))throw new D02Invalid("Asignación inválida.");
  return studentD02Report((await d02Snapshot(studentId,await privateRoot())).state);
 }
+// Read the report and its exact agreement at the same already coordinated
+// cut. Return only the student-facing fields, never the D02 or pedagogy ledger.
+export async function listStudentReportView(studentId:string){
+ if(!uuidOK(studentId))throw new D02Invalid("Asignación inválida.");
+ const snapshot=await d02Snapshot(studentId,await privateRoot()),report=studentD02Report(snapshot.state);
+ const d=report.status==="published"&&"planId" in report&&snapshot.state.planDecision?.planId===report.planId?snapshot.state.planDecision:null;
+ const planDecision:PublishedPlanDecision|null=d?{id:d.id,planId:d.planId,decision:d.decision,note:d.note,requestId:d.requestId}:null;
+ return{report,planDecision,catalog:snapshot.state.catalog,writeMode:snapshot.pedagogyWriteMode};
+}
 // Reserve only an unused Drive ID: no rubric, observation, credential or media is written.
 export async function reserveD02Anchor(studentId:string,expectedHead:string){
  if(!uuidOK(studentId)||!hashOK(expectedHead))throw new D02Invalid("Solicitud de ancla inválida.");
@@ -844,7 +1016,9 @@ export async function appendD02(studentId:string,value:unknown,languageContext:{
  const replay=events.find(e=>e.request.requestId===req.requestId);
  if(replay){if(JSON.stringify(replay.request)!==JSON.stringify(req))throw new D02Conflict("La solicitud ya existe con otro contenido.");return{event:replay,state};}
  if(req.expectedHead!==state.head)throw new D02Conflict("El expediente cambió. Actualiza y vuelve a revisar.");
- if(!state.goal||state.goal.id!==req.goalId)throw new D02Invalid("Se requiere un objetivo publicado y acordado vigente.");
+ if(["source-note","practice-source","interaction-review"].includes(req.kind)){
+  if((state.goal?.id??null)!==req.goalId)throw new D02Conflict("El contexto de objetivo vigente cambió.");
+ }else if(req.kind!=="withdraw-publication"&&(!state.goal||state.goal.id!==req.goalId))throw new D02Invalid("Se requiere un objetivo publicado y acordado vigente.");
  if(!nextSlot)throw new D02Conflict("Escritura D02 en pausa hasta configurar el ancla de almacenamiento atómico.");
  if(events.length>=D02_LIMIT)throw new D02Conflict("Historial D02 completo; requiere partición explícita.");
  let verifiedPractice:{id:string;sha256:string;sizeBytes:number;mimeType:string;durationMs:number;durationMethod:string;task:string;planAgreementId?:string}|null=null;
@@ -876,8 +1050,14 @@ export async function appendD02(studentId:string,value:unknown,languageContext:{
  const digest=createHash("sha256").update(content).digest("hex"),boundary="abdf"+randomBytes(18).toString("hex");
  const metadata={id:nextSlot,name:"abdf-d02-"+req.requestId+".json",mimeType:"application/json",parents:[root],appProperties:{abdfKind:D02_KIND,studentId,requestId:req.requestId,actor:"owner",recordKind:req.kind,sha256:digest,slotVersion:"2"}};
  const body="--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(metadata)+"\r\n--"+boundary+"\r\nContent-Type: application/json\r\n\r\n"+content+"\r\n--"+boundary+"--\r\n";
- // Check current goal again before commit; goal publication is a separate stream.
- if((await listGoals(studentId)).current?.publication.id!==req.goalId)throw new D02Conflict("El objetivo vigente cambió; actualiza.");
+ // Recheck dependent pedagogical facts just before the D02 commit. The
+ // streams remain separate; later revisions never relabel historical evidence.
+ const pedagogyNow=await pedagogyLedger(root,studentId);
+ if((pedagogyNow.goals.current?.publication.id??null)!==req.goalId)throw new D02Conflict("El objetivo vigente cambió; actualiza.");
+ if(req.kind==="intervention"&&"planAgreementId" in req&&req.planAgreementId!==undefined){
+  const publication=state.publication,decision=publication?currentPlanDecision(pedagogyNow.items,publication.id):null;
+  if(!decision||decision.decision!=="agree"||decision.id!==req.planAgreementId)throw new D02Conflict("El acuerdo de práctica vigente cambió; actualiza antes de registrar la intervención.");
+ }
  // The sole commit point is provider create at the already pinned ID.
  // A timeout may occur after commit. Read the exact slot, never generate a new one.
  let failure:unknown;

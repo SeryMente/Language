@@ -12,7 +12,7 @@ const dir=await mkdtemp(join(tmpdir(),"abdf-email-recovery-fixture-")),mailbox=j
 const port=await new Promise((resolve,reject)=>{const s=createServer();s.once("error",reject);s.listen(0,"127.0.0.1",()=>{const p=s.address().port;s.close(()=>resolve(p));});});
 const base="http://127.0.0.1:"+port,origin="https://abdf-recovery-fixture.test";
 const next=fileURLToPath(new URL("../node_modules/next/dist/bin/next",import.meta.url)),preload=new URL("./fixtures/http-mock-drive.mjs",import.meta.url).href;
-const server=spawn(process.execPath,["--import",preload,next,"start","--hostname","127.0.0.1","--port",String(port)],{stdio:["ignore","pipe","pipe"],env:{...process.env,NEXT_TELEMETRY_DISABLED:"1",ABDF_RECOVERY_TEST_MAILBOX:mailbox}});
+const server=spawn(process.execPath,["--import",preload,next,"start","--hostname","127.0.0.1","--port",String(port)],{stdio:["ignore","pipe","pipe"],env:{...process.env,NEXT_TELEMETRY_DISABLED:"1",ABDF_RECOVERY_TEST_MAILBOX:mailbox,ABDF_PROFILE_ENABLED:"1"}});
 let logs="",checks=0;server.stdout.on("data",b=>logs+=b.toString());server.stderr.on("data",b=>logs+=b.toString());
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),check=s=>{checks++;console.log("PASS "+s)},jar=()=>new Map();
 async function req(path,{cookies=jar(),method="GET",body,headers={}}={}){
@@ -50,6 +50,39 @@ try{
  assert.equal((await expect("/api/auth/me",{cookies:owner})).forcePasswordChange,false);
  assert.equal((await expect("/api/practice/auth",{cookies:student})).forcePasswordChange,false);
  check("normal first-access rotation uses shared atomic journal for both roles");
+
+ const profilePath="/api/auth/profile",studentActor="student:"+(await expect("/api/practice/auth",{cookies:student})).studentId;
+ const ownerProfileHeaders={...headers,"x-abdf-expected-actor":"owner"},studentProfileHeaders={...headers,"x-abdf-expected-actor":studentActor};
+ const profileGet=(cookies,h)=>expect(profilePath,{cookies,headers:h});
+ const profilePost=(cookies,h,body)=>req(profilePath,{cookies,headers:h,method:"POST",body});
+ assert.equal((await req(profilePath)).status,401);
+ assert.equal((await req(profilePath,{cookies:owner})).status,403);
+ assert.equal((await req(profilePath,{cookies:student,headers:ownerProfileHeaders})).status,403);
+ assert.equal((await req(profilePath,{cookies:new Map([...owner,...student]),headers:ownerProfileHeaders})).status,401);
+ const emptyOwner=await profileGet(owner,ownerProfileHeaders),emptyStudent=await profileGet(student,studentProfileHeaders);
+ assert.deepEqual(emptyOwner,{enabled:true,username:"fixture-owner",email:"owner@example.test",revision:0,name:"",phone:"",photo:null});
+ assert.deepEqual(emptyStudent,{enabled:true,username:"fixture-student",email:"student@example.test",revision:0,name:"",phone:"",photo:null});
+ const edit={revision:0,name:"Synthetic Teacher",phone:"+52 442 123 4567",photoAction:"keep",photo:null};
+ assert.equal((await profilePost(owner,{...ownerProfileHeaders,Origin:"https://foreign.example.test"},edit)).status,403);
+ assert.equal((await profilePost(owner,studentProfileHeaders,edit)).status,403);
+ for(const bad of [{...edit,email:"other@example.test"},{...edit,phone:"not a number"},{...edit,photoAction:"replace",photo:"data:image/png;base64,AAAA"}])assert.equal((await profilePost(owner,ownerProfileHeaders,bad)).status,400);
+ const ownerResult=await profilePost(owner,ownerProfileHeaders,edit);assert.equal(ownerResult.status,200);assert.match(ownerResult.headers.get("cache-control"),/private, no-store/);const ownerProfile=await ownerResult.json();
+ assert.equal(ownerProfile.revision,1);assert.equal(ownerProfile.name,edit.name);assert.equal(ownerProfile.phone,edit.phone);assert.equal(ownerProfile.email,emptyOwner.email);
+ assert.deepEqual(await profileGet(owner,ownerProfileHeaders),ownerProfile);assert.deepEqual(await profileGet(student,studentProfileHeaders),emptyStudent);
+ const {default:sharp}=await import("sharp");
+ const png=await sharp({create:{width:360,height:180,channels:3,background:"#142B45"}}).png().toBuffer();
+ const profilePhotoEdit={revision:0,name:"Synthetic Learner",phone:"555 123 4567",photoAction:"replace",photo:"data:image/png;base64,"+png.toString("base64")};
+ const studentResult=await profilePost(student,studentProfileHeaders,profilePhotoEdit);assert.equal(studentResult.status,200);const studentProfile=await studentResult.json();
+ assert.equal(studentProfile.name,profilePhotoEdit.name);assert.equal(studentProfile.revision,1);assert.match(studentProfile.photo,/^data:image\/jpeg;base64,/);
+ const meta=await sharp(Buffer.from(studentProfile.photo.split(",")[1],"base64")).metadata();assert.equal(meta.format,"jpeg");assert.equal(meta.width,256);assert.equal(meta.height,128);assert.equal(meta.exif,undefined);
+ assert.deepEqual(await profileGet(student,studentProfileHeaders),studentProfile);assert.deepEqual(await profileGet(owner,ownerProfileHeaders),ownerProfile);
+ assert.equal((await profilePost(student,studentProfileHeaders,profilePhotoEdit)).status,409);
+ const competing=[{revision:1,name:studentProfile.name,phone:"555 000 0001",photoAction:"keep",photo:null},{revision:1,name:studentProfile.name,phone:"555 000 0002",photoAction:"keep",photo:null}];
+ const race=await Promise.all(competing.map(x=>profilePost(student,studentProfileHeaders,x)));assert.deepEqual(race.map(r=>r.status).sort(),[200,409]);const afterRace=await profileGet(student,studentProfileHeaders);assert.equal(afterRace.revision,2);assert.equal(afterRace.photo,studentProfile.photo);
+ const clear=await profilePost(student,studentProfileHeaders,{revision:2,name:studentProfile.name,phone:"",photoAction:"remove",photo:null});assert.equal(clear.status,200);const savedStudentProfile=await clear.json();assert.equal(savedStudentProfile.revision,3);assert.equal(savedStudentProfile.phone,"");assert.equal(savedStudentProfile.photo,null);assert.equal(savedStudentProfile.email,emptyStudent.email);
+ assert.equal((await mails()).length,0);assert.equal((await expect("/api/auth/me",{cookies:owner})).username,ownerProfile.username);
+ check("private profile HTTP: exact actor, verified contact separate, bounded photo decode, atomic versions, optional phone and photo removal, no mail or other account mutation");
+
  assert.equal((await req(requestPath,{method:"POST",headers:{...headers,Origin:"https://foreign.example.test"},body:{role:"owner",identifier:"fixture-owner"}})).status,403);
  const unknown=await issue("student","unknown@example.test",{...headers,"x-vercel-forwarded-for":"192.0.2.2"});
  const valid=await issue("owner","fixture-owner");assert.deepEqual(valid,unknown);
@@ -73,6 +106,7 @@ try{
  assert.equal((await req("/api/practice/auth",{cookies:student})).status,401);
  assert.equal((await req("/api/practice/auth",{method:"POST",body:{username:"fixture-student",password:"stu8Test"}})).status,401);
  const newStudent=jar();await expect("/api/practice/auth",{method:"POST",cookies:newStudent,body:{username:"fixture-student",password:"new8Stu1"}});
+ assert.equal((await req(profilePath,{cookies:student,headers:studentProfileHeaders})).status,401);assert.deepEqual(await profileGet(newStudent,studentProfileHeaders),savedStudentProfile);
  assert.equal((await expect("/api/practice/auth",{cookies:newStudent})).role,"student");
  assert.equal((await expect("/api/auth/me",{cookies:fresh})).role,"owner");
  check("student recovery: verified mailbox, new login, role separation and old sessions revoked");
@@ -93,6 +127,8 @@ try{
  assert.equal((await req("/api/practice/auth",{cookies:prior})).status,401);assert.equal(newStudent.size,0);
  const newAlias=jar();await expect("/api/practice/auth",{method:"POST",cookies:newAlias,body:{username:"student-updated@example.test",password:"new8Stu1"}});
  assert.equal((await expect(contactPath,{cookies:newAlias})).email,"student-updated@example.test");
+ assert.deepEqual(await profileGet(newAlias,studentProfileHeaders),{...savedStudentProfile,email:"student-updated@example.test"});assert.deepEqual(await profileGet(fresh,ownerProfileHeaders),ownerProfile);
+ check("profile persists through credential recovery and verified contact change, stable account identity");
  assert.equal((await req("/api/practice/auth",{method:"POST",body:{username:"student@example.test",password:"new8Stu1"}})).status,401);
  assert.equal((await expect("/api/auth/me",{cookies:fresh})).role,"owner");
  check("authenticated contact change: two independent mailbox proofs, single use, old sessions and old alias revoked, new alias works, other role untouched");

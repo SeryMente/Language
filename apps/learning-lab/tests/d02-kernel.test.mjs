@@ -206,6 +206,22 @@ test("private language flow reserves explicit authorization, verifies time and s
  const rev2={...core,kind:"language-review",operation:"analyze",resultId:result2.id,baseId:null,reviewed:true,acceptedFindings:["finding-1"],acceptedLessons:[],teacherNote:"Synthetic reviewed interpretation"};
  state.language.push({id:"review-2",request:normalizeD02(rev2),payload:prepareD02(rev2,state)});
  assert.equal(resolveLanguageEvents(state.language,goal.id).length,6);
+ const {reviewedFindings,staleFindingObservations}=await import("../src/lib/pilot-finding-link.mjs");
+ state.rubric.payload.version=1;state.rubric.payload.scale=rubric.scale;state.rubric.payload.areas=rubric.areas.map(a=>a.id==="verb"?{...a,id:"verb-area"}:a);state.observations=[];state.interventions=[];state.runs=[];
+ const links=reviewedFindings(state);assert.equal(links.length,1);
+ const linkedReq={...b1,...core,kind:"observation",logicalId:core.requestId,baseId:null,sourceId:source.id,areaId:"participants",productionId:"linked-production",startMs:0,endMs:1000,phase:"base",interventionId:null,listened:true,languageEvidence:{analysisReviewId:"review-2",findingId:"finding-1"}};
+ const linked=prepareD02(linkedReq,state);assert.deepEqual(linked.languageEvidence,links[0]);assert.equal(linked.outcome,b1.outcome);
+ assert.throws(()=>prepareD02({...linkedReq,endMs:400},state),/vínculo/);
+ assert.throws(()=>prepareD02({...linkedReq,areaId:"verb-area"},state),/vínculo/);
+ assert.throws(()=>prepareD02({...linkedReq,languageEvidence:{...linkedReq.languageEvidence,findingId:"invented"}},state),/vínculo/);
+ state.observations=[{id:"linked-observation",payload:linked}];
+ assert.deepEqual(staleFindingObservations(state.observations,links),[]);
+ const earlier=prepareD02({...core,kind:"run",rubricId:rubric.id},state);assert.equal(earlier.input.observations[0].languageEvidence.segmentId,"segment-1");
+ const correction={...review,baseId:reviewed.id,assignments:review.assignments.map(x=>x.segmentId==="segment-1"?{...x,text:"Revised synthetic phrase."}:x)};
+ state.language.push({id:"review-3",request:normalizeD02(correction),payload:prepareD02(correction,state)});
+ assert.equal(reviewedFindings(state).length,0);assert.deepEqual(staleFindingObservations(state.observations,[]),["linked-observation"]);
+ assert.throws(()=>prepareD02({...core,kind:"run",rubricId:rubric.id},state),/revisión lingüística/);
+ const {replayD02}=await import("../src/lib/d02-review.mjs");assert.deepEqual(replayD02(earlier),earlier.result);
  assert.deepEqual(resolveLanguageEvents(state.language,"other-goal"),[]);
 });
 
@@ -275,4 +291,255 @@ test("plan-bound practice cannot prove a different or unverified agreement",asyn
  assert.throws(()=>prepareD02(r,{...state,interventions:[{...action,payload:{...action.payload,publicationId:undefined,planAgreementId:undefined}}]}),/acuerdo exacto/);
  // Unlinked independent original retains normal teacher-reviewed evidence rules.
  assert.equal(prepareD02(r,{...state,sources:[{...s,task:"john4-well-v1",planAgreementId:undefined}]}).sourceId,s.id);
+});
+
+test("private source notes preserve original and history without an approved objective or score",async()=>{
+ const {prepareD02,normalizeD02,resolveD02}=await import("../src/lib/d02-review.mjs");
+ const head="a".repeat(64),requestId="11111111-1111-4111-8111-111111111111",s={...sources[0],id:"formal-source-note",sessionId:"formal-session-note"};
+ const state={head,goal:null,sources:[s],sourceNotes:[]};
+ const raw={kind:"source-note",requestId,expectedHead:head,goalId:null,confirm:true,logicalId:requestId,baseId:null,sourceId:s.id,startMs:100,endMs:200,status:"active",text:"Synthetic private note",reviewed:true};
+ const r=normalizeD02(raw),payload=prepareD02(r,state);
+ assert.equal(payload.sourceSha256,s.sha256);assert.equal(payload.scope,"private-note-not-scored");
+ assert.throws(()=>prepareD02({...raw,endMs:s.durationMs+1},state),/excede/);
+ assert.throws(()=>prepareD02(raw,{...state,sources:[{...s,kind:"derivative"}]}),/Identidad/);
+ assert.throws(()=>prepareD02({...raw,reviewed:false},state),/revisión/);
+ const event={id:"note-first",request:r,payload,actor:"owner",createdAt:"2026-12-06T00:00:00Z"};
+ const revision={...raw,baseId:event.id,text:"Synthetic revised note"};
+ const nextState={...state,sourceNotes:[event]};
+ assert.equal(prepareD02(revision,nextState).text,revision.text);
+ assert.throws(()=>prepareD02(raw,nextState),/cambió/);
+ assert.throws(()=>prepareD02(revision,{...nextState,sources:[{...s,sha256:"f".repeat(64)}]}),/identidad/);
+ const withdrawal=prepareD02({...revision,status:"withdrawn",text:"Synthetic withdrawal reason"},{...nextState,sources:[]});
+ assert.equal(withdrawal.status,"withdrawn");
+ assert.throws(()=>prepareD02({...revision,status:"withdrawn",startMs:101},nextState),/intervalo/);
+ const empty=resolveD02([],null,[s]);
+ assert.deepEqual(empty.sourceNotes,[]);assert.deepEqual(empty.observations,[]);assert.deepEqual(empty.runs,[]);
+});
+
+test("audio position highlights exact timestamp intervals without inventing pauses or speakers",async()=>{
+ const {activeTranscriptSegments}=await import("../src/lib/pilot-language-blocks.mjs");
+ const segments=[{id:"s1",startMs:100,endMs:500,speaker:"unknown"},{id:"s2",startMs:500,endMs:1000,speaker:"teacher"},{id:"s3",startMs:800,endMs:1200,speaker:"student"},{id:"s4",startMs:1400,endMs:1700,speaker:"unknown"},{id:"invalid",startMs:200,endMs:100}];
+ const original=JSON.stringify(segments);
+ assert.deepEqual(activeTranscriptSegments(segments,99.9),[]);assert.deepEqual(activeTranscriptSegments(segments,100),["s1"]);assert.deepEqual(activeTranscriptSegments(segments,500),["s2"]);assert.deepEqual(activeTranscriptSegments(segments,900),["s2","s3"]);assert.deepEqual(activeTranscriptSegments(segments,1000),["s3"]);assert.deepEqual(activeTranscriptSegments(segments,1250),[]);assert.deepEqual(activeTranscriptSegments(segments,1700),[]);assert.deepEqual(activeTranscriptSegments(segments,NaN),[]);assert.deepEqual(activeTranscriptSegments(segments,-1),[]);assert.equal(JSON.stringify(segments),original);
+});
+
+test("fluency measurement requires a manually reviewed complete learner turn, exact original intervals and a declared method",async()=>{
+ const {normalizeFluencyEvidence,projectFluencyEvidence,comparableFluency,FLUENCY_METHOD,WORD_CONVENTION}=await import("../src/lib/pilot-fluency.mjs");
+ const {prepareD02,normalizeD02,replayD02}=await import("../src/lib/d02-review.mjs");
+ const g={...goal,objectives:[{criterion:"Reviewed oral fluency"}]},area={...rubric.areas[0],id:"fluency-area",taxonomy:"fluency"},rb={...rubric,areas:[area]},s={...sources[0],id:"fluency-original",sessionId:"fluency-session"};
+ const head="a".repeat(64),rid="11111111-1111-4111-8111-111111111111",r={...b1,kind:"observation",goalId:g.id,rubricId:rb.id,requestId:rid,expectedHead:head,confirm:true,logicalId:rid,baseId:null,sourceId:s.id,productionId:"fluency-production",areaId:area.id,startMs:1000,endMs:11000,phase:"base",interventionId:null,listened:true,fluencyEvidence:{method:FLUENCY_METHOD,wordConvention:WORD_CONVENTION,words:20,minimumPauseMs:250,pauses:[{startMs:7000,endMs:7500},{startMs:3000,endMs:3500}],reviewed:true,singleSpeakerTurn:true}};
+ const state={head,goal:g,rubric:{id:rb.id,payload:{version:1,scale:rb.scale,areas:rb.areas}},sources:[s],observations:[],interventions:[],runs:[]};
+ const normalized=normalizeD02(r);assert.deepEqual(normalized.fluencyEvidence.pauses.map(p=>p.startMs),[3000,7000]);
+ const p=prepareD02(r,state),f=p.fluencyEvidence;assert.equal(f.windowMs,10000);assert.equal(f.wordsPerMinute,120);assert.equal(f.pauseCount,2);assert.equal(f.pauseTimeMs,1000);assert.equal(f.pauseShare,.1);assert.equal(p.outcome,b1.outcome);assert.equal(p.sourceSha256,s.sha256);
+ assert.equal(projectFluencyEvidence({...r.fluencyEvidence,pauses:[]},p,area,g.targetLanguage).pauseCount,0);
+ for(const patch of [{reviewed:false},{singleSpeakerTurn:false},{words:0},{words:1.5},{minimumPauseMs:0},{minimumPauseMs:20000},{pauses:[{startMs:1000,endMs:1500}]},{pauses:[{startMs:3000,endMs:3100}]},{pauses:[{startMs:3000,endMs:3500},{startMs:3400,endMs:3900}]},{pauses:[{startMs:3000,endMs:3500},{startMs:3500,endMs:4000}]}])assert.throws(()=>projectFluencyEvidence({...r.fluencyEvidence,...patch},p,area,g.targetLanguage));
+ for(const patch of [{speaker:"unknown"},{quality:"insufficient"},{coverage:"partial"},{language:"unknown"},{modality:"written"},{independent:false},{attribution:"unresolved"},{help:"unknown"}])assert.throws(()=>prepareD02({...r,...patch,outcome:"insufficient"},state),/medición requiere/);
+ assert.throws(()=>projectFluencyEvidence(r.fluencyEvidence,p,{...area,taxonomy:"narrative"},g.targetLanguage),/fluidez/);
+ assert.deepEqual(normalizeFluencyEvidence(r.fluencyEvidence),normalized.fluencyEvidence);
+ const {fluencyEvidence:ignored,...without}=r;void ignored;
+ const ordinary=prepareD02(without,state);assert.ok(!("fluencyEvidence" in ordinary));
+ state.observations=[{id:"reviewed-fluency",request:normalized,payload:p}];
+ const runPayload=prepareD02({kind:"run",goalId:g.id,rubricId:rb.id,requestId:rid,expectedHead:head,confirm:true},state);
+ assert.deepEqual(replayD02(runPayload),runPayload.result);
+ const groups=comparableFluency(runPayload.input,runPayload.result);assert.equal(groups.length,1);assert.equal(groups[0].points[0].wordsPerMinute,120);
+ assert.equal(runPayload.result.measurements[0].denominator,1);
+ assert.deepEqual(comparableFluency(runPayload.input,{trace:{observations:[]}}),[]);
+});
+
+test("narrative relationships require the same eligible physical production and two selected cohorts, without leaking source IDs",async()=>{
+ const {createHash}=await import("node:crypto"),{narrativeRelationships,projectRelationships}=await import("../src/lib/pilot-narrative-relationships.mjs"),{normalizeD02,projectD02Publication,studentD02Report}=await import("../src/lib/d02-review.mjs");
+ const rb={...rubric,areas:[{...rubric.areas[0],taxonomy:"narrative"},{...rubric.areas[1],id:"grammar-area",taxonomy:"grammar"}]};
+ const a={...b1,id:"narrative-observation"},c={...a,id:"grammar-observation",areaId:"grammar-area"},n2={...a,id:"narrative-second",startMs:2000,endMs:3000},c2={...c,id:"grammar-second",startMs:2000,endMs:3000};
+ const input={goal,rubric:rb,sources,observations:[a,c,n2,c2],interventions:[],cut:99,parameters:{...REFERENCE}},result=evaluate(input);
+ const pairs=narrativeRelationships(input,result);assert.equal(pairs.length,1);assert.equal(pairs[0].productionCount,1);assert.equal(pairs[0].supportTaxonomy,"grammar");
+ assert.deepEqual(narrativeRelationships({...input,observations:[...input.observations].reverse()},result),pairs);
+ for(const patch of [{productionId:"other-physical-production"},{comparisonKey:"different-context"},{sessionId:"other-session"},{sourceSha256:"f".repeat(64)},{startMs:1000,endMs:1500},{phase:"new"}]){
+  const observations=[a,{...c,...patch}],i={...input,observations};assert.deepEqual(narrativeRelationships(i,evaluate(i)),[]);
+ }
+ const cohorts=[pairs[0].narrativeCohort,pairs[0].supportCohort],relationships=[{narrativeCohort:cohorts[0],supportCohort:cohorts[1],interpretation:"Synthetic reviewed relation",limitations:"Coobservation only; not causation."}];
+ assert.equal(projectRelationships(relationships,cohorts,input,result)[0].productionCount,1);
+ assert.throws(()=>projectRelationships(relationships,[cohorts[0]],input,result),/ambos grupos/);
+ assert.throws(()=>projectRelationships([{...relationships[0],supportCohort:"fabricated"}],[cohorts[0],"fabricated"],input,result),/No consta/);
+ const hash=x=>createHash("sha256").update(JSON.stringify(x)).digest("hex"),run={id:"run-narrative",request:{goalId:goal.id,rubricId:rb.id},payload:{status:"candidate-teacher-review-required",engine:VERSION,input,inputSha256:hash(input),result,resultSha256:hash(result)}};
+ const raw={kind:"publication",goalId:goal.id,rubricId:rb.id,baseId:null,runId:run.id,requestId:"11111111-1111-4111-8111-111111111111",expectedHead:"a".repeat(64),confirm:true,reviewed:true,cohorts,teacherNote:"Synthetic review",nextStep:"Synthetic next",reportFormat:"longitudinal-v1",exercise:"Synthetic exercise",successMeasure:"Comparable task",relationships};
+ const req=normalizeD02(raw),payload=projectD02Publication(req,run),student=studentD02Report({publication:{id:"published-relation",request:req,payload,createdAt:"2026-12-06T00:00:00Z"}});
+ assert.deepEqual(student.relationships,[{narrativeItem:0,supportItem:1,supportTaxonomy:"grammar",productionCount:1,interpretation:relationships[0].interpretation,limitations:relationships[0].limitations,scope:"reviewed-coobservation-not-causality"}]);
+ assert.ok(!JSON.stringify(student).includes("narrativeCohort")&&!JSON.stringify(student).includes("sourceSha256")&&!JSON.stringify(student).includes("grammar-observation"));
+ assert.throws(()=>normalizeD02({...raw,relationships:[relationships[0],relationships[0]]}),/duplicadas/);
+ assert.throws(()=>normalizeD02({...raw,relationships:[{...relationships[0],limitations:""}]}),/límites/);
+ assert.throws(()=>normalizeD02({...raw,reportFormat:undefined}),/longitudinal/);
+ const legacy=normalizeD02({...raw,relationships:undefined});assert.ok(!("relationships" in projectD02Publication(legacy,run)));
+});
+
+test("published report keeps its immutable cut but pauses on material corrections and unavailable provenance",async()=>{
+ const {publicationEvidenceIssues,studentD02Report}=await import("../src/lib/d02-review.mjs");
+ const o={...b1,id:"record-old"},history=[{id:o.id,request:{logicalId:"logical-first"},payload:o}],publication={id:"published-cut",request:{kind:"publication",runId:"run-cut"},payload:{}};
+ const run={id:"run-cut",payload:{input:{sources,observations:[o]}}};
+ assert.deepEqual(publicationEvidenceIssues(publication,run,history,history,sources,[]),[]);
+ const newObservation={id:"record-new",request:{logicalId:"logical-new"}};
+ assert.deepEqual(publicationEvidenceIssues(publication,run,[...history,newObservation],[...history,newObservation],sources,[]),[]);
+ const corrected={id:"record-corrected",request:{logicalId:"logical-first"}};
+ const issues=publicationEvidenceIssues(publication,run,[...history,corrected],[corrected],sources,[]);
+ assert.deepEqual(issues,[{observationId:o.id,reason:"observation-superseded"}]);
+ assert.deepEqual(studentD02Report({publication,publicationIssues:issues}),{status:"review-required"});
+ assert.deepEqual(publicationEvidenceIssues(publication,run,history,history,sources.filter(s=>s.id!==o.sourceId),[]),[{observationId:o.id,reason:"source-unavailable"}]);
+ const link={analysisReviewId:"review-1",findingId:"finding-1",observed:"Synthetic evidence"};
+ const linked={...run,payload:{input:{sources,observations:[{...o,languageEvidence:link}]}}};
+ assert.deepEqual(publicationEvidenceIssues(publication,linked,history,history,sources,[link]),[]);
+ assert.deepEqual(publicationEvidenceIssues(publication,linked,history,history,sources,[]),[{observationId:o.id,reason:"linguistic-review-superseded"}]);
+ assert.deepEqual(publicationEvidenceIssues({request:{kind:"withdraw-publication"}},run,history,history,[],[]),[]);
+ assert.deepEqual(studentD02Report({publication:{request:{kind:"withdraw-publication"}},publicationIssues:issues}),{status:"empty"});
+});
+
+test("linguistic contract versions and exact input fingerprints preserve legacy replay",async()=>{
+ const {normalizeD02,prepareD02}=await import("../src/lib/d02-review.mjs"),{resolveLanguageEvents,buildLanguageResult,LANGUAGE_VERSIONS,LANGUAGE_MODELS,attemptFor}=await import("../src/lib/pilot-language-core.mjs");
+ const source={...sources[0],id:"version-original",sessionId:"version-session",mimeType:"audio/wav",sizeBytes:4000},head="a".repeat(64),core={goalId:goal.id,expectedHead:head,requestId:"11111111-1111-4111-8111-111111111111",confirm:true};
+ const state={head,goal:{...goal,objectives:[{original:"Synthetic objective"}]},rubric:{id:rubric.id,payload:{areas:rubric.areas}},sources:[source],language:[]};
+ const raw={...core,kind:"language-request",operation:"transcribe",sourceId:source.id,authorizationReference:"Synthetic permission",externalProcessing:true,reviewId:null,rubricId:null};
+ const claim="22222222-2222-4222-8222-222222222222",a={id:"version-attempt",request:normalizeD02(raw),payload:prepareD02(raw,state,null,{claim})};
+ assert.equal(a.payload.algorithmVersion,LANGUAGE_VERSIONS.transcribe);assert.equal(a.payload.model,LANGUAGE_MODELS.transcribe);assert.match(a.payload.inputSha256,/^[a-f0-9]{64}$/);
+ const provider={text:"Synthetic phrase",segments:[{start:0,end:1,text:"Synthetic phrase"}],language:"es"};
+ const result=buildLanguageResult(a,provider,[]);assert.equal(result.algorithmVersion,a.payload.algorithmVersion);
+ const event={id:"version-result",request:normalizeD02({...core,kind:"language-result",attemptId:a.id}),payload:result};
+ assert.equal(resolveLanguageEvents([a,event],goal.id).length,2);
+ const tampered={...a,payload:{...a.payload,inputSha256:"0".repeat(64)}};
+ assert.throws(()=>resolveLanguageEvents([tampered],goal.id),/Huella/);
+ const {algorithmVersion,inputSha256,...legacy}=a.payload;void algorithmVersion;void inputSha256;
+ const old={...a,payload:legacy};
+ const oldResult={...event,payload:buildLanguageResult(old,provider,[])};
+ assert.ok(!("algorithmVersion" in oldResult.payload));
+ assert.equal(resolveLanguageEvents([old,oldResult],goal.id).length,2);
+ assert.equal(attemptFor([old],old.request).id,old.id);
+ assert.equal(prepareD02({...core,kind:"language-result",attemptId:a.id},{...state,language:[a]},null,{claim,error:"source-changed"}).algorithmVersion,a.payload.algorithmVersion);
+});
+
+test("objective coverage connects active agreed goals to reviewed evidence without pooling cohorts or exposing an old run as current",async()=>{
+ const {objectiveCoverage}=await import("../src/lib/pilot-objective-coverage.mjs");
+ const g={...goal,objectives:[{original:"Synthetic objective"}]},rb={id:rubric.id,payload:{version:1,areas:rubric.areas.map(a=>({...a,goalIndex:0}))}};
+ const alternate={...b2,id:"alternate-comparable",comparisonKey:"another-context",context:"Different reviewed context"};
+ const input={goal,rubric,sources,observations:[b1,alternate],interventions:[],cut:99,parameters:{...REFERENCE}},result=evaluate(input);
+ const observations=input.observations.map(o=>({id:o.id,payload:o}));
+ const state={goal:g,rubric:rb,sources,observations,runs:[{id:"current-run",request:{goalId:g.id,rubricId:rb.id},payload:{input,result,engine:VERSION}}],reviewedFindings:[{criterionId:b1.areaId}],staleFindingObservations:[]};
+ const view=objectiveCoverage(state);assert.equal(view.status,"ready");assert.equal(view.goalId,g.id);assert.equal(view.items[0].areas.find(a=>a.criterion===rubric.areas[0].criterion).findings,1);
+ const groups=view.items[0].areas.flatMap(a=>a.groups);assert.equal(groups.length,2);assert.ok(groups.every(m=>m.denominator===1));
+ const updated=objectiveCoverage({...state,observations:[...observations,{id:"new-observation",payload:b1}]});assert.equal(updated.status,"needs-run");assert.ok(updated.items.every(x=>x.areas.every(a=>a.groups.length===0)));
+ const missing=objectiveCoverage({...state,sources:[]});assert.equal(missing.status,"blocked");assert.equal(missing.canCalculate,false);
+ assert.equal(objectiveCoverage({...state,staleFindingObservations:[b1.id]}).status,"blocked");
+ assert.equal(objectiveCoverage({...state,goal:null}),null);
+ assert.equal(objectiveCoverage({...state,rubric:null}).status,"no-rubric");
+});
+
+
+test("private exchange receipts require exact learner, payload, historical source and decision predecessor",async()=>{
+ const {exchangeReceiptMatches}=await import("../src/lib/pilot-conversation.mjs");
+ const studentId="11111111-1111-4111-8111-111111111111",requestId="22222222-2222-4222-8222-222222222222",common={requestId,sampleId:null};
+ const examples=[
+  {...common,kind:"word",word:"synthetic",context:"synthetic context"},
+  {...common,kind:"vocabulary-entry",author:"owner",term:"palabra sintética",note:"contexto",sourceWordId:"fixture_word"},
+  {...common,kind:"feedback",sampleId:"fixture_sample",observation:"observed",nextStep:"next",action:"continue"},
+  {...common,kind:"history-feedback",sampleId:"fixture_original",reviewed:true,history:{sessionId:"fixture_session",sequence:1,sha256:"a".repeat(64),startMs:0,endMs:100,speaker:"student",attribution:"teacher-listened"},observation:"observed",nextStep:"next",action:"continue"},
+  {...common,kind:"message",sender:"student",text:"synthetic message"},
+  {...common,kind:"read-receipt",reader:"owner",messageIds:["fixture_z","fixture_a"]},
+  {...common,kind:"plan-decision",planId:"fixture_plan",baseDecisionId:"fixture_base",decision:"request-change",note:"synthetic difficulty"}
+ ];
+ for(const input of examples){
+  const expected={...structuredClone(input),id:"fixture_receipt",studentId,createdAt:"2026-12-07T00:00:00.000Z"};
+  if(input.kind==="read-receipt")expected.messageIds.sort();
+  assert.equal(exchangeReceiptMatches(input,expected,studentId),true,input.kind);
+  assert.equal(exchangeReceiptMatches(input,expected,null),false);
+  for(const [field,value] of [["studentId","33333333-3333-4333-8333-333333333333"],["requestId","other"],["sampleId","fixture_other"],["id",""],["createdAt","invalid"],["kind","other"]])assert.equal(exchangeReceiptMatches(input,{...expected,[field]:value},studentId),false,input.kind+":"+field);
+  for(const field of Object.keys(input).filter(k=>!["requestId","sampleId","kind"].includes(k))){
+   const altered=structuredClone(expected);
+   if(field==="history"){for(const key of Object.keys(input.history)){const copy=structuredClone(expected);copy.history[key]=null;assert.equal(exchangeReceiptMatches(input,copy,studentId),false,key);}continue;}
+   altered[field]=null;assert.equal(exchangeReceiptMatches(input,altered,studentId),false,input.kind+":"+field);
+  }
+  if(input.kind==="read-receipt")assert.equal(exchangeReceiptMatches(input,{...expected,messageIds:["fixture_a","fixture_a"]},studentId),false);
+ }
+});
+
+test("goal receipts preserve exact provenance, date, review, agreement and publication lineage",async()=>{
+ const {goalReceiptMatches,goalEventForRequest}=await import("../src/lib/pilot-goal-core.mjs");
+ const requestId="33333333-3333-4333-8333-333333333333",common={actor:"owner",id:"fixture_goal",createdAt:"2026-12-08T10:00:00Z",requestId};
+ const kinds=["student-statement","teacher-documented","joint-agreement","design-proposal"];
+ for(const sourceKind of kinds){
+  const content={targetLanguage:"Español",supportLanguage:"Inglés",objectives:[{original:"Narrar historias",task:"Narrar",behavior:"Acción",context:"Contexto",evidence:"Audio",comparison:"Tarea comparable",criterion:"Criterio",provenance:{dimension:"narrative",sourceKind,reference:"Fuente exacta",date:"2026-12-04",priority:"primary"}}]};
+  const input={kind:"proposal",requestId,baseId:null,derivedFrom:null,workflow:"reviewed-v1",content};
+  const receipt={...structuredClone(input),...common};
+  assert.equal(goalReceiptMatches(input,receipt,"owner"),true);
+  for(const key of ["reference","sourceKind","date","priority","dimension"]){const changed=structuredClone(receipt);changed.content.objectives[0].provenance[key]="alterado";assert.equal(goalReceiptMatches(input,changed,"owner"),false,key);}
+  const changed=structuredClone(receipt);changed.content.objectives[0].original="Otro";assert.equal(goalReceiptMatches(input,changed,"owner"),false);
+  assert.equal(goalReceiptMatches(input,{...receipt,baseId:"other_base"},"owner"),false);assert.equal(goalReceiptMatches(input,{...receipt,actor:"student"},"owner"),false);
+  const state={proposals:[receipt],agreements:[],versions:[]};assert.equal(goalEventForRequest(state,requestId),receipt);assert.equal(goalEventForRequest(state,"absent"),null);assert.throws(()=>goalEventForRequest({...state,proposals:[receipt,receipt]},requestId));
+ }
+ for(const fields of [{kind:"review",proposalId:"fixture_goal",note:"Revisado"},{kind:"rejection",proposalId:"fixture_goal",reason:"Revisar"},{kind:"agreement",proposalId:"fixture_goal"},{kind:"publication",proposalId:"fixture_goal",baseId:null,agreementId:"fixture_agreement",agreementReference:""}]){
+  const actor=fields.kind==="agreement"?"student":"owner",input={...fields,requestId},receipt={...input,...common,actor};assert.equal(goalReceiptMatches(input,receipt,actor),true);
+  for(const key of Object.keys(fields).filter(k=>k!=="kind"))assert.equal(goalReceiptMatches(input,{...receipt,[key]:"wrong"},actor),false,key);
+ }
+});
+
+test("LAN-43: reviewed written interaction sources preserve exact text, provenance, exclusions and revision lineage without scoring",async()=>{
+ const {resolveInteractionCorpus,interactionCandidates,prepareInteractionReview,normalizeInteractionReview}=await import("../src/lib/pilot-interaction-corpus.mjs");
+ const studentId="11111111-1111-4111-8111-111111111111",createdAt="2026-12-08T12:00:00Z";
+ const record=(id,fields,sha="a".repeat(64))=>({stream:"exchange",recordSha256:sha,event:{id,studentId,createdAt,sampleId:null,...fields}});
+ const msg=record("message_student",{kind:"message",sender:"student",text:"Admin. Yo fui al pozo. 😀"});
+ const word=record("word_student",{kind:"word",word:"well",context:"Buscaba una palabra",sampleId:"sample_audio"});
+ const note=record("decision_student",{kind:"plan-decision",note:"Me costó narrar"});
+ const empty=record("empty_decision",{kind:"plan-decision",note:""});
+ const teacher=record("message_teacher",{kind:"message",sender:"owner",text:"No atribuir esta frase al alumno"});
+ const feedback=record("feedback_teacher",{kind:"feedback",observation:"Teacher wording"});
+ const receipt=record("read_receipt",{kind:"read-receipt"});
+ const records=[msg,word,note,empty,teacher,feedback,receipt],initial=resolveInteractionCorpus([],records);
+ assert.equal(initial.rows.length,4);assert.equal(initial.excluded.length,4);assert.equal(initial.accepted.length,0);
+ assert.ok(initial.rows.every(x=>x.status==="pending"));assert.deepEqual(new Set(initial.excluded.map(x=>x.reason)),new Set(["teacher-reference","system-receipt","empty"]));
+ assert.throws(()=>interactionCandidates([...records,msg]));assert.throws(()=>interactionCandidates([...records,record("other_student",{kind:"word",studentId:"other",word:"x",context:""})]));
+ const core={kind:"interaction-review",requestId:"22222222-2222-4222-8222-222222222222",goalId:null,confirm:true,expectedHead:"0".repeat(64)};
+ const request=normalizeInteractionReview({sourceId:msg.event.id,field:"text",sourceSha256:msg.recordSha256,baseId:null,disposition:"production",start:7,end:22,occurredDate:null,reason:"Reviewed original phrase",reviewed:true},core);
+ const state={goal:null,interactionCorpus:initial};
+ const payload=prepareInteractionReview(request,state);
+ assert.equal(payload.scope,"private-written-interaction-not-scored");assert.equal(payload.ingestedAt,createdAt);assert.equal(payload.occurredDate,null);
+ const event={id:"review_first",actor:"owner",createdAt,request,payload};
+ const resolved=resolveInteractionCorpus([event],records);
+ assert.deepEqual(resolved.accepted.map(x=>[x.modality,x.text,x.scope]),[["written",msg.event.text.slice(7,22),"reviewed-production-not-scored"]]);
+ assert.equal(resolved.accepted[0].sourceSha256,msg.recordSha256);assert.equal(resolved.accepted[0].reviewId,event.id);
+ assert.throws(()=>prepareInteractionReview({...request,sourceSha256:"b".repeat(64)},state));assert.throws(()=>prepareInteractionReview({...request,sourceId:teacher.event.id},state));assert.throws(()=>prepareInteractionReview({...request,start:msg.event.text.length-1,end:msg.event.text.length},state));
+ assert.throws(()=>normalizeInteractionReview({...request,reviewed:false},core));assert.throws(()=>normalizeInteractionReview({...request,disposition:"administrative"},core));
+ assert.throws(()=>prepareInteractionReview(request,{goal:null,interactionCorpus:resolved}));
+ const revision=normalizeInteractionReview({...request,baseId:event.id,disposition:"reference",start:null,end:null,reason:"Revised as a quotation"},core);
+ const second={id:"review_second",actor:"owner",createdAt,request:revision,payload:prepareInteractionReview(revision,{goal:null,interactionCorpus:resolved})};
+ const revised=resolveInteractionCorpus([event,second],records);assert.equal(revised.accepted.length,0);assert.equal(revised.history.length,2);assert.equal(revised.rows.find(c=>c.sourceId===msg.event.id).status,"reference");
+ assert.throws(()=>resolveInteractionCorpus([event,{...second,request:{...second.request,baseId:null}}],records));
+ const changed=resolveInteractionCorpus([event],[{...msg,recordSha256:"b".repeat(64)},...records.slice(1)]);assert.equal(changed.accepted.length,0);assert.equal(changed.missing.length,1);
+ const missing=resolveInteractionCorpus([event],records.slice(1));assert.equal(missing.accepted.length,0);assert.equal(missing.missing[0].sourceId,msg.event.id);
+ const invalid={...event,payload:{...payload,scope:"oral-scored"}};assert.throws(()=>resolveInteractionCorpus([invalid],records));
+});
+
+test("LAN-44: private longitudinal source inventory distinguishes occurrence, intake, sessions, derivatives and linked interactions",async()=>{
+ const {projectCorpusInventory}=await import("../src/lib/pilot-corpus-inventory.mjs");
+ const {resolveInteractionCorpus}=await import("../src/lib/pilot-interaction-corpus.mjs");
+ const sha="a".repeat(64),createdAt="2026-12-08T12:00:00Z",session={id:"session_first",sequence:2,recordedAt:"2026-12-01",createdAt,assets:[{id:"asset_first",sha256:sha,slot:"original-1",name:"one"},{id:"asset_second",sha256:sha,slot:"original-2",name:"two"},{id:"asset_derived",sha256:sha,slot:"playback",name:"combined"}]};
+ const practice=[{id:"practice_one",sha256:sha,createdAt:"2026-12-02T10:00:00Z",task:"john4-well-v1"},{id:"question_one",sha256:sha,createdAt:"2026-12-03T10:00:00Z",task:"language-question-v1"},{id:"plan_practice",sha256:sha,createdAt,task:"plan-fixture",planAgreementId:"agreement_one"}];
+ const sources=[...session.assets.slice(0,2).map(a=>({...a,sessionId:session.id,recordedDate:session.recordedAt,kind:"formal-original"})),{id:practice[0].id,sha256:sha,kind:"practice-original",task:practice[0].task,recordedDate:"2026-11-30",sessionId:"practice-day-2026-11-30"}];
+ const mk=(id,fields)=>({stream:"exchange",recordSha256:sha,event:{id,studentId:"fixture",createdAt,sampleId:null,...fields}});
+ const interactionCorpus=resolveInteractionCorpus([],[mk("word_linked",{kind:"word",word:"well",context:"",sampleId:practice[0].id}),mk("teacher_message",{kind:"message",sender:"owner",text:"Reference"})]);
+ const state={sources,practiceIssues:[{id:"plan_practice"}],interactionCorpus};
+ const inv=projectCorpusInventory([session],practice,state);
+ assert.deepEqual(inv.counts,{formalSessions:1,formalOriginals:2,derivatives:1,practiceReceipts:3,writtenCandidates:1,nonCandidates:2,total:9,known:4,undated:5,sourceConflicts:1});
+ assert.deepEqual(inv.known.map(x=>x.sourceId),["practice_one","asset_first","asset_second","asset_derived"]);assert.equal(inv.known[0].occurredDate,"2026-11-30");assert.equal(inv.known[0].ingestedAt,practice[0].createdAt);assert.equal(inv.known[1].ingestionBasis,"session-manifest");assert.equal(inv.known[3].status,"derivative");assert.equal(inv.undated.find(x=>x.sourceId==="question_one").status,"pending-source");
+ const linked=inv.undated.find(x=>x.kind==="interaction-word");assert.equal(linked.relatedSampleId,practice[0].id);assert.equal(linked.modality,"written");assert.equal(linked.status,"pending");assert.equal(inv.undated.find(x=>x.sourceId==="plan_practice").status,"source-conflict");
+ assert.deepEqual(projectCorpusInventory([session],practice,{...state,practiceIssues:[{id:"missing_original",reason:"Original no recuperado"}]}).missing,[{key:"practice:missing_original",sourceId:"missing_original",reason:"Original no recuperado"}]);
+ assert.throws(()=>projectCorpusInventory([session],[...practice,practice[0]],state));assert.throws(()=>projectCorpusInventory([session],practice,{...state,sources:sources.slice(1)}));
+});
+
+test("LAN-81: longitudinal comparison reconciles denominators, preserves small and negative changes and never invents a rate",async()=>{
+ const {compareLongitudinalSeries}=await import("../src/lib/d02-longitudinal.mjs");
+ const p=(phase,order,successes,denominator)=>({phase,order,successes,difficulties:denominator-successes,denominator});
+ const a=[p("base",1,1,4),p("base",2,1,4),p("new",3,3,10),p("followup",4,1,10)];
+ const original=JSON.stringify(a),b={successes:2,difficulties:6,denominator:8};
+ const q=compareLongitudinalSeries(a,b);assert.deepEqual(q.items.map(x=>[x.phase,x.successes,x.difficulties,x.denominator,x.direction]),[["base",2,6,8,"baseline"],["new",3,7,10,"increase"],["followup",1,9,10,"decrease"]]);
+ assert.equal(q.items[1].deltaPoints,5);assert.equal(q.items[1].relativePercent,20);assert.equal(q.items[2].deltaPoints,-15);assert.equal(q.items[2].relativePercent,-60);assert.equal(JSON.stringify(a),original);
+ const zero=compareLongitudinalSeries([p("base",1,0,4),p("new",2,1,4)],{successes:0,difficulties:4,denominator:4});
+ assert.equal(zero.items[1].deltaPoints,25);assert.equal(zero.items[1].relativePercent,null);assert.equal(zero.items[2].rate,null);assert.equal(zero.items[2].deltaPoints,null);
+ const equal=compareLongitudinalSeries([p("base",1,1,2),p("new",2,2,4)],{successes:1,difficulties:1,denominator:2});assert.equal(equal.items[1].direction,"unchanged");assert.equal(equal.items[1].deltaPoints,0);
+ const small=compareLongitudinalSeries([p("base",1,500,1000),p("new",2,501,1000)],{successes:500,difficulties:500,denominator:1000});assert.equal(small.items[1].deltaPoints,0.1);assert.equal(small.items[1].direction,"increase");
+ for(const bad of [[...a,a[1]],a.slice(1),[...a,p("wrong",5,0,1)],[...a,{...p("new",5,0,1),difficulties:2}],[...a,p("new",5,0,0)]])assert.equal(compareLongitudinalSeries(bad,b),null);
 });

@@ -1,0 +1,211 @@
+{
+    "scope":  "Approved vector, raster and icon assets only; existing dynamic manifest routes and identity preserved.",
+    "sourceArchive":  "ABDF-MARCA-UX-20261204.zip",
+    "assets":  [
+                   {
+                       "source":  "marca/app-maskable.svg",
+                       "path":  "public/abdf/maskable.svg",
+                       "size":  317,
+                       "sha256":  "85c448abe303352e75728ff048f30c374e3821afa2e4c4b1b86cf1b64b580607"
+                   },
+                   {
+                       "source":  "marca/app.svg",
+                       "path":  "public/abdf/app.svg",
+                       "size":  317,
+                       "sha256":  "3c313c8ac4783f19f202a34b3a1eef1e95288b4b9df7aff7d9f938afc6551e56"
+                   },
+                   {
+                       "source":  "marca/apple-touch-icon.png",
+                       "path":  "public/abdf/apple-touch-icon.png",
+                       "size":  2779,
+                       "sha256":  "29e2854846a8c2a7b6013e0463b1fd5d4b273f418010d6c2473e0d30522a5fe2"
+                   },
+                   {
+                       "source":  "marca/favicon-16.png",
+                       "path":  "public/abdf/favicon-16.png",
+                       "size":  411,
+                       "sha256":  "2981be4ee75111f69a8d0a860d52ec29a745416b445152b9ff8ed3ea28f2b543"
+                   },
+                   {
+                       "source":  "marca/favicon-32.png",
+                       "path":  "public/abdf/favicon-32.png",
+                       "size":  778,
+                       "sha256":  "34cd2e8062299b5ceca8ccbef3bf20d3682d4f74341c65fb83bd7f4b006d6870"
+                   },
+                   {
+                       "source":  "marca/favicon-48.png",
+                       "path":  "public/abdf/favicon-48.png",
+                       "size":  1101,
+                       "sha256":  "4302cd7ca1ff39c9483b3403ac3acb2b05fb5cf369a3feb3e862aeb8d5a66bdf"
+                   },
+                   {
+                       "source":  "marca/favicon.ico",
+                       "path":  "public/abdf/favicon.ico",
+                       "size":  2344,
+                       "sha256":  "d4fc9d584ae777d7b1bfff0a135eaa1a6424b7fb2c476442345ef1377a44e27a"
+                   },
+                   {
+                       "source":  "marca/favicon.svg",
+                       "path":  "public/abdf/favicon.svg",
+                       "size":  284,
+                       "sha256":  "7312d19c4ad3609d91ea97447462a921215f715a053ceaf7f4b9376c191cb8cc"
+                   },
+                   {
+                       "source":  "marca/icon-192.png",
+                       "path":  "public/abdf/icon-192.png",
+                       "size":  2983,
+                       "sha256":  "c88fd2bf4b1414544db6ff5a7a6ec024305e6b96c4de1fe20d4c4e1166dd3049"
+                   },
+                   {
+                       "source":  "marca/icon-512.png",
+                       "path":  "public/abdf/icon-512.png",
+                       "size":  14359,
+                       "sha256":  "2e450b21273c9450c833b52b2ed54ec4f4206b5cb77c801e65b8879cf044a0ca"
+                   },
+                   {
+                       "source":  "marca/isotipo-inverso.svg",
+                       "path":  "public/abdf/simbolo-inverso.svg",
+                       "size":  241,
+                       "sha256":  "f1fab4ed38bc0b09517ac374de6811d69e7aa038653c431612cd2215fdc12051"
+                   },
+                   {
+                       "source":  "marca/isotipo-monocromo.svg",
+                       "path":  "public/abdf/simbolo-monocromo.svg",
+                       "size":  238,
+                       "sha256":  "da2578802690496dc8aa54fb67d4b3af19a84a500cfd815b232c5e18b0ab5ef7"
+                   },
+                   {
+                       "source":  "marca/isotipo.svg",
+                       "path":  "public/abdf/simbolo.svg",
+                       "size":  241,
+                       "sha256":  "c1f865f4f0925dcfe925da8cab0ef2b78d58e4a7ade0d82387b7c9e3e85572de"
+                   },
+                   {
+                       "source":  "marca/logo-compacto.svg",
+                       "path":  "public/abdf/logo-compacto.svg",
+                       "size":  631,
+                       "sha256":  "811b5324a2d6cee1c8dc0920b7d84dd54b212742f5504ebd213aa23bbb9562c2"
+                   },
+                   {
+                       "source":  "marca/logo-inverso.svg",
+                       "path":  "public/abdf/logo-inverso.svg",
+                       "size":  6970,
+                       "sha256":  "3013afe35b1179ed7814b28024f99f1eb8cd1411f34bb55dafaeced066c71e8d"
+                   },
+                   {
+                       "source":  "marca/logo-monocromo.svg",
+                       "path":  "public/abdf/logo-monocromo.svg",
+                       "size":  6961,
+                       "sha256":  "34c41a83c3437d5e6dbf361f67bf8b900c1350047c6d016a8bb03dfc112d9541"
+                   },
+                   {
+                       "source":  "marca/logo.svg",
+                       "path":  "public/abdf/logo.svg",
+                       "size":  6970,
+                       "sha256":  "215aca3bcb4de44fb03c20b80670fd6e3ff0b74a293ba898fa247763f2810cbd"
+                   },
+                   {
+                       "source":  "marca/maskable-512.png",
+                       "path":  "public/abdf/maskable-512.png",
+                       "size":  13116,
+                       "sha256":  "9af0029a2cf4e8cc5c9d4bd9957cc1707f4816921cd307aca02f891718bf1c5d"
+                   },
+                   {
+                       "source":  "iconos/agenda.svg",
+                       "path":  "public/abdf/iconos/agenda.svg",
+                       "size":  277,
+                       "sha256":  "a2ac53bf0f6da287e275a313547078d2c659386c2027493b4feb24eedf8ed29f"
+                   },
+                   {
+                       "source":  "iconos/areas.svg",
+                       "path":  "public/abdf/iconos/areas.svg",
+                       "size":  276,
+                       "sha256":  "2e8d53b57c30ec1c1bc07d83d0c4fd21119e1ec3219a3cb4a6a03f8d887e43bd"
+                   },
+                   {
+                       "source":  "iconos/detener.svg",
+                       "path":  "public/abdf/iconos/detener.svg",
+                       "size":  233,
+                       "sha256":  "24ba11d3196b09d0cf4fe29ec9c77c91a2c1628bee84ce726b79e884dd3215e2"
+                   },
+                   {
+                       "source":  "iconos/ejercicios.svg",
+                       "path":  "public/abdf/iconos/ejercicios.svg",
+                       "size":  272,
+                       "sha256":  "326f3caf43d68ee3eaa71323f575b5e0153c5ee9e611169e55fe747712249b4b"
+                   },
+                   {
+                       "source":  "iconos/expediente.svg",
+                       "path":  "public/abdf/iconos/expediente.svg",
+                       "size":  272,
+                       "sha256":  "266b010af4286305fccd54bca4fc19305e8fc28dcb842b3a0ef922ee3a5fb5ca"
+                   },
+                   {
+                       "source":  "iconos/grabar.svg",
+                       "path":  "public/abdf/iconos/grabar.svg",
+                       "size":  297,
+                       "sha256":  "a7f64fe6f849bc60f654c12fdd6663a23af3ff502ec78d323451d76d4ca46e07"
+                   },
+                   {
+                       "source":  "iconos/importar.svg",
+                       "path":  "public/abdf/iconos/importar.svg",
+                       "size":  270,
+                       "sha256":  "ed1655bfea1e3fd64dc9702918e83d24b5f4fb61c946b5c2d405f0cceb6fb43b"
+                   },
+                   {
+                       "source":  "iconos/laboratorio.svg",
+                       "path":  "public/abdf/iconos/laboratorio.svg",
+                       "size":  304,
+                       "sha256":  "bb64c7734a586a9be10d121761a7fe23cb1f0ed23aba8637dd05d389c33c1ef4"
+                   },
+                   {
+                       "source":  "iconos/mensajes.svg",
+                       "path":  "public/abdf/iconos/mensajes.svg",
+                       "size":  270,
+                       "sha256":  "67a6b1389d01059890c03c64e74d5d3efa343e9a69ce0f3ad6ed742e22e7fc58"
+                   },
+                   {
+                       "source":  "iconos/muestras.svg",
+                       "path":  "public/abdf/iconos/muestras.svg",
+                       "size":  260,
+                       "sha256":  "0c6fbc56dd829425b963a09cc3fdec6b888af9103280edd503eafa90e8ce9f13"
+                   },
+                   {
+                       "source":  "iconos/objetivo.svg",
+                       "path":  "public/abdf/iconos/objetivo.svg",
+                       "size":  251,
+                       "sha256":  "935df0c4c1c09a7115187c972aa8c11e4f2390f1d1ab74c5b46382dda012ab3d"
+                   },
+                   {
+                       "source":  "iconos/publicar.svg",
+                       "path":  "public/abdf/iconos/publicar.svg",
+                       "size":  266,
+                       "sha256":  "2bbbb8f62735fd7e15c938b8a584b30a62f320b70ba9d01bf04e98b5d84946b1"
+                   },
+                   {
+                       "source":  "iconos/repetir.svg",
+                       "path":  "public/abdf/iconos/repetir.svg",
+                       "size":  268,
+                       "sha256":  "4de73fa2f76a8c0824847acdc22d80351f493f2b249a3d4df2f8b9144da88d53"
+                   },
+                   {
+                       "source":  "iconos/reproducir.svg",
+                       "path":  "public/abdf/iconos/reproducir.svg",
+                       "size":  240,
+                       "sha256":  "f905988963d8a58e4cd3619621360fe0cb6f7acbea730f266dc4c04248a4a988"
+                   },
+                   {
+                       "source":  "iconos/seguimiento.svg",
+                       "path":  "public/abdf/iconos/seguimiento.svg",
+                       "size":  265,
+                       "sha256":  "f7b4d4afe0cad5c09e067050b42fb21db6fb8e1b4c8b0b3ac2f1c05f84713f8c"
+                   },
+                   {
+                       "source":  "iconos/vocabulario.svg",
+                       "path":  "public/abdf/iconos/vocabulario.svg",
+                       "size":  321,
+                       "sha256":  "ac8b9f9c94f6a67639386e3bbfc0a025d7699e61940a115dbd6c5594bed88f8c"
+                   }
+               ],
+    "archiveSHA256":  "ccff0ea94bc7ee9616a5a9e45644bce4024d95ce0ad6aff8acbf0c75a7fb45f7"
+}

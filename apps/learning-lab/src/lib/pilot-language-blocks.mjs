@@ -17,3 +17,11 @@ export function partitionReviewedSegments(segments,limitBytes=16000,limitSegment
  if(JSON.stringify(all)!==JSON.stringify(eligible.map(s=>s.id)))throw new Error("Cobertura incompleta de segmentos revisados.");
  return groups.map((g,index)=>({format:BLOCK_FORMAT,index,total:groups.length,segmentIds:g.map(s=>s.id),contextIds:index?groups[index-1].slice(-2).map(s=>s.id):[],startMs:g[0].startMs,endMs:Math.max(...g.map(s=>s.endMs))}));
 }
+
+// Position projection only: never establishes speaker identity, acoustic pauses or scores.
+// Half-open intervals avoid assigning an exact shared boundary to two adjacent segments.
+export function activeTranscriptSegments(segments,positionMs){
+ if(!Number.isFinite(positionMs)||positionMs<0||!Array.isArray(segments))return [];
+ const ids=segments.filter(s=>s&&typeof s.id==="string"&&Number.isSafeInteger(s.startMs)&&Number.isSafeInteger(s.endMs)&&s.startMs>=0&&s.startMs<s.endMs&&s.startMs<=positionMs&&positionMs<s.endMs).map(s=>s.id);
+ return [...new Set(ids)];
+}

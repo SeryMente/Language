@@ -1,3 +1,4 @@
+import {storedProfile,ProfileConflict,type ProfileData} from "./profile-core.ts";
 import {createHash,createHmac,randomBytes,timingSafeEqual} from "node:crypto";
 import type {Pool,PoolClient} from "pg";
 import {credentialTag,parseRecoveryConfig,normalized,validEmail,RecoveryDenied,type Credential,type RecoveryAccount} from "./email-recovery-core.ts";
@@ -130,7 +131,34 @@ export function makeAuthState(db:Queryable,config:AuthStateConfig,secret:string)
   if(r.rowCount!==1||r.rows[0].active_tag!==nextTag||r.rows[0].contact_email!==address)throw denied();
   return next;
  }
- return {resolve,resolveEffective,contact,active,allow,issue,find,rotate,issueContact,confirmContact};
+
+ type ProfileRow=Row&{profile_data:unknown;profile_revision:number;profile_tag:string|null};
+ const profileTag=(key:string,revision:number,data:ProfileData)=>createHmac("sha256",secret).update("abdf:profile-binding:v1:").update(JSON.stringify([scope,key,revision,data])).digest("hex");
+ async function profileBinding<T extends Credential>(key:string,base:T,expected:T){
+  const result=await db.query<ProfileRow>("SELECT "+projection+",c.profile_data,c.profile_revision,c.profile_tag FROM abdf_auth_v2.credential AS c WHERE c.scope_tag=$1 AND c.account_key=$2",[scope,key]);
+  if(result.rows.length!==1)throw denied();
+  const binding=result.rows[0],current=materialize(key,base,binding),revision=binding.profile_revision;
+  if(current.forcePasswordChange||!equal(credentialTag(key,current,secret),credentialTag(key,expected,secret))||!Number.isInteger(revision)||revision<0)throw denied();
+  const data=revision===0?{name:"",phone:"",photo:null}:storedProfile(binding.profile_data);
+  if(revision===0?(binding.profile_data!==null||binding.profile_tag!==null):(!hex(binding.profile_tag)||!equal(profileTag(key,revision,data),binding.profile_tag)))throw Error("Profile binding mismatch");
+  return{binding,current,data,view:{enabled:true,username:current.username,email:effectiveEmail(binding),revision,...data}};
+ }
+ async function readProfile<T extends Credential>(key:string,base:T,expected:T){
+  return(await profileBinding(key,base,expected)).view;
+ }
+ async function writeProfile<T extends Credential>(key:string,base:T,expected:T,revision:number,value:ProfileData){
+  const prior=await profileBinding(key,base,expected),data=storedProfile(value);
+  if(revision!==prior.view.revision||revision>=2147483647)throw new ProfileConflict("Perfil actualizado en otra sesión.");
+  const next=revision+1,tag=profileTag(key,next,data);
+  // Compare-and-swap on the exact authenticated account, credentials, contact
+  // binding and prior profile revision. No update can target another account.
+  const r=await db.query("UPDATE abdf_auth_v2.credential AS c SET profile_data=$1::jsonb,profile_revision=$2,profile_tag=$3 WHERE scope_tag=$4 AND account_key=$5 AND active_tag=$6 AND (to_jsonb(c)->>'contact_tag') IS NOT DISTINCT FROM $7::text AND profile_revision=$8 AND profile_tag IS NOT DISTINCT FROM $9::text RETURNING profile_revision",[JSON.stringify(data),next,tag,scope,key,prior.binding.active_tag,prior.binding.contact_tag,revision,prior.binding.profile_tag]);
+  if(r.rowCount!==1||r.rows[0].profile_revision!==next)throw new ProfileConflict("Perfil actualizado en otra sesión.");
+  const recovered=await profileBinding(key,base,expected);
+  if(recovered.view.revision!==next||!equal(profileTag(key,next,recovered.data),tag))throw new ProfileConflict("No se pudo confirmar la versión guardada.");
+  return recovered.view;
+ }
+ return {resolve,resolveEffective,contact,active,allow,issue,find,rotate,issueContact,confirmContact,readProfile,writeProfile};
 }
 // Provisioning only; caller must have verified the original account bindings and use a
 // private admin connection. Does not write a password or overwrite an existing installation.

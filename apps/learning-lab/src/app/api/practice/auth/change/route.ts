@@ -3,12 +3,13 @@ import {z} from "zod";
 import {hashPassword,verifyPassword} from "@/lib/security";
 import {studentSessionMatchesCredential} from "@/lib/student-auth-core";
 import {enforcePasswordPolicy,PasswordPolicyError} from "@/lib/password-policy";
-import {currentStudent,getStudentCredential,sameOrigin,saveStudentCredential,signStudent,studentCookie,studentCookieOptions} from "@/lib/pilot-student";
+import {currentStudent,getStudentCredential,sameOrigin,pilotActorMatches,saveStudentCredential,signStudent,studentCookie,studentCookieOptions} from "@/lib/pilot-student";
 const headers={"Cache-Control":"private, no-store"};
 export async function POST(request:Request){
  if(!sameOrigin(request))return NextResponse.json({error:"Origen no autorizado."},{status:403,headers});
  const user=await currentStudent();
  if(!user)return NextResponse.json({error:"No autenticado."},{status:401,headers});
+ if(!pilotActorMatches(request,"student",user.studentId))return NextResponse.json({error:"La sesión activa no corresponde a la cuenta que inició el cambio."},{status:409,headers});
  try{
   const body=z.object({newPassword:z.string().min(8).max(200)}).parse(await request.json());
   const c=await getStudentCredential(user.studentId);

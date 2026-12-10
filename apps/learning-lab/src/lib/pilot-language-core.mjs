@@ -14,7 +14,22 @@ const int=(x,min,max)=>Number.isSafeInteger(x)&&x>=min&&x<=max;
 const str=(x,max,min=1)=>{fail(typeof x==="string"&&x.trim().length>=min&&x.length<=max&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(x),"Texto lingüístico fuera de límites.");return x;};
 const ref=(x,nullable=false)=>{fail((nullable&&x===null)||id(x),"Referencia lingüística inválida.");return x;};
 const choice=(x,options)=>{fail(options.includes(x),"Operación lingüística inválida.");return x;};
-export const LANGUAGE_MODELS={transcribe:"whisper-large-v3",analyze:"openai/gpt-oss-120b"};
+// The initial contract also describes unversioned legacy reservations. Never
+// reinterpret a historical attempt as a newer algorithm or overwrite its input.
+export const LANGUAGE_CONTRACTS=Object.freeze({
+ "whisper-timed-autodetect-v1":Object.freeze({operation:"transcribe",model:"whisper-large-v3"}),
+ "reviewed-text-block-v1":Object.freeze({operation:"analyze",model:"openai/gpt-oss-120b"})
+});
+export const LEGACY_LANGUAGE_VERSIONS=Object.freeze({transcribe:"whisper-timed-autodetect-v1",analyze:"reviewed-text-block-v1"});
+export const LANGUAGE_VERSIONS=Object.freeze({...LEGACY_LANGUAGE_VERSIONS});
+export const LANGUAGE_MODELS=Object.freeze({transcribe:LANGUAGE_CONTRACTS[LANGUAGE_VERSIONS.transcribe].model,analyze:LANGUAGE_CONTRACTS[LANGUAGE_VERSIONS.analyze].model});
+const versionOf=a=>a.algorithmVersion??LEGACY_LANGUAGE_VERSIONS[a.operation];
+function contractFor(a){const version=versionOf(a),contract=LANGUAGE_CONTRACTS[version];fail(contract&&contract.operation===a.operation&&a.model===contract.model,"Contrato lingüístico no reconocido.");return contract;}
+const versionFields=a=>a.algorithmVersion===undefined?{}:{algorithmVersion:a.algorithmVersion};
+function fingerprint(a){
+ return digest({algorithmVersion:a.algorithmVersion,operation:a.operation,model:a.model,source:a.source,...(a.operation==="analyze"?{reviewId:a.reviewId,reviewSha256:a.reviewSha256,rubricId:a.rubricId,criteria:a.criteria,objectives:a.objectives,block:a.block}:{})});
+}
+function verifyContract(a){contractFor(a);if(a.algorithmVersion!==undefined)fail(a.inputSha256===fingerprint(a),"Huella de entrada lingüística no acreditada.");else fail(a.inputSha256===undefined,"Huella lingüística sin contrato acreditado.");}
 const formats={"audio/mpeg":"mp3","audio/mp4":"m4a","audio/x-m4a":"m4a","audio/wav":"wav","audio/x-wav":"wav","audio/webm":"webm","audio/ogg":"ogg"};
 export function audioExtension(mime){return formats[mime]??null;}
 export function normalizeLanguage(v,base){
@@ -50,7 +65,7 @@ function sourceIdentity(s){
 }
 const resultFor=(events,attemptId)=>events.find(x=>x.request.kind==="language-result"&&x.request.attemptId===attemptId);
 const reviewFor=(events,resultId)=>events.filter(x=>x.request.kind==="language-review"&&x.request.resultId===resultId).at(-1);
-const attemptFor=(events,r)=>events.filter(x=>x.request.kind==="language-request"&&x.request.operation===r.operation&&x.request.sourceId===r.sourceId&&x.request.reviewId===r.reviewId&&x.request.rubricId===r.rubricId&&(x.request.blockIndex??null)===(r.blockIndex??null)).at(-1);
+export const attemptFor=(events,r,version=LANGUAGE_VERSIONS[r.operation])=>events.filter(x=>x.request.kind==="language-request"&&x.request.operation===r.operation&&x.request.sourceId===r.sourceId&&x.request.reviewId===r.reviewId&&x.request.rubricId===r.rubricId&&(x.request.blockIndex??null)===(r.blockIndex??null)&&versionOf(x.payload)===version).at(-1);
 function reviewedInput(events,reviewId,source){
  const review=events.find(x=>x.id===reviewId&&x.request.kind==="language-review"&&x.request.operation==="transcribe");
  fail(review&&review.payload.source.sha256===source.sha256&&review.payload.source.id===source.id&&reviewFor(events,review.request.resultId)?.id===review.id,"Selecciona la revisión de transcripción vigente del original.");
@@ -58,7 +73,7 @@ function reviewedInput(events,reviewId,source){
  return review;
 }
 export function buildLanguageResult(attempt,raw,events){
- const a=attempt.payload,source=a.source;
+ const a=attempt.payload,source=a.source;verifyContract(a);
  if(a.operation==="transcribe"){
   fail(raw&&typeof raw.text==="string"&&Array.isArray(raw.segments)&&raw.segments.length<=1600,"Whisper no devolvió segmentos temporizados válidos.");
   const transcriptText=str(raw.text,180000,0);
@@ -70,7 +85,7 @@ export function buildLanguageResult(attempt,raw,events){
   });
   fail(segments.every((s,i)=>i===0||s.startMs>=segments[i-1].startMs)&&segments.reduce((n,s)=>n+s.text.length,0)<=180000,"Cronología o volumen de transcripción no acreditado.");
   fail((segments.length>0)===(transcriptText.trim().length>0),"No se fabrica una transcripción sin segmentos, ni segmentos sin texto.");
-  return{status:"completed",operation:a.operation,attemptId:attempt.id,source,model:LANGUAGE_MODELS.transcribe,language:raw.language==null?null:str(raw.language,80),transcriptText,segments};
+  return{status:"completed",operation:a.operation,attemptId:attempt.id,source,model:a.model,...versionFields(a),language:raw.language==null?null:str(raw.language,80),transcriptText,segments};
  }
  const review=reviewedInput(events,a.reviewId,source);
  fail(digest(review.payload)===a.reviewSha256&&raw&&Array.isArray(raw.findings)&&raw.findings.length<=200&&Array.isArray(raw.lesson_recommendations)&&raw.lesson_recommendations.length<=20,"Respuesta de análisis no acreditada.");
@@ -88,7 +103,7 @@ export function buildLanguageResult(attempt,raw,events){
   return{id:"lesson-"+String(i+1),title:str(l.title,120),description:str(l.description,1500),criterionIds:[...new Set(l.criterion_ids)],successMeasure:str(l.success_measure,500)};
  });
  fail(findings.reduce((n,f)=>n+f.observed.length+f.suggested.length+f.explanation.length,0)<=200000,"Análisis demasiado extenso para el expediente.");
- return{status:"completed",operation:a.operation,attemptId:attempt.id,source,model:LANGUAGE_MODELS.analyze,reviewId:a.reviewId,reviewSha256:a.reviewSha256,rubricId:a.rubricId,summary:str(raw.summary,3000),findings,lessons,...(a.block?{block:a.block}:{})};
+ return{status:"completed",operation:a.operation,attemptId:attempt.id,source,model:a.model,...versionFields(a),reviewId:a.reviewId,reviewSha256:a.reviewSha256,rubricId:a.rubricId,summary:str(raw.summary,3000),findings,lessons,...(a.block?{block:a.block}:{})};
 }
 function projectReview(r,result){
  const p=result?.payload;
@@ -119,13 +134,14 @@ export function prepareLanguage(r,state,context=null){
    analysis={reviewId:review.id,reviewSha256:digest(review.payload),rubricId:rubric.id,criteria:rubric.payload.areas.filter(a=>a.taxonomy!=="pronunciation").map(a=>({id:a.id,criterion:a.criterion,approvedCriterion:a.approvedCriterion??a.criterion})),objectives:state.goal.objectives.map(o=>o.original),block};
    fail(analysis.criteria.length>0,"Los criterios acústicos requieren revisión del audio, no análisis textual.");
   }
-  return{status:"reserved",operation:r.operation,source,claim:context.claim,model:LANGUAGE_MODELS[r.operation],authorizationReference:r.authorizationReference,...analysis};
+  const reserved={status:"reserved",operation:r.operation,source,claim:context.claim,model:LANGUAGE_MODELS[r.operation],authorizationReference:r.authorizationReference,...analysis,algorithmVersion:LANGUAGE_VERSIONS[r.operation]};
+  return{...reserved,inputSha256:fingerprint(reserved)};
  }
  if(r.kind==="language-result"){
   const a=events.find(x=>x.id===r.attemptId&&x.request.kind==="language-request");
   fail(a&&context&&a.payload.claim===context.claim,"Resultado externo sin reserva acreditada.");
-  conflict(!resultFor(events,a.id)&&attemptFor(events,a.request)?.id===a.id,"Intento ya completado o sustituido.");
-  if(context.error)return{status:"failed",operation:a.payload.operation,attemptId:a.id,source:a.payload.source,model:a.payload.model,code:choice(context.error,["provider-failed","invalid-output","source-changed"])};
+  conflict(!resultFor(events,a.id)&&attemptFor(events,a.request,versionOf(a.payload))?.id===a.id,"Intento ya completado o sustituido.");
+  if(context.error)return{status:"failed",operation:a.payload.operation,attemptId:a.id,source:a.payload.source,model:a.payload.model,...versionFields(a.payload),code:choice(context.error,["provider-failed","invalid-output","source-changed"])};
   fail(eq(sourceIdentity(state.sources.find(x=>x.id===a.payload.source.id)),a.payload.source),"El original cambió; no se incorpora el resultado.");
   if(a.request.operation==="analyze")fail(state.rubric?.id===a.request.rubricId,"La rúbrica cambió durante el procesamiento.");
   return buildLanguageResult(a,context.raw,events);
@@ -142,16 +158,16 @@ export function resolveLanguageEvents(chain,goalId){
  for(const e of all){
   const r=e.request,p=e.payload;
   if(r.kind==="language-request"){
-   fail(p.status==="reserved"&&p.operation===r.operation&&uuid(p.claim)&&p.model===LANGUAGE_MODELS[r.operation]&&p.authorizationReference===r.authorizationReference&&sourceIdentity(p.source).id===r.sourceId,"Reserva lingüística inválida.");
+   fail(p.status==="reserved"&&p.operation===r.operation&&uuid(p.claim)&&p.authorizationReference===r.authorizationReference&&sourceIdentity(p.source).id===r.sourceId,"Reserva lingüística inválida.");verifyContract(p);
    if(r.operation==="analyze"){const v=reviewedInput(verified,r.reviewId,p.source);fail(p.reviewId===r.reviewId&&p.reviewSha256===digest(v.payload)&&p.rubricId===r.rubricId,"Reserva de análisis no coincide con su revisión.");
     if(r.blockIndex!==undefined)fail(eq(p.block,partitionReviewedSegments(v.payload.segments)[r.blockIndex]),"Cobertura de bloque no coincide con la revisión.");
     else fail(!p.block,"Bloque sin índice acreditado.");
    }
-   const last=attemptFor(verified.filter(x=>x.request.goalId===r.goalId),r);
+   const last=attemptFor(verified.filter(x=>x.request.goalId===r.goalId),r,versionOf(p));
    conflict(r.supersedes===(last?.id??null)&&(!last||resultFor(verified,last.id)?.payload.status!=="completed"),"Cadena de intentos incoherente.");
   }else if(r.kind==="language-result"){
    const a=verified.find(x=>x.id===r.attemptId&&x.request.kind==="language-request"&&x.request.goalId===r.goalId);
-   fail(a&&p.attemptId===a.id&&p.operation===a.payload.operation&&p.model===a.payload.model&&eq(p.source,a.payload.source)&&["completed","failed"].includes(p.status)&&!resultFor(verified,a.id),"Resultado lingüístico sin procedencia.");
+   fail(a&&p.attemptId===a.id&&p.operation===a.payload.operation&&p.model===a.payload.model&&p.algorithmVersion===a.payload.algorithmVersion&&eq(p.source,a.payload.source)&&["completed","failed"].includes(p.status)&&!resultFor(verified,a.id)&&attemptFor(verified.filter(x=>x.request.goalId===r.goalId),a.request,versionOf(a.payload))?.id===a.id,"Resultado lingüístico sin procedencia.");
    if(p.status==="completed"){
     // Replay the canonical normalized provider output, without making a network request.
     const raw=p.operation==="transcribe"?{text:p.transcriptText,language:p.language,segments:p.segments.map(s=>({start:s.startMs/1000,end:s.endMs/1000,text:s.text}))}:{summary:p.summary,findings:p.findings.map(f=>({criterion_id:f.criterionId,segment_id:f.segmentId,observed:f.observed,suggested:f.suggested,explanation:f.explanation,timestamp:f.timeMs/1000})),lesson_recommendations:p.lessons.map(l=>({title:l.title,description:l.description,criterion_ids:l.criterionIds,success_measure:l.successMeasure}))};

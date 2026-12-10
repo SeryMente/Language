@@ -1,0 +1,3 @@
+*.svg -text whitespace=cr-at-eol
+*.png -text
+*.ico -text

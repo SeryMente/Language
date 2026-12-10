@@ -5,7 +5,7 @@ import {recoveryRequestOrigin} from "@/lib/email-recovery-service";
 import {RecoveryDenied} from "@/lib/email-recovery-core";
 import {cookieName,cookieOptions} from "@/lib/security";
 import {studentCookie,studentCookieOptions} from "@/lib/pilot-student";
-export async function GET(){try{const status=await contactStatus();return NextResponse.json(status??{error:"Acceso no autorizado."},{status:status?200:401,headers:recoveryHeaders});}catch{return NextResponse.json({error:"No se confirmó la configuración de correo."},{status:503,headers:recoveryHeaders});}}
+export async function GET(request:Request){try{const status=await contactStatus(request);return NextResponse.json(status??{error:"Acceso no autorizado."},{status:status?200:401,headers:recoveryHeaders});}catch(e){return NextResponse.json({error:"No se confirmó la configuración de correo de la cuenta abierta."},{status:e instanceof RecoveryDenied?403:503,headers:recoveryHeaders});}}
 export async function POST(request:Request){
  try{
   if(!recoveryRequestOrigin(request))return NextResponse.json({error:"Origen no autorizado."},{status:403,headers:recoveryHeaders});

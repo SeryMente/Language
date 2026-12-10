@@ -1,0 +1,12 @@
+import "./http-mock-drive.mjs";
+import {sha,otherId} from "./mock-drive.mjs";
+const scenario=process.env.ABDF_PEDAGOGY_TEST_SCENARIO;
+process.env.ABDF_PEDAGOGY_BOOTSTRAP_ONESHOT="20261206-abdf-pedagogy-atomic-v2";
+process.env.ABDF_PEDAGOGY_PROVIDER_ATTESTED="1";
+process.env.ABDF_PEDAGOGY_EXPECTED_PREFIX=sha("[]");
+delete process.env.ABDF_PEDAGOGY_STUDENT_ID;
+if(["empty-primary","wrong-prefix","no-provider"].includes(scenario))delete process.env.ABDF_PEDAGOGY_ATOMIC_ANCHORS_JSON;
+if(scenario==="wrong-prefix")process.env.ABDF_PEDAGOGY_EXPECTED_PREFIX="f".repeat(64);
+if(scenario==="no-provider")delete process.env.ABDF_PEDAGOGY_PROVIDER_ATTESTED;
+if(scenario==="unknown-student")process.env.ABDF_PEDAGOGY_STUDENT_ID="a2345678-1234-4567-8abc-123456789012";
+if(scenario==="second-student")process.env.ABDF_PEDAGOGY_STUDENT_ID=otherId;

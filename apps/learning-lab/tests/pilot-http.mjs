@@ -3,6 +3,7 @@ import {spawn} from "node:child_process";
 import {createServer} from "node:net";
 import {fileURLToPath} from "node:url";
 import {randomUUID} from "node:crypto";
+import {readFileSync} from "node:fs";
 import {wav,sha} from "./fixtures/mock-drive.mjs";
 const port=await new Promise((resolve,reject)=>{const s=createServer();s.once("error",reject);s.listen(0,"127.0.0.1",()=>{const p=s.address().port;s.close(()=>resolve(p));});});
 const base="http://127.0.0.1:"+port;
@@ -28,6 +29,9 @@ try{
  assert.ok(ready,"Server started");
  for(const path of ["/","/practica","/expediente","/manifest.webmanifest"]){assert.equal((await req(path)).status,200);}
  check("compiled entry, practice, teacher and manifest routes");
+ const brand=JSON.parse(readFileSync(new URL("./fixtures/abdf-brand-assets.json",import.meta.url),"utf8"));assert.equal(brand.assets.length,34);
+ for(const a of brand.assets){const r=await req("/"+a.path.replace(/^public\//,""));assert.equal(r.status,200,a.path);const b=Buffer.from(await r.arrayBuffer());assert.equal(b.length,a.size,a.path);assert.equal(sha(b),a.sha256,a.path);const mime=r.headers.get("content-type")||"";assert.ok(a.path.endsWith(".svg")?mime.includes("image/svg+xml"):a.path.endsWith(".png")?mime.includes("image/png"):/image\/(?:x-icon|vnd\.microsoft\.icon)/.test(mime),a.path+" "+mime);}
+ const manifest=await expectJSON("/manifest.webmanifest",{});assert.equal(manifest.id,"/");assert.equal(manifest.start_url,"/");assert.equal(manifest.scope,"/");assert.equal(manifest.name,"ABDF Language Lab");assert.deepEqual(manifest.icons.map(x=>x.src),["/abdf/icon-192.png","/abdf/icon-512.png","/abdf/maskable-512.png"]);assert.equal(manifest.icons[2].purpose,"maskable");check("ABDF approved brand: exact 34 public assets, MIME, dynamic manifest and stable install scope");
  const h=await expectJSON("/api/setup/status",{});assert.equal(h.authConfigured,true);assert.equal(h.studentAuthConfigured,true);assert.equal(h.driveConfigured,true);check("runtime setup status on synthetic configuration");
  assert.equal((await req("/api/practice/samples")).status,401);check("anonymous evidence denied");
  const student=jar(),owner=jar();
@@ -44,7 +48,18 @@ try{
  assert.equal((await expectJSON("/api/practice/samples",{cookies:student})).samples.length,0);check("empty real fixture list without fictitious samples");
  const b=wav(650000),digest=sha(b),draftId=randomUUID(),init={draftId,mimeType:"audio/wav",sizeBytes:b.length,sha256:digest,noticeVersion:"abdf-pilot-audio-v1",recording:true,storage:true};
  assert.equal((await req("/api/practice/samples",{cookies:student,method:"POST",body:{...init,storage:false}})).status,503);
- const start=await expectJSON("/api/practice/samples",{cookies:student,method:"POST",body:init});assert.equal(start.done,false);
+ assert.equal((await req("/api/practice/samples",{cookies:student,method:"POST",body:{...init,expectedStudentId:randomUUID()}})).status,409);
+ // Integrity of the submitted bytes is not proof of a complete container.
+ const complete=wav(1000),shortWave=Buffer.from(complete.subarray(0,complete.length-1));
+ const badWaveInit={...init,draftId:randomUUID(),sizeBytes:shortWave.length,sha256:sha(shortWave),expectedStudentId:bootstrap.studentId};
+ const badWaveTicket=await expectJSON("/api/practice/samples",{cookies:student,method:"POST",body:badWaveInit});
+ const badWaveResponse=await req("/api/practice/upload",{cookies:student,method:"POST",headers:{"x-abdf-upload":badWaveTicket.token,"x-abdf-offset":"0","Content-Type":"application/octet-stream"},body:shortWave});
+ assert.equal(badWaveResponse.status,503);
+ assert.equal((await badWaveResponse.json()).error,"No hay confirmación de carga. Conserva la toma y reintenta.");
+ assert.equal((await req("/api/practice/upload",{cookies:student,method:"POST",headers:{"x-abdf-upload":badWaveTicket.token,"x-abdf-status":"1"}})).status,503);
+ assert.deepEqual((await expectJSON("/api/practice/samples",{cookies:student})).samples,[]);
+ check("self-consistent truncated WAV rejected before publication and on retry");
+ const start=await expectJSON("/api/practice/samples",{cookies:student,method:"POST",body:{...init,expectedStudentId:bootstrap.studentId}});assert.equal(start.done,false);
  const part=await expectJSON("/api/practice/upload",{cookies:student,method:"POST",headers:{"x-abdf-upload":start.token,"x-abdf-offset":"0","Content-Type":"application/octet-stream"},body:b.subarray(0,1048576)});assert.equal(part.nextOffset,1048576);
  assert.equal((await expectJSON("/api/practice/samples",{cookies:student})).samples.length,0);
  const resume=await expectJSON("/api/practice/upload",{cookies:student,method:"POST",headers:{"x-abdf-upload":start.token,"x-abdf-status":"1"}});assert.equal(resume.nextOffset,1048576);
@@ -72,7 +87,11 @@ try{
 
  const exchange="/api/practice/exchange";
  assert.equal((await req(exchange)).status,401);
- assert.deepEqual((await expectJSON(exchange,{cookies:newStudent})).items,[]);
+ const initialExchange=await expectJSON(exchange,{cookies:newStudent});assert.deepEqual(initialExchange.items,[]);assert.equal(initialExchange.writeMode,"atomic-v2");assert.deepEqual(Object.keys(initialExchange).sort(),["items","role","studentId","writeMode"]);assert.match(initialExchange.studentId,/^[0-9a-f-]{36}$/i);
+ const wrongExchangeScope="33333333-3333-4333-8333-333333333333";assert.notEqual(initialExchange.studentId,wrongExchangeScope);
+ assert.equal((await req(exchange,{cookies:newStudent,headers:{"x-abdf-expected-student":wrongExchangeScope}})).status,409);
+ assert.equal((await req(exchange,{cookies:owner,method:"POST",headers:{Origin:base,"x-abdf-expected-student":wrongExchangeScope},body:{kind:"message",requestId:randomUUID(),sampleId:null,text:"synthetic wrong scope",share:true}})).status,409);
+ assert.deepEqual((await expectJSON(exchange,{cookies:newStudent,headers:{"x-abdf-expected-student":initialExchange.studentId}})).items,[]);check("exchange catalog and writes reject a different expected learner before mutation");
  const word={kind:"word",requestId:randomUUID(),sampleId:done.sample.id,word:"well",context:"the place",share:true};
  assert.equal((await req(exchange,{cookies:newStudent,method:"POST",body:{...word,share:false}})).status,400);
  assert.equal((await req(exchange,{cookies:owner,method:"POST",body:word})).status,403);
@@ -120,7 +139,19 @@ try{
  assert.equal((await req(history+"/audio/"+parts[2].id)).status,401);
  assert.equal((await req("/api/practice/audio/"+parts[2].id,{cookies:newStudent})).status,404);
  assert.equal((await expectJSON("/api/practice/samples",{cookies:newStudent})).samples.length,1);
- check("historical owner-only import, consent, two original sessions, exact combined proof, assigned playback and independent practice");
+ // Two extensionless ISO BMFF originals, no unsupported M4A->MP3 equivalence.
+ const nativeParts=[formalM4a(),Buffer.concat([formalM4a(),Buffer.from([0,0,0,8,102,114,101,101])])];
+ const nativeAssets=[{...await put(3,"original-1",nativeParts[0],"audio/mp4"),name:"Synthetic native part 1"},{...await put(3,"original-2",nativeParts[1],"audio/mp4"),name:"Synthetic native part 2"}];
+ const nativeCommit={...commit,sequence:3,title:"Synthetic native two-part session",assets:nativeAssets};
+ assert.equal((await req(history,{cookies:owner,method:"POST",body:{...nativeCommit,assets:[nativeAssets[1],nativeAssets[0]]}})).status,400);
+ assert.equal((await req(history,{cookies:owner,method:"POST",body:{...nativeCommit,assets:[nativeAssets[0],{...nativeAssets[1],sha256:nativeAssets[0].sha256}]}})).status,400);
+ assert.equal((await req(history,{cookies:newStudent,method:"POST",body:nativeCommit})).status,401);
+ const native=await expectJSON(history,{cookies:owner,method:"POST",body:nativeCommit});
+ assert.deepEqual(native.session.proof,{method:"original-preserved"});assert.deepEqual(native.session.assets.map(a=>a.name),nativeAssets.map(a=>a.name));
+ assert.equal((await expectJSON(history,{cookies:owner,method:"POST",body:nativeCommit})).session.id,native.session.id);
+ const nativeRead=(await expectJSON(history,{cookies:newStudent})).sessions.find(s=>s.id===native.session.id);assert.deepEqual(nativeRead,native.session);
+ for(let i=0;i<nativeAssets.length;i++){const a=nativeAssets[i],response=await req(history+"/audio/"+a.id,{cookies:newStudent});assert.equal(response.status,200);assert.equal(sha(Buffer.from(await response.arrayBuffer())),sha(nativeParts[i]));}
+ check("historical owner-only import, consent, original and multipart native sessions, exact combined MP3 proof, assigned playback and independent practice");
 
  const original=parts[0],historicalNote={kind:"history-feedback",requestId:randomUUID(),sampleId:original.id,history:{sessionId:two.session.id,sequence:2,sha256:original.sha256,startMs:0,endMs:Math.min(100,original.durationMs),speaker:"student",attribution:"teacher-listened"},reviewed:true,observation:"Synthetic original reviewed.",nextStep:"Retell a new example.",action:"continue",share:true};
  assert.equal((await req(exchange,{cookies:newStudent,method:"POST",body:historicalNote})).status,403);
@@ -137,13 +168,69 @@ try{
  assert.equal(sharedHistory.length,3);assert.ok(sharedHistory.some(x=>x.id===historicalSaved.item.id&&x.kind==="history-feedback"));
  check("teacher-reviewed historical feedback: original hash, bounded interval, speaker, consent, role, immutable replay and student recovery");
 
+ const privateD02="/api/d02",beforeGoals=(await expectJSON(privateD02,{cookies:owner})).state;
+ assert.equal(beforeGoals.goal,null);
+ const freeNote={kind:"source-note",requestId:randomUUID(),expectedHead:beforeGoals.head,goalId:null,confirm:true,logicalId:randomUUID(),baseId:null,sourceId:original.id,startMs:0,endMs:Math.min(100,original.durationMs),status:"active",text:"Synthetic PRIVATE free note, never student-visible",reviewed:true};
+ assert.equal((await req(privateD02,{cookies:newStudent,method:"POST",body:freeNote})).status,403);
+ const savedPrivate=await expectJSON(privateD02,{cookies:owner,method:"POST",body:freeNote});
+ assert.equal(savedPrivate.event.payload.scope,"private-note-not-scored");assert.equal(savedPrivate.event.payload.sourceSha256,original.sha256);assert.equal(savedPrivate.state.sourceNotes.length,1);
+ const revision={...freeNote,requestId:randomUUID(),expectedHead:savedPrivate.state.head,baseId:savedPrivate.event.id,text:"Synthetic PRIVATE corrected note"};
+ const revisedPrivate=await expectJSON(privateD02,{cookies:owner,method:"POST",body:revision});
+ assert.equal(revisedPrivate.state.sourceNoteHistory.length,2);assert.equal(revisedPrivate.state.sourceNotes[0].payload.text,revision.text);
+ assert.equal((await req(privateD02,{cookies:owner,method:"POST",body:{...revision,requestId:randomUUID(),expectedHead:revisedPrivate.state.head}})).status,409);
+ assert.equal((await expectJSON(privateD02,{cookies:owner,method:"POST",body:revision})).event.id,revisedPrivate.event.id);
+ const withdrawnPrivate=await expectJSON(privateD02,{cookies:owner,method:"POST",body:{...revision,requestId:randomUUID(),expectedHead:revisedPrivate.state.head,baseId:revisedPrivate.event.id,status:"withdrawn",text:"Synthetic correction reason"}});
+ assert.equal(withdrawnPrivate.state.sourceNotes[0].payload.status,"withdrawn");assert.equal(withdrawnPrivate.state.sourceNoteHistory.length,3);
+ assert.ok(!JSON.stringify(await expectJSON(exchange,{cookies:newStudent})).includes("PRIVATE corrected note"));
+ assert.ok(!JSON.stringify(await expectJSON("/api/practice/report",{cookies:newStudent})).includes("sourceNoteHistory"));
+ check("Private free source notes before goals, exact original, revision, stale rejection, withdrawal and student isolation");
+ // LAN-43: after original consent, corpus intake is possible before a goal.
+ // Use a separate independent practice, retaining the earlier fixture for legacy assertions.
+ const intakeBytes=wav(12800),intakeInit={...init,draftId:randomUUID(),task:"language-question-v1",sha256:sha(intakeBytes),sizeBytes:intakeBytes.length,expectedStudentId:bootstrap.studentId};
+ const intakeTicket=await expectJSON("/api/practice/samples",{cookies:newStudent,method:"POST",body:intakeInit});
+ const intakeSample=(await expectJSON("/api/practice/upload",{cookies:newStudent,method:"POST",headers:{"x-abdf-upload":intakeTicket.token,"x-abdf-offset":"0","Content-Type":"application/octet-stream"},body:intakeBytes})).sample;
+ let intake=(await expectJSON(privateD02,{cookies:owner})).state;assert.equal(intake.goal,null);
+ const intakeReq={kind:"practice-source",requestId:randomUUID(),expectedHead:intake.head,goalId:null,confirm:true,sampleId:intakeSample.id,recordedDate:null,sessionReason:"Synthetic source date not known",reviewedSession:true};
+ assert.equal((await req(privateD02,{cookies:newStudent,method:"POST",body:intakeReq})).status,403);
+ const intakeSaved=await expectJSON(privateD02,{cookies:owner,method:"POST",body:intakeReq});
+ const intakeSource=intakeSaved.state.sources.find(x=>x.id===intakeSample.id);assert.equal(intakeSource.task,"language-question-v1");assert.match(intakeSource.title,/Duda lingüística/);assert.equal(intakeSource.sha256,intakeSample.sha256);assert.equal(intakeSource.recordedDate,null);assert.equal(intakeSource.receiptId,intakeSaved.event.id);assert.equal(intakeSaved.state.observations.length,0);assert.equal(intakeSaved.state.runs.length,0);
+ assert.equal((await expectJSON(privateD02,{cookies:owner,method:"POST",body:intakeReq})).event.id,intakeSaved.event.id);
+ assert.notEqual((await req(privateD02,{cookies:owner,method:"POST",body:{...intakeReq,requestId:randomUUID(),expectedHead:intakeSaved.state.head}})).status,200);
+ intake=intakeSaved.state;
+ const candidates=intake.interactionCorpus.rows;const wordCandidate=candidates.find(x=>x.sourceId===w.item.id&&x.field==="word"),contextCandidate=candidates.find(x=>x.sourceId===w.item.id&&x.field==="context");assert.ok(wordCandidate&&contextCandidate);assert.equal(wordCandidate.sampleId,done.sample.id);assert.equal(contextCandidate.status,"pending");assert.ok(intake.interactionCorpus.excluded.some(x=>x.sourceId===f.item.id&&x.reason==="teacher-reference"));assert.equal(intake.interactionCorpus.accepted.length,0);
+ const ir={kind:"interaction-review",requestId:randomUUID(),expectedHead:intake.head,goalId:null,confirm:true,sourceId:contextCandidate.sourceId,field:"context",sourceSha256:contextCandidate.sourceSha256,baseId:null,disposition:"production",start:0,end:contextCandidate.text.length,occurredDate:null,reason:"Synthetic teacher reviewed written context",reviewed:true};
+ assert.equal((await req(privateD02,{cookies:newStudent,method:"POST",body:ir})).status,403);
+ assert.equal((await req(privateD02,{cookies:owner,method:"POST",body:{...ir,sourceSha256:"0".repeat(64)}})).status,400);
+ assert.equal((await req(privateD02,{cookies:owner,method:"POST",body:{...ir,sourceId:f.item.id}})).status,400);
+ assert.equal((await req(privateD02,{cookies:owner,method:"POST",body:{...ir,end:9999}})).status,400);
+ const iSaved=await expectJSON(privateD02,{cookies:owner,method:"POST",body:ir});assert.equal(iSaved.event.payload.scope,"private-written-interaction-not-scored");assert.equal(iSaved.state.interactionCorpus.accepted.length,1);assert.equal(iSaved.state.interactionCorpus.accepted[0].text,contextCandidate.text);assert.equal(iSaved.state.interactionCorpus.accepted[0].modality,"written");assert.equal(iSaved.state.interactionCorpus.accepted[0].sampleId,done.sample.id);assert.equal(iSaved.state.interactionCorpus.accepted[0].reviewId,iSaved.event.id);
+ assert.equal(iSaved.state.observations.length,0);assert.equal(iSaved.state.runs.length,0);assert.equal(iSaved.state.goal,null);
+ const iReplay=await expectJSON(privateD02,{cookies:owner,method:"POST",body:ir});assert.equal(iReplay.event.id,iSaved.event.id);assert.equal(iReplay.state.interactionCorpus.history.length,1);
+ assert.equal((await req(privateD02,{cookies:owner,method:"POST",body:{...ir,reason:"Different source reason"}})).status,409);
+ const iRevision={...ir,requestId:randomUUID(),expectedHead:iSaved.state.head,baseId:iSaved.event.id,disposition:"reference",start:null,end:null,reason:"Synthetic correction: reference rather than production"};
+ const iRev=await expectJSON(privateD02,{cookies:owner,method:"POST",body:iRevision});assert.equal(iRev.state.interactionCorpus.accepted.length,0);assert.equal(iRev.state.interactionCorpus.history.length,2);assert.equal(iRev.state.interactionCorpus.rows.find(x=>x.sourceId===ir.sourceId&&x.field==="context").status,"reference");
+ assert.equal((await req(privateD02,{cookies:owner,method:"POST",body:{...iRevision,requestId:randomUUID(),expectedHead:iRev.state.head,baseId:null}})).status,409);
+ const iReload=(await expectJSON(privateD02,{cookies:owner})).state;assert.deepEqual(iReload.interactionCorpus,iRev.state.interactionCorpus);assert.equal(iReload.sources.find(x=>x.id===intakeSample.id).receiptId,intakeSaved.event.id);
+ assert.ok(!JSON.stringify(await expectJSON("/api/practice/report",{cookies:newStudent})).includes("interactionCorpus"));assert.ok(!JSON.stringify(await expectJSON(exchange,{cookies:newStudent})).includes(iRevision.reason));
+ check("LAN-43: corpus intake before goals, exact audio question and written fragment, explicit exclusions, immutable revision and replay, teacher-only private projection without score");
+ const corpusIndex=iReload.corpusInventory;assert.equal(corpusIndex.scope,"private-source-inventory-not-scored");assert.equal(corpusIndex.counts.formalSessions,3);assert.equal(corpusIndex.counts.formalOriginals,5);assert.equal(corpusIndex.counts.derivatives,1);assert.equal(corpusIndex.counts.practiceReceipts,2);assert.equal(corpusIndex.counts.writtenCandidates,2);assert.equal(corpusIndex.counts.total,corpusIndex.known.length+corpusIndex.undated.length);
+ const indexRows=[...corpusIndex.known,...corpusIndex.undated];assert.equal(new Set(indexRows.map(x=>x.key)).size,indexRows.length);
+ const indexQuestion=corpusIndex.undated.find(x=>x.sourceId===intakeSample.id);assert.equal(indexQuestion.kind,"audio-question");assert.equal(indexQuestion.status,"original");assert.equal(indexQuestion.sha256,intakeSample.sha256);assert.equal(indexQuestion.occurredDate,null);assert.equal(indexQuestion.ingestedAt,intakeSample.createdAt);
+ const pendingPractice=corpusIndex.undated.find(x=>x.sourceId===done.sample.id);assert.equal(pendingPractice.status,"pending-source");assert.equal(pendingPractice.kind,"autonomous-practice");
+ const linkedText=indexRows.find(x=>x.sourceId===w.item.id&&x.slot==="context");assert.equal(linkedText.status,"reference");assert.equal(linkedText.relatedSampleId,done.sample.id);assert.equal(linkedText.modality,"written");
+ assert.ok(!JSON.stringify(await expectJSON("/api/practice/report",{cookies:newStudent})).includes("corpusInventory"));
+ check("LAN-44: longitudinal inventory reconciles original, derivative, practice and interaction identities with occurrence separated from durable intake");
+
  const goals="/api/goals";
  assert.equal((await req(goals)).status,401);
- const g0=await expectJSON(goals,{cookies:newStudent});assert.equal(g0.state.current,null);
+ const g0=await expectJSON(goals,{cookies:newStudent});assert.equal(g0.state.current,null);assert.equal(g0.writeMode,"atomic-v2");assert.deepEqual(Object.keys(g0).sort(),["role","state","studentId","writeMode"]);assert.equal(g0.studentId,bootstrap.studentId);
+ assert.equal((await req(goals,{cookies:owner,headers:{"x-abdf-expected-student":"33333333-3333-4333-8333-333333333333"}})).status,409);
  const goalContent={targetLanguage:"Spanish",supportLanguage:"English",objectives:[{original:"Synthetic goal",task:"Tell a new story",behavior:"Listener identifies participants",context:"Independent speech",evidence:"Reviewed original audio",comparison:"Comparable task and help",criterion:"Identify who asked for what"}]};
  const gProposal={kind:"proposal",requestId:randomUUID(),baseId:null,derivedFrom:null,content:goalContent,confirm:true};
  assert.equal((await req(goals,{cookies:owner,method:"POST",body:{...gProposal,confirm:false}})).status,400);
- const gp=await expectJSON(goals,{cookies:owner,method:"POST",body:gProposal});assert.equal(gp.state.current,null);
+ assert.equal((await req(goals,{cookies:owner,method:"POST",headers:{"x-abdf-expected-student":"33333333-3333-4333-8333-333333333333"},body:gProposal})).status,409);
+ const gp=await expectJSON(goals,{cookies:owner,method:"POST",headers:{"x-abdf-expected-student":g0.studentId},body:gProposal});assert.equal(gp.state.current,null);assert.equal(gp.studentId,g0.studentId);assert.equal(gp.role,"owner");
+ check("goals expected learner scope before read and mutation, exact actor and learner on receipt");
  const gAgreement={kind:"agreement",requestId:randomUUID(),proposalId:gp.event.id,confirm:true};
  assert.equal((await req(goals,{cookies:owner,method:"POST",body:gAgreement})).status,403);
  const ga=await expectJSON(goals,{cookies:newStudent,method:"POST",body:gAgreement});assert.equal(ga.state.current,null);
@@ -174,7 +261,8 @@ try{
  assert.equal((await req(d02)).status,401);
  assert.equal((await req(d02,{cookies:newStudent})).status,403);
  let ds=(await expectJSON(d02,{cookies:owner})).state;
- assert.equal(ds.goal.id,gv.event.id);assert.equal(ds.rubric,null);assert.equal(ds.sources.length,3);
+ assert.equal(ds.goal.id,gv.event.id);assert.equal(ds.rubric,null);assert.equal(ds.sources.filter(s=>s.kind==="formal-original").length,5);assert.deepEqual(ds.sources.filter(s=>s.kind==="practice-original").map(s=>s.id),[intakeSample.id]);assert.equal(ds.sources.length,6);
+ assert.deepEqual(ds.sources.filter(a=>a.sessionId===native.session.id).map(a=>a.sha256),nativeAssets.map(a=>a.sha256));
  const dReq=(kind,extra={})=>({kind,requestId:randomUUID(),expectedHead:ds.head,goalId:ds.goal.id,confirm:true,...extra});
  const rubricReq=dReq("rubric",{baseId:null,areas:[{id:"narrative-area",goalIndex:0,criterion:"Synthetic observable criterion",exercise:"Synthetic original practice",relevance:2,practiceUtility:1}]});
  assert.equal((await req(d02,{cookies:newStudent,method:"POST",body:rubricReq})).status,403);
@@ -219,33 +307,47 @@ try{
  const languagePath="/api/d02/language",lReq=(kind,extra={})=>dReq(kind,extra);
  const trans=lReq("language-request",{operation:"transcribe",sourceId:original.id,reviewId:null,rubricId:null,authorizationReference:"Synthetic authorized participants only",externalProcessing:true,supersedes:null,retryConfirmed:false});
  const lng=(body,cookies=owner)=>req(languagePath,{cookies,method:"POST",headers:{Origin:base},body});
- const lngOK=async body=>{const r=await lng(body);assert.equal(r.status,200,await r.clone().text());return r.json();};
+ const lngOK=async body=>{const r=await lng(body);const raw=await r.text();assert.equal(r.status,200,body.operation+"/"+body.kind+": "+raw.slice(0,1000));return JSON.parse(raw);};
  assert.equal((await lng(trans,newStudent)).status,403);assert.equal((await lng({...trans,externalProcessing:false})).status,400);
  assert.equal((await req(d02,{cookies:owner,method:"POST",body:trans})).status,400);
- const tx=await lngOK(trans);ds=tx.state;assert.equal(tx.event.payload.status,"completed");assert.equal(tx.event.payload.source.sha256,original.sha256);assert.ok(tx.event.payload.segments.every(s=>s.speaker==="unknown"));
+ const tx=await lngOK(trans);ds=tx.state;assert.equal(tx.event.payload.status,"completed");assert.equal(tx.event.payload.algorithmVersion,"whisper-timed-autodetect-v1");assert.match(ds.language.find(e=>e.id===tx.event.payload.attemptId).payload.inputSha256,/^[a-f0-9]{64}$/);assert.equal(tx.event.payload.source.sha256,original.sha256);assert.ok(tx.event.payload.segments.every(s=>s.speaker==="unknown"));
  const txReplay=await lngOK(trans);assert.equal(txReplay.execution,"existing");assert.equal(txReplay.event.request.requestId,trans.requestId);
  const trReview=lReq("language-review",{operation:"transcribe",resultId:tx.event.id,baseId:null,reviewed:true,assignments:tx.event.payload.segments.map((s,i)=>({segmentId:s.id,speaker:i===0?"student":"teacher",text:s.text}))});
  assert.equal((await lng({...trReview,assignments:trReview.assignments.slice(0,1)})).status,400);
  const reviewed=await lngOK(trReview);ds=reviewed.state;
  const ana=lReq("language-request",{operation:"analyze",sourceId:original.id,reviewId:reviewed.event.id,rubricId:dr.event.id,blockIndex:0,authorizationReference:"Synthetic authorized text processing",externalProcessing:true,supersedes:null,retryConfirmed:false});
- const an=await lngOK(ana);ds=an.state;assert.equal(an.event.payload.status,"completed");assert.equal(an.event.payload.findings.length,1);assert.equal(an.event.payload.block.index,0);assert.equal(an.event.payload.block.total,1);assert.deepEqual(an.event.payload.block.segmentIds,[reviewed.event.payload.segments[0].id]);
+ const an=await lngOK(ana);ds=an.state;assert.equal(an.event.payload.status,"completed");assert.equal(an.event.payload.algorithmVersion,"reviewed-text-block-v1");assert.match(ds.language.find(e=>e.id===an.event.payload.attemptId).payload.inputSha256,/^[a-f0-9]{64}$/);assert.equal(an.event.payload.findings.length,1);assert.equal(an.event.payload.block.index,0);assert.equal(an.event.payload.block.total,1);assert.deepEqual(an.event.payload.block.segmentIds,[reviewed.event.payload.segments[0].id]);
  const accepted=await lngOK(lReq("language-review",{operation:"analyze",resultId:an.event.id,baseId:null,reviewed:true,acceptedFindings:[an.event.payload.findings[0].id],acceptedLessons:[],teacherNote:"Synthetic reviewed qualitative result"}));ds=accepted.state;
  assert.equal(accepted.event.payload.status,"teacher-reviewed");assert.equal((await req(d02,{cookies:newStudent})).status,403);
- check("Whisper original verification, external consent, single attempt, teacher speaker review, literal-evidence AI and private review");
+ assert.equal(ds.reviewedFindings.length,1);
+ check("Whisper, speaker review and accepted finding provenance");
 
  const reportPath="/api/practice/report";
  assert.equal((await req(reportPath)).status,401);
  assert.equal((await req(reportPath,{cookies:owner})).status,403);
  assert.deepEqual((await expectJSON(reportPath,{cookies:newStudent})).report,{status:"empty"});
- const publish=dReq("publication",{rubricId:dr.event.id,baseId:null,runId:tr.event.id,cohorts:[cohort],teacherNote:"Synthetic reviewed explanation",nextStep:"Synthetic agreed-next-step proposal",reportFormat:"longitudinal-v1",exercise:"Synthetic targeted practice",successMeasure:"Same reviewed observable criterion",plan:{objective:"Synthetic narrative objective",rationale:"Reviewed selected evidence",steps:["Review the original","Retell a comparable story"],materials:"No additional materials",evidence:"New reviewed recording",comparison:"Same criterion, independent comparable task"},reviewed:true});
+ let publish=dReq("publication",{rubricId:dr.event.id,baseId:null,runId:tr.event.id,cohorts:[cohort],teacherNote:"Synthetic reviewed explanation",nextStep:"Synthetic agreed-next-step proposal",reportFormat:"longitudinal-v1",exercise:"Synthetic targeted practice",successMeasure:"Same reviewed observable criterion",plan:{objective:"Synthetic narrative objective",rationale:"Reviewed selected evidence",steps:["Review the original","Retell a comparable story"],materials:"No additional materials",evidence:"New reviewed recording",comparison:"Same criterion, independent comparable task"},reviewed:true});
  assert.equal((await req(d02,{cookies:newStudent,method:"POST",body:publish})).status,403);
  assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...publish,reviewed:false}})).status,400);
  assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...publish,runId:rr2.event.id}})).status,400);
  assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...publish,cohorts:["unknown group"]}})).status,400);
+ const reportDraftReq={...publish,kind:"report-draft",requestId:randomUUID(),reviewed:false};
+ assert.equal((await req(d02,{cookies:newStudent,method:"POST",body:reportDraftReq})).status,403);
+ assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...reportDraftReq,reviewed:true}})).status,400);
+ const reportDraftFixture=await expectJSON(d02,{cookies:owner,method:"POST",body:reportDraftReq});ds=reportDraftFixture.state;
+ assert.equal(reportDraftFixture.event.payload.status,"draft-not-published");assert.equal(ds.reportDraft.id,reportDraftFixture.event.id);assert.equal(ds.reportDraft.version,1);assert.equal(ds.reportDraft.author,"owner");assert.equal(ds.reportDraft.payload.teacherNote,publish.teacherNote);assert.equal(ds.publication,null);
+ assert.deepEqual((await expectJSON(reportPath,{cookies:newStudent})).report,{status:"empty"});assert.equal((await expectJSON(d02,{cookies:owner})).state.reportDraft.id,reportDraftFixture.event.id);
+ assert.equal((await expectJSON(d02,{cookies:owner,method:"POST",body:reportDraftReq})).event.id,reportDraftFixture.event.id);
+ publish={...publish,expectedHead:ds.head,draftId:reportDraftFixture.event.id};
+ assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...publish,teacherNote:"Different annotation"}})).status,409);
  const published=await expectJSON(d02,{cookies:owner,method:"POST",body:publish});ds=published.state;
- const shared=(await expectJSON(reportPath,{cookies:newStudent})).report;
- assert.equal(shared.status,"published");assert.equal(shared.items.length,1);assert.equal(shared.items[0].denominator,2);assert.equal(shared.teacherNote,publish.teacherNote);assert.equal(shared.nextStep,publish.nextStep);assert.equal(shared.exercise,publish.exercise);assert.equal(shared.successMeasure,publish.successMeasure);assert.deepEqual(shared.plan,publish.plan);assert.equal(shared.items[0].series.length,4);assert.equal(shared.items[0].series.filter(x=>x.phase==="base").reduce((n,x)=>n+x.denominator,0),2);
- assert.ok(!("runId" in shared)&&!("resultSha256" in shared)&&!("trace" in shared)&&!("input" in shared)&&!("cohort" in shared.items[0]));
+ assert.equal(ds.reportDraft,null);assert.equal(ds.reportHistory.find(e=>e.id===reportDraftFixture.event.id).status,"used");assert.equal(ds.reportHistory.find(e=>e.id===published.event.id).version,1);assert.equal(ds.reportHistory.find(e=>e.id===published.event.id).author,"owner");
+ check("report review ledger: private draft and exact annotation, explicit publication, idempotent recovery and learner exclusion");
+ const initialView=await expectJSON(reportPath,{cookies:newStudent});assert.equal(initialView.planDecision,null);assert.equal(initialView.writeMode,"atomic-v2");
+ assert.equal(initialView.catalog.status,"published");assert.equal(initialView.catalog.version,published.event.id);assert.equal(initialView.catalog.author,"owner");assert.ok(!JSON.stringify(initialView.catalog).includes("sourceSha256"));
+ const shared=initialView.report;
+ assert.equal(shared.status,"published");assert.deepEqual(shared.review,{version:1,author:"owner",reviewedAt:published.event.createdAt});assert.equal(shared.items.length,1);assert.equal(shared.items[0].denominator,2);assert.equal(shared.teacherNote,publish.teacherNote);assert.equal(shared.nextStep,publish.nextStep);assert.equal(shared.exercise,publish.exercise);assert.equal(shared.successMeasure,publish.successMeasure);assert.deepEqual(shared.plan,publish.plan);assert.equal(shared.items[0].series.length,4);assert.equal(shared.items[0].series.filter(x=>x.phase==="base").reduce((n,x)=>n+x.denominator,0),2);
+ assert.ok(!("runId" in shared)&&!("resultSha256" in shared)&&!("trace" in shared)&&!("input" in shared)&&!("cohort" in shared.items[0])&&!JSON.stringify(shared).includes("transcriptionReviewId"));
  assert.equal((await expectJSON(d02,{cookies:owner,method:"POST",body:publish})).event.id,published.event.id);
  assert.equal((await req(d02,{cookies:newStudent})).status,403);
  check("Explicit reviewed report publication, private run isolation, exact retry and student-only projection");
@@ -307,10 +409,22 @@ try{
  assert.equal(registeredPlan.event.payload.planAgreementId,renewed.item.id);
  assert.equal(registeredPlan.event.payload.task,renewedInit.task);
  assert.equal(ds.sources.find(x=>x.id===renewedDone.sample.id).planAgreementId,renewed.item.id);
- check("Private messages, read receipts and exact agreement lineage across revision, renewed agreement, capture, replay and source accreditation");
+ const raceRequests=[{...agreement,requestId:randomUUID(),baseDecisionId:renewed.item.id,decision:"request-change",note:"Synthetic concurrent proposal"},{...agreement,requestId:randomUUID(),baseDecisionId:renewed.item.id}];
+ const agreementRace=await Promise.all(raceRequests.map(body=>req(exchange,{cookies:newStudent,method:"POST",body})));
+ assert.deepEqual(agreementRace.map(r=>r.status).sort(),[200,409]);
+ const winning=(await agreementRace.find(r=>r.status===200).json()).item;
+ const exactAgreement=winning.decision==="request-change"?(await expectJSON(exchange,{cookies:newStudent,method:"POST",body:{...agreement,requestId:randomUUID(),baseDecisionId:winning.id}})).item:winning;
+ const agreedView=await expectJSON(reportPath,{cookies:newStudent});assert.equal(agreedView.report.planId,shared.planId);assert.deepEqual(agreedView.planDecision,{id:exactAgreement.id,planId:exactAgreement.planId,decision:exactAgreement.decision,note:exactAgreement.note,requestId:exactAgreement.requestId});
+ assert.equal(Object.keys(agreedView).sort().join(","),"catalog,planDecision,report,writeMode");assert.deepEqual(agreedView.catalog,initialView.catalog);
+ const sameMessage={kind:"message",requestId:randomUUID(),text:"Synthetic concurrent identical message",share:true};
+ const retries=await Promise.all([expectJSON(exchange,{cookies:newStudent,method:"POST",body:sameMessage}),expectJSON(exchange,{cookies:newStudent,method:"POST",body:sameMessage})]);
+ assert.equal(retries[0].item.id,retries[1].item.id);
+ check("Private messages and exact agreement lineage; concurrent decision single winner and identical retry");
  const previewPath="/api/preview",fixtureB=jar(),fixtureC=jar(),idB="be03f73d-c52e-44b9-a42e-d49e247e3d81",idC="af20564a-36eb-45c5-97a1-c46d62f9c120";
  const registerFixture=async(cookies,username,pw)=>{await expectJSON("/api/practice/auth",{cookies,method:"POST",body:{username,password:pw}});const b=await expectJSON("/api/practice/auth",{cookies});assert.equal(b.forcePasswordChange,true);assert.equal((await req("/api/practice/samples",{cookies})).status,401);await expectJSON("/api/practice/auth/change",{cookies,method:"POST",body:{newPassword:pw+"-rotated"}});return await expectJSON("/api/practice/auth",{cookies});};
  assert.equal((await registerFixture(fixtureB,"fixture-student-b","synthetic-student-b-42")).studentId,idB);
+ assert.equal((await req("/api/practice/samples",{cookies:fixtureB,method:"POST",body:{...init,draftId:randomUUID(),expectedStudentId:bootstrap.studentId}})).status,409);
+ assert.equal((await req("/api/practice/upload",{cookies:fixtureB,method:"POST",headers:{"x-abdf-upload":start.token,"x-abdf-status":"1"}})).status,503);
  assert.equal((await registerFixture(fixtureC,"fixture-student-c","synthetic-student-c-42")).studentId,idC);
  const freshB=jar();await expectJSON("/api/practice/auth",{cookies:freshB,method:"POST",body:{username:"fixture-student-b",password:"synthetic-student-b-42-rotated"}});
  assert.equal((await req("/api/practice/auth",{cookies:jar(),method:"POST",body:{username:"fixture-student-b",password:"s8Test!2"}})).status,401);
@@ -324,14 +438,31 @@ try{
  await expectJSON("/api/goals",{cookies:freshB,method:"POST",body:{kind:"proposal",requestId:randomUUID(),baseId:"fixture_seed_goal_b_publication",derivedFrom:null,content:bGoal,confirm:true}});
  const getShared=async cookies=>({samples:(await expectJSON("/api/practice/samples",{cookies})).samples,goals:(await expectJSON("/api/goals",{cookies})).state,items:(await expectJSON(exchange,{cookies})).items,sessions:(await expectJSON("/api/history",{cookies})).sessions});
  const aBefore=await getShared(newStudent),bBefore=await getShared(freshB),cBefore=await getShared(fixtureC);
+ const staleActor={"x-abdf-expected-actor":"student:"+bootstrap.studentId};
+ const boundActor={"x-abdf-expected-actor":"student:"+idB};
+ for(const path of ["/api/goals",exchange,reportPath,"/api/practice/samples","/api/history"]){
+  assert.equal((await req(path,{cookies:freshB,headers:staleActor})).status,409);
+  assert.equal((await req(path,{cookies:freshB,headers:boundActor})).status,200);
+ }
+ assert.equal((await req(exchange,{cookies:freshB,method:"POST",headers:staleActor,body:{kind:"message",requestId:randomUUID(),text:"Stale actor fixture",share:true}})).status,409);
+ assert.equal((await req("/api/goals",{cookies:freshB,method:"POST",headers:staleActor,body:{kind:"proposal",requestId:randomUUID(),baseId:bBefore.goals.current.publication.id,derivedFrom:null,content:bGoal,confirm:true}})).status,409);
+ assert.equal((await req(exchange,{cookies:freshB,headers:{"x-abdf-expected-actor":"owner"}})).status,409);
+ assert.equal((await req("/api/auth/contact",{cookies:freshB,headers:staleActor})).status,403);
+ assert.equal((await req("/api/auth/contact",{cookies:freshB,headers:boundActor})).status,200);
+ assert.equal((await req("/api/practice/auth/change",{cookies:freshB,method:"POST",headers:staleActor,body:{newPassword:"Synthetic-rejected-stale-change-42"}})).status,409);
+ assert.equal((await req("/api/practice/auth",{cookies:freshB})).status,200);
+ assert.deepEqual(await getShared(freshB),bBefore);
  assert.equal(bBefore.goals.current.proposal.content.objectives[0].original,"Fixture B published narrative goal");assert.ok(bBefore.items.some(x=>x.kind==="feedback"&&x.observation==="Fixture B published teacher feedback"));assert.notEqual(aBefore.goals.current.publication.id,bBefore.goals.current.publication.id);
  const ownerBefore=[...owner];const roster=await expectJSON(previewPath,{cookies:owner});assert.equal(roster.actor,"owner");assert.equal(roster.students.length,2);assert.ok(roster.students.some(x=>x.id===idB));assert.ok(!roster.students.some(x=>x.id===idC));assert.ok(roster.students.every(x=>Object.keys(x).sort().join(",")==="id,name"));
  const reqPreview=async(studentId,requestId=randomUUID(),cookies=owner)=>expectJSON(previewPath,{cookies,method:"POST",headers:{Origin:base},body:{studentId,requestId}});
  const idA=(await expectJSON("/api/practice/auth",{cookies:newStudent})).studentId,requestId=randomUUID();
  const aView=await reqPreview(idA,requestId);assert.equal(aView.actor,"owner");assert.equal(aView.mode,"read-only-preview");assert.equal(aView.studentId,idA);
  const bView=await reqPreview(idB);
+ assert.deepEqual(aView.catalog,(await expectJSON(reportPath,{cookies:newStudent})).catalog);assert.deepEqual(bView.catalog,(await expectJSON(reportPath,{cookies:freshB})).catalog);assert.equal(bView.catalog.status,"empty");
+ const catalogPath="/api/d02/catalog";assert.equal((await req(catalogPath)).status,401);assert.equal((await req(catalogPath,{cookies:newStudent})).status,401);assert.equal((await req(catalogPath,{cookies:freshB})).status,401);assert.equal((await req(catalogPath+"?studentId="+idC,{cookies:owner})).status,404);assert.equal((await req(catalogPath+"?studentId="+idA+"&studentId="+idB,{cookies:owner})).status,400);
+ const catalogResponse=await req(catalogPath,{cookies:owner});assert.equal(catalogResponse.status,200);assert.match(catalogResponse.headers.get("cache-control"),/no-store/);const universal=await catalogResponse.json();assert.deepEqual(universal.students.map(s=>s.studentId).sort(),[idA,idB].sort());assert.ok(!JSON.stringify(universal).includes(idC));assert.deepEqual(universal.students.find(s=>s.studentId===idA).published,aView.catalog);assert.ok(!JSON.stringify(universal).includes("PRIVATE corrected note"));const filtered=await expectJSON(catalogPath+"?studentId="+idB,{cookies:owner});assert.deepEqual(filtered.students.map(s=>s.studentId),[idB]);check("LAN-51/53: owner roster filter, forbidden student access, frozen publication parity, private no-store");
  for(const k of ["samples","goals","items","sessions"]){assert.deepEqual(aView[k],aBefore[k]);assert.deepEqual(bView[k],bBefore[k]);}
- assert.deepEqual(aView.report,shared);assert.deepEqual((await expectJSON(reportPath,{cookies:freshB})).report,{status:"empty"});assert.deepEqual((await expectJSON(reportPath,{cookies:fixtureC})).report,{status:"empty"});assert.deepEqual(bView.report,{status:"empty"});assert.equal((await req(exchange,{cookies:freshB,method:"POST",body:{kind:"read-receipt",requestId:randomUUID(),messageIds:[reply.item.id],share:true}})).status,400);assert.equal((await req(exchange,{cookies:freshB,method:"POST",body:{...agreement,requestId:randomUUID()}})).status,409);
+ assert.deepEqual(aView.report,shared);assert.deepEqual(aView.planDecision,agreedView.planDecision);assert.equal(bView.planDecision,null);assert.ok(!JSON.stringify(aView).includes("PRIVATE corrected note")&&!JSON.stringify(aView).includes("sourceNoteHistory"));assert.deepEqual((await expectJSON(reportPath,{cookies:freshB})).report,{status:"empty"});assert.deepEqual((await expectJSON(reportPath,{cookies:fixtureC})).report,{status:"empty"});assert.deepEqual(bView.report,{status:"empty"});assert.equal((await req(exchange,{cookies:freshB,method:"POST",body:{kind:"read-receipt",requestId:randomUUID(),messageIds:[reply.item.id],share:true}})).status,400);assert.equal((await req(exchange,{cookies:freshB,method:"POST",body:{...agreement,requestId:randomUUID()}})).status,409);
  assert.equal((await reqPreview(idA,requestId)).auditId,aView.auditId);
  assert.equal((await req(previewPath,{cookies:owner,method:"POST",headers:{Origin:base},body:{studentId:idB,requestId}})).status,503);
  assert.equal((await req(previewPath,{cookies:owner,method:"POST",headers:{Origin:base},body:{studentId:idC,requestId:randomUUID()}})).status,404);
@@ -350,6 +481,11 @@ try{
  assert.equal((await req("/api/practice/audio/"+done.sample.id,{cookies:freshB})).status,404);
  assert.equal((await req("/api/practice/audio/"+cSample.id,{cookies:owner})).status,404);
  const historical=await req(previewAudio(original.id,idA,"history"),{cookies:owner,headers:{Range:"bytes=0-15"}});assert.equal(historical.status,206);
+ const historicalDirect="/api/history/audio/"+encodeURIComponent(original.id);
+ const originalRead=await req(historicalDirect,{cookies:owner});assert.equal(originalRead.status,200);const originalBytes=Buffer.from(await originalRead.arrayBuffer());assert.equal(sha(originalBytes),original.sha256);
+ for(const cookies of [owner,newStudent]){const read=await req(historicalDirect,{cookies,headers:{Range:"bytes=16-31"}});assert.equal(read.status,206);assert.deepEqual(Buffer.from(await read.arrayBuffer()),originalBytes.subarray(16,32));assert.ok(read.headers.get("content-range").startsWith("bytes 16-31/"));assert.match(read.headers.get("cache-control"),/private, no-store/);}
+ assert.equal((await req(historicalDirect,{cookies:freshB})).status,404);assert.equal((await req(historicalDirect,{cookies:fixtureC})).status,404);assert.equal((await req(historicalDirect)).status,401);
+ check("historical native audio transport: exact original bytes, assigned role ranges and cross-account denial");
  assert.equal((await req(previewAudio(original.id,idB,"history"),{cookies:owner})).status,404);
  assert.equal((await req("/api/practice/samples",{cookies:owner,method:"POST",body:init})).status,401);
  assert.equal((await req(exchange,{cookies:owner,method:"POST",body:bWord})).status,403);
@@ -360,12 +496,80 @@ try{
  const withdraw=dReq("withdraw-publication",{rubricId:dr.event.id,baseId:published.event.id});
  assert.equal((await req(d02,{cookies:newStudent,method:"POST",body:withdraw})).status,403);
  const withdrawn=await expectJSON(d02,{cookies:owner,method:"POST",body:withdraw});ds=withdrawn.state;
- assert.deepEqual((await expectJSON(reportPath,{cookies:newStudent})).report,{status:"empty"});
+ const withdrawnView=await expectJSON(reportPath,{cookies:newStudent});assert.deepEqual(withdrawnView.report,{status:"empty"});assert.equal(ds.reportHistory.find(e=>e.id===published.event.id).status,"withdrawn");assert.equal(ds.reportHistory.at(-1).status,"withdrawal");assert.equal(ds.reportHistory.at(-1).version,1);assert.equal(withdrawnView.planDecision,null);
  assert.equal((await req(d02,{cookies:owner,method:"POST",body:dReq("withdraw-publication",{rubricId:dr.event.id,baseId:published.event.id})})).status,409);
  assert.deepEqual((await reqPreview(idA)).report,{status:"empty"});
  assert.equal((await req("/api/practice/samples",{cookies:newStudent,method:"POST",body:{...practiceInit,draftId:randomUUID()}})).status,503);
  assert.equal((await expectJSON("/api/practice/samples",{cookies:newStudent,method:"POST",body:practiceInit})).sample.id,practiceDone.sample.id);
  check("Withdrawal is versioned and fail-closed; historical run remains private and agreed practice remains intact");
+
+ const candidateLink=dReq("observation",{...ob,requestId:randomUUID(),logicalId:randomUUID(),expectedHead:ds.head,baseId:null,productionId:"fixture-linked-separate",comparisonKey:"separate-qualitative-review",startMs:0,endMs:5,outcome:"insufficient",languageEvidence:{analysisReviewId:accepted.event.id,findingId:an.event.payload.findings[0].id}});
+ assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...candidateLink,languageEvidence:{...candidateLink.languageEvidence,findingId:"unaccepted-finding"}}})).status,400);
+ const linkedObservation=await expectJSON(d02,{cookies:owner,method:"POST",body:candidateLink});ds=linkedObservation.state;
+ assert.equal(linkedObservation.event.payload.languageEvidence.segmentId,reviewed.event.payload.segments[0].id);
+ assert.equal(linkedObservation.event.payload.languageEvidence.transcriptionReviewId,reviewed.event.id);
+ assert.equal(linkedObservation.event.payload.outcome,"insufficient");
+ assert.deepEqual((await expectJSON(reportPath,{cookies:newStudent})).report,{status:"empty"});
+ check("Accepted finding provenance, exact original and separate teacher-scored observation");
+ const fluencyRubric=await expectJSON(d02,{cookies:owner,method:"POST",body:dReq("rubric",{baseId:dr.event.id,areas:[{...rubricReq.areas[0],id:"fluency-area",taxonomy:"fluency"},{...rubricReq.areas[0],id:"related-narrative",taxonomy:"narrative",criterion:"Synthetic related narrative criterion"}]})});ds=fluencyRubric.state;
+ const fluency=dReq("observation",{...ob,requestId:randomUUID(),expectedHead:ds.head,logicalId:randomUUID(),rubricId:fluencyRubric.event.id,areaId:"fluency-area",productionId:"fixture-fluency-only",sourceId:done.sample.id,startMs:1000,endMs:11000,fluencyEvidence:{method:"reviewed-learner-turn-v1",wordConvention:"audible-lexical-tokens-v1",words:20,minimumPauseMs:250,pauses:[{startMs:3000,endMs:3500},{startMs:7000,endMs:7500}],reviewed:true,singleSpeakerTurn:true}});
+ assert.equal((await req(d02,{cookies:newStudent,method:"POST",body:fluency})).status,403);
+ assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...fluency,fluencyEvidence:{...fluency.fluencyEvidence,pauses:[{startMs:1000,endMs:1500}]}}})).status,400);
+ const fv=await expectJSON(d02,{cookies:owner,method:"POST",body:fluency});ds=fv.state;
+ assert.equal(fv.event.payload.fluencyEvidence.wordsPerMinute,120);assert.equal(fv.event.payload.fluencyEvidence.pauseShare,.1);assert.equal(fv.event.payload.outcome,fluency.outcome);
+ assert.equal((await expectJSON(d02,{cookies:owner,method:"POST",body:fluency})).event.id,fv.event.id);
+ const fr=(await expectJSON(d02,{cookies:owner})).state;assert.deepEqual(fr.observations[0].payload.fluencyEvidence,fv.event.payload.fluencyEvidence);
+ assert.deepEqual((await expectJSON(reportPath,{cookies:newStudent})).report,{status:"empty"});
+ check("Manually reviewed acoustic fluency: exact original, internal pause bounds, reproducible private measurements and role isolation");
+ const related=await expectJSON(d02,{cookies:owner,method:"POST",body:{...fluency,requestId:randomUUID(),expectedHead:ds.head,logicalId:randomUUID(),areaId:"related-narrative",fluencyEvidence:undefined}});ds=related.state;
+ const relationRun=await expectJSON(d02,{cookies:owner,method:"POST",body:dReq("run",{rubricId:fluencyRubric.event.id})});ds=relationRun.state;
+ const narrativeCohort=relationRun.event.payload.result.measurements.find(m=>m.areaId==="related-narrative").cohort,supportCohort=relationRun.event.payload.result.measurements.find(m=>m.areaId==="fluency-area").cohort;
+ const relationPublication=dReq("publication",{rubricId:fluencyRubric.event.id,baseId:null,runId:relationRun.event.id,cohorts:[narrativeCohort,supportCohort],teacherNote:"Synthetic reviewed relation",nextStep:"Synthetic practice",reportFormat:"longitudinal-v1",exercise:"Synthetic exercise",successMeasure:"Same observed task",reviewed:true,relationships:[{narrativeCohort,supportCohort,interpretation:"Synthetic teacher relation only",limitations:"Coobservation, not causation."}]});
+ assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...relationPublication,cohorts:[narrativeCohort]}})).status,400);
+ const rp=await expectJSON(d02,{cookies:owner,method:"POST",body:relationPublication});ds=rp.state;
+ const rrpt=(await expectJSON(reportPath,{cookies:newStudent})).report;assert.equal(rrpt.relationships[0].productionCount,1);assert.equal(rrpt.relationships[0].interpretation,"Synthetic teacher relation only");assert.ok(!JSON.stringify(rrpt).includes("fluencyEvidence")&&!JSON.stringify(rrpt).includes("narrativeCohort")&&!JSON.stringify(rrpt).includes("sourceSha256"));
+ // A new independent observation leaves the historical cut visible; an actual
+ // correction to a relied-on row pauses it, without deleting publication or run.
+ const added=await expectJSON(d02,{cookies:owner,method:"POST",body:dReq("observation",{...fluency,requestId:randomUUID(),expectedHead:ds.head,logicalId:randomUUID(),areaId:"related-narrative",productionId:"fixture-other-production",order:2,startMs:12000,endMs:13000,fluencyEvidence:undefined})});ds=added.state;
+ assert.deepEqual((await expectJSON(reportPath,{cookies:newStudent})).report,rrpt);
+ const corrected=await expectJSON(d02,{cookies:owner,method:"POST",body:dReq("observation",{...fluency,requestId:randomUUID(),expectedHead:ds.head,logicalId:related.event.request.logicalId,baseId:related.event.id,areaId:"related-narrative",reason:"Synthetic corrected review",fluencyEvidence:undefined})});ds=corrected.state;
+ assert.deepEqual((await expectJSON(reportPath,{cookies:newStudent})).report,{status:"review-required"});
+ assert.deepEqual(ds.publicationIssues,[{observationId:related.event.id,reason:"observation-superseded"}]);
+ assert.equal(ds.publication.id,rp.event.id);assert.ok(ds.runs.some(r=>r.id===relationRun.event.id));assert.ok(ds.history.some(o=>o.id===related.event.id));
+ const repeated=await expectJSON(d02,{cookies:owner,method:"POST",body:dReq("run",{rubricId:fluencyRubric.event.id})});ds=repeated.state;
+ const publishedAgain=await expectJSON(d02,{cookies:owner,method:"POST",body:{...relationPublication,requestId:randomUUID(),expectedHead:ds.head,baseId:rp.event.id,runId:repeated.event.id}});ds=publishedAgain.state;
+ assert.deepEqual(ds.publicationIssues,[]);assert.equal((await expectJSON(reportPath,{cookies:newStudent})).report.status,"published");
+ check("Published cut remains readable after new evidence, pauses after correction and resumes only after explicit reviewed republication");
+ const rwithdraw=await expectJSON(d02,{cookies:owner,method:"POST",body:dReq("withdraw-publication",{rubricId:fluencyRubric.event.id,baseId:publishedAgain.event.id})});ds=rwithdraw.state;assert.deepEqual((await expectJSON(reportPath,{cookies:newStudent})).report,{status:"empty"});
+ check("Explicitly reviewed narrative relationship between two eligible comparable cohorts, private source isolation and withdrawal");
+ // A 40.625-second generated WAV with 205 synthetic segments exercises
+ // complete partition, actual request payload isolation, explicit retry and
+ // reviewed read-back. These timestamps are test data, never ASR accuracy.
+ const longTx=await lngOK(lReq("language-request",{operation:"transcribe",sourceId:done.sample.id,reviewId:null,rubricId:null,authorizationReference:"Synthetic fixture authorization",externalProcessing:true,supersedes:null,retryConfirmed:false}));ds=longTx.state;
+ assert.equal(longTx.event.payload.status,"completed");assert.equal(longTx.event.payload.segments.length,205);
+ const longReview=await lngOK(lReq("language-review",{operation:"transcribe",resultId:longTx.event.id,baseId:null,reviewed:true,assignments:longTx.event.payload.segments.map((s,i)=>({segmentId:s.id,text:s.text,speaker:i===2?"teacher":i===201?"unknown":"student"}))}));ds=longReview.state;
+ const expectedIds=longReview.event.payload.segments.filter(s=>s.speaker==="student").map(s=>s.id),seen=[];
+ for(let blockIndex=0;blockIndex<3;blockIndex++){
+  const request=lReq("language-request",{operation:"analyze",sourceId:done.sample.id,reviewId:longReview.event.id,rubricId:fluencyRubric.event.id,blockIndex,authorizationReference:"Synthetic fixture text authorization",externalProcessing:true,supersedes:null,retryConfirmed:false});
+  let result=await lngOK(request);ds=result.state;
+  if(blockIndex===1){
+   assert.equal(result.event.payload.status,"failed");assert.equal(result.event.payload.code,"invalid-output");
+   const previousAttempt=result.event.payload.attemptId;
+   assert.equal((await lng({...request,requestId:randomUUID(),expectedHead:ds.head,supersedes:previousAttempt,retryConfirmed:false})).status,400);
+   result=await lngOK({...request,requestId:randomUUID(),expectedHead:ds.head,supersedes:previousAttempt,retryConfirmed:true});ds=result.state;
+  }
+  assert.equal(result.event.payload.status,"completed");assert.equal(result.event.payload.algorithmVersion,"reviewed-text-block-v1");
+  const block=result.event.payload.block,expected=expectedIds.slice(blockIndex*100,(blockIndex+1)*100);
+  assert.equal(block.total,3);assert.deepEqual(block.segmentIds,expected);assert.deepEqual(block.contextIds,blockIndex?expectedIds.slice(blockIndex*100-2,blockIndex*100):[]);
+  assert.ok(result.event.payload.findings.every(f=>block.segmentIds.includes(f.segmentId)&&!block.contextIds.includes(f.segmentId)));
+  seen.push(...block.segmentIds);
+  const acceptedBlock=await lngOK(lReq("language-review",{operation:"analyze",resultId:result.event.id,baseId:null,reviewed:true,acceptedFindings:result.event.payload.findings.map(f=>f.id),acceptedLessons:[],teacherNote:"Synthetic reviewed block only"}));ds=acceptedBlock.state;
+  assert.equal(acceptedBlock.event.payload.status,"teacher-reviewed");
+ }
+ assert.deepEqual(seen,expectedIds);assert.equal(new Set(seen).size,203);
+ const longRecovered=(await expectJSON(d02,{cookies:owner})).state;assert.equal(longRecovered.reviewedFindings.filter(f=>f.transcriptionReviewId===longReview.event.id).length,3);
+ assert.deepEqual((await expectJSON(reportPath,{cookies:newStudent})).report,{status:"empty"});
+ check("All 203 reviewed student segments in three exact blocks, context-only rejection, explicit retry, versioned input and private review recovery");
 
 
  const {encryptNote,revealProof,decryptNote,parseDeliveryFragment,parseDeliveryUrl}=await import("../src/lib/private-note-browser.ts");
@@ -419,8 +623,59 @@ try{
  const clean=await notePost({action:"cleanup"},notePath,owner);assert.equal(clean.status,200);assert.equal(typeof(await clean.json()).deleted,"number");
  check("Secure Delivery: canonical and legacy routes, browser encryption, teacher-only issuance/revocation/cleanup, origin and size gates, V1/V2 links, atomic open/revoke, no-cache and complete round trip");
 
+ const vocab={kind:"vocabulary-entry",requestId:randomUUID(),sampleId:null,author:"owner",term:"pozo",note:"Fixture reviewed context",sourceWordId:w.item.id,share:true};
+ assert.equal((await req(exchange,{cookies:newStudent,method:"POST",body:vocab})).status,403);
+ assert.equal((await req(exchange,{cookies:owner,method:"POST",body:{...vocab,share:false}})).status,400);
+ assert.equal((await req(exchange,{cookies:owner,method:"POST",body:{...vocab,author:"student"}})).status,400);
+ const bOrigin=(await expectJSON(exchange,{cookies:freshB})).items.find(x=>x.kind==="word");assert.ok(bOrigin);
+ assert.equal((await req(exchange,{cookies:owner,method:"POST",body:{...vocab,sourceWordId:bOrigin.id}})).status,400);
+ const savedVocab=(await expectJSON(exchange,{cookies:owner,method:"POST",body:vocab})).item;
+ assert.equal(savedVocab.author,"owner");assert.equal(savedVocab.sourceWordId,w.item.id);assert.equal(savedVocab.term,"pozo");
+ assert.deepEqual((await expectJSON(exchange,{cookies:owner,method:"POST",body:vocab})).item,savedVocab);
+ assert.equal((await req(exchange,{cookies:owner,method:"POST",body:{...vocab,term:"agua"}})).status,409);
+ const manual=(await expectJSON(exchange,{cookies:owner,method:"POST",body:{...vocab,requestId:randomUUID(),term:"relato",sourceWordId:null}})).item;
+ const vocabList=async cookies=>(await expectJSON(exchange,{cookies})).items.filter(x=>x.kind==="vocabulary-entry");
+ const listA=await vocabList(newStudent);assert.equal(listA.length,2);assert.ok(listA.some(x=>x.id===manual.id&&x.sourceWordId===null));assert.ok(listA.some(x=>x.id===savedVocab.id));assert.deepEqual(await vocabList(owner),listA);assert.deepEqual(await vocabList(freshB),[]);assert.deepEqual(await vocabList(fixtureC),[]);assert.deepEqual((await reqPreview(idA)).items.filter(x=>x.kind==="vocabulary-entry"),listA);assert.deepEqual((await reqPreview(idB)).items.filter(x=>x.kind==="vocabulary-entry"),[]);
+ check("LAN-18: teacher vocabulary list, exact retry, provenance, actor, assigned-student and read-only preview isolation");
+ // LAN-42: preserve question as its own authorized audio task, not a plan.
+ const questionBytes=wav(4800),questionInit={...init,draftId:randomUUID(),sizeBytes:questionBytes.length,sha256:sha(questionBytes),task:"language-question-v1",expectedStudentId:idA};
+ assert.equal((await req("/api/practice/samples",{cookies:newStudent,method:"POST",body:{...questionInit,storage:false}})).status,503);
+ assert.equal((await req("/api/practice/samples",{cookies:newStudent,method:"POST",body:{...questionInit,planAgreementId:"unrelated-agreement"}})).status,503);
+ assert.equal((await req("/api/practice/samples",{cookies:owner,method:"POST",body:questionInit})).status,401);
+ const questionTicket=await expectJSON("/api/practice/samples",{cookies:newStudent,method:"POST",body:questionInit});assert.equal(questionTicket.done,false);
+ assert.equal((await req("/api/practice/upload",{cookies:freshB,method:"POST",headers:{"x-abdf-upload":questionTicket.token,"x-abdf-offset":"0","Content-Type":"application/octet-stream"},body:questionBytes})).status,503);
+ const question=(await expectJSON("/api/practice/upload",{cookies:newStudent,method:"POST",headers:{"x-abdf-upload":questionTicket.token,"x-abdf-offset":"0","Content-Type":"application/octet-stream"},body:questionBytes})).sample;
+ assert.equal(question.task,questionInit.task);assert.equal(question.studentId,idA);assert.equal(question.sha256,questionInit.sha256);assert.equal(question.planAgreementId,undefined);
+ assert.deepEqual((await expectJSON("/api/practice/samples",{cookies:newStudent,method:"POST",body:questionInit})).sample,question);
+ assert.equal((await req("/api/practice/samples",{cookies:newStudent,method:"POST",body:{...questionInit,task:"john4-well-v1"}})).status,503);
+ const questionPath="/api/practice/audio/"+question.id;const qread=await req(questionPath,{cookies:owner});assert.equal(qread.status,200);assert.equal(sha(Buffer.from(await qread.arrayBuffer())),question.sha256);
+ assert.equal((await req(questionPath,{cookies:freshB})).status,404);assert.equal((await req(questionPath,{cookies:fixtureC})).status,404);
+ const questions=async cookies=>(await expectJSON("/api/practice/samples",{cookies})).samples.filter(x=>x.task==="language-question-v1");
+ const questionOrder=(a,b)=>a.id.localeCompare(b.id),expectedQuestions=[intakeSample,question].sort(questionOrder);assert.deepEqual((await questions(owner)).sort(questionOrder),expectedQuestions);assert.deepEqual((await questions(newStudent)).sort(questionOrder),expectedQuestions);assert.deepEqual(await questions(freshB),[]);assert.deepEqual(await questions(fixtureC),[]);
+ const qFeedback={kind:"feedback",requestId:randomUUID(),sampleId:question.id,observation:"Synthetic answer to the recorded question",nextStep:"Try another example if useful",action:"more-evidence",share:true};
+ assert.equal((await req(exchange,{cookies:newStudent,method:"POST",body:qFeedback})).status,403);
+ const answer=(await expectJSON(exchange,{cookies:owner,method:"POST",body:qFeedback})).item;assert.equal(answer.sampleId,question.id);assert.deepEqual((await expectJSON(exchange,{cookies:owner,method:"POST",body:qFeedback})).item,answer);
+ assert.deepEqual((await expectJSON(exchange,{cookies:newStudent})).items.filter(x=>x.kind==="feedback"&&x.sampleId===question.id),[answer]);assert.deepEqual((await expectJSON(exchange,{cookies:freshB})).items.filter(x=>x.sampleId===question.id),[]);
+ const qPreview=await reqPreview(idA);assert.deepEqual(qPreview.samples.filter(x=>x.task===question.task).sort(questionOrder),expectedQuestions);assert.ok(qPreview.items.some(x=>x.id===answer.id&&x.sampleId===question.id));assert.deepEqual((await reqPreview(idB)).samples.filter(x=>x.id===question.id),[]);
+ check("LAN-42: audio question consent, exact task and receipt, teacher original and answer, learner reload, cross-account denial and read-only projection");
+ // Verify an explicitly attributed oral question in the same corpus, never an automatic score.
+ const oralState=(await expectJSON(d02,{cookies:owner})).state,oralSource=oralState.sources.find(x=>x.id===intakeSample.id);
+ assert.equal(oralSource.sha256,intakeSample.sha256);assert.equal(oralSource.recordedDate,null);
+ const oralReview={...ob,requestId:randomUUID(),expectedHead:oralState.head,goalId:oralState.goal.id,rubricId:oralState.rubric.id,areaId:"related-narrative",logicalId:randomUUID(),baseId:null,sourceId:intakeSample.id,productionId:"fixture-question-review",order:Math.max(0,...oralState.observations.map(o=>o.payload.order))+1,startMs:0,endMs:Math.min(100,oralSource.durationMs),taskClass:"language-question",context:"Synthetic question, not comparable narrative",comparisonKey:"question-not-measured",language:"Spanish",help:"unknown",speaker:"student",attribution:"teacher-reviewed",quality:"adequate",coverage:"partial",opportunity:"not-eligible",outcome:"insufficient",independent:false,impact:0,reason:"Synthetic attributed oral source, not eligible for measurement",listened:true};
+ assert.equal((await req(d02,{cookies:newStudent,method:"POST",body:oralReview})).status,403);
+ assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...oralReview,outcome:"success"}})).status,400);
+ const oralSaved=await expectJSON(d02,{cookies:owner,method:"POST",body:oralReview});assert.equal(oralSaved.event.payload.sourceSha256,intakeSample.sha256);assert.equal(oralSaved.event.payload.speaker,"student");assert.equal(oralSaved.event.payload.attribution,"teacher-reviewed");assert.equal(oralSaved.event.payload.outcome,"insufficient");assert.equal(oralSaved.event.payload.opportunity,"not-eligible");assert.deepEqual(oralSaved.state.runs,oralState.runs);assert.deepEqual(oralSaved.state.publication,oralState.publication);
+ assert.equal((await expectJSON(d02,{cookies:owner,method:"POST",body:oralReview})).event.id,oralSaved.event.id);
+ const oralReload=(await expectJSON(d02,{cookies:owner})).state;assert.equal(oralReload.observations.find(x=>x.id===oralSaved.event.id).payload.sourceSha256,intakeSample.sha256);
+ check("LAN-43: attributable oral question remains a reviewed original without automatic score");
+ const fullRows=[...oralReload.corpusInventory.known,...oralReload.corpusInventory.undated];
+ const autonomous=fullRows.find(x=>x.sourceId===done.sample.id),agreedPractice=fullRows.find(x=>x.sourceId===renewedDone.sample.id);
+ assert.equal(autonomous.kind,"autonomous-practice");assert.equal(autonomous.status,"original");assert.equal(autonomous.sha256,done.sample.sha256);assert.equal(autonomous.occurredDate,"2026-12-03");
+ assert.equal(agreedPractice.status,"original");assert.equal(agreedPractice.sha256,renewedDone.sample.sha256);assert.equal(agreedPractice.occurredDate,"2026-12-06");assert.equal(oralReload.sources.find(x=>x.id===renewedDone.sample.id).planAgreementId,renewed.item.id);assert.equal(oralReload.corpusInventory.counts.formalSessions,3);
+ assert.equal((await req(d02,{cookies:owner,method:"POST",body:{...ir,requestId:randomUUID(),expectedHead:oralReload.head,goalId:oralReload.goal.id,sourceId:bOrigin.id}})).status,400);
+ check("LAN-41/43: autonomous and agreed asynchronous practice originals coexist with formal sessions");
  await expectJSON("/api/practice/auth",{cookies:newStudent,method:"DELETE"});assert.equal((await req(audioPath,{cookies:newStudent})).status,401);
  await expectJSON("/api/auth/logout",{cookies:owner,method:"POST"});assert.equal((await req(audioPath,{cookies:owner})).status,401);check("both logouts revoke client access");
  console.log(JSON.stringify({status:"PASS_HTTP_SYNTHETIC",checks,scope:"actual compiled Next routes and synthetic Drive only; no real provider/device/production certification"}));
-}catch(e){console.error(String(e));console.error(logs.slice(-4000));process.exitCode=1;}
+}catch(e){console.error(e instanceof Error?e.stack:String(e));console.error(logs.slice(-4000));process.exitCode=1;}
 finally{server.kill();await Promise.race([new Promise(r=>server.once("exit",r)),wait(2000)]);}

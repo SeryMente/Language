@@ -64,3 +64,10 @@ export function sameOrigin(request:Request){
  const origin=request.headers.get("origin");if(!origin)return true;
  try{return new URL(origin).host===new URL(request.url).host||new URL(origin).host===request.headers.get("host");}catch{return false;}
 }
+
+// Optional compatibility guard: bind a browser's intended actor to the already
+// authenticated server actor. The header grants no access and cannot select a learner.
+export function pilotActorMatches(request:Request,role:"owner"|"student",studentId:string){
+ const expected=request.headers.get("x-abdf-expected-actor");
+ return expected===null||expected===(role==="owner"?"owner":"student:"+studentId);
+}

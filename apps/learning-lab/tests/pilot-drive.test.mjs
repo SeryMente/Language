@@ -43,6 +43,59 @@ test("corrupted and mislabeled files are never published; invalid range and priv
  await assert.rejects(listPractice(studentId),/privados/);
  mock.objects.get(saved.id).meta.shared=false;
 });
+test("self-consistent truncated WAVE containers never commit; valid padded metadata survives",async()=>{
+ const original=wav(1000),headerOnly=Buffer.from(original.subarray(0,12)),truncated=Buffer.from(original.subarray(0,original.length-1));
+ const badChunk=Buffer.from(original);badChunk.writeUInt32LE(0xffffffff,40);
+ const noData=Buffer.from(original);noData.write("JUNK",36,"ascii");
+ const emptyData=Buffer.from(original.subarray(0,44));emptyData.writeUInt32LE(36,4);emptyData.writeUInt32LE(0,40);
+ const before=await listPractice(studentId);
+ for(const bytes of [headerOnly,truncated,badChunk,noData,emptyData]){
+  assert.equal(supportedAudioHeader(bytes,"audio/wav"),true);
+  const ticket=await beginPractice(init(bytes));
+  await assert.rejects(practiceUploadChunk(ticket.token,studentId,0,bytes),/integridad del contenedor WAV/);
+  await assert.rejects(practiceUploadStatus(ticket.token,studentId),/integridad del contenedor WAV/);
+ }
+ assert.deepEqual(await listPractice(studentId),before);
+ // A legitimate odd-length JUNK metadata chunk plus RIFF padding must not
+ // require the stricter D02 duration gate or change the original bytes.
+ const junk=Buffer.alloc(12);junk.write("JUNK",0,"ascii");junk.writeUInt32LE(3,4);junk.set([1,2,3],8);
+ const augmented=Buffer.concat([original.subarray(0,12),junk,original.subarray(12)]);augmented.writeUInt32LE(augmented.length-8,4);
+ const isolated=randomUUID(),ticket=await beginPractice(init(augmented,randomUUID(),{studentId:isolated,mimeType:"audio/x-wav"}));
+ const saved=(await practiceUploadChunk(ticket.token,isolated,0,augmented)).sample;
+ assert.equal(saved.sha256,sha(augmented));assert.equal(saved.mimeType,"audio/x-wav");
+ assert.deepEqual(Buffer.from(await(await practiceAudio(saved.id,isolated,null)).arrayBuffer()),augmented);
+});
+test("practice receipts and catalog reject mismatched provider identity or MIME",async()=>{
+ const bytes=wav(2400),scope=randomUUID(),body=init(bytes,randomUUID(),{studentId:scope}),prior=globalThis.fetch;
+ const ticket=await beginPractice(body);
+ try{
+  globalThis.fetch=async(input,opts={})=>{
+   const r=await prior(input,opts);
+   if(opts.method==="PATCH"&&r.ok&&JSON.parse(opts.body).appProperties?.abdfKind==="abdf-practice-v1"){
+    const m=await r.json();return Response.json({...m,mimeType:"audio/mpeg",appProperties:{...m.appProperties,studentId:otherId}});
+   }
+   return r;
+  };
+  await assert.rejects(practiceUploadChunk(ticket.token,scope,0,bytes),/no corresponde/);
+ }finally{globalThis.fetch=prior;}
+ const saved=(await practiceUploadStatus(ticket.token,scope)).sample;
+ assert.equal(saved.studentId,scope);assert.equal(saved.mimeType,"audio/wav");assert.equal(saved.sha256,sha(bytes));
+ assert.deepEqual((await beginPractice(body)).sample,saved);
+ const before=await listPractice(studentId);
+ try{
+  globalThis.fetch=async(input,opts={})=>{
+   const r=await prior(input,opts),u=new URL(typeof input==="string"?input:input.url);
+   if((!opts.method||opts.method==="GET")&&u.pathname==="/drive/v3/files"&&(u.searchParams.get("q")||"").includes("abdf-practice-v1"))return Response.json({files:[mock.objects.get(saved.id).meta]});
+   return r;
+  };
+  await assert.rejects(listPractice(studentId),/no pertenece/);
+  await assert.rejects(beginPractice({...body,studentId}),/no corresponde/);
+ }finally{globalThis.fetch=prior;}
+ assert.deepEqual(await listPractice(studentId),before);
+ assert.deepEqual(await listPractice(scope),[saved]);
+ assert.equal((await practiceAudio(saved.id,studentId,null)).status,404);
+ assert.deepEqual(Buffer.from(await(await practiceAudio(saved.id,scope,null)).arrayBuffer()),bytes);
+});
 test("credentials are independent, private and round-trip with revision changes",async()=>{
  assert.equal(await readPilotCredential("student"),null);
  const s={role:"student",studentId,username:"fixture-student",passwordHash:"fixture-only-hash",forcePasswordChange:true};
@@ -114,6 +167,38 @@ test("formal historical sessions preserve separate originals, exact derivative a
  await assert.rejects(listHistory(studentId),/privados|válido/);
  assert.equal((await historicalAudio(s2.assets[2].id,studentId,null)).status,404);
  mock.objects.get(s2.assets[2].id).meta.shared=false;
+});
+test("historical receipts reject altered scope and duration, preserve exact authorized retry",async()=>{
+ const {beginHistoricalAsset,historicalUploadChunk,historicalUploadStatus,publishHistory,listHistory,historicalAudio}=await import("../src/lib/pilot-drive.ts");
+ const {formalM4a}=await import("./fixtures/history-media.mjs");
+ const scope=randomUUID(),bytes=formalM4a(),input={studentId:scope,draftId:randomUUID(),sequence:43,slot:"original-1",mimeType:"audio/mp4",sizeBytes:bytes.length,sha256:sha(bytes),authorizationReference:"Synthetic exact permission",recording:true,storage:true};
+ const prior=globalThis.fetch,t=await beginHistoricalAsset(input);
+ try{
+  globalThis.fetch=async(u,opts={})=>{const res=await prior(u,opts);if(opts.method==="PATCH"&&res.ok&&JSON.parse(opts.body).appProperties?.abdfKind==="abdf-history-media-v1"){const m=await res.json();return Response.json({...m,appProperties:{...m.appProperties,authorizationHash:"0".repeat(64)}});}return res;};
+  await assert.rejects(historicalUploadChunk(t.token,scope,0,bytes),/no corresponde/);
+ }finally{globalThis.fetch=prior;}
+ const saved=(await historicalUploadStatus(t.token,scope)).asset;
+ assert.equal(saved.sequence,input.sequence);assert.equal(saved.sha256,input.sha256);
+ assert.deepEqual((await beginHistoricalAsset({...input,draftId:randomUUID()})).asset,saved);
+ const wrap=mutate=>async(u,opts={})=>{const res=await prior(u,opts),url=new URL(typeof u==="string"?u:u.url);if((!opts.method||opts.method==="GET")&&res.ok&&url.pathname==="/drive/v3/files"&&(url.searchParams.get("q")||"").includes("abdf-history-media-v1"))return Response.json({files:[mutate(structuredClone(mock.objects.get(saved.id).meta))]});return res;};
+ for(const mutate of [m=>({...m,appProperties:{...m.appProperties,sequence:"44"}}),m=>({...m,appProperties:{...m.appProperties,slot:"original-2"}}),m=>({...m,appProperties:{...m.appProperties,authorizationHash:"1".repeat(64)}})]){
+  try{globalThis.fetch=wrap(mutate);await assert.rejects(beginHistoricalAsset(input),/no corresponde/);}finally{globalThis.fetch=prior;}
+ }
+ const session={sequence:input.sequence,title:"Synthetic historical receipt",recordedAt:null,authorizationReference:input.authorizationReference,recording:true,storage:true,assets:[{...saved,name:"synthetic.m4a"}]};
+ try{
+  globalThis.fetch=async(u,opts={})=>{const res=await prior(u,opts),url=new URL(typeof u==="string"?u:u.url);if((!opts.method||opts.method==="GET")&&res.ok&&url.pathname.endsWith("/files/"+saved.id)&&!url.searchParams.has("alt")){const m=await res.json();return Response.json({...m,id:"fixture_wrong_identity"});}return res;};
+  await assert.rejects(publishHistory(scope,session),/no coinciden/);
+ }finally{globalThis.fetch=prior;}
+ assert.deepEqual(await listHistory(scope),[]);
+ const manifest=await publishHistory(scope,session);assert.deepEqual(await listHistory(scope),[manifest]);
+ assert.equal((await historicalAudio(saved.id,studentId,null)).status,404);
+ assert.deepEqual(Buffer.from(await(await historicalAudio(saved.id,scope,null)).arrayBuffer()),bytes);
+ const scope2=randomUUID(),t2=await beginHistoricalAsset({...input,studentId:scope2,draftId:randomUUID()});
+ try{
+  globalThis.fetch=async(u,opts={})=>{const res=await prior(u,opts);if(opts.method==="PATCH"&&res.ok&&JSON.parse(opts.body).appProperties?.abdfKind==="abdf-history-media-v1"){const m=await res.json();return Response.json({...m,appProperties:{...m.appProperties,durationMs:String(Number(m.appProperties.durationMs)+1)}});}return res;};
+  await assert.rejects(historicalUploadChunk(t2.token,scope2,0,bytes),/Duración histórica no coincide/);
+ }finally{globalThis.fetch=prior;}
+ assert.equal((await historicalUploadStatus(t2.token,scope2)).asset.durationMs,saved.durationMs);
 });
 test("an unrelated derivative cannot establish a historical session",async()=>{
  const {beginHistoricalAsset,historicalUploadChunk,publishHistory,listHistory}=await import("../src/lib/pilot-drive.ts");
@@ -398,4 +483,69 @@ test("D02 atomic slot: competing writers, identical replay, failures, stale inde
  try{await assert.rejects(listD02(studentId),/fuera de la cadena/);}finally{mock.objects.delete("fixture_d02_unlinked_123");}
  assert.equal(ledger().length,before);assert.equal((await listD02(studentId)).head,lost.state.head);assert.ok(mock.objects.has(retried.event.id));
  await assert.rejects(reserveD02Anchor(studentId,lost.state.head),/existente/);
+});
+
+test("pedagogical ledger: two writers, immutable prefix, exact retry and response loss",async()=>{
+ const {appendGoal,listGoals,appendExchange,listExchanges,pedagogyView,inspectPedagogy,reservePedagogyAnchor}=await import("../src/lib/pilot-drive.ts");
+ const worker=await import("../src/lib/pilot-drive.ts?pedagogy-second-worker");
+ const oldConfig=process.env.ABDF_PEDAGOGY_ATOMIC_ANCHORS_JSON;
+ const ids=()=>[...mock.objects.values()].filter(x=>["abdf-goals-v1","abdf-exchange-v1","abdf-history-feedback-v1"].includes(x.meta.appProperties?.abdfKind)&&x.meta.appProperties?.studentId===studentId);
+ const gate=()=>{let arrived=0,release;const p=new Promise(r=>release=r),timer=setTimeout(release,2000);mock.controls.beforeAtomicCreate=async()=>{arrived++;if(arrived===2){clearTimeout(timer);release();}await p;};return()=>{clearTimeout(timer);mock.controls.beforeAtomicCreate=null;assert.equal(arrived,2);};};
+ const state=await listGoals(studentId),content=state.current.proposal.content,baseId=state.current.publication.id;
+ const p=await appendGoal(studentId,"owner",{kind:"proposal",requestId:randomUUID(),baseId,derivedFrom:null,content});
+ const agree={kind:"agreement",requestId:randomUUID(),proposalId:p.event.id};
+ const reject={kind:"rejection",requestId:randomUUID(),proposalId:p.event.id,reason:"Synthetic different decision"};
+ let n=ids().length,stop=gate(),both=await Promise.allSettled([appendGoal(studentId,"student",agree),worker.appendGoal(studentId,"owner",reject)]);stop();
+ assert.equal(both.filter(x=>x.status==="fulfilled").length,1);assert.match(String(both.find(x=>x.status==="rejected").reason),/ocupó|cambió/);assert.equal(ids().length,n+1);
+ const message={kind:"message",requestId:randomUUID(),text:"Synthetic same request"};
+ n=ids().length;stop=gate();both=await Promise.allSettled([appendExchange(studentId,"owner",message),worker.appendExchange(studentId,"owner",message)]);stop();
+ assert.ok(both.every(x=>x.status==="fulfilled"));assert.equal(both[0].value.id,both[1].value.id);assert.equal(ids().length,n+1);
+ const msg={...message,requestId:randomUUID(),text:"Synthetic timeout"};
+ mock.controls.failAtomicBefore=true;n=ids().length;
+ await assert.rejects(appendExchange(studentId,"owner",msg),/Synthetic failure before commit/);assert.equal(ids().length,n);
+ mock.controls.failAtomicAfter=true;
+ const done=await appendExchange(studentId,"owner",msg);assert.equal(ids().length,n+1);
+ mock.controls.hideAtomicFromList=true;
+ try{assert.equal((await appendExchange(studentId,"owner",msg)).id,done.id);assert.ok((await listExchanges(studentId)).some(x=>x.id===done.id));assert.equal((await listGoals(studentId)).current.publication.id,baseId);}
+ finally{mock.controls.hideAtomicFromList=false;}
+ assert.ok(!("atomic" in done)&&!("recordSha256" in done));
+ const projection=await inspectPedagogy(studentId);
+ delete process.env.ABDF_PEDAGOGY_ATOMIC_ANCHORS_JSON;
+ try{await assert.rejects(listGoals(studentId),/Falta el ancla/);}finally{process.env.ABDF_PEDAGOGY_ATOMIC_ANCHORS_JSON=oldConfig;}
+ await assert.rejects(reservePedagogyAnchor(studentId,projection.legacyDigest),/Ancla existente/);
+ const original=mock.objects.get(done.id),copyId="fixture_unlinked_pedagogy_01";mock.objects.set(copyId,{bytes:original.bytes,meta:{...original.meta,id:copyId}});
+ try{await assert.rejects(listExchanges(studentId),/fuera de la cadena/);}finally{mock.objects.delete(copyId);}
+ assert.equal((await inspectPedagogy(studentId)).head,projection.head);
+ // A new unanchored assignment is readable, but never silently writes a legacy record.
+ const extra="d6e5d8c6-1e13-422a-b196-21893ab76378";
+ assert.equal((await inspectPedagogy(extra)).writeMode,"anchor-required");const view=await pedagogyView(extra);assert.equal(view.writeMode,"anchor-required");assert.deepEqual(Object.keys(view).sort(),["goals","items","writeMode"]);assert.deepEqual(view.items,[]);assert.equal(view.goals.current,null);assert.equal((await pedagogyView(studentId)).writeMode,"atomic-v2");
+ await assert.rejects(appendGoal(extra,"owner",{kind:"proposal",requestId:randomUUID(),baseId:null,derivedFrom:null,content}),/falta ancla/);
+ const empty=await inspectPedagogy(extra),anchor=await reservePedagogyAnchor(extra,empty.legacyDigest);
+ process.env.ABDF_PEDAGOGY_ATOMIC_ANCHORS_JSON=JSON.stringify([...JSON.parse(oldConfig),anchor]);
+ try{assert.equal((await appendGoal(extra,"owner",{kind:"proposal",requestId:randomUUID(),baseId:null,derivedFrom:null,content})).state.proposals.length,1);assert.equal((await inspectPedagogy(extra)).writeMode,"atomic-v2");}
+ finally{process.env.ABDF_PEDAGOGY_ATOMIC_ANCHORS_JSON=oldConfig;}
+});
+
+test("combined D02 snapshot rereads when either reserved successor commits during its first collection",async()=>{
+ const {appendD02,listD02,appendGoal,listGoals}=await import("../src/lib/pilot-drive.ts"),worker=await import("../src/lib/pilot-drive.ts?combined-cut-worker");
+ const vacant=(kinds)=>{
+  const records=[...mock.objects.values()].filter(x=>x.meta.appProperties?.studentId===studentId&&kinds.includes(x.meta.appProperties?.abdfKind)&&x.meta.appProperties.slotVersion==="2");
+  const slots=records.map(x=>JSON.parse(x.bytes.toString()).atomic.nextSlot).filter(id=>!mock.objects.has(id));
+  assert.equal(slots.length,1);return slots[0];
+ };
+ let before=await listD02(studentId),slot=vacant(["abdf-d02-review-v1"]),inserted;
+ const request={kind:"rubric-draft",requestId:randomUUID(),expectedHead:before.head,goalId:before.goal.id,baseId:before.rubric.id,confirm:true,areas:before.rubric.payload.areas.map(({approvedCriterion,...a})=>a)};
+ mock.controls.afterMissingMeta=async id=>{if(id!==slot)return;mock.controls.afterMissingMeta=null;inserted=await worker.appendD02(studentId,request);};
+ let recovered;
+ try{recovered=await listD02(studentId);}finally{mock.controls.afterMissingMeta=null;}
+ assert.ok(inserted);assert.equal(recovered.head,inserted.state.head);assert.ok(recovered.drafts.some(e=>e.id===inserted.event.id));
+ const goals=await listGoals(studentId),proposal=await appendGoal(studentId,"owner",{kind:"proposal",requestId:randomUUID(),baseId:goals.current.publication.id,derivedFrom:null,content:goals.current.proposal.content});
+ const pub={kind:"publication",requestId:randomUUID(),proposalId:proposal.event.id,baseId:goals.current.publication.id,agreementId:null,agreementReference:"Synthetic prior agreed reference"};
+ slot=vacant(["abdf-goals-v1","abdf-exchange-v1","abdf-history-feedback-v1"]);inserted=undefined;
+ mock.controls.afterMissingMeta=async id=>{if(id!==slot)return;mock.controls.afterMissingMeta=null;inserted=await worker.appendGoal(studentId,"owner",pub);};
+ try{recovered=await listD02(studentId);}finally{mock.controls.afterMissingMeta=null;}
+ assert.ok(inserted);assert.equal(recovered.goal.id,inserted.event.id);assert.equal(recovered.rubric,null);assert.deepEqual(recovered.observations,[]);
+ assert.ok(!("nextSlot" in recovered)&&!("legacyDigest" in recovered));
+ assert.ok(recovered.runs.length>0,"prior immutable runs retained");
+ assert.equal((await appendD02(studentId,request)).event.id,await (async()=>{const r=await worker.appendD02(studentId,request);return r.event.id;})());
 });
