@@ -1,0 +1,126 @@
+{
+    "schema":  "tra-r77-cycle/v1",
+    "revision":  "R77",
+    "literal":  "Avanza implacablemente bajo riguroso PAO\n\n####",
+    "identity":  {
+                     "id":  "local:signal-interpreter/transcripcion",
+                     "F":  "F vigente",
+                     "url":  "https://chatgpt.com/c/6b19c32f-204c-83e8-bb11-9b240515b883",
+                     "device":  "PC10RCIF4EI4/fila4",
+                     "pid":  12232,
+                     "observedAt":  "2026-12-10T17:20:32.7802090+00:00",
+                     "verified":  true,
+                     "previousRestored":  true,
+                     "noNavigation":  true,
+                     "ipz":  "0530749d219294e8a674fd52e68ea5ac95f95af65289bed9a66042a85df01084"
+                 },
+    "baseOCP":  "e2b4f04144f1686d5518496b1ae2c62297200b31c29cb03b0b462a7fd23371ff",
+    "baseSAM":  "740c272bc986ba19696b901d7640b81d6f3dd5ee09086b1dc69afbd5982b226d",
+    "cdd":  "178e2722c8fadb7a527d59195771a7cb8fce5c9e7bc0533d4c1247720d82e26d",
+    "sprint":  "SI-SPRINT-20261209-0.10.65",
+    "sprintRevision":  "R04",
+    "specBlob":  "357e7671141a6d7562d7437301c24f3aba49663c",
+    "product":  {
+                    "base":  "6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d",
+                    "previous":  "52693d5a7be64934047ccdbcecf0bff05f2c957a",
+                    "head":  "a87f1f6fb30a2972f0c0ca1b393fb7b26c5201d6",
+                    "branch":  "ocp/tra/si-0.10.65-r04-c11",
+                    "ahead":  21,
+                    "behind":  0,
+                    "cumulativePaths":  19,
+                    "extensionUnchanged":  true,
+                    "deltaBlobs":  {
+                                       "tools/tra-opi/grant-authority.mjs":  "975bbc94a4cb6cd2b2f1ca498759ca2c73052f2f",
+                                       "tools/tra-opi/relay-service.mjs":  "90b80552e28505f158cdd41a3b8841cf4f4e6a68",
+                                       "tools/tra-opi/relay-handler.mjs":  "5a3951a216bc8bde6fd264f7885e8551092c57fa",
+                                       "tools/tra-opi/relay-admission.test.mjs":  "b8a5bfcf54321219d216c4219f5b40d142a770bb"
+                                   },
+                    "changes":  [
+                                    "Deny final authority contraction after durable admission, retain consumed marker, withhold proof",
+                                    "Inspect signed grant before store, check independent live policy after store, one live authority lookup per check as before",
+                                    "Five new race and boundary regressions"
+                                ]
+                },
+    "CI":  {
+               "repo":  "SeryMente/signal-interpreter",
+               "run":  48602970231,
+               "job":  149354141731,
+               "workflow":  "ae3c6d76238cf2ed476030997451c81ee2fceb33",
+               "workflowBlob":  "56d2721298acdc35c32eb6dd5f2a261737bf635d",
+               "head":  "a87f1f6fb30a2972f0c0ca1b393fb7b26c5201d6",
+               "passed":  75,
+               "total":  75,
+               "newCases":  5,
+               "regressions":  70,
+               "failed":  0,
+               "skipped":  0,
+               "cancelled":  0,
+               "qualification":  "GitHub Actions exact isolated synthetic diagnostic, no real store, provider or audio; not delivery CI"
+           },
+    "peers":  [
+                  {
+                      "id":  "OVE C09",
+                      "commit":  "9979e17b4ad0cb27ee05f3259c91e6359bbe76ea",
+                      "return":  7593818610,
+                      "receiptBlob":  "febdd3b578963b672a666b938e0adc3cad5d210b",
+                      "patchBlob":  "527ba56311c32af5997134d041c8301f0a540557",
+                      "patchSha256":  "07ab5434890bb1f0f2fd74bb858b9e755ece0f4a1786b01fef7d2602264e9f66",
+                      "paths":  11,
+                      "qualification":  "Acquired exact receipt and patch, peer-reported 21/21 Chromium, not common acceptance; grant adapter still unmounted; independent STOP access pending"
+                  },
+                  {
+                      "id":  "OBS C11-R02",
+                      "commit":  "f3d8867ba0b7a7dfa3d591012585ed3405b02f8a",
+                      "return":  7593730513,
+                      "receiptBlob":  "125fe5b9b67ede47bfe8250b8bb645a884d9d844",
+                      "patchBlob":  "652a4cede2f075803e2e406528145dfcaf47f7c8",
+                      "patchSha256":  "4fd85e5b393930d375bbf709f46f603c26f2b390eff4b79989556008e3be8fc2",
+                      "buildId":  "275931e31470fefb84743b57af2fc8d89a9f8e2f1ff08641947d9b8278ddf939",
+                      "paths":  2,
+                      "qualification":  "Peer 16/16 Chromium actual IDB/storage.local, 35/35 relay mocks and 10/10 loader; not common custody or real Drive"
+                  },
+                  {
+                      "id":  "AC C09-R02",
+                      "qualification":  "latest remote retained, C12 local not adopted"
+                  }
+              ],
+    "privateCI":  {
+                      "priorRun":  48599059100,
+                      "priorJob":  149339824332,
+                      "priorSteps":  0,
+                      "priorReason":  "payment failure or spending limit",
+                      "latestDocumentaryRun":  48599597101,
+                      "latestConclusion":  "failure",
+                      "restoration":  "not accredited",
+                      "newRun":  false,
+                      "qualification":  "R76 diagnostic inputs obsolete; re-pin latest owners in private repository after restored capacity; no publication of private artifacts"
+                  },
+    "handoff":  "https://github.com/SeryMente/Language/issues/13#issuecomment-7594341565",
+    "requirements":  [
+                         {
+                             "id":  "SI65-R08",
+                             "status":  "C",
+                             "levelProposed":  2
+                         },
+                         {
+                             "id":  "SI65-R15",
+                             "status":  "C",
+                             "levelProposed":  2
+                         }
+                     ],
+    "progress":  "N/D",
+    "limits":  [
+                   "No actual endpoint/store/authority, replay/STOP closure, provider, audio, capture, deployment, merge, installation, provider spend or budget change",
+                   "No new browser/peer mount or real latency claim; no complete common candidate"
+               ],
+    "next":  "General reconcile latest private cuts C11 TRA, AC C09-R02, OBS C02+C10+C11-R02 plus OBS C06 adapters, OVE C07+C08+C09; verify pins and composition/CI private when capacity restored; authorize MSI endpoint and store, independent authority, secure handoff, ZDR/quota/processing, bilateral and common delivery acceptance",
+    "norms":  [
+                  "INT-67-R01:435ce1f8a46140e47cd05fd7ccce18d109523a9c7f1e9cdeb7300715a740db12",
+                  "INT-68-R01:a63a623a48616e271b0640a26ee047a17b371d034951402d8ff0ca336c4e299e",
+                  "INT-70-R01:331539b659a8aed3f9a20837f0a24c987e6b896a1bafe5fe90c54d687f277460",
+                  "INT-71-R01:7b5140a40a2767dc9cfe23384da512337872a0d3f9c61835b944a26dc0e45b53",
+                  "INT-72-R01:364ef492ff4199ca43afa2d8e95339a0dd0a7c1c7abaf9720c5d19e1dec38875",
+                  "INT-69-R03:3dc7ea672b771db8571aaf67d30555c443ef6209088ce360c2583c59a309bc2f"
+              ],
+    "utc":  "2026-12-10T17:25:24.0232462+00:00"
+}
