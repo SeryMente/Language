@@ -1,4 +1,4 @@
-name: SI66 C18 supplemental two-harness verification
+name: SI66 R03 essential cloud contingency
 on:
   push:
     branches: ["ocp/ac/ci-si66-common"]
@@ -11,7 +11,7 @@ concurrency:
 jobs:
   c18:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,29 +26,112 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Verify same C18 and only two failed harness groups
+      - name: Reuse exact C18 and verify native guard pin
         working-directory: product
         shell: bash
         run: |
           set -euo pipefail
-          unset TRA_GROQ_APPROVED_SHA TRA_GROQ_HEAD_SHA MSI_GROQ_API_KEY TRA_PLAYWRIGHT_MODULE
           p="$GITHUB_WORKSPACE/.github/si66-ci"
           test "$(git rev-parse HEAD)" = 70fe9c7a084607e704307916f0d8215ac406286d
           echo "e97c40b09fb4f83c63f60e069898c67edcc007eb2926835d902acafef2cf281a  $p/C18.patch" | sha256sum -c -
-          echo "804e72484de66442c9d7a62cabcc86a0015cc2514c9edadd4b3a073da7caabbd  $p/AC-LATENCY-R03.patch" | sha256sum -c -
           git apply --unidiff-zero --index "$p/C18.patch"
           test "$(git write-tree)" = 9866cc1776a1fbf879eb8495d265036af82318c2
-          echo "c82561c5a174e66600251907a215a787fa2a4559e38871021cefda75a189efeb  tools/autoanswer-latency-regression-test.mjs" | sha256sum -c -
-          git apply --unidiff-zero -p2 "$p/AC-LATENCY-R03.patch"
-          echo "dfa641e22da8afe00ab793d0ccb63dd2cdc7576d2b15654dcdad55fc3615a74a  tools/autoanswer-latency-regression-test.mjs" | sha256sum -c -
-          cp tools/autoanswer-latency-regression-test.mjs "$RUNNER_TEMP/ac-latency-C18-R03.mjs"
-          git apply --unidiff-zero -p2 -R "$p/AC-LATENCY-R03.patch"
-          git diff --exit-code
-          test "$(git write-tree)" = 9866cc1776a1fbf879eb8495d265036af82318c2
-          node "$RUNNER_TEMP/ac-latency-C18-R03.mjs"
-          echo "C18_SUPPLEMENT_AC=PASS"
-          node tools/build-ove-worker-runtime.mjs . --check
-          echo "C18_SUPPLEMENT_OVE=PASS"
-          test "$(git write-tree)" = 9866cc1776a1fbf879eb8495d265036af82318c2
-          echo "C18_SUPPLEMENT_2_OF_2=PASS"
-          echo "Synthetic only; cumulative first run 48844488877 retained; no deployment or live acceptance."
+          echo "022a7bd58cb5ccc5a2993819745425eea1144c06d977fe89bad9d20ba751a604  extension/presence-guard.js" | sha256sum -c -
+          npm install --prefix "$RUNNER_TEMP/tra-browser" --no-audit --no-fund --no-save playwright@1.56.1
+          "$RUNNER_TEMP/tra-browser/node_modules/.bin/playwright" install chromium --with-deps
+      - name: Native MV3 guard handoff with synthetic portal and no real network
+        working-directory: product
+        shell: bash
+        run: |
+          set -euo pipefail
+          unset TRA_GROQ_APPROVED_SHA TRA_GROQ_HEAD_SHA MSI_GROQ_API_KEY
+          cat > "$RUNNER_TEMP/ac-native-si66.mjs" <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs/promises';
+          import os from 'node:os';
+          import path from 'node:path';
+          import {pathToFileURL} from 'node:url';
+          const {chromium}=await import(pathToFileURL(process.env.TRA_PLAYWRIGHT_MODULE).href);
+          const dir=await fs.mkdtemp(path.join(os.tmpdir(),'ac-native-si66-'));
+          const ext=path.join(dir,'extension');
+          await fs.mkdir(path.join(ext,'extension','ui'),{recursive:true});
+          const code=await fs.readFile('extension/presence-guard.js','utf8');
+          const PROFILE=/var PROFILE = "([^"]+)"/.exec(code)?.[1];
+          assert.ok(PROFILE);
+          await fs.writeFile(path.join(ext,'manifest.json'),JSON.stringify({manifest_version:3,name:'AC native isolated fixture',version:'1.0.0',permissions:['storage','tabs','scripting','idle','alarms'],host_permissions:['https://app.cloudinterpreter.com/*'],background:{service_worker:'extension/action-router.js'},action:{}}));
+          await fs.writeFile(path.join(ext,'extension','action-router.js'),'importScripts("presence-guard.js");');
+          await fs.writeFile(path.join(ext,'extension','presence-guard.js'),code);
+          await fs.writeFile(path.join(ext,'extension','ui','popup.html'),'<!doctype html><meta charset="utf-8"><title>Isolated fixture</title>');
+          let context;
+          try {
+           context=await chromium.launchPersistentContext(path.join(dir,'profile'),{channel:'chromium',headless:true,args:['--no-sandbox','--disable-extensions-except='+ext,'--load-extension='+ext,'--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost']});
+           await context.route('https://app.cloudinterpreter.com/**',r=>r.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>Synthetic portal, no real network or calls</title>'}));
+           const worker=context.serviceWorkers()[0]||await context.waitForEvent('serviceworker',{timeout:20000});
+           const id=new URL(worker.url()).host;
+           const popup=await context.newPage();
+           await popup.goto('chrome-extension://'+id+'/extension/ui/popup.html');
+           const first=await context.newPage(),other=await context.newPage();
+           await first.goto(PROFILE);await other.goto(PROFILE);
+           const tabIds=await worker.evaluate(async profile=>(await chrome.tabs.query({url:profile})).map(x=>x.id),PROFILE);
+           assert.equal(tabIds.length,2,'two native browser-owned profile tabs');
+           const [tab,foreign]=tabIds;
+           // Discover the exact first page by a marker, not a guessed tab order.
+           await first.evaluate(()=>{document.title='SI66 primary fixture'});
+           const nativeId=await worker.evaluate(async()=>{const xs=await chrome.tabs.query({});return xs.find(t=>t.title==='SI66 primary fixture')?.id;});
+           const a=Number.isInteger(nativeId)?nativeId:tab,b=tabIds.find(x=>x!==a);
+           // Native Chrome extension APIs, fixture page and manual messages only.
+           await popup.evaluate(()=>chrome.storage.local.set({effectifConfig:{autoAnswerEnabled:true,presenceIdleSeconds:600},signalLabLock:false}));
+           const arm=async()=>{const x=await popup.evaluate(()=>chrome.runtime.sendMessage({type:'SIGNAL_PRESENCE_ARM',idleSeconds:600}));assert.equal(x.ok,true,'native explicit arm '+JSON.stringify(x));return x.state;};
+           const rpc=async(tabId,message,route=null)=>worker.evaluate(async({tabId,message,route})=>{
+            const rows=await chrome.scripting.executeScript({target:{tabId},world:'ISOLATED',func:async(m,p)=>{if(p)history.pushState({},'',p);return chrome.runtime.sendMessage(m);},args:[message,route]});
+            return rows[0].result;
+           },{tabId,message,route});
+           const begin=async(state,offline=true)=>worker.evaluate(async({tabId,state,offline})=>{
+            const rows=await chrome.scripting.executeScript({target:{tabId},world:'ISOLATED',func:async(s,offline)=>{
+             const m={type:'SIGNAL_PRESENCE_AUTHORIZE',modality:'OPI',requestId:crypto.randomUUID(),attemptId:crypto.randomUUID(),generation:s.generation,armIdentity:s.armIdentity};
+             const grant=await chrome.runtime.sendMessage(m);
+             if(!grant.ok)return {m,grant};
+             const validate=await chrome.runtime.sendMessage({...m,type:'SIGNAL_PRESENCE_VALIDATE'});
+             if(!validate.ok)return {m,grant,validate};
+             const end=offline?await chrome.runtime.sendMessage({...m,type:'SIGNAL_PRESENCE_END',transitionRequestId:m.requestId,availability:'offline',priorAvailability:'online'}):null;
+             return {m,grant,validate,end};
+            },args:[state,offline]});return rows[0].result;
+           },{tabId:a,state,offline});
+           const ensure=(x)=>{assert.equal(x.grant.ok,true,JSON.stringify(x.grant));assert.equal(x.validate?.ok,true,JSON.stringify(x.validate));};
+           const initial=await arm(),x=await begin(initial);ensure(x);
+           assert.equal(x.end?.reason,'call-handoff-pending',JSON.stringify(x.end));assert.equal(x.end.state.armed,false);
+           const session=await worker.evaluate(()=>chrome.storage.session.get(['signalPresenceGuardSession']));
+           assert.equal(session.signalPresenceGuardSession,undefined,'provisional arm not restart-restorable');
+           const release={...x.m,type:'SIGNAL_PRESENCE_RELEASE',routeConfirmed:true};
+           const wrong=await rpc(b,release);assert.equal(wrong.ok,false,'wrong native tab cannot settle');
+           const during=await rpc(a,{...x.m,requestId:crypto.randomUUID()});assert.equal(during.error,'call-handoff-pending');
+           const confirmed=await rpc(a,release,'/call/synthetic-fixture');
+           assert.equal(confirmed.reason,'call-handoff-confirmed','immediate same-document SPA handoff '+JSON.stringify(confirmed));
+           const live=await worker.evaluate(()=>SignalPresenceGuard.snapshot());
+           assert.equal(live.armed,true);assert.equal(live.generation,initial.generation);assert.equal(live.armIdentity,initial.armIdentity);
+           await rpc(a,{type:'SIGNAL_PRESENCE_STATUS'},new URL(PROFILE).pathname);
+           for(let i=0;i<40;i++){if(await worker.evaluate(async({a,p})=>(await chrome.tabs.get(a)).url===p,{a,p:PROFILE}))break;await new Promise(r=>setTimeout(r,20));}
+           for(let i=1;i<5;i++){
+            const n=await begin(live,true);ensure(n);
+            assert.equal(n.end?.reason,'call-handoff-pending');
+            assert.equal(n.end.state.armed,false);
+            const r=await rpc(a,{...n.m,type:'SIGNAL_PRESENCE_RELEASE',routeConfirmed:true},'/call/synthetic-repeat-'+i);
+            assert.equal(r.reason,'call-handoff-confirmed','repeated handoff '+(i+1));
+            assert.equal(r.released,true);
+            const s=await worker.evaluate(()=>SignalPresenceGuard.snapshot());
+            assert.equal(s.armed,true);assert.equal(s.generation,initial.generation);assert.equal(s.armIdentity,initial.armIdentity);
+            await rpc(a,{type:'SIGNAL_PRESENCE_STATUS'},new URL(PROFILE).pathname);
+            for(let j=0;j<40;j++){if(await worker.evaluate(async({a,p})=>(await chrome.tabs.get(a)).url===p,{a,p:PROFILE}))break;await new Promise(r=>setTimeout(r,20));}
+            assert.equal(await worker.evaluate(async a=>(await chrome.tabs.get(a)).url,a),PROFILE);
+           }
+           console.log('R03_NATIVE_5_HANDOFFS=PASS');
+           const ordinary=await rpc(a,{type:'SIGNAL_PRESENCE_END',generation:live.generation,armIdentity:live.armIdentity,availability:'offline',priorAvailability:'online'});
+           assert.equal(ordinary.reason,'session-ended-confirm-again');assert.equal(ordinary.state.armed,false);
+           const again=await arm(),y=await begin(again);ensure(y);assert.equal(y.end?.reason,'call-handoff-pending');
+           const unproven=await rpc(a,{...y.m,type:'SIGNAL_PRESENCE_RELEASE',routeConfirmed:true});
+           assert.equal(unproven.reason,'session-ended-confirm-again','profile does not prove call route');
+           const last=await worker.evaluate(()=>SignalPresenceGuard.snapshot());assert.equal(last.armed,false);
+           console.log('R03_NATIVE_GUARD=PASS: five same-arm native document handoffs, pending and wrong-tab denial, ordinary offline and unproven route fail closed; synthetic only');
+          } finally {if(context)await context.close();await fs.rm(dir,{recursive:true,force:true});}
+          JS
+          TRA_PLAYWRIGHT_MODULE="$RUNNER_TEMP/tra-browser/node_modules/playwright/index.mjs" node "$RUNNER_TEMP/ac-native-si66.mjs"
