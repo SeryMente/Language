@@ -1,4 +1,4 @@
-name: SI66 C18 cumulative synthetic integration
+name: SI66 C18 supplemental two-harness verification
 on:
   push:
     branches: ["ocp/ac/ci-si66-common"]
@@ -26,71 +26,29 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Verify exact C18 tree and synthetic harnesses
-        id: compose
-        shell: bash
+      - name: Verify same C18 and only two failed harness groups
         working-directory: product
+        shell: bash
         run: |
           set -euo pipefail
+          unset TRA_GROQ_APPROVED_SHA TRA_GROQ_HEAD_SHA MSI_GROQ_API_KEY TRA_PLAYWRIGHT_MODULE
           p="$GITHUB_WORKSPACE/.github/si66-ci"
           test "$(git rev-parse HEAD)" = 70fe9c7a084607e704307916f0d8215ac406286d
           echo "e97c40b09fb4f83c63f60e069898c67edcc007eb2926835d902acafef2cf281a  $p/C18.patch" | sha256sum -c -
-          echo "e4a64ccfaf449c9d9ebbe59998f585c93f7d166077ca3d254b46a50ef43aa2bd  $p/readiness-indicator-regression.cjs" | sha256sum -c -
-          echo "aaddc075da677d0658591bf71799855d0ccddf094da84443461ea0272904b607  $p/PREPARAR-OVE-C17-NATIVO.mjs" | sha256sum -c -
-          echo "a197a691e44918ffc6c16748cf6dd88c68bd5a098371ff6d695a5bd3386a22b3  $p/PREPARAR-OBS-C05-TESTIGO.mjs" | sha256sum -c -
-          git apply --unidiff-zero --check --index "$p/C18.patch"
+          echo "804e72484de66442c9d7a62cabcc86a0015cc2514c9edadd4b3a073da7caabbd  $p/AC-LATENCY-R03.patch" | sha256sum -c -
           git apply --unidiff-zero --index "$p/C18.patch"
           test "$(git write-tree)" = 9866cc1776a1fbf879eb8495d265036af82318c2
-          test "$(git diff --cached --name-only | wc -l)" -eq 70
-          echo "SI66_C18_TREE=9866cc1776a1fbf879eb8495d265036af82318c2"
-          node "$p/PREPARAR-OVE-C17-NATIVO.mjs" .
-          node "$p/PREPARAR-OBS-C05-TESTIGO.mjs" tools/tra-opi/source-context.ove-c17.test.mjs --apply
-      - name: Cumulative AC OBS TRA OVE MIC contracts on exact C18
-        shell: bash
-        working-directory: product
-        run: |
-          set -uo pipefail
-          unset TRA_GROQ_APPROVED_SHA TRA_GROQ_HEAD_SHA MSI_GROQ_API_KEY TRA_PLAYWRIGHT_MODULE
-          p="$GITHUB_WORKSPACE/.github/si66-ci"
-          failures=0; groups=0
-          test_group(){
-            name="$1"; shift; groups=$((groups+1))
-            echo "::group::$name"
-            if "$@"; then echo "C18_GROUP_PASS=$name"; else echo "C18_GROUP_FAIL=$name"; failures=$((failures+1)); fi
-            echo "::endgroup::"
-          }
-          test_group AC-readiness node "$p/readiness-indicator-regression.cjs" extension/content.js
-          for t in presence-guard-test presence-connect-test autoanswer-latency-regression-test autoanswer-profile-overlay-regression-test observability-static-audit observability-branch-config-test microphone-preflight-test microphone-local-preflight-guard-test tab-audio-preflight-test microphone-global-toggle-test microphone-guard-test microphone-frame-routing-test microphone-legacy-hotload-test microphone-background-race-test microphone-call-context-test microphone-command-race-test microphone-deadline-test microphone-frame-coverage-test microphone-heartbeat-commit-test signal-interpreter-longitudinal-regression-test ove-dashboard-state-test ove-r04-unit ove-r04-view-unit ove-si66-attestation-recovery-test ove-si66-optional-obs-test ove-si66-spa-brokers-test; do
-            test_group "$t" node "tools/$t.mjs"
-          done
-          test_group OVE-worker-build node tools/build-ove-worker-runtime.mjs --check
-          test_group TRA-contracts node --test --test-concurrency=1 tools/tra-opi/authority.test.mjs tools/tra-opi/engine.test.mjs tools/tra-opi/relay-admission.test.mjs tools/tra-opi/relay.test.mjs tools/tra-opi/live-broker.test.mjs tools/tra-opi/live-controller.test.mjs tools/tra-opi/source-context.test.mjs tools/tra-opi/popup-grant-handoff.test.mjs tools/tra-opi/grant-request.test.mjs tools/tra-opi/session-view-owner.test.mjs tools/tra-opi/semantic-renderer-gaps.test.mjs
-          echo "C18_NODE_GROUPS=$groups FAILURES=$failures"
-          test "$failures" -eq 0
-      - name: Install pinned Chromium once
-        id: browser
-        if: always() && steps.compose.outcome == 'success'
-        shell: bash
-        run: |
-          set -euo pipefail
-          npm install --prefix "$RUNNER_TEMP/tra-browser" --no-audit --no-fund --no-save playwright@1.56.1
-          "$RUNNER_TEMP/tra-browser/node_modules/.bin/playwright" install chromium --with-deps
-      - name: Native bilateral and shared SPA OVE OBS fixture
-        if: always() && steps.browser.outcome == 'success'
-        shell: bash
-        working-directory: product
-        run: |
-          set -uo pipefail
-          unset TRA_GROQ_APPROVED_SHA TRA_GROQ_HEAD_SHA MSI_GROQ_API_KEY
-          export TRA_PLAYWRIGHT_MODULE="$RUNNER_TEMP/tra-browser/node_modules/playwright/index.mjs"
-          result=0
-          node --test --test-concurrency=1 --test-name-pattern="^TRN-11 Chromium" tools/tra-opi/engine.test.mjs tools/tra-opi/source-context.ove-c17.test.mjs | tee "$RUNNER_TEMP/C18-native.log" || result=1
-          for sentinel in "TRA_NI_BROWSER_LOOPBACK=" "TRA_SPA_NATIVE_SAME_DOCUMENT=PASS" "TRA_NI_PACKAGED_DOCUMENT=PASS" "TRA_NI_EXISTING_TAB=PASS" "OVE_C17_NATIVE_MOUNT_AND_PORTS=PASS" "OVE_C17_NATIVE_DISABLED_CLEARS_PANEL=PASS"; do
-            grep -Fq "$sentinel" "$RUNNER_TEMP/C18-native.log" || { echo "MISSING=$sentinel"; result=1; }
-          done
-          node tools/ove-integral-overlay-regression.mjs || result=1
-          test "$(git write-tree)" = 9866cc1776a1fbf879eb8495d265036af82318c2 || result=1
-          exit "$result"
-      - name: Report qualification boundaries
-        if: always()
-        run: echo "C18 synthetic integration only; no .66 version/package certification, provider or live acceptance, deployment or installation."
+          echo "c82561c5a174e66600251907a215a787fa2a4559e38871021cefda75a189efeb  tools/autoanswer-latency-regression-test.mjs" | sha256sum -c -
+          git apply --unidiff-zero -p2 "$p/AC-LATENCY-R03.patch"
+          echo "dfa641e22da8afe00ab793d0ccb63dd2cdc7576d2b15654dcdad55fc3615a74a  tools/autoanswer-latency-regression-test.mjs" | sha256sum -c -
+          cp tools/autoanswer-latency-regression-test.mjs "$RUNNER_TEMP/ac-latency-C18-R03.mjs"
+          git apply --unidiff-zero -p2 -R "$p/AC-LATENCY-R03.patch"
+          git diff --exit-code
+          test "$(git write-tree)" = 9866cc1776a1fbf879eb8495d265036af82318c2
+          node "$RUNNER_TEMP/ac-latency-C18-R03.mjs"
+          echo "C18_SUPPLEMENT_AC=PASS"
+          node tools/build-ove-worker-runtime.mjs . --check
+          echo "C18_SUPPLEMENT_OVE=PASS"
+          test "$(git write-tree)" = 9866cc1776a1fbf879eb8495d265036af82318c2
+          echo "C18_SUPPLEMENT_2_OF_2=PASS"
+          echo "Synthetic only; cumulative first run 48844488877 retained; no deployment or live acceptance."

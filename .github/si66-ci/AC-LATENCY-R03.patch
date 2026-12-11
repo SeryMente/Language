@@ -1,0 +1,15 @@
+diff --git a/BASE/tools/autoanswer-latency-regression-test.mjs b/R03/tools/autoanswer-latency-regression-test.mjs
+index b6c2f93..6dc55e8 100644
+--- a/BASE/tools/autoanswer-latency-regression-test.mjs
++++ b/R03/tools/autoanswer-latency-regression-test.mjs
+@@ -22,0 +23,4 @@ async function connect({cold=false,revoke=false,revokeAfterValidation=false,with
++ // Exercise actual presence/readiness functions; only browser boundaries are fixtures.
++ const section=(a,b)=>{const i=content.indexOf(a),j=content.indexOf(b,i+a.length);assert.ok(i>=0&&j>i&&content.indexOf(a,i+1)===-1,'exact production section '+a);return content.slice(i,j);};
++ Object.assign(h.ctx,{readAvailabilityState:()=>h.ctx.availability,isAuthorizedProfilePage:()=>true,routeTemplate:()=>'/profile/:fixture',location:{origin:'https://fixture.invalid',pathname:'/profile/fixture'}});
++ vm.runInContext(section('  function refreshPresenceIndicator(','  function autoAnswerReadiness(')+section('  function readinessFromAvailability(','  function isAutoAnswerReady(')+section('  function emitAutoAnswerReadiness(','  function scheduleReadinessHeartbeat('),h.ctx);
+@@ -63 +67 @@ async function connect({cold=false,revoke=false,revokeAfterValidation=false,with
+-   if(revoke||revokeAfterValidation){assert.equal(g.guard.snapshot().armed,false);assert.equal(notifications,1,'direct revocation delivered');}
++   if(revoke||revokeAfterValidation){assert.equal(g.guard.snapshot().armed,false);assert.equal(notifications,1,'direct revocation delivered');assert.ok(h.events().some(e=>e.action==='AUTO_ANSWER_READINESS'&&e.payload.reason==='presence-revoked'&&e.payload.ready===false),'direct revoke publishes not-ready');}
+@@ -166 +170 @@ console.log(JSON.stringify({result:'PASS',synthetic:true,cases,leaseValidation:'
+- const ctx={Array,String,Number,encodeURIComponent,config:{autoAnswerEnabled:true},presenceState:{armed:true,generation:2,armIdentity:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',reason:'explicit-availability'},labSafetyLock:false,
++ const ctx={Array,String,Number,encodeURIComponent,runtimeMarker:{active:true},config:{autoAnswerEnabled:true},presenceState:{armed:true,generation:2,armIdentity:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',reason:'explicit-availability'},labSafetyLock:false,
