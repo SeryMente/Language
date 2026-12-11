@@ -198,15 +198,38 @@
         "ciClaim": {
           "id": "SI66-C18-CI-01",
           "owner": "local:signal-interpreter/autocontestador",
-          "state": "IN_PROGRESS",
+          "state": "COMPLETED_SYNTHETIC_PASS_REPAIRED",
           "repository": "SeryMente/Language",
           "branch": "ocp/ac/ci-si66-common",
           "diagnosticTree": "9866cc1776a1fbf879eb8495d265036af82318c2",
-          "scope": "single cumulative synthetic CI; exact sanitized product code and indispensable synthetic fixtures; no secrets, real calls or provider credentials",
+          "scope": "Exact C18 diagnostic tree; not final candidate, live acceptance, package or deployment",
           "runId": 48844488877,
           "jobId": 150193026173,
           "workflowCommit": "5fdcfb22caef130ab975114b298b062c1dc68a7c",
-          "url": "https://github.com/SeryMente/Language/actions/runs/48844488877"
+          "url": "https://github.com/SeryMente/Language/actions/runs/48844488877",
+          "originalRun": {
+            "id": 48844488877,
+            "conclusion": "failure",
+            "passedNodeGroups": 27,
+            "totalNodeGroups": 29,
+            "native": "PASS"
+          },
+          "supplement": {
+            "id": 48845636225,
+            "jobId": 150197122826,
+            "conclusion": "success",
+            "workflowCommit": "291203ba0658d55ac926de02315868ea06d8e66d",
+            "url": "https://github.com/SeryMente/Language/actions/runs/48845636225",
+            "verifiedGroups": 2,
+            "totalGroups": 2
+          },
+          "combined": {
+            "nodeGroups": 29,
+            "totalNodeGroups": 29,
+            "native": "PASS",
+            "method": "27 retained + two verified harness-only repairs"
+          },
+          "treeUnchanged": true
         }
       },
       "acceptance": "All R80 requirements and joint technical acceptance; productive acceptance separate when reserved; no release from ordinal score",
