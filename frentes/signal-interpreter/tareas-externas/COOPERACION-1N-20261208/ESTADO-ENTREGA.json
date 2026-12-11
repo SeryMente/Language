@@ -63,16 +63,25 @@
       "normRevision": "INT72-AVANCE-R01",
       "status": "EN_CURSO",
       "requirements": 11,
-      "progress": 47.73,
+      "progress": 50,
       "progressBasis": {
-        "points": 21,
+        "points": 22,
         "max": 44,
         "A": 0,
         "B": 0,
         "C": 11,
-        "delta": null,
-        "reason": "First common ordinal baseline; no prior comparable accredited cut",
-        "privateEvidenceSha256": "ba7438bf7f069c8435f8bf62965fda2d2dc671a9596e875def43c951ac7167bc"
+        "delta": 2.27,
+        "reason": "R01 C2 to C3, owner-ratified retained historical coverage; comparable R80/INT72 catalog.",
+        "previous": {
+          "blob": "942cc1cf46b08b3ad7269d73ff443e87ccf98d47",
+          "commit": "123bf841454f94908ad0388c85fa6545c712a23b",
+          "points": 21,
+          "progress": 47.73
+        },
+        "changedIds": [
+          "SI66-R01"
+        ],
+        "privateEvidenceSha256": "a2fbfadf954c371ea7997e751552bfeab1c68bbe20174b56ae60c9c3ddda4896"
       },
       "catalog": [
         {
@@ -80,8 +89,9 @@
           "owner": "local:signal-interpreter/observabilidad",
           "criterion": "Informe causal individual de las llamadas perdidas posteriores a la atendida: cronología, mecanismos, causa demostrada o indeterminada y cobertura.",
           "scenario": "C",
-          "level": 2,
-          "gap": "Cobertura histórica y causa final pendientes de acreditación."
+          "level": 3,
+          "gap": "Informe y cobertura del universo retenido verificados; límites externos de exhaustividad y aceptación conjunta conservados.",
+          "evidenceSha256": "0d99f18abcb0df6964d0826dee1df675312e80645ecbf6cb1109f86fda4add10"
         },
         {
           "id": "SI66-R02",
@@ -199,7 +209,8 @@
           "url": "https://github.com/SeryMente/Language/actions/runs/48844488877"
         }
       },
-      "acceptance": "All R80 requirements and joint technical acceptance; productive acceptance separate when reserved; no release from ordinal score"
+      "acceptance": "All R80 requirements and joint technical acceptance; productive acceptance separate when reserved; no release from ordinal score",
+      "progressCutRevision": "R02"
     }
   },
   "atomicProtocol": {
