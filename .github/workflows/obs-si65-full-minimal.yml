@@ -1,0 +1,192 @@
+name: SI65 C20 complete canonical package-test replay on exact C19 tree
+on:
+  push:
+    branches: ["ocp/obs/ci-si65-full-minimal-20261210"]
+    paths: [".github/workflows/obs-si65-full-minimal.yml"]
+permissions:
+  contents: read
+jobs:
+  package-preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: SeryMente/signal-interpreter
+          ref: 6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Version-only diagnostic, package identity and reverse delta
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = 45ee363f0399c9d7869fef4aa68441216d574d07
+          patch="$PWD/frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R04/AC-C09-R02/AC-SI65-R04-C09-R02.patch"
+          echo "4d343e240e703a6e9f7a71b150e062bfa449086cf7ec6df7ad4492ee1da740a0  $patch" | sha256sum -c -
+          cd product
+          test "$(git rev-parse HEAD)" = 6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d
+          base_tree="$(git rev-parse HEAD^{tree})"
+          git apply --check "$patch"
+          git apply "$patch"
+          git add -A
+          test "$(git write-tree)" = 83c3ec125a190f7353dca26f7c9d7f2bd2f7980c
+          python3 - <<'PY'
+          import pathlib as P, json, hashlib, subprocess
+          old=b'0.10.64'; new=b'0.10.65'
+          pins={
+            'manifest.json':1,'INSTALAR.ps1':1,'PROBAR.ps1':2,
+            'INSTRUCCIONES-ENTREGA.txt':1,
+            'tools/verify-release-package.mjs':3,
+            'tools/microphone-feedback-test.mjs':1,
+            'tools/microphone-preflight-test.mjs':1,
+            'tools/hotload-active-call-test.mjs':1,
+            'tools/observability-static-audit.mjs':2,
+            'tools/cloud-login-bootstrap-test.mjs':1,
+            'tools/earnings-overlay-tests.mjs':1,
+            'tools/overlay-activation-regression-test.mjs':1,
+            'tools/dashboard-navigation-test.mjs':1,
+            'tools/installer-inventory-shape-test.mjs':1,
+            'tools/portable-root-test.mjs':1,
+            'tools/overlay-global-toggle-regression-test.mjs':1,
+            'tools/autoanswer-profile-overlay-regression-test.mjs':1,
+            'tools/pipeline-hotkey-consistency-test.mjs':1,
+            '.github/workflows/extension-package.yml':1
+          }
+          version_delta={}
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          for name,count in pins.items():
+              f=P.Path(name); b=f.read_bytes()
+              assert b.count(old)==count,(name,b.count(old),count)
+              n=b.replace(old,new)
+              assert n.replace(new,old)==b,(name,'reverse')
+              f.write_bytes(n); version_delta[name]={'before':sha(b),'after':sha(n),'version_literals':count}
+          before=json.loads(subprocess.check_output(['git','show','HEAD:manifest.json']))
+          after=json.loads(P.Path('manifest.json').read_bytes())
+          assert before.pop('version')=='0.10.64' and after.pop('version')=='0.10.65'
+          assert before==after,'manifest permissions or wiring changed'
+          p=P.Path('payload-sha256.json'); inventory=json.loads(p.read_bytes()); rows=inventory['files']
+          assert len(rows)==70
+          seen=set(); changed=[]
+          for row in rows:
+              name=row['path']; assert name.casefold() not in seen
+              seen.add(name.casefold()); assert not P.PurePosixPath(name).is_absolute() and '..' not in P.PurePosixPath(name).parts
+              d=sha(P.Path(name).read_bytes()).upper()
+              if d!=row['sha256'].upper():
+                  assert name in pins,('unexpected change since AC C09',name)
+                  changed.append(name)
+              row['sha256']=d
+          assert changed, 'no version payload changes'
+          p.write_text(json.dumps(inventory,indent=2)+'\n',encoding='utf-8')
+          report={'qualification':'canonical package-test replay; not trusted PR scope authorization, live acceptance or installable delivery','version':'0.10.65','versionOnly':version_delta,'inventoryCount':len(rows),'inventoryUpdatesAfterC09':changed,'manifestEqualExceptVersion':True,'inventorySHA256':sha(p.read_bytes())}
+          P.Path('../OBS-PACKAGE-REPORT.json').write_text(json.dumps(report,indent=2)+'\n')
+          print('OBS_VERSION_ALIGNMENT='+json.dumps(report,separators=(',',':')))
+          PY
+          node tools/verify-release-package.mjs
+          node tools/installer-inventory-shape-test.mjs
+          node tools/portable-root-test.mjs
+          node tools/dashboard-navigation-test.mjs
+          node tools/autoanswer-latency-regression-test.mjs > ../OBS-AC-REGRESSION.log
+          grep -F 'AC_R11_C09_TRACE=' ../OBS-AC-REGRESSION.log
+          git add -A
+          test "$(git write-tree)" = df492c4fc3eda2cd4c6becc2b92ce4a5816e43b4
+          echo 'OBS_FULL_CANDIDATE_TREE=df492c4fc3eda2cd4c6becc2b92ce4a5816e43b4'
+          echo "OBS_CANONICAL_BEGIN=1 Test observability data-branch fail-closed policy"
+          node tools/observability-branch-config-test.mjs
+          echo 'OBS_CANONICAL_PASS=1'
+          echo "OBS_CANONICAL_BEGIN=2 Verify carried-forward TRA R33 independent contracts (synthetic only)"
+          node --test tools/tra-opi/engine.test.mjs tools/tra-opi/relay.test.mjs tools/tra-opi/source-context.test.mjs tools/tra-opi/authority.test.mjs tools/tra-opi/live-broker.test.mjs tools/tra-opi/live-controller.test.mjs
+          echo 'OBS_CANONICAL_PASS=2'
+          echo "OBS_CANONICAL_BEGIN=3 Verify installer inventory and package identity"
+          node tools/verify-release-package.mjs
+          echo 'OBS_CANONICAL_PASS=3'
+          echo "OBS_CANONICAL_BEGIN=4 Test local microphone preflight lifecycle"
+          node tools/microphone-preflight-test.mjs
+          echo 'OBS_CANONICAL_PASS=4'
+          echo "OBS_CANONICAL_BEGIN=5 Test local preflight isolation from outbound microphone mute"
+          node tools/microphone-local-preflight-guard-test.mjs
+          echo 'OBS_CANONICAL_PASS=5'
+          echo "OBS_CANONICAL_BEGIN=6 Test isolated pre-call tab audio output preflight"
+          node tools/tab-audio-preflight-test.mjs
+          echo 'OBS_CANONICAL_PASS=6'
+          echo "OBS_CANONICAL_BEGIN=7 Test global microphone toggle and safe call lifecycle"
+          node tools/microphone-global-toggle-test.mjs
+          echo 'OBS_CANONICAL_PASS=7'
+          echo "OBS_CANONICAL_BEGIN=8 Test MAIN microphone guard, hotload and emergency release"
+          node tools/microphone-guard-test.mjs
+          echo 'OBS_CANONICAL_PASS=8'
+          echo "OBS_CANONICAL_BEGIN=9 Test all-frame microphone routing"
+          node tools/microphone-frame-routing-test.mjs
+          echo 'OBS_CANONICAL_PASS=9'
+          echo "OBS_CANONICAL_BEGIN=10 Test legacy microphone guard hotload migration"
+          node tools/microphone-legacy-hotload-test.mjs
+          echo 'OBS_CANONICAL_PASS=10'
+          echo "OBS_CANONICAL_BEGIN=11 Test longitudinal call and microphone safety contract"
+          node tools/signal-interpreter-longitudinal-regression-test.mjs
+          echo 'OBS_CANONICAL_PASS=11'
+          echo "OBS_CANONICAL_BEGIN=12 Install previously certified isolated Chromium harness"
+          npm install --prefix "$RUNNER_TEMP/tra-browser" --no-audit --no-fund --no-save playwright@1.56.1
+          "$RUNNER_TEMP/tra-browser/node_modules/.bin/playwright" install chromium --with-deps
+          echo 'OBS_CANONICAL_PASS=12'
+          echo "OBS_CANONICAL_BEGIN=13 Verify bilateral browser loopback and packaged document gate (synthetic only)"
+          set -o pipefail
+          TRA_PLAYWRIGHT_MODULE="$RUNNER_TEMP/tra-browser/node_modules/playwright/index.mjs" node --test --test-concurrency=1 --test-name-pattern='^TRN-11 Chromium' tools/tra-opi/engine.test.mjs tools/tra-opi/source-context.test.mjs | tee "$RUNNER_TEMP/tra-bilateral-result.log"
+          grep -Fq '# TRA_NI_BROWSER_LOOPBACK=' "$RUNNER_TEMP/tra-bilateral-result.log"
+          grep -Fq '# TRA_NI_PACKAGED_DOCUMENT=PASS' "$RUNNER_TEMP/tra-bilateral-result.log"
+          grep -Fq '# TRA_NI_EXISTING_TAB=PASS' "$RUNNER_TEMP/tra-bilateral-result.log"
+          echo 'OBS_CANONICAL_PASS=13'
+          echo "OBS_CANONICAL_BEGIN=14 Verify integral overlay behavior in isolated Chromium (synthetic only)"
+          TRA_PLAYWRIGHT_MODULE="$RUNNER_TEMP/tra-browser/node_modules/playwright/index.mjs" node tools/ove-integral-overlay-regression.mjs
+          echo 'OBS_CANONICAL_PASS=14'
+          echo 'OBS_CANONICAL_PACKAGE_TEST_STEPS=14/14'
+          git diff --exit-code
+          test "$(git write-tree)" = df492c4fc3eda2cd4c6becc2b92ce4a5816e43b4
+          # Build an ephemeral verification ZIP; no installable ZIP is published.
+          python3 - <<'PY'
+          import json,pathlib as P,hashlib,zipfile,tempfile
+          root=P.Path('.'); report=P.Path('../OBS-PACKAGE-REPORT.json')
+          data=json.loads(report.read_text()); inv=json.loads(P.Path('payload-sha256.json').read_text())
+          paths=[e['path'] for e in inv['files']]+['payload-sha256.json']
+          assert len(set(paths))==71
+          with tempfile.TemporaryDirectory() as d:
+              z=P.Path(d)/'SignalInterpreter-0.10.65-DIAGNOSTIC.zip'
+              with zipfile.ZipFile(z,'w',zipfile.ZIP_DEFLATED) as f:
+                  for p in sorted(paths): f.write(root/p,'SignalInterpreter/'+p)
+              with zipfile.ZipFile(z) as f:
+                  assert f.testzip() is None
+                  assert set(f.namelist())=={'SignalInterpreter/'+p for p in paths}
+                  for e in inv['files']:
+                      assert hashlib.sha256(f.read('SignalInterpreter/'+e['path'])).hexdigest().upper()==e['sha256'].upper()
+                  assert json.loads(f.read('SignalInterpreter/manifest.json'))['version']=='0.10.65'
+              data.update({'zipReadback':71,'diagnosticZipSHA256':hashlib.sha256(z.read_bytes()).hexdigest(),'zipPublished':False})
+          report.write_text(json.dumps(data,indent=2)+'\n')
+          PY
+          git add -A
+          candidate_tree="$(git write-tree)"
+          git diff --binary HEAD > ../OBS-DIAGNOSTIC-DELTA.patch
+          git apply --reverse --check ../OBS-DIAGNOSTIC-DELTA.patch
+          git apply --reverse ../OBS-DIAGNOSTIC-DELTA.patch
+          git add -A
+          test "$(git write-tree)" = "$base_tree"
+          python3 - "$candidate_tree" "$base_tree" <<'PY'
+          import json,pathlib as P,sys,hashlib
+          p=P.Path('../OBS-PACKAGE-REPORT.json'); r=json.loads(p.read_text())
+          r.update(candidateTree=sys.argv[1],baseTree=sys.argv[2],rollbackTreeExact=True,deltaSHA256=hashlib.sha256(P.Path('../OBS-DIAGNOSTIC-DELTA.patch').read_bytes()).hexdigest(),status='PASS_CANONICAL_PACKAGE_REPLAY_ONLY')
+          p.write_text(json.dumps(r,indent=2)+'\n'); print('OBS_PACKAGE_RESULT='+json.dumps(r,separators=(',',':')))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: obs-si65-c20-canonical-receipt
+          path: |
+            OBS-PACKAGE-REPORT.json
+            OBS-DIAGNOSTIC-DELTA.patch
+            OBS-AC-REGRESSION.log
+          retention-days: 1
+          if-no-files-found: warn
