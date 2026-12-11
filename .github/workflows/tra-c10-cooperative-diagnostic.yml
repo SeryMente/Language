@@ -1,4 +1,4 @@
-name: TRA C10 private cooperative diagnostic
+name: SI66 TRA exact public-source SPA causal witness
 on:
   push:
     branches: ["ocp/tra/diagnostico-cooperativo-c10-20261210"]
@@ -6,87 +6,83 @@ on:
 permissions:
   contents: read
 jobs:
-  compose:
+  exact-admission:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 689408a00bc7af14d44d57a189109c4333e69dfa
-          path: peers
-          persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
           repository: SeryMente/signal-interpreter
-          ref: 52693d5a7be64934047ccdbcecf0bff05f2c957a
-          path: product
+          ref: bde3ef26fe014d5ee6e3480a864b885222a28aef
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Verify exact registered inputs
+      - name: Reconstruct exact R81 input, add synthetic-only state write witness
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git -C peers rev-parse HEAD)" = "689408a00bc7af14d44d57a189109c4333e69dfa"
-          test "$(git -C product rev-parse HEAD)" = "52693d5a7be64934047ccdbcecf0bff05f2c957a"
-          p="$GITHUB_WORKSPACE/peers/frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R04"
-          cd "$p"
-          sha256sum -c <<'PINS'
-          4d343e240e703a6e9f7a71b150e062bfa449086cf7ec6df7ad4492ee1da740a0  AC-C09-R02/AC-SI65-R04-C09-R02.patch
-          e8bc7c6689c7a6acdff29667a61882469fcba51ec2680c1844e4a655724e7d62  OBS-C02/OBS-SI65-R04-C02.patch
-          562351be44a2b07ed0a37631c8495f46f8a3aa4d8d44caf0c09b5ad48165cf67  OBS-C10/OBS-SI65-R04-C10-SUPLEMENTO.patch
-          cbf07584f93271e3b0d7d0696cb5829a8866b3b4fb961d271fd214f6dede2a15  OVE-C07-C08/OVE-SI65-R04-C07-ACUMULATIVO.patch
-          2e435c5b8c2ce76e7f351e6112403ee4b6a5fd7d1f0569c6b696caa9463b515c  OVE-C07-C08/OVE-SI65-R04-C08-MONTAJE-WORKER-SUPLEMENTO.patch
-          PINS
-          test "$(git hash-object OBS-C06/attempt-evidence.mjs)" = "ccf4f8d5ac17ebd6503df5a15a12bd06e392c380"
-          test "$(git hash-object OBS-C06/owner-signals.mjs)" = "27d1de892d58797a7f6ede22cf413b8d1cb41d8e"
-          echo "INPUT_PINS_PASS 7/7"
-      - name: Compose only in ephemeral private runner
-        shell: bash
-        working-directory: product
-        run: |
-          set -euo pipefail
-          p="$GITHUB_WORKSPACE/peers/frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R04"
-          apply_exact() {
-            git apply --check "$p/$1"
-            git apply "$p/$1"
-            git apply --reverse --check "$p/$1"
-            echo "APPLY_PASS $1"
-          }
-          apply_exact AC-C09-R02/AC-SI65-R04-C09-R02.patch
-          apply_exact OBS-C02/OBS-SI65-R04-C02.patch
-          apply_exact OBS-C10/OBS-SI65-R04-C10-SUPLEMENTO.patch
-          apply_exact OVE-C07-C08/OVE-SI65-R04-C07-ACUMULATIVO.patch
-          test ! -e extension/obs-attempt-evidence.mjs
-          test ! -e extension/owner-signals.mjs
-          cp "$p/OBS-C06/attempt-evidence.mjs" extension/obs-attempt-evidence.mjs
-          cp "$p/OBS-C06/owner-signals.mjs" extension/owner-signals.mjs
-          test "$(git hash-object extension/obs-attempt-evidence.mjs)" = "ccf4f8d5ac17ebd6503df5a15a12bd06e392c380"
-          test "$(git hash-object extension/owner-signals.mjs)" = "27d1de892d58797a7f6ede22cf413b8d1cb41d8e"
-          echo "OBS_ADAPTER_PINS_PASS 2/2"
-          echo "1b8f015ccf7bb21a2732f4934d229f5745ee31393a4b3941f48229b814f5684d  extension/background.js" | sha256sum -c
-          apply_exact OVE-C07-C08/OVE-SI65-R04-C08-MONTAJE-WORKER-SUPLEMENTO.patch
-          echo "0ed81dd83d771f5730a7bea835faade5940106155596d2fe307a52e5b786140f  extension/background.js" | sha256sum -c
-          echo "d2d3fc67de451ba2dc7178627d305a515b8495b73266a6eb16eec85463622125  extension/ove-worker-runtime.js" | sha256sum -c
-          git diff --exit-code HEAD -- extension/tra-opi tools/tra-opi
-          test "$(git ls-files --others --exclude-standard extension/tra-opi tools/tra-opi | wc -l)" -eq 0
-          echo "TRA_C10_UNCHANGED"
-          # Diagnostic only; this manifest is not a release inventory.
-          git ls-files --modified --others --exclude-standard | sort -u | while IFS= read -r f; do sha256sum "$f"; done
-      - name: Check worker build and cross-owner unit fixtures
-        shell: bash
-        working-directory: product
-        run: |
-          set -euo pipefail
-          unset TRA_GROQ_APPROVED_SHA TRA_GROQ_HEAD_SHA MSI_GROQ_API_KEY TRA_PLAYWRIGHT_MODULE
+          TRA=bde3ef26fe014d5ee6e3480a864b885222a28aef
+          AC=f52b34caca3c115245b0033830e6d7c088d8e9ea
+          BASE=70fe9c7a084607e704307916f0d8215ac406286d
+          test "$(git rev-parse HEAD)" = "$TRA"
+          git fetch --no-tags --depth=1 origin "$AC" "$BASE"
+          git diff --name-only "$BASE" "$AC" | sort > "$RUNNER_TEMP/ac-routes"
+          printf '%s\n' extension/content.js extension/presence-guard.js tools/autoanswer-latency-regression-test.mjs tools/presence-connect-test.mjs tools/presence-guard-test.mjs | sort > "$RUNNER_TEMP/ac-expected"
+          diff -u "$RUNNER_TEMP/ac-expected" "$RUNNER_TEMP/ac-routes"
+          while IFS= read -r p; do
+            test "$(git rev-parse "$TRA:$p")" = "$(git rev-parse "$BASE:$p")"
+            git restore --source="$AC" --staged --worktree -- "$p"
+          done < "$RUNNER_TEMP/ac-routes"
+          test "$(git write-tree)" = ff32cb4172fa496fce9af971db3a588c22bea1a8
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const f='extension/background.js';
+          const original=fs.readFileSync(f,'utf8');
+          const trace=String.raw`;(function(){
+            "use strict";
+            const ring=[], project=s=>({call:!!s?.callId,tab:Number.isSafeInteger(s?.callSourceTabId),start:!!s?.callStartedAt,ended:!!s?.pendingCallEnd,completed:s?.completedCalls?.length||0,unfinished:s?.unfinishedCalls?.length||0});
+            let seq=0;
+            const push=(x)=>{ring.push({seq:++seq,ms:Math.round(performance.now()),...x});if(ring.length>256)ring.shift();};
+            globalThis.__TRA_SYNTH_STATE_TRACE__=ring;
+            const real=chrome.storage.local.set;
+            chrome.storage.local.set=function(...args){
+              const state=args[0]?.effectifState;
+              if(state)push({op:"set",state:project(state),stack:String(new Error().stack||"").split("\n").slice(2,7).map(s=>s.replace(/chrome-extension:\/\/[^/]+\//g,"")).join("|")});
+              return Reflect.apply(real,this,args);
+            };
+            if(chrome.storage.local.set===real)throw Error("synthetic witness not installed");
+            chrome.storage.onChanged.addListener((changes,area)=>{if(area==="local"&&changes.effectifState){const a=project(changes.effectifState.oldValue),b=project(changes.effectifState.newValue);if(JSON.stringify(a)!==JSON.stringify(b))push({op:"change",before:a,after:b});}});
+          })();
+          `;
+          fs.writeFileSync(f,trace+original);
+          const p='tools/tra-opi/source-context.test.mjs';
+          let t=fs.readFileSync(p,'utf8');
+          const marker='   assert.equal(result?.ok,true,"packaged adapter: "+(result?.reasonCode||"no-response"));';
+          if(t.split(marker).length!==2)throw Error('trace anchor');
+          const insert=String.raw`   const expectedWorker="chrome-extension://"+id+"/"+manifest.background.service_worker;
+             assert.equal(manifest.background.service_worker,"extension/action-router.js");
+             const w=ctx.serviceWorkers().find(w=>w.url()===expectedWorker)||await ctx.waitForEvent("serviceworker",{predicate:w=>w.url()===expectedWorker,timeout:10000});
+             assert.equal(w.url(),expectedWorker,"exact synthetic worker");
+             const witness=await w.evaluate(async()=>{
+               const ring=globalThis.__TRA_SYNTH_STATE_TRACE__;
+               if(!Array.isArray(ring))throw Error("missing witness");
+               return {ring:ring.slice(-100)};
+             });
+             console.log("TRA_SYNTH_STATE_WRITERS="+JSON.stringify(witness));
+          `;
+          t=t.replace(marker,insert+"\n"+marker);fs.writeFileSync(p,t);
+          NODE
           node --check extension/background.js
-          node --check extension/content.js
-          node --check extension/obs-rpc-runtime.js
-          node --check extension/observability-relay.js
-          node tools/build-ove-worker-runtime.mjs --check
-          node --input-type=module -e 'await import("./extension/ove-ui/presentation-signals.mjs")'
-          node tools/ove-r04-unit.mjs
-          node tools/ove-r04-view-unit.mjs
-          node tools/autoanswer-latency-regression-test.mjs
-          echo "COOPERATIVE_FILE_COMPOSITION_AND_FIXTURES_PASS"
+          node --check tools/tra-opi/source-context.test.mjs
+      - name: Install pinned isolated browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/tra-browser" --no-audit --no-fund --no-save playwright@1.56.1
+          "$RUNNER_TEMP/tra-browser/node_modules/.bin/playwright" install chromium
+      - name: Causal diagnostic of public R81 input only, no release qualification
+        shell: bash
+        run: |
+          set -euo pipefail
+          unset TRA_GROQ_APPROVED_SHA TRA_GROQ_HEAD_SHA MSI_GROQ_API_KEY
+          TRA_PLAYWRIGHT_MODULE="$RUNNER_TEMP/tra-browser/node_modules/playwright/index.mjs" node --test --test-concurrency=1 --test-name-pattern='^TRN-11 Chromium source document' tools/tra-opi/source-context.test.mjs | tee "$RUNNER_TEMP/tra-state-witness.log"
+          grep -Fq 'TRA_SYNTH_STATE_WRITERS=' "$RUNNER_TEMP/tra-state-witness.log"
