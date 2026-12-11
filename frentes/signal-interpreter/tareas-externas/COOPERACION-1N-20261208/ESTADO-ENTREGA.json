@@ -183,8 +183,18 @@
       "candidateSha": null,
       "coordination": {
         "recordCAS": "local:signal-interpreter/transcripcion",
-        "integrationCI": "Single admitted OCP, no claim yet",
-        "delivery": "Exclusive claim only after gates; no General"
+        "integrationCI": "local:signal-interpreter/autocontestador: exclusive cumulative CI claim for C18; no installation or delivery adjudication",
+        "delivery": "Exclusive claim only after gates; no General",
+        "ciClaim": {
+          "id": "SI66-C18-CI-01",
+          "owner": "local:signal-interpreter/autocontestador",
+          "state": "CLAIMED",
+          "repository": "SeryMente/Language",
+          "branch": "ocp/ac/ci-si66-common",
+          "diagnosticTree": "9866cc1776a1fbf879eb8495d265036af82318c2",
+          "scope": "single cumulative synthetic CI; exact sanitized product code and indispensable synthetic fixtures; no secrets, real calls or provider credentials",
+          "runId": null
+        }
       },
       "acceptance": "All R80 requirements and joint technical acceptance; productive acceptance separate when reserved; no release from ordinal score"
     }
