@@ -109,7 +109,7 @@
   },
   "delivery": {
     "id": "SI-20261209-0.10.65-01",
-    "state": "EN_ENTREGA",
+    "state": "ENTREGA_COMPLETADA",
     "previousDelivery": {
       "id": "SI-20261209-0.10.64-01",
       "state": "ENTREGA_COMPLETADA",
@@ -126,24 +126,47 @@
       "draft": true
     },
     "operational": {
-      "version": "0.10.64",
-      "path": "C:/Users/fila4/Desktop/Ser y Mente/Language/frentes/signal-interpreter/SignalInterpreter-0.10.60",
-      "loaded": "VERIFIED_0.10.64_ENABLED"
+      "version": "0.10.65",
+      "path": "PC-14/Desktop/SignalInterpreter-0.10.65",
+      "loaded": "VERIFIED_0.10.65_ENABLED_DEFAULT",
+      "productiveAcceptance": "PENDING_SEPARATE"
     },
     "frozenSha": "70fe9c7a084607e704307916f0d8215ac406286d",
     "certifiedPackageSha256": "1cbdb0a1071046f15a048adc91e7e3fd526703ee8604449df13178596dfb89e4",
     "certifiedPackageLocator": "https://github.com/SeryMente/signal-interpreter/actions/runs/48691100781/artifacts/16476354743",
-    "adjudicataire": "local:signal-interpreter/observabilidad",
-    "lock": {
-      "token": "SI-20261209-0.10.65-01-OBS-70fe9c7a-1cbdb0a1",
-      "owner": "local:signal-interpreter/observabilidad",
+    "adjudicataire": null,
+    "lock": null,
+    "receipt": {
+      "status": "FOLDER_AND_CHROME_VERSION_VERIFIED",
       "deliveryId": "SI-20261209-0.10.65-01",
+      "token": "SI-20261209-0.10.65-01-OBS-70fe9c7a-1cbdb0a1",
       "sha": "70fe9c7a084607e704307916f0d8215ac406286d",
+      "device": "PC-14",
+      "oldVersion": "0.10.64 baseline; no previous installation registered on target",
+      "newVersion": "0.10.65",
+      "path": "Desktop/SignalInterpreter-0.10.65",
+      "profile": "Default",
+      "extensionId": "ldpbjhobnfgmhdoehehdmnbhhjckebmj",
+      "chromeEnabled": true,
+      "chromeRestarted": false,
+      "runtimeVerifiedUtc": "2026-12-11T01:43:56.8045587Z",
+      "artifactId": 16476354743,
       "packageSha256": "1cbdb0a1071046f15a048adc91e7e3fd526703ee8604449df13178596dfb89e4",
-      "scope": "PC-14 single installation under direct operator authorization",
-      "noTTL": true
+      "inventory": "70/70 PASS post-load",
+      "inventorySha256": "404e9eac0da735319e79741dec4175698de6b4ce70a37efdcd2020a0d7feb449",
+      "rollback": {
+        "version": "0.10.64",
+        "path": "Desktop/SeryMente/OBS-SI65-EVIDENCIA/SignalInterpreter-0.10.64-ROLLBACK.zip",
+        "sha256": "d04432ccf21b985e7bced277aae8562648292fe9b3f0adf131c02632d2a1ce01",
+        "verified": true
+      },
+      "localReceipt": "Desktop/SeryMente/OBS-SI65-EVIDENCIA/RECIBO-FINAL-SI65-70fe9c7.json",
+      "receiptSha256": "78db6b25e75cd060630906c333185107137e20c4bc957233c0b3d6f1e23058f8",
+      "runtimeEvidence": "PROBAR profile Default exact path/version and 70/70; Secure Preferences exact extension ID path and empty disableReasons; toolbar Signal Interpreter ESPERA, availability unconfirmed; folder picker confirmation not directly observed, loaded state independently verified.",
+      "productiveAcceptance": "PENDING_SEPARATE: real call/audio/availability not verified; no MIC or call test",
+      "publication": "PR119 remains draft; local installation only",
+      "authority": "Direct operator explicit authorization PR119#issuecomment-7606735933; integrated technical reconciliation; no fictitious independent peer signatures"
     },
-    "receipt": null,
     "readinessAttestations": {
       "observabilidad": {
         "ocpId": "local:signal-interpreter/observabilidad",
@@ -157,11 +180,11 @@
         "invalidateOnMaterialChange": true
       }
     },
-    "operation": "OBS_INSTALACION_UNICA_PC14",
+    "operation": "INSTALACION_Y_CARGA_VERIFICADAS_OBS_065_PC14",
     "gates": {
       "design": "PASS documentary INT69-R02 9/9; semantic design review 12/12, V07/V11 reconciled; no product acceptance",
       "implementation": "PASS exact AC C09-R02 on certified .64 baseline; no added TRA/OVE/OBS runtime expansions",
-      "release": "TECHNICALLY_READY_DIRECT_OPERATOR_AUTHORIZATION",
+      "release": "TECHNICAL_DELIVERY_COMPLETED; PRODUCTIVE_ACCEPTANCE_SEPARATE",
       "audit": "PASS exact head 48691100815",
       "packageIntegrity": "PASS exact head 48691100836",
       "versionConsistency": "PASS AUTOMATIC_TRUSTED 48691167046 exact head",
