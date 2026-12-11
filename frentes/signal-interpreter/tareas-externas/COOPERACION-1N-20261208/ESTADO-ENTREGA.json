@@ -63,25 +63,25 @@
       "normRevision": "INT72-AVANCE-R01",
       "status": "EN_CURSO",
       "requirements": 11,
-      "progress": 50,
+      "progress": 52.27,
       "progressBasis": {
-        "points": 22,
+        "points": 23,
         "max": 44,
         "A": 0,
         "B": 0,
         "C": 11,
         "delta": 2.27,
-        "reason": "R01 C2 to C3, owner-ratified retained historical coverage; comparable R80/INT72 catalog.",
+        "reason": "R05 C1 to C2: verified partial durable admission component; no assertion of provider availability.",
         "previous": {
-          "blob": "942cc1cf46b08b3ad7269d73ff443e87ccf98d47",
-          "commit": "123bf841454f94908ad0388c85fa6545c712a23b",
-          "points": 21,
-          "progress": 47.73
+          "blob": "3fbbbedd5d48cc3121606025d5fe48568d1d16ed",
+          "commit": "e007359f4fe112d559d123abd3fb3d36437b8ff6",
+          "points": 22,
+          "progress": 50
         },
         "changedIds": [
-          "SI66-R01"
+          "SI66-R05"
         ],
-        "privateEvidenceSha256": "a2fbfadf954c371ea7997e751552bfeab1c68bbe20174b56ae60c9c3ddda4896"
+        "privateEvidenceSha256": "b8457b651182dc0999e14e3f8237265211e5f10caf1ef9b21664d665c428bb65"
       },
       "catalog": [
         {
@@ -122,8 +122,9 @@
           "owner": "local:signal-interpreter/transcripcion",
           "criterion": "Whisper operativo mediante MSI independiente: HTTPS, credencial servidor, autorización revocable, store atómico, cuota, ZDR y tratamiento acreditados; ensayo sintético real.",
           "scenario": "C",
-          "level": 1,
-          "gap": "Habilitación y prueba autorizada pendientes."
+          "level": 2,
+          "gap": "Almacen de admision persistente y atomico verificado localmente en alcance de host unico; falta host compatible, HTTPS, credencial servidor, autoridad viva, cuota/ZDR y ensayo real autorizado.",
+          "evidenceSha256": "6c2ce01dddf36e42ff447ce11ad0249e0fcf9905fdaae1ce5aa005df1edbd895"
         },
         {
           "id": "SI66-R06",
@@ -233,7 +234,7 @@
         }
       },
       "acceptance": "All R80 requirements and joint technical acceptance; productive acceptance separate when reserved; no release from ordinal score",
-      "progressCutRevision": "R02"
+      "progressCutRevision": "R03"
     }
   },
   "atomicProtocol": {
