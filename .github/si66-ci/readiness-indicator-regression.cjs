@@ -1,0 +1,24 @@
+
+const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert/strict'),crypto=require('crypto');
+const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+const file=process.argv[2]||path.resolve('extension/content.js'),s=fs.readFileSync(file,'utf8');
+const between=(a,b)=>{let i=s.indexOf(a),j=s.indexOf(b,i+a.length);assert(i>=0&&j>i,'region '+a);return s.slice(i,j)};
+function setup(o={}){
+ let link=null,events=[],writes=0,clicks=0;
+ let c={config:{autoAnswerEnabled:o.config!==false},presenceState:{armed:o.armed!==false,armIdentity:o.armIdentity??'1234567890123456',generation:5,handoffPending:!!o.handoff},presenceStateRevision:1,revokedAuthorizationRequestId:null,labSafetyLock:!!o.lock,runtimeMarker:{active:!o.inactive},PAGE_FAVICON_MARKER:'fixture',incomingAttemptId:null,RUNTIME_VERSION:'fixture',location:{origin:'https://fixture.invalid',pathname:'/profile/fixture'},answerWatchdog:null,chrome:{runtime:{id:'fixture-ext'}},isAuthorizedProfilePage:()=>o.profile!==false,readAvailabilityState:()=>o.availability||'online',routeTemplate:()=>'/profile/<id>',emit:(a,b)=>events.push({a,b}),clearTimeout:()=>{},autoAnswer:()=>clicks++,document:{querySelector:()=>link,createElement:()=>{let v=null;return {getAttribute:k=>k==='href'?v:null,setAttribute:()=>{},set href(h){v=h;writes++},get href(){return v},remove(){link=null}}},head:{appendChild:l=>{link=l}},documentElement:{appendChild:l=>{link=l}}}};
+ vm.createContext(c);
+ vm.runInContext(between('  function syncPageFavicon(','  function isAutoAnswerReady('),c);
+ vm.runInContext(between('  function emitAutoAnswerReadiness(','  function scheduleReadinessHeartbeat('),c);
+ vm.runInContext('function receive(message,sender){'+between('    if (message && message.type === "SIGNAL_PRESENCE_REVOKED"','     if (message && message.type === "EFFECTIF_SCREENSHOT_PREPARE")')+'}',c);
+ let l=s.split(/\r?\n/).find(x=>x.includes('if (changes.signalLabLock) { labSafetyLock ='));assert(l);vm.runInContext('function setLock(changes){'+l+'}',c);
+ return {events,counts:()=>({writes,clicks}),color:()=>link?decodeURIComponent(link.href.split(',')[1]).match(/fill="(#[a-f0-9]{6})"/g)[1].slice(6,-1):null,sync:()=>vm.runInContext('syncPageFavicon()',c),rev:(m,x)=>{c.msg=m;c.sender=x;vm.runInContext('receive(msg,sender)',c)},lock:v=>{c.changes={signalLabLock:{newValue:v}};vm.runInContext('setLock(changes)',c)}};
+}
+const rows=[],test=(id,f)=>{try{f();rows.push({id,pass:true})}catch(e){rows.push({id,pass:false,error:e.message})}};
+for(const [id,o,color] of [['normal-ready',{},'#22c55e'],['config-disabled',{config:false},'#ef4444'],['offline',{availability:'offline'},'#6b7280'],['unknown',{availability:'unknown'},'#f59e0b'],['lab-lock',{lock:true},'#ef4444'],['short-arm-identity',{armIdentity:'x'},'#ef4444'],['pending-handoff',{handoff:true},'#f59e0b'],['disarmed',{armed:false},'#ef4444'],['inactive-runtime',{inactive:true},'#ef4444'],['foreign-route',{profile:false},null]])test(id,()=>{let q=setup(o);q.sync();assert.equal(q.color(),color);assert.equal(q.counts().clicks,0)});
+test('revocation-immediate-visual-and-readiness',()=>{let q=setup();q.sync();q.rev({type:'SIGNAL_PRESENCE_REVOKED',requestId:'r',disarmed:true,armIdentity:'1234567890123456',generation:6,reason:'session-ended-confirm-again'},{id:'fixture-ext'});assert.equal(q.color(),'#ef4444');assert.equal(q.events.length,1);assert.equal(q.events[0].b.ready,false);assert.equal(q.counts().clicks,0)});
+test('foreign-revocation-does-not-change-indicator',()=>{let q=setup();q.sync();q.rev({type:'SIGNAL_PRESENCE_REVOKED',disarmed:true,generation:6},{id:'foreign'});assert.equal(q.color(),'#22c55e');assert.equal(q.events.length,0)});
+test('stale-generation-does-not-change-indicator',()=>{let q=setup();q.sync();q.rev({type:'SIGNAL_PRESENCE_REVOKED',disarmed:true,generation:4},{id:'fixture-ext'});assert.equal(q.color(),'#22c55e');assert.equal(q.events.length,0)});
+test('non-disarming-revoke-keeps-arm',()=>{let q=setup();q.sync();q.rev({type:'SIGNAL_PRESENCE_REVOKED',disarmed:false,generation:6},{id:'fixture-ext'});assert.equal(q.color(),'#22c55e');assert.equal(q.events.length,0)});
+test('lab-lock-update-without-waiting-for-heartbeat',()=>{let q=setup();q.sync();q.lock(true);assert.equal(q.color(),'#ef4444');assert.equal(q.events[0].b.ready,false);q.lock(false);assert.equal(q.color(),'#22c55e');assert.equal(q.events[1].b.ready,true);assert.equal(q.counts().clicks,0)});
+test('unchanged-favicon-no-extra-dom-write',()=>{let q=setup();q.sync();let w=q.counts().writes;q.sync();assert.equal(q.counts().writes,w)});
+const n=rows.filter(x=>x.pass).length;console.log(JSON.stringify({sha256:sha(fs.readFileSync(file)),passed:n,total:rows.length,rows,scope:'actual functions, synthetic DOM/RPC; no browser, calls or microphone'}));if(n!==rows.length)process.exitCode=1;
