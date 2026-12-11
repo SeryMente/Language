@@ -188,12 +188,15 @@
         "ciClaim": {
           "id": "SI66-C18-CI-01",
           "owner": "local:signal-interpreter/autocontestador",
-          "state": "CLAIMED",
+          "state": "IN_PROGRESS",
           "repository": "SeryMente/Language",
           "branch": "ocp/ac/ci-si66-common",
           "diagnosticTree": "9866cc1776a1fbf879eb8495d265036af82318c2",
           "scope": "single cumulative synthetic CI; exact sanitized product code and indispensable synthetic fixtures; no secrets, real calls or provider credentials",
-          "runId": null
+          "runId": 48844488877,
+          "jobId": 150193026173,
+          "workflowCommit": "5fdcfb22caef130ab975114b298b062c1dc68a7c",
+          "url": "https://github.com/SeryMente/Language/actions/runs/48844488877"
         }
       },
       "acceptance": "All R80 requirements and joint technical acceptance; productive acceptance separate when reserved; no release from ordinal score"
