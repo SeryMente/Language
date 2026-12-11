@@ -1,0 +1,85 @@
+diff --git a/tools/tra-opi/source-context.ove-c17.test.mjs b/tools/tra-opi/source-context.ove-c17.test.mjs
+index 882cd82..4c22185 100644
+--- a/tools/tra-opi/source-context.ove-c17.test.mjs
++++ b/tools/tra-opi/source-context.ove-c17.test.mjs
+@@ -169,7 +169,7 @@ if(process.env.TRA_PLAYWRIGHT_MODULE)test("TRN-11 Chromium source document bindi
+  const profileUrl=new URL(profilePath,fixtureUrl).href;
+  let ctx;
+  try{
+-   ctx=await chromium.launchPersistentContext(profile,{channel:"chromium",headless:true,args:["--disable-extensions-except="+root,"--load-extension="+root,"--disable-background-networking","--no-proxy-server","--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost","--autoplay-policy=no-user-gesture-required"]});
++   ctx=await chromium.launchPersistentContext(profile,{channel:"chromium",headless:true,args:["--disable-extensions-except="+root,"--load-extension="+root,"--disable-background-networking","--use-fake-device-for-media-stream","--no-proxy-server","--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost","--autoplay-policy=no-user-gesture-required"]});
+    await ctx.route(/^https?:\/\//,r=>(r.request().url()===fixtureUrl||r.request().url()===profileUrl)?
+      r.fulfill({status:200,contentType:"text/html",body:"<!doctype html><title>TRA synthetic isolated fixture</title><main>Controlled fixture <button type='button'>End call</button><span>00:01</span></main>"}):r.abort("blockedbyclient"));
+    // Use a positively identified packaged extension document for privileged
+@@ -250,13 +250,18 @@ if(process.env.TRA_PLAYWRIGHT_MODULE)test("TRN-11 Chromium source document bindi
+    // provider grant nor capture is configured. Never write effectifState.
+    const beforeCfg=await control.evaluate(async()=> (await chrome.storage.local.get("effectifConfig")).effectifConfig);
+    const beforeTabs=await control.evaluate(async()=> (await chrome.tabs.query({})).map(t=>t.id).sort((a,b)=>a-b));
++   const nativeWorkerUrl=new URL(manifest.background.service_worker,"chrome-extension://"+id+"/").href;
++   const nativeWorker=ctx.serviceWorkers().find(w=>w.url()===nativeWorkerUrl);
++   assert.ok(nativeWorker,"exact manifest worker");
++   assert.equal(beforeCfg?.autoAnswerEnabled,false,"fixture policy remains off");
++   assert.equal(beforeCfg?.transcriptionEnabled,false,"fixture baseline transcription off");
++   const presentationBefore=Object.fromEntries(["transcriptionAvailable","transcriptionEnabled","overlaysGlobalEnabled"].map(k=>[k,beforeCfg[k]]));
+    try{
+-     await control.evaluate(async c=>chrome.storage.local.set({effectifConfig:{...c,autoAnswerEnabled:false,transcriptionAvailable:true,transcriptionEnabled:true,overlaysGlobalEnabled:true}}),beforeCfg);
++     await nativeWorker.evaluate(async()=>{await globalThis.SignalPresenceGuard.writePreferences({transcriptionAvailable:true,transcriptionEnabled:true,overlaysGlobalEnabled:true});});
+      await page.bringToFront();
+      const panel=()=>{const x=document.getElementById("signal-interpreter-transcript-actions");if(!x)return false;const r=x.getBoundingClientRect();return !x.inert&&getComputedStyle(x).visibility==="visible"&&r.width>0&&r.height>0&&r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1};
+      await page.waitForFunction(panel,{},{timeout:15000});
+      assert.equal(await page.locator("#signal-interpreter-transcript-actions").count(),1);
+-     const nativeWorkerUrl=new URL(manifest.background.service_worker,"chrome-extension://"+id+"/").href;
+      assert.ok(ctx.serviceWorkers().some(w=>w.url()===nativeWorkerUrl),"exact manifest worker");
+      // A register-only presentation port is not a TRA session/start/grant.
+      // No open, claim, wire, tab command, or fake authorization is sent.
+@@ -289,7 +294,7 @@ if(process.env.TRA_PLAYWRIGHT_MODULE)test("TRN-11 Chromium source document bindi
+      assert.deepEqual(afterTabs,beforeTabs,"presentation-only registration/read creates no tab");
+      console.log("OVE_C17_NATIVE_MOUNT_AND_PORTS=PASS; same document, visible independent panel, exact worker, read-only menu/source registration, no grant/capture/tab command");
+    }finally{
+-     await control.evaluate(async c=>chrome.storage.local.set({effectifConfig:c}),beforeCfg);
++     await nativeWorker.evaluate(async p=>{await globalThis.SignalPresenceGuard.writePreferences(p);},presentationBefore);
+      await page.bringToFront();
+    }
+    await page.waitForFunction(()=>{const x=document.getElementById("signal-interpreter-transcript-actions");return !x||x.inert||getComputedStyle(x).visibility!=="visible"},{},{timeout:8000});
+@@ -298,6 +303,41 @@ if(process.env.TRA_PLAYWRIGHT_MODULE)test("TRN-11 Chromium source document bindi
+    assert.equal(result.captureAuthorized,false);assert.equal(result.rolesVerified,false);assert.equal(result.micAllowed,false);
+    assert.deepEqual(result.kinds,["microphone","remote","remote"]);
+    assert.equal(result.ids[0],ids[0]);assert.deepEqual(result.ids.slice(1).sort(),ids.slice(1).sort());
++   // MIC R09/R10: use the existing native silent AudioContext sender.
++   // Actual worker RPC; never access getUserMedia or grant capture permission.
++   const micBefore=await control.evaluate(async tab=>{
++     const {effectifState:s,effectifConfig:c}=await chrome.storage.local.get(["effectifState","effectifConfig"]);
++     return {callId:s?.callId,tab:s?.callSourceTabId,started:s?.callStartedAt,muted:s?.microphoneMuted,outputMuted:s?.microphoneOutputMuted,
++       safe:c?.autoAnswerEnabled===false&&c?.transcriptionEnabled===false&&s?.groqCapture?.status!=="connected"&&!s?.pendingCallEnd,autoOff:c?.autoAnswerEnabled===false,transcriptionOff:c?.transcriptionEnabled===false,notConnected:s?.groqCapture?.status!=="connected",noEnd:!s?.pendingCallEnd};
++   },tabId);
++   assert.equal(micBefore.callId,"tra-r37-fixture");assert.equal(micBefore.tab,tabId);
++   console.log("MIC_C09_PRECONDITION="+JSON.stringify({safe:micBefore.safe,autoOff:micBefore.autoOff,transcriptionOff:micBefore.transcriptionOff,notConnected:micBefore.notConnected,noEnd:micBefore.noEnd,muted:micBefore.muted,outputMuted:micBefore.outputMuted,priorAutoOff:beforeCfg?.autoAnswerEnabled===false,priorTranscriptionOff:beforeCfg?.transcriptionEnabled===false}));
++   assert.equal(micBefore.safe,true);assert.equal(micBefore.muted,true);assert.equal(micBefore.outputMuted,true);
++   await page.waitForFunction(()=>{const f=window.__TRA_R37_FIXTURE__;return f?.tracks[0]?.enabled===false;},{},{timeout:5000});
++   const micTrackState=()=>page.evaluate(()=>{const f=window.__TRA_R37_FIXTURE__,senders=f.pc.getSenders();return {
++     ids:f.tracks.map(t=>t.id),enabled:f.tracks.map(t=>t.enabled),live:f.tracks.every(t=>t.readyState==="live"),
++     original:senders.length===1&&senders[0].track===f.tracks[0],pcOpen:f.pc.signalingState!=="closed"};});
++   const micOriginal=await micTrackState();assert.equal(micOriginal.original,true);assert.equal(micOriginal.live,true);assert.equal(micOriginal.pcOpen,true);
++   const micRpc=message=>control.evaluate(async m=>{let timer;try{return await Promise.race([chrome.runtime.sendMessage(m),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("MIC fixture RPC timeout")),12000);})]);}finally{clearTimeout(timer);}},message);
++   const micCheck=async muted=>{
++     const tracks=await micTrackState();assert.deepEqual(tracks.ids,micOriginal.ids);assert.equal(tracks.original,true);assert.equal(tracks.live,true);assert.equal(tracks.pcOpen,true);
++     assert.equal(tracks.enabled[0],!muted);assert.deepEqual(tracks.enabled.slice(1),micOriginal.enabled.slice(1));
++     const s=await control.evaluate(async()=>{const {effectifState:v}=await chrome.storage.local.get("effectifState");return {callId:v?.callId,tab:v?.callSourceTabId,started:v?.callStartedAt,
++       muted:v?.microphoneMuted,outputMuted:v?.microphoneOutputMuted,status:v?.microphoneMuteStatus,outputStatus:v?.microphoneOutputStatus,pendingEnd:!!v?.pendingCallEnd,captureConnected:v?.groqCapture?.status==="connected"};});
++     assert.equal(s.callId,micBefore.callId);assert.equal(s.tab,micBefore.tab);assert.equal(s.started,micBefore.started);assert.equal(s.pendingEnd,false);assert.equal(s.captureConnected,false);
++     assert.equal(s.muted,muted);assert.equal(s.outputMuted,muted);assert.equal(s.status,"applied");assert.equal(s.outputStatus,"applied");
++     const context=await inspect();assert.equal(context.ok,true);assert.equal(context.documentId,initialDoc.documentId);assert.equal(context.captureAuthorized,false);assert.equal(context.micAllowed,!muted);
++   };
++   try{
++     // Keyboard fallback transport shares the production hotkey dispatcher.
++     // This is not a claim about OS-level physical shortcut delivery.
++     const recovered=await micRpc({type:"SIGNAL_EXTENSION_MICROPHONE_KEYBOARD_FALLBACK",source:"synthetic-fixture"});
++     assert.equal(recovered?.ok,true,"synthetic explicit recovery");assert.equal(recovered.verified,true);assert.equal(recovered.muted,false);await micCheck(false);
++   }finally{
++     const safe=await micRpc({type:"SIGNAL_EXTENSION_MICROPHONE_SET",muted:true,source:"synthetic-fixture"});
++     assert.equal(safe?.ok,true,"synthetic explicit re-mute");assert.equal(safe.verified,true);assert.equal(safe.muted,true);await micCheck(true);
++   }
++   console.log("MIC_C06_NATIVE_SYNTHETIC_RECOVERY=PASS; real worker RPC, same synthetic sender and call/document, explicit mute restored, remote tracks unchanged, capture denied");
+    const availability=await control.evaluate(async tabId=>{
+      const [{result}]=await chrome.scripting.executeScript({target:{tabId},world:"ISOLATED",func:()=>new Promise((resolve,reject)=>{
+        const port=chrome.runtime.connect({name:"signal-opi-live/v1"});

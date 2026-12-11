@@ -1,0 +1,350 @@
+diff --git a/INSTALAR.ps1 b/INSTALAR.ps1
+index 416cb3d702fb78d1c1e1430bdb4786d5f67333a2..4ee706da081d3dafaeddb0249b065a1ad28d0caf 100644
+--- a/INSTALAR.ps1
++++ b/INSTALAR.ps1
+@@ -8 +8 @@ $manifest = Get-Content -Raw -Encoding UTF8 -LiteralPath $manifestPath | Convert
+-if ($manifest.name -ne 'Signal Interpreter' -or $manifest.version -ne '0.10.65') {
++if ($manifest.name -ne 'Signal Interpreter' -or $manifest.version -ne '0.10.66') {
+diff --git a/INSTRUCCIONES-ENTREGA.txt b/INSTRUCCIONES-ENTREGA.txt
+index 918deb8bea43e2b55937253e86408a3cd1b93bb5..3d191cdd4637ee8c6d2f62aa4d470e6e366a3542 100644
+--- a/INSTRUCCIONES-ENTREGA.txt
++++ b/INSTRUCCIONES-ENTREGA.txt
+@@ -2 +2 @@ SIGNAL INTERPRETER — INSTRUCCIONES DE ENTREGA
+-Versión de paquete: 0.10.65
++Versión de paquete: 0.10.66
+@@ -14 +14 @@ El resumen de ingresos mantiene su ciclo de vida exclusivo de llamada. No reinic
+-CANDIDATA ACUMULATIVA: componentes TRA y vínculo de documento presentes; servicio, permiso y aceptación de Whisper pendientes. No se habilita captura. No instalar para llamadas reales antes de la certificación integral.
++PREINTEGRACION NO INSTALAR; MSI Y ACEPTACION INTEGRAL PENDIENTES. CANDIDATA ACUMULATIVA: componentes TRA y vínculo de documento presentes; servicio, permiso y aceptación de Whisper pendientes. No se habilita captura. No instalar para llamadas reales antes de la certificación integral.
+diff --git a/PROBAR.ps1 b/PROBAR.ps1
+index a74b763ec8cadef9f1c37c23a3d0859aa29d66a4..df6fda560977b6c9f379b75a043fedd6f596940a 100644
+--- a/PROBAR.ps1
++++ b/PROBAR.ps1
+@@ -6 +6 @@ $manifest = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $root 'manif
+-if ($manifest.version -ne '0.10.65') { throw 'Manifiesto 0.10.65 no encontrado en esta carpeta.' }
++if ($manifest.version -ne '0.10.66') { throw 'Manifiesto 0.10.66 no encontrado en esta carpeta.' }
+diff --git a/extension/background.js b/extension/background.js
+index 66a91a0d99b9e41f64ce2b7721311717b21d627a..0993dd707847ceed2c851e50a8cc62d167c9a6d7 100644
+--- a/extension/background.js
++++ b/extension/background.js
+@@ -2240,3 +2240,10 @@ try{importScripts("ove-worker-runtime.js")}catch(_){}
+-      var pendingDetectedAt=state.pendingCall&&state.pendingCall.detectedAt||null;
+-      var incomingAttemptId = event.payload && event.payload.attemptId ||
+-        state.pendingCall && state.pendingCall.attemptId || null;
++      // A route is evidence of a call, not of an unrelated or unidentified offer.
++      var explicitAttemptId = event.payload && event.payload.attemptId;
++      var pending = state.pendingCall;
++      var correlatedAttempt = typeof explicitAttemptId === "string" && explicitAttemptId && pending &&
++        pending.attemptId === explicitAttemptId && event.tabId != null && pending.tabId != null &&
++        Number.isSafeInteger(Number(event.tabId)) && Number(event.tabId) === Number(pending.tabId) &&
++        Number.isFinite(Date.parse(event.timestamp)) && Number.isFinite(Date.parse(pending.detectedAt)) &&
++        Date.parse(event.timestamp) >= Date.parse(pending.detectedAt);
++      var pendingDetectedAt = correlatedAttempt ? pending.detectedAt : null;
++      var incomingAttemptId = correlatedAttempt ? explicitAttemptId : null;
+diff --git a/extension/content.js b/extension/content.js
+index 2e48bb83a539d92bf398b73e8ea050bfe75c5f13..d8f212f06c4aac69478ca42bdc0e004e45a2daed 100644
+--- a/extension/content.js
++++ b/extension/content.js
+@@ -523 +523 @@
+-    var snapshot = readinessFromAvailability(availability);
++    var snapshot = projectLeaseContention(readinessFromAvailability(availability));
+@@ -574,0 +575,10 @@
++  // A confirmed blocked offer changes presentation only, never the grant or click gate.
++  function projectLeaseContention(snapshot) {
++    var blocked = runtimeMarker.leaseContention;
++    if (snapshot.ready && blocked && incomingAttemptId === blocked.attemptId &&
++        presenceState.generation === blocked.generation && presenceState.armIdentity === blocked.armIdentity) {
++      snapshot.ready = false;
++      snapshot.blockedReasons.push("AUTHORIZATION_LEASE_ACTIVE");
++    }
++    return snapshot;
++  }
+@@ -908,0 +919,4 @@
++    if (runtimeMarker.leaseContention && runtimeMarker.leaseContention.attemptId === attemptId) {
++      runtimeMarker.leaseContention = null;
++      publishLeaseContention("lease-contention-cleared");
++    }
+@@ -915,0 +930,3 @@
++  function publishLeaseContention(reason) {
++    Promise.resolve().then(function () { try { refreshPresenceIndicator(reason); } catch (_) {} });
++  }
+@@ -919,0 +937,8 @@
++    if (reasonCode === "authorization-lease-active") {
++      var blocked = runtimeMarker.leaseContention;
++      if (!blocked || blocked.attemptId !== attemptId || blocked.generation !== presenceState.generation ||
++          blocked.armIdentity !== presenceState.armIdentity) {
++        runtimeMarker.leaseContention = {attemptId:attemptId,generation:presenceState.generation,armIdentity:presenceState.armIdentity};
++        publishLeaseContention("lease-contention");
++      }
++    }
+@@ -1397 +1422 @@
+-    var snapshot = availability === undefined ? autoAnswerReadiness() : readinessFromAvailability(availability);
++    var snapshot = projectLeaseContention(availability === undefined ? autoAnswerReadiness() : readinessFromAvailability(availability));
+diff --git a/extension/missed-call-observation.js b/extension/missed-call-observation.js
+index ef9324876681042e64edaee9c6854a5efd2685cb..5f441bd8f45923afedc328360f699c74c6444b26 100644
+--- a/extension/missed-call-observation.js
++++ b/extension/missed-call-observation.js
+@@ -473 +473 @@ function createMonitor({chrome,append,mutate,readiness,installObserver,callSafe,
+-    if(!TERMINAL.has(e.action))return;
++    if(!TERMINAL.has(e.action)||!Number.isSafeInteger(e.sequence)||e.sequence<=0)return;
+@@ -480 +480,9 @@ function createMonitor({chrome,append,mutate,readiness,installObserver,callSafe,
+-      const events=ring.filter(x=>x.payload?.attemptId===attemptId&&STAGE.test(x.action||""));
++      // This timeline is an as-of projection of its persisted terminal sequence.
++      const cut=ring.filter(x=>Number.isSafeInteger(x?.sequence)&&x.sequence>0&&x.sequence<=e.sequence);
++      const matching=cut.filter(x=>x.payload?.attemptId===attemptId&&STAGE.test(x.action||""));
++      const tabOf=x=>Number.isSafeInteger(x?.tabId)?x.tabId:Number.isSafeInteger(x?.payload?.tabId)?x.payload.tabId:null;
++      const terminalTab=tabOf(e);
++      const dialogTabs=new Set(matching.filter(x=>x.action==="INCOMING_DIALOG_DETECTED").map(tabOf).filter(x=>x!==null));
++      const ambiguous=terminalTab===null&&dialogTabs.size>1;
++      const tab=terminalTab??(dialogTabs.size===1?[...dialogTabs][0]:null);
++      const events=ambiguous?[]:matching.filter(x=>tab===null||tabOf(x)===null||tabOf(x)===tab);
+@@ -486,2 +494 @@ function createMonitor({chrome,append,mutate,readiness,installObserver,callSafe,
+-      const tab=dialog?.tabId??e.tabId??e.payload?.tabId;
+-      const rings=ring.filter(x=>x.action==="INCOMING_RING_SIGNAL"&&(x.payload?.tabId===tab||x.tabId===tab)&&wall(x,dialog)!==null&&wall(x,dialog)<=30000);
++      const rings=tab===null?[]:cut.filter(x=>x.action==="INCOMING_RING_SIGNAL"&&tabOf(x)===tab&&wall(x,dialog)!==null&&wall(x,dialog)<=30000);
+diff --git a/manifest.json b/manifest.json
+index 1750bda0b2e7caa91028f3a3fb5b876e5d6e23b9..1bb75b0e6f632baa57dd3e5a216833b54aa8b41e 100644
+--- a/manifest.json
++++ b/manifest.json
+@@ -5 +5 @@
+-  "version": "0.10.65",
++  "version": "0.10.66",
+diff --git a/payload-sha256.json b/payload-sha256.json
+index e611e3fafed949fd8a5c281c395eadd06f6029da..9b9cf91fec995040d2cf0b21fc1b0e9a2d541315 100644
+--- a/payload-sha256.json
++++ b/payload-sha256.json
+@@ -10 +10 @@
+-      "sha256": "31C64A5AC78B4A28A4B20408C2CFE1249C04BC98A193A36BD11BDBECB929D0E4"
++      "sha256": "C1D9389D33E8947E6B1B4D91F78FE7BCB8DECA87C8A6ABB00DA37E778346B714"
+@@ -14 +14 @@
+-      "sha256": "880B55315D23E086075F380CE69707404CCD6B088E85CADC3C8D2087F2155183"
++      "sha256": "147E0296630725CEFBF9598DD14B8AC2EB0BEC6FB255A1A2F6A12B93023B8731"
+@@ -26 +26 @@
+-      "sha256": "4756D15AA3A3285BF43170761809B38F8F39CB3774088F2D01C26838B16B7386"
++      "sha256": "2FEF5BE23186D1164E340C8544A995880A7F4F307C4931816717AE84255C819F"
+@@ -50 +50 @@
+-      "sha256": "F540CF28B825BB28E94AF6E459A1315CAC2F2A21F6EC99965097E1B197B2BBA9"
++      "sha256": "B733FCD5E96DF704DCA495D8DDE78DC7216EB96E95D3DF439B22D9B14370A111"
+@@ -54 +54 @@
+-      "sha256": "F451148423FA8D54A112BB6CB6DB510EA553113EE51C25A61E2D34B6441C48AD"
++      "sha256": "3B7CC7534AD004C5FB3637D1F67A22FBA45DF1C9D2787860A18A2D52BDD6D64E"
+@@ -90 +90 @@
+-      "sha256": "8DE1797CB67BF9F703A234F2B67906CBA9B0D80507A60B7BF0DF35BB7ECF5867"
++      "sha256": "4B4397DC2569C0616BD9999EC52289BDD1AA867720E50EBC98A75D826340DA4B"
+@@ -94 +94 @@
+-      "sha256": "D20FEFC08CA204B694D33B8F3B3F4E59F28243821E24E02A83443FF08E22692C"
++      "sha256": "3A175A2753A6B2D1DE4711DFB02E1D944AC686E6C70A4DD8EF1554DB9882F53B"
+@@ -118 +118 @@
+-      "sha256": "59FE6ABD3C9160F45263020651D2D732DF10472317A6B272B1ABD097A0548E59"
++      "sha256": "022A7BD58CB5CCC5A2993819745425EEA1144C06D977FE89BAD9D20BA751A604"
+@@ -122 +122 @@
+-      "sha256": "D7B9A4DF047B8F918837B024C2C8A4A7C0BC26D0D76D3377FEBBDA1F08C752BE"
++      "sha256": "99098AD5794FFB0774B726812809B0E231D0922F629747768F0EB2CCDC833EDC"
+@@ -142 +142 @@
+-      "sha256": "63C1351F37C54B08916F449990CF07F711051A91FBB94AEB3C63F0E63711CEF5"
++      "sha256": "904905E32723DC07F93E623EAC31572142BFF2E48E2681EAF2D9CE48A70F9866"
+@@ -170 +170 @@
+-      "sha256": "4479F5A88A959EEC806B82FAF159E59C1495BC0D8FF59A7A7EE34DE72CD9EFF2"
++      "sha256": "B950CD4A7D471139593D78028077FE72C0E2802AB307083FFE82AE760702D11D"
+@@ -174 +174 @@
+-      "sha256": "F91868AD2A12A4EFA06BB364AD32AFD6725B17817B16E61E5246BB5460451221"
++      "sha256": "10330AC7641C30413934AC9E4A3D24530F0F23F88BE0526822193768B273F785"
+@@ -186 +186 @@
+-      "sha256": "4A55FCF395C8A9F1348C545E0D9032C84920C144AAC5A1EF028468DDC67C8B96"
++      "sha256": "98F85606ECFB11184A92D1E51457D8629E7248670A1EE1277170FB95D5F93A48"
+@@ -190 +190 @@
+-      "sha256": "BAD18C01C1AE13444AC1D76FDF261F5A151D36C2CF05232AEE1998A17A73A23A"
++      "sha256": "C82561C5A174E66600251907A215A787FA2A4559E38871021CEFDA75A189EFEB"
+@@ -206 +206 @@
+-      "sha256": "540D3FD5EFCCA6E7219A0685C82571DE748A9333372F3E24B0D2E9D6E0E9DDFA"
++      "sha256": "AD9376486B51945B4D2525630D895CDAA8AD2221D1CED76C800E24DA779A3FAB"
+@@ -226 +226 @@
+-      "sha256": "9F814901E879E544DDAD50414C7AB14459619F89C6B9D12550D86A4D1CB3E695"
++      "sha256": "58F42D5C7B0A3F7595607B329770084BE4687F4B4D7511E35B0A22763F7B2CA2"
+@@ -230 +230 @@
+-      "sha256": "A5B6DBE09ED13E35F36A6E5EC4E5C87C2DEECA9BB303BAD5058ABA0F90CB04DD"
++      "sha256": "B2C9EC22DA7D00783B696ECCD7AFEB33C2783A86C22F5FEF99349450F81A0CAA"
+@@ -246 +246 @@
+-      "sha256": "EBB629DC12C73947BEA284F3134F0FF661A1C6ADB54CE008CEC1441068EC8DEC"
++      "sha256": "B810BDDC2DCE33D8531D1693273A7D7C564AEA4B1E7BBB60A9C46B29111CCF44"
+@@ -266 +266 @@
+-      "sha256": "B4EF1D525AD54851D23FD87316682AD96AD76BD82F0B0500436D852D39807DAC"
++      "sha256": "C5C6FEBF62D4A121F46D7AC457491D6C089C3E3BA0EC79A1E9644B6AEBC7CF45"
+@@ -270 +270 @@
+-      "sha256": "5E60DEB599483BCEB466977ABA3E94C1EE6DCFF283DF3686E10B72FC090C5AAB"
++      "sha256": "940A53D10CAB31A5DC68156A3F3B26FF84189E53FB32DC239B04413F12EA9E92"
+@@ -274 +274 @@
+-      "sha256": "7711DA6AB10AAD576C2E15400C7B24B497437DE215DAD8CF020C50A928283B87"
++      "sha256": "D1E62D45FF0326C769D93C8906AA42C1986D78BE94D2C7CA1573C564E2988733"
+@@ -278 +278 @@
+-      "sha256": "9EF21C6D856C846B54CA4EEC1AA2EAB608BA761A18F4223D4DF7C3643696E0B8"
++      "sha256": "49B39F8729FE90EC471C28A4C200534EDDCE626926CFAC5FE361EBF21262287B"
+@@ -282 +282,109 @@
+-      "sha256": "8DD74BF06E107EB4EA236D8E46B120AC7213D4F4CE9B9899FF3AE6988D79C4C8"
++      "sha256": "1607931E2687FB543A34B402816CA3ACEC2D074541DE3123B4EC85949CBFD810"
++    },
++    {
++      "path": "extension/ove-ui/call-presentation-entry.mjs",
++      "sha256": "9F8C0F8F540CD931550F18C69D6D27ECAE5E7BA799DEA311BC11CDBFDEC2EADA"
++    },
++    {
++      "path": "extension/ove-ui/coordinator.mjs",
++      "sha256": "EA8145E578C89D4FE5A4DF4AE1F8ADC730275C3A93D2E0C4514EB8E0AA4BBA27"
++    },
++    {
++      "path": "extension/ove-ui/document-presentation.mjs",
++      "sha256": "504F463D60A847D1EFEC6D6015E6505DE20B9EA41305C513B9F0F5B0DBA28A91"
++    },
++    {
++      "path": "extension/ove-ui/geometry.mjs",
++      "sha256": "C67C37DA219A426F71AE7632F71F5442A77591E0BD8F917040DC8CDB7FC987BB"
++    },
++    {
++      "path": "extension/ove-ui/local-presentation.mjs",
++      "sha256": "1B562F3D56086A459579995E2247123CD32420EDF37CB4EE527B462EDEACD069"
++    },
++    {
++      "path": "extension/ove-ui/menu-channel.mjs",
++      "sha256": "52823A0DF61D302C24FFBC78C08D9222C54ABD24A489505FBBAC7CFBFC17E873"
++    },
++    {
++      "path": "extension/ove-ui/obs-bridge.mjs",
++      "sha256": "DC3588FA956BF4BC6FB253E37D0D35D80F969CBCB90376DC700BBAB85BA26351"
++    },
++    {
++      "path": "extension/ove-ui/obs-health-adapter.mjs",
++      "sha256": "DAB6CE33EB9A6F4507C67E52667AA5F0939B435F9965095B168FA47BFB8B0028"
++    },
++    {
++      "path": "extension/ove-ui/placement-context.mjs",
++      "sha256": "972C6CE53F0FE929F7CF45052D0989C2D169550F190C217049686ED6A295C0CC"
++    },
++    {
++      "path": "extension/ove-ui/presentation-signals.mjs",
++      "sha256": "0A1C4E05A15F1DD3DB59714E9C23E9EAE7846C8CC8B0552682CD38BCCFBCE695"
++    },
++    {
++      "path": "extension/ove-ui/presentation-status.mjs",
++      "sha256": "4CBE93F5D5CAF790E593B35E93E4E9DE9055262C7DDFB3E53A3D1DF9AAAB1BDB"
++    },
++    {
++      "path": "extension/ove-ui/shell.mjs",
++      "sha256": "4ED53C17F58A600C0B86CA9978AEED35ADEC28689F357C5D63515D2483135355"
++    },
++    {
++      "path": "extension/ove-ui/source-view-bridge.mjs",
++      "sha256": "342F9C6F1A9F92A8198A8407035B55EB89004C9E770D1C8E543D61853F607931"
++    },
++    {
++      "path": "extension/ove-ui/tab-bootstrap.mjs",
++      "sha256": "FA0F43C95C1E765622C60CD7EAC63D35A4E34555AAB95854A49289F1172C3DBA"
++    },
++    {
++      "path": "extension/ove-ui/tab-owner.mjs",
++      "sha256": "E66464F332B9629A3C53084357888499071D9639180DD42ED7269D12C8635D91"
++    },
++    {
++      "path": "extension/ove-ui/transcript-entry.mjs",
++      "sha256": "95F36759662BFA70CE1E1D424DA644C9A7FBAF6D471C6911F367F3EB105176FD"
++    },
++    {
++      "path": "extension/ove-ui/transcript-tab.css",
++      "sha256": "5EA105AA8868D525EB87C414423152EE1B8C1D1B970EA22F799CD4C7517E9768"
++    },
++    {
++      "path": "extension/ove-ui/transcript-tab.html",
++      "sha256": "55FC18304A6E8531F30CD8E6192513D66E1D9FDE848F91C584CBD538700B8BFB"
++    },
++    {
++      "path": "extension/ove-ui/transcript-tab.mjs",
++      "sha256": "37C8B6D04BD4F0440A550D152083B844F601B583321D49E2383FD738E5854D20"
++    },
++    {
++      "path": "extension/ove-ui/view-broker.mjs",
++      "sha256": "C293108B417795B8E687B953E551317DD26601106536D41FBA72F2A281F59F5A"
++    },
++    {
++      "path": "extension/ove-ui/view-client.mjs",
++      "sha256": "B627397E1CCE9F5260ADAFF6F8FD00C8717B6F4DDCB6B7F90C6EC38ECDBFF247"
++    },
++    {
++      "path": "extension/ove-worker-runtime.js",
++      "sha256": "8D1A58C12D2BDC7C609D3D33ACBC13B43BCF91EC04D8DBFBE27492E2868CD204"
++    },
++    {
++      "path": "extension/tra-opi/popup-grant.mjs",
++      "sha256": "B4265263891F826C9BC3A1D4808B7A95D9D3639A138BC1FA8F498456E4B70AD8"
++    },
++    {
++      "path": "extension/tra-opi/semantic-renderer.mjs",
++      "sha256": "69AEC9220C67264049E9E1268FFC6B1100998E0B21045B9701CCB7E65976997A"
++    },
++    {
++      "path": "extension/tra-opi/session-view-owner.mjs",
++      "sha256": "90E65D72EDF179B1B8C25D086E2F3FFE4BA54DB1853A8033B606F3A1AC97D51E"
++    },
++    {
++      "path": "extension/tra-opi/view-wire.mjs",
++      "sha256": "8FAEEAD3A834117DC4028DAF83E0B5192511A7EA6C56BF0AF79335C73D42B786"
++    },
++    {
++      "path": "extension/ui/ove-dashboard-entry.mjs",
++      "sha256": "C4A757E3EA993410210B9C5ED274DABD4B7E3D8953993C4559A74E2B6D55E607"
+diff --git a/tools/verify-release-package.mjs b/tools/verify-release-package.mjs
+index 59d4b9793afea8b6fcdfe7a2ceaa0d84df6dd33d..eb9303005228dde5d1a3c029390925445ae7c259 100644
+--- a/tools/verify-release-package.mjs
++++ b/tools/verify-release-package.mjs
+@@ -43 +43 @@ assert.equal(manifest.name,"Signal Interpreter");
+-assert.equal(manifest.version,"0.10.65");
++assert.equal(manifest.version,"0.10.66");
+@@ -70 +70 @@ for(const entry of inventory.files){
+-assert.ok(installer.includes("'0.10.65'"));
++assert.ok(installer.includes("'0.10.66'"));
+@@ -74 +74 @@ assert.ok(!/Invoke-WebRequest|Invoke-RestMethod|nativeMessaging|CaptionHost|Regi
+-assert.ok(probar.includes("'0.10.65'"));
++assert.ok(probar.includes("'0.10.66'"));
+@@ -97 +97,11 @@ assert.ok(popup.includes("Transcrip") && popup.includes("transcriptionStatus"));
+-assert.ok(popup.includes("Desactivada temporalmente"));
++// .66 configuration is a three-state projection, not a fixed disabled label.
++const initialTranscriptStatus = [...popup.matchAll(/<small\b[^>]*\bid="transcriptionStatus"[^>]*>([^<]*)<\/small>/g)];
++assert.equal([...popup.matchAll(/\bid="transcriptionStatus"/g)].length,1,"unique transcription status control");
++assert.equal(initialTranscriptStatus.length,1,"initial transcription status control");
++assert.equal(initialTranscriptStatus[0][1].trim(),"Configuraci\u00f3n por verificar \u00b7 sesi\u00f3n en Overlays","initial configuration must not assert availability or active capture");
++assert.ok(popup.includes('<script type="module" src="ove-dashboard-entry.mjs"></script>'),"missing OVE dashboard module entry");
++assert.ok(exists("extension/ui/ove-dashboard-entry.mjs")&&seen.has("extension/ui/ove-dashboard-entry.mjs"),"missing OVE dashboard in payload inventory");
++assert.ok(popupJs.includes('var transcriptionConfigState = "UNKNOWN"'));
++assert.ok(popupJs.includes('value.transcriptionAvailable === true && value.transcriptionEnabled === true ? "CONFIGURED" : "DISABLED"'));
++assert.ok(popupJs.includes('transcriptionConfigState === "UNKNOWN"')&&popupJs.includes('transcriptionConfigState === "CONFIGURED"'));
++assert.ok(popupJs.includes("Desactivada temporalmente"));
+@@ -139 +149 @@ console.log("PROFILE_AUTOANSWER_OVERLAY_AND_GLOBAL_RESTORE=PASS");
+-console.log("TRANSCRIPTION_DISABLED_AND_NATIVE_LIVECAPTION_REMOVED=PASS");
++console.log("TRANSCRIPTION_TRISTATE_AND_LEGACY_NATIVE_LIVECAPTION_REMOVED=PASS");
+@@ -143,2 +153,23 @@ console.log("NOTE: static package test; Chrome/live call acceptance remains sepa
+-// Consolidation: exact package must contain independent TRA modules but no provider activation.
+-assert.ok(background.includes('const MSI_OPI_RELAY_ENDPOINT = null;'));
++// The release .66 must use the exact independently approved MSI relay.
++// A diagnostic invocation may verify the unconfigured fail-closed build, never certify a release.
++const diagnostic=process.argv.length===3&&process.argv[2]==="--diagnostic-unconfigured";
++assert.ok(diagnostic||process.argv.length===2,"unknown package verification mode");
++const endpointLine=background.match(/^[ \t]*const MSI_OPI_RELAY_ENDPOINT = (null|"(?:[^"\\]|\\.)*");[ \t]*\r?$/gm);
++assert.equal(endpointLine?.length,1,"exact MSI endpoint declaration required");
++const endpoint=JSON.parse(endpointLine[0].trim().slice("const MSI_OPI_RELAY_ENDPOINT = ".length,-1));
++if(diagnostic){assert.equal(endpoint,null,"diagnostic mode only accepts an unconfigured provider");}
++else {
++ const expected=process.env.SI66_APPROVED_RELAY_ENDPOINT;
++ assert.ok(typeof expected==="string"&&expected.length>0,"approved MSI relay endpoint required");
++ assert.equal(endpoint,expected,"MSI relay must match exact approved endpoint");
++ const u=new URL(endpoint);assert.ok(u.protocol==="https:"&&!u.username&&!u.password&&!u.search&&!u.hash,"unsafe MSI relay URL");
++ const connect=manifest.content_security_policy?.extension_pages?.split(";").map(s=>s.trim()).find(s=>s.startsWith("connect-src "));
++ assert.ok(connect?.split(/\s+/).includes(u.origin),"MSI exact origin missing from CSP connect-src");
++ assert.ok(!(connect||"").split(/\s+/).some(s=>s==="*"||s==="https:"||s==="http:"),"CSP must not be broadened to an arbitrary origin");
++}
++const requiredRuntime=["extension/ove-ui/call-presentation-entry.mjs","extension/ove-ui/coordinator.mjs","extension/ove-ui/document-presentation.mjs","extension/ove-ui/geometry.mjs","extension/ove-ui/local-presentation.mjs","extension/ove-ui/menu-channel.mjs","extension/ove-ui/obs-bridge.mjs","extension/ove-ui/obs-health-adapter.mjs","extension/ove-ui/placement-context.mjs","extension/ove-ui/presentation-signals.mjs","extension/ove-ui/presentation-status.mjs","extension/ove-ui/shell.mjs","extension/ove-ui/source-view-bridge.mjs","extension/ove-ui/tab-bootstrap.mjs","extension/ove-ui/tab-owner.mjs","extension/ove-ui/transcript-entry.mjs","extension/ove-ui/transcript-tab.css","extension/ove-ui/transcript-tab.html","extension/ove-ui/transcript-tab.mjs","extension/ove-ui/view-broker.mjs","extension/ove-ui/view-client.mjs","extension/ove-worker-runtime.js","extension/tra-opi/popup-grant.mjs","extension/tra-opi/semantic-renderer.mjs","extension/tra-opi/session-view-owner.mjs","extension/tra-opi/view-wire.mjs","extension/ui/ove-dashboard-entry.mjs"];
++for(const f of requiredRuntime)assert.ok(exists(f)&&seen.has(f.toLowerCase()),"missing inventoried .66 runtime "+f);
++assert.ok(background.includes('endpoint:MSI_OPI_RELAY_ENDPOINT,readContext:readOpiSourceContext,inspectTopology:inspectOpiSourceTopology'),"MSI broker boundary missing");
++const broker=read("extension/tra-opi/live-broker.js"),grant=read("extension/tra-opi/popup-grant.mjs");
++assert.ok(broker.includes('if(!url)return {ok:false,reasonCode:"provider-unconfigured"}')&&broker.includes('requireAdmissionProof:true'),"provider deny/admission boundary missing");
++assert.ok(grant.includes('if(!trusted(event)||retired||busy)')&&grant.includes('if(status.configured!==true)return deny("provider-unconfigured")'),"trusted gesture and provider denial required");
+@@ -148 +179,2 @@ for(const p of ['capture.mjs','engine.mjs','live-broker.js','live-controller.mjs
+-console.log('TRA_PACKAGED_PROVIDER_UNCONFIGURED=PASS');
++if(diagnostic)console.log("DIAGNOSTIC_UNCONFIGURED_PACKAGE_CHECKS=PASS; RELEASE_CERTIFICATION=NOT_RUN");
++else console.log("PACKAGE_PROVIDER_BINDING_STATIC=PASS; REAL_PROVIDER_AND_FINAL_ACCEPTANCE_SEPARATE");
