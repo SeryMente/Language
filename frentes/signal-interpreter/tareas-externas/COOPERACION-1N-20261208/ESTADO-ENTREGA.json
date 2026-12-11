@@ -109,7 +109,7 @@
   },
   "delivery": {
     "id": "SI-20261209-0.10.65-01",
-    "state": "EN_PREPARACION",
+    "state": "LISTA_PARA_ENTREGA",
     "previousDelivery": {
       "id": "SI-20261209-0.10.64-01",
       "state": "ENTREGA_COMPLETADA",
@@ -130,23 +130,39 @@
       "path": "C:/Users/fila4/Desktop/Ser y Mente/Language/frentes/signal-interpreter/SignalInterpreter-0.10.60",
       "loaded": "VERIFIED_0.10.64_ENABLED"
     },
-    "frozenSha": null,
-    "certifiedPackageSha256": null,
-    "certifiedPackageLocator": null,
+    "frozenSha": "70fe9c7a084607e704307916f0d8215ac406286d",
+    "certifiedPackageSha256": "1cbdb0a1071046f15a048adc91e7e3fd526703ee8604449df13178596dfb89e4",
+    "certifiedPackageLocator": "https://github.com/SeryMente/signal-interpreter/actions/runs/48691100781/artifacts/16476354743",
     "adjudicataire": null,
     "lock": null,
     "receipt": null,
-    "readinessAttestations": {},
-    "operation": "SPRINT_R04_LISTO_PARA_DESARROLLO_NO_INSTALAR",
+    "readinessAttestations": {
+      "observabilidad": {
+        "ocpId": "local:signal-interpreter/observabilidad",
+        "deliveryId": "SI-20261209-0.10.65-01",
+        "sha": "70fe9c7a084607e704307916f0d8215ac406286d",
+        "status": "LISTA",
+        "scope": "OWN_CONTRIBUTION_AND_INTEGRATED_TECHNICAL_VERIFICATION_NOT_PEER_SIGNATURES",
+        "evidence": "https://github.com/SeryMente/signal-interpreter/actions/runs/48691167099",
+        "globalReady": true,
+        "realAcceptance": "PENDING_SEPARATE",
+        "invalidateOnMaterialChange": true
+      }
+    },
+    "operation": "CORTE_MINIMO_MISSED_CALL_AUTORIZADO_POR_OPERADOR",
     "gates": {
       "design": "PASS documentary INT69-R02 9/9; semantic design review 12/12, V07/V11 reconciled; no product acceptance",
-      "implementation": "NOT_STARTED",
-      "release": "NOT_READY"
+      "implementation": "PASS exact AC C09-R02 on certified .64 baseline; no added TRA/OVE/OBS runtime expansions",
+      "release": "TECHNICALLY_READY_DIRECT_OPERATOR_AUTHORIZATION",
+      "audit": "PASS exact head 48691100815",
+      "packageIntegrity": "PASS exact head 48691100836",
+      "versionConsistency": "PASS AUTOMATIC_TRUSTED 48691167046 exact head",
+      "scopeLock": "PASS AUTOMATIC_TRUSTED 48691167099 rerun job149669293319; explicit operator authorization recorded in PR119",
+      "package": "PASS exact head 48691100781 artifact16476354743; 70/70 inventory and 71 ZIP files; both hashes verified on destination",
+      "fullIntegration": "4/4 functional areas reconciled by OBS under direct operator release authorization; no new independent peer declarations inferred; AC C09-R02 exact; TRA/OVE existing runtime preserved, synthetic regression PASS; OBS C17-C20 and exact audit PASS",
+      "requiredNoRegression": "PASS automated; productive real call/acoustic acceptance separate"
     },
-    "blockers": [
-      "Owner resume checks and exact R04 acknowledgments; AC/TRA registered OCP revision fields require owner reconciliation before dependent work.",
-      "Execution, data sources and controls, contributions, comparative tests, CI and acceptance pending before LISTA_PARA_ENTREGA."
-    ],
+    "blockers": [],
     "reconciliation": {
       "reason": "Three independent registers generated concurrently after same direct mandate; no owner/claim/receipt/final SHA on any observed register.",
       "decision": "Preserve first shared private Git reference announced in #13; reconcile the two later local registers as historical, without overwriting CDDs or authors' evidence. Disable all competing claim paths before resuming readiness. No production or grant change.",
@@ -234,6 +250,24 @@
       "display": "Mandato: overlay movible, ocho zonas resize, maximizar a pestaña, minimizar a overlay cerrando pestaña, cerrar/restaurar menú; revisión todos overlays. R12-R15, contrato TRA/OVE y señal OBS.",
       "causalAudio": "Protocolo R03: E0/E64/E65 x H0/H1, red separada, testigo independiente, efectos/intervalos, causalidad SI directa/mediada, host, interacción y alternativas, NO-GO por riesgo material propio.",
       "startup": "Single R04 spec, 15 unchanged requirements, explicit cooperation horizon and NI; OBS current URL fixed and read back; other owners verify their current bindings on resume. Parallel isolated branches, shared path preimages, four contributions, no fifth thread or routine approvals."
+    },
+    "minimumCut": {
+      "authority": "https://github.com/SeryMente/signal-interpreter/pull/119#issuecomment-7606735933",
+      "purpose": "missed calls; all nonessential new work deferred to .66",
+      "independentPeerAttestations": "not asserted; direct operator authorizes exact installation after Scope Lock, integrated verification as prior .64 delivery",
+      "contributions": {
+        "autocontestador": "exact owner patch C09-R02, functional changes content/presence guard, regression PASS",
+        "observabilidad": "C17 8/8, C18 4/4, C20 14/14 and exact final audit 295/295",
+        "transcripcion": "no runtime expansion; preserved base and synthetic bilateral/packaged/existing-tab tests PASS",
+        "overlays": "no runtime expansion; preserved base and 43/43 Chromium PASS"
+      },
+      "rollback": {
+        "version": "0.10.64",
+        "zipSha256": "d04432ccf21b985e7bced277aae8562648292fe9b3f0adf131c02632d2a1ce01",
+        "verifiedOnTarget": true
+      },
+      "operationalAcceptance": "separate; no real call or MIC test; do not declare productive acceptance",
+      "retainedSprint": "R04 broader scope not closed or falsely credited"
     }
   },
   "atomicProtocol": {
