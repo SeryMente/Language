@@ -1,0 +1,111 @@
+name: SI65 focused worker proof cancellation race
+on:
+  push:
+    branches: ["ocp/obs/ci-si65-missed-call-worker-race-20261210"]
+    paths: [".github/workflows/obs-si65-worker-race.yml"]
+permissions:
+  contents: read
+jobs:
+  race:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: SeryMente/signal-interpreter
+          ref: 6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check exact tree and exercise unresolved worker proof
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = e935bfefd6112dd2e2a3f403115169e49f6ae559
+          patch="$PWD/frentes/signal-interpreter/tareas-externas/COOPERACION-1N-20261208/SPRINT-0.10.65/R04/AC-C09-R02/AC-SI65-R04-C09-R02.patch"
+          echo "4d343e240e703a6e9f7a71b150e062bfa449086cf7ec6df7ad4492ee1da740a0  $patch" | sha256sum -c -
+          cd product
+          test "$(git rev-parse HEAD)" = 6b7d9f50b149dd92cd0b5b73eab538ddaf79ff4d
+          git apply --check "$patch"
+          git apply "$patch"
+          git add -A
+          test "$(git write-tree)" = 83c3ec125a190f7353dca26f7c9d7f2bd2f7980c
+          cat > tools/obs-worker-race.mjs <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const raw=fs.readFileSync('tools/presence-guard-test.mjs','utf8');
+          const marker='const h=harness();';
+          assert.ok(raw.indexOf(marker)>0);
+          const {harness:H}=await import('data:text/javascript;base64,'+Buffer.from(raw.slice(0,raw.indexOf(marker))+'\nexport {harness};').toString('base64'));
+          const tick=()=>new Promise(r=>setImmediate(r));
+          const drain=async()=>{for(let i=0;i<10;i++)await tick();};
+          const rows=[];
+          for(const mode of ['deadline-raw-still-pending','deadline-raw-drained','cancel-during-inflight-proof','already-validated']){
+            const g=H({}, {}, undefined,true), wall=Date.now();
+            g.setNow(wall); await g.guard.arm(60); await g.intervals[1]();
+            const sender={...g.sender,url:g.sender.url+'/statistics'};
+            const proof=[{documentId:g.sender.documentId,frameId:0,result:true}];
+            g.chrome.scripting={executeScript:async()=>proof};
+            const req=()=>({type:'SIGNAL_PRESENCE_AUTHORIZE',modality:'OPI',attemptId:crypto.randomUUID(),requestId:crypto.randomUUID(),generation:g.guard.snapshot().generation,armIdentity:g.guard.snapshot().armIdentity});
+            const old=req(); const grant=await g.message(old,sender); assert.equal(grant.ok,true,mode+' original grant');
+            let unblock,entered;
+            const start=new Promise(r=>entered=r);
+            if(mode!=='already-validated') g.chrome.scripting.executeScript=()=>new Promise(r=>{unblock=r;entered();});
+            const pending=g.message({...old,type:'SIGNAL_PRESENCE_VALIDATE'},sender);
+            let terminal,earlyFresh=null,afterDrain=null;
+            const cancel=()=>g.message({...old,type:'SIGNAL_PRESENCE_RELEASE',cancelBeforeClick:true},sender);
+            if(mode==='already-validated'){
+              terminal=await pending;assert.equal(terminal.ok,true);
+              const rejected=await cancel();assert.equal(rejected.ok,false);
+              assert.equal(rejected.error,'authorization-cancel-ineligible');
+              rows.push({mode,oldValidated:true,cancelled:false});continue;
+            }
+            await start;
+            if(mode==='cancel-during-inflight-proof'){
+              const result=await cancel();assert.equal(result.released,true,mode+' release');
+              g.chrome.scripting.executeScript=async()=>proof;unblock(proof);
+              terminal=await pending;assert.equal(terminal.ok,false,mode+' late proof cannot validate released grant');
+              await drain();
+            }else{
+              terminal=await pending;assert.equal(terminal.ok,false,mode+' timeout');
+              assert.equal(terminal.proofTiming.outcome,'DEADLINE_EXCEEDED');
+              g.setNow(wall+121);
+              const result=await cancel();assert.equal(result.released,true,mode+' release');
+              if(mode==='deadline-raw-still-pending'){
+                const denied=await g.message(req(),sender);
+                assert.equal(denied.ok,false,mode+' fail closed');
+                assert.equal(denied.error,'authorization-dependency-quarantined');
+                earlyFresh=denied.error;
+              }
+              g.chrome.scripting.executeScript=async()=>proof;unblock(proof);await drain();
+            }
+            const stale=await g.message({...old,type:'SIGNAL_PRESENCE_VALIDATE'},sender);
+            assert.equal(stale.ok,false,mode+' no old validation replay');
+            const fresh=req(), next=await g.message(fresh,sender);
+            assert.equal(next.ok,true,mode+' fresh grant after drain');
+            const verified=await g.message({...fresh,type:'SIGNAL_PRESENCE_VALIDATE'},sender);
+            assert.equal(verified.ok,true,mode+' fresh proof');
+            const again=await g.message({...fresh,type:'SIGNAL_PRESENCE_VALIDATE'},sender);
+            assert.equal(again.ok,false,mode+' one-use proof');
+            afterDrain='FRESH_VALIDATED_ONCE';
+            rows.push({mode,oldValidated:false,cancelled:true,earlyFresh,afterDrain,oldReplayDenied:true});
+          }
+          console.log('OBS_WORKER_RACE='+JSON.stringify({status:'PASS',cases:rows.length,rows,qualification:'exact worker code; synthetic pending browser API and sender; no actual calls or clicks'}));
+          JS
+          node tools/obs-worker-race.mjs | tee ../OBS-WORKER-RACE.jsonl
+          rm tools/obs-worker-race.mjs
+          test "$(git write-tree)" = 83c3ec125a190f7353dca26f7c9d7f2bd2f7980c
+          git diff --exit-code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: obs-worker-race-receipt
+          path: OBS-WORKER-RACE.jsonl
+          retention-days: 1
+          if-no-files-found: warn
