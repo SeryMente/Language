@@ -63,30 +63,33 @@
       "normRevision": "INT72-AVANCE-R01",
       "status": "EN_CURSO",
       "requirements": 11,
-      "progress": 59.09,
+      "progress": 61.36,
       "progressBasis": {
-        "points": 26,
+        "points": 27,
         "max": 44,
         "A": 0,
         "B": 0,
         "C": 11,
-        "delta": 6.82,
-        "reason": "R02, R08 and R09 C2 to C3 based on separate owner-ratified synthetic material evidence, exact C18 or pinned authorized delta. No A/B or final acceptance.",
+        "delta": 2.27,
+        "reason": "R03 C2 to C3: essential native synthetic contingency on exact C18 passed; final integration and acceptance remain pending. No A/B.",
         "previous": {
-          "blob": "d3a4f826a73710af54bc883b0e923ea6bd142d6d",
-          "commit": "8ae0399f27a5f425474f67f361d062c48aafa5cb",
-          "points": 23,
-          "progress": 52.27
+          "blob": "0c3f4193341a88ff57da654e2786468752d0c117",
+          "points": 26,
+          "progress": 59.09
         },
         "changedIds": [
-          "SI66-R02",
-          "SI66-R08",
-          "SI66-R09"
+          "SI66-R03"
         ],
-        "evidenceSha256s": [
-          "34601ff7f5f565e37ad7f0193ef1e15e7138bb18c0364abdbf6bd68ff1b58997",
-          "9f6055ce67f922740bc0a073252451f859c2a32b08601f82507ba4d176a80615",
-          "944d4e12f238e4b499e8db701d7b7a50a0ae8d5daa160a24f474128cdf723d8c"
+        "evidence": [
+          {
+            "runId": 48858623791,
+            "jobId": 150243144648,
+            "workflowCommit": "f7f5c68df641e3728410d86bf74a7a37026199d3",
+            "workflowBlob": "e897977339eab9040606f3646b371df9371fd97e",
+            "diagnosticTree": "9866cc1776a1fbf879eb8495d265036af82318c2",
+            "scope": "Native MV3 isolated synthetic handoffs; no real call or final release acceptance",
+            "result": "PASS: five consecutive same-arm handoffs; wrong-tab and pending denial, ordinary offline and unproven terminal route fail closed"
+          }
         ]
       },
       "catalog": [
@@ -113,8 +116,17 @@
           "owner": "local:signal-interpreter/autocontestador",
           "criterion": "Continuidad posterior a llamada normal con identidad, transferencia y terminalidad acreditadas; rearmado seguro y regresiones exigibles.",
           "scenario": "C",
-          "level": 2,
-          "gap": "Continuidad y guardias en candidato integrado."
+          "level": 3,
+          "gap": "Native synthetic continuity and guard handoff verified in five consecutive transitions, with failure-closed rejection controls. Retained complementary VM content/worker evidence. Final integrated SHA, regression and joint acceptance pending; no actual call or R04 positive identity/terminality inferred.",
+          "evidence": {
+            "runId": 48858623791,
+            "jobId": 150243144648,
+            "workflowCommit": "f7f5c68df641e3728410d86bf74a7a37026199d3",
+            "workflowBlob": "e897977339eab9040606f3646b371df9371fd97e",
+            "diagnosticTree": "9866cc1776a1fbf879eb8495d265036af82318c2",
+            "scope": "Native MV3 isolated synthetic handoffs; no real call or final release acceptance",
+            "result": "PASS: five consecutive same-arm handoffs; wrong-tab and pending denial, ordinary offline and unproven terminal route fail closed"
+          }
         },
         {
           "id": "SI66-R04",
@@ -243,7 +255,7 @@
         }
       },
       "acceptance": "All R80 requirements and joint technical acceptance; productive acceptance separate when reserved; no release from ordinal score",
-      "progressCutRevision": "R04"
+      "progressCutRevision": "R05"
     }
   },
   "atomicProtocol": {
