@@ -109,7 +109,7 @@
   },
   "delivery": {
     "id": "SI-20261209-0.10.65-01",
-    "state": "LISTA_PARA_ENTREGA",
+    "state": "EN_ENTREGA",
     "previousDelivery": {
       "id": "SI-20261209-0.10.64-01",
       "state": "ENTREGA_COMPLETADA",
@@ -133,8 +133,16 @@
     "frozenSha": "70fe9c7a084607e704307916f0d8215ac406286d",
     "certifiedPackageSha256": "1cbdb0a1071046f15a048adc91e7e3fd526703ee8604449df13178596dfb89e4",
     "certifiedPackageLocator": "https://github.com/SeryMente/signal-interpreter/actions/runs/48691100781/artifacts/16476354743",
-    "adjudicataire": null,
-    "lock": null,
+    "adjudicataire": "local:signal-interpreter/observabilidad",
+    "lock": {
+      "token": "SI-20261209-0.10.65-01-OBS-70fe9c7a-1cbdb0a1",
+      "owner": "local:signal-interpreter/observabilidad",
+      "deliveryId": "SI-20261209-0.10.65-01",
+      "sha": "70fe9c7a084607e704307916f0d8215ac406286d",
+      "packageSha256": "1cbdb0a1071046f15a048adc91e7e3fd526703ee8604449df13178596dfb89e4",
+      "scope": "PC-14 single installation under direct operator authorization",
+      "noTTL": true
+    },
     "receipt": null,
     "readinessAttestations": {
       "observabilidad": {
@@ -149,7 +157,7 @@
         "invalidateOnMaterialChange": true
       }
     },
-    "operation": "CORTE_MINIMO_MISSED_CALL_AUTORIZADO_POR_OPERADOR",
+    "operation": "OBS_INSTALACION_UNICA_PC14",
     "gates": {
       "design": "PASS documentary INT69-R02 9/9; semantic design review 12/12, V07/V11 reconciled; no product acceptance",
       "implementation": "PASS exact AC C09-R02 on certified .64 baseline; no added TRA/OVE/OBS runtime expansions",
