@@ -1,0 +1,52 @@
+name: SI66 OBS exact attempt correlation regression
+on:
+  push:
+    branches: ["ocp/obs/ci-si66-attempt-correlation-20261211"]
+    paths: [".github/workflows/obs-si66-attempt-correlation.yml"]
+permissions:
+  contents: read
+jobs:
+  correlation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: SeryMente/signal-interpreter
+          ref: 70fe9c7a084607e704307916f0d8215ac406286d
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Prove original failure, exact patch, isolated regression and rollback
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = d2e21a29bc9b91f5f652a4e2251d36304013ebd4
+          patch="$PWD/frentes/signal-interpreter/frentes/observabilidad/tareas-externas/OBS-SI66-C03-CORRELACION/OBS-ATTEMPT-CORRELATION.patch"
+          harness="$PWD/frentes/signal-interpreter/frentes/observabilidad/tareas-externas/OBS-SI66-C03-CORRELACION/obs-attempt-correlation-test.mjs"
+          test "$(git hash-object "$patch")" = 710b26fccb9bb96dfb52884a5edb6bf38750b034
+          test "$(git hash-object "$harness")" = d02153a47ad71d510a14e2b971e910d0f8342715
+          cd product
+          test "$(git rev-parse HEAD)" = 70fe9c7a084607e704307916f0d8215ac406286d
+          test "$(git hash-object extension/background.js)" = d5ffec4fce637d9b15c4c21ecba075a5a9820288
+          node "$harness" baseline
+          git apply --check "$patch"
+          git apply "$patch"
+          test "$(git diff --name-only)" = extension/background.js
+          node --check extension/background.js
+          node "$harness" candidate
+          node tools/observability-static-audit.mjs
+          node tools/signal-interpreter-longitudinal-regression-test.mjs
+          node tools/autoanswer-latency-regression-test.mjs
+          echo "OBS_CANDIDATE_BLOB=$(git hash-object extension/background.js)"
+          sha256sum extension/background.js "$patch" "$harness"
+          git diff --check
+          git apply -R "$patch"
+          test -z "$(git status --porcelain)"
+          echo "OBS_CORRELATION_ROLLBACK=PASS"
